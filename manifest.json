@@ -1,0 +1,74 @@
+{
+  "name": "TrendAB | تريند أَب",
+  "short_name": "TrendAB",
+  "description": "أناقتك تبدأ من تريند أَب — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك. اكتشف تشكيلتنا وتسوق الأزياء والساعات والإكسسوارات بسهولة في سوريا.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf8f5",
+  "theme_color": "#1c1917",
+  "id": "/",
+  "categories": [
+    "shopping",
+    "lifestyle",
+    "fashion"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أحدث المنتجات",
+      "short_name": "جديد",
+      "description": "تصفح أحدث الإضافات",
+      "url": "./index.html?view=newest",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "السلة",
+      "short_name": "السلة",
+      "description": "عرض سلة التسوق",
+      "url": "./index.html?view=cart",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

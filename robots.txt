@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://trendab.pages.dev/sitemap.xml
