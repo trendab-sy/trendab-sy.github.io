@@ -1094,6 +1094,55 @@
   transition: opacity .28s ease;
 }
 </style>
+
+  <style id="trendab-shein-luxury-v41">
+    .h-scroll { touch-action: pan-x; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    #circularStoryRow { gap: 12px !important; padding: 6px 2px 8px !important; }
+    #quickFilterChips {
+      gap: 18px !important;
+      padding: 2px 6px 0 !important;
+      border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+      margin-bottom: 2px;
+      align-items: stretch;
+    }
+    .td-shein-tab {
+      position: relative;
+      flex-shrink: 0;
+      padding: 8px 2px 10px;
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: #78716c;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .td-shein-tab.active {
+      color: #0f766e;
+      font-weight: 900;
+    }
+    .td-shein-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f766e, #14b8a6);
+    }
+    @keyframes tdSheinSlideNext {
+      from { opacity: 0.35; transform: translate3d(-26px, 0, 0); }
+      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+    }
+    @keyframes tdSheinSlidePrev {
+      from { opacity: 0.35; transform: translate3d(26px, 0, 0); }
+      to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+    }
+    .td-slide-next { animation: tdSheinSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    .td-slide-prev { animation: tdSheinSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1183,7 +1232,7 @@
 
       <div id="circularStoryRow" class="h-scroll py-1.5 px-0.5" style="gap:10px;"></div>
       <div id="quickFilterChips" class="h-scroll py-1 px-0.5" style="gap:7px;"></div>
-            <div id="temuTrustBar" class="flex items-center justify-center gap-2.5 flex-wrap px-3 py-1.5 rounded-xl text-[11px] font-extrabold" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.18);color:#065f46;">
+            <div id="temuTrustBar" class="flex items-center justify-center gap-2 flex-nowrap overflow-hidden px-2.5 py-1 rounded-xl text-[10.5px] font-bold whitespace-nowrap" style="background:rgba(15,118,110,0.05);border:1px solid rgba(15,118,110,0.12);color:#0f766e;">
         <span>🛡️ دفع آمن ومرن</span>
         <span style="opacity:.35;">|</span>
         <span id="trendabDeliveryTrustSpan">🚚 توصيل 3–4 أيام للمحافظات</span>
@@ -2343,7 +2392,7 @@ function switchTab(tabName) {
         return `
           <div class="flex ${isCustomer ? 'justify-start' : 'justify-end'}">
             <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm shadow-sm ${isCustomer ? 'bg-stone-900 text-white rounded-tr-sm' : 'bg-white border border-stone-200 text-stone-800 rounded-tl-sm'}">
-              <div class="text-[10px] font-bold mb-0.5 ${isCustomer ? 'text-amber-300' : 'text-emerald-700'}">${isCustomer ? 'أنت' : 'إدارة TrendAB'}</div>
+              <div class="text-[10px] font-bold mb-0.5 ${isCustomer ? 'text-amber-300' : 'text-emerald-700'}">${isCustomer ? 'رسالتك' : 'خدمة عملاء TrendAB'}</div>
               ${m.text ? `<p class="leading-relaxed whitespace-pre-line">${m.text}</p>` : ''}
               ${extraHtml}
               <div class="text-[10px] opacity-60 mt-1 text-left">${m.time}</div>
@@ -3831,7 +3880,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       const statusEl = document.getElementById('chatLiveStatus');
       if (statusEl) statusEl.textContent = '🟡 جاري الإرسال...';
       const _prof = (function(){ try { return JSON.parse(localStorage.getItem('bushra_cust_profile_v1') || '{}'); } catch(_) { return {}; } })();
-      const _shortCode = (localStorage.getItem('trendab_chat_cid_v1') || BUSHRA_CLIENT_ID || 'C-1000').replace(/^C-/, '').slice(-4);
+      const _shortCode = (window.__tdCleanDigits ? window.__tdCleanDigits(localStorage.getItem('trendab_chat_cid_v1') || BUSHRA_CLIENT_ID || '1000') : '1000');
       const _rawName = (document.getElementById('tcidName')?.value || document.getElementById('custName')?.value || _prof.name || localStorage.getItem('trendab_chat_name_v1') || cleanMsg.orderData?.customer || '').trim();
       const _rawPhone = (document.getElementById('tcidPhone')?.value || document.getElementById('custPhone')?.value || _prof.phone || localStorage.getItem('trendab_chat_phone_v1') || '').trim();
       const custName = _rawName ? (_rawPhone ? _rawName + ' · ' + _rawPhone : _rawName) : ('عميل #' + _shortCode + (_rawPhone ? ' · ' + _rawPhone : ''));
@@ -5713,7 +5762,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       const items = window.getActiveStoryIcons();
       const allBtn = `
         <button type="button" onclick="window.openAllCatsModal()" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">
-          <div style="width:62px; height:62px; border-radius:9999px; background:#f5f5f4; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">
+          <div style="width:62px; height:62px; border-radius:9999px; background:linear-gradient(135deg,#ecfdf5,#ccfbf1); border:1.5px solid rgba(15,118,110,0.25); box-shadow:0 4px 14px rgba(15,118,110,0.10); display:flex; color:#0f766e; align-items:center; justify-content:center;">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="#44403c"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>
           </div>
           <span class="text-[11px] font-extrabold text-stone-800" style="line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">كل التصنيفات</span>
@@ -5740,18 +5789,30 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     function renderQuickFilterChips() {
       const box = document.getElementById('quickFilterChips');
       if (!box) return;
-      const chips = [
-        { id: 'all', label: 'الكل' },
-        { id: 'deals', label: '🏷️ التخفيضات' },
-        { id: 'newest', label: '✨ وصل حديثاً' },
-        { id: 'local', label: '🏪 محلي سريع' },
-        { id: 'global', label: '🌍 عالمي مستورد' },
-        { id: 'cheap', label: '💰 الأقل سعراً' }
+      const baseTabs = [
+        { id: 'all', label: 'الكل', type: 'filter' },
+        { id: 'newest', label: 'وصل حديثاً', type: 'filter' },
+        { id: 'deals', label: 'التخفيضات', type: 'filter' },
+        { id: 'local', label: 'محلي سريع', type: 'filter' },
+        { id: 'cat:نسائي', label: 'نسائي', type: 'cat', cat: 'نسائي' },
+        { id: 'cat:رجالي', label: 'رجالي', type: 'cat', cat: 'رجالي' },
+        { id: 'cat:الأطفال', label: 'الأطفال', type: 'cat', cat: 'الأطفال' },
+        { id: 'cat:إلكترونيات', label: 'ساعات وإلكترونيات', type: 'cat', cat: 'إلكترونيات' },
+        { id: 'global', label: 'عالمي مستورد', type: 'filter' }
       ];
-      box.innerHTML = chips.map(c => {
-        const active = window._quickFilter === c.id;
-        return `<button type="button" onclick="window._applyQuickChip('${c.id}')" style="flex-shrink:0;padding:6px 12px;border-radius:9999px;font-size:11.5px;font-weight:800;border:1px solid ${active ? '#1c1917' : '#e7e5e4'};background:${active ? '#1c1917' : '#ffffff'};color:${active ? '#ffffff' : '#44403c'};white-space:nowrap;">${c.label}</button>`;
+      box.innerHTML = baseTabs.map(c => {
+        const isCatActive = c.type === 'cat' && typeof activeCategory !== 'undefined' && activeCategory === c.cat;
+        const isFilterActive = c.type === 'filter' && (typeof activeCategory === 'undefined' || activeCategory === 'الكل') && (window._quickFilter || 'all') === c.id;
+        const active = isCatActive || isFilterActive;
+        const onclick = c.type === 'cat'
+          ? `window._applySheinCatTab('${c.cat}')`
+          : `window._applyQuickChip('${c.id}')`;
+        return `<button type="button" data-shein-tab="${c.id}" onclick="${onclick}" class="td-shein-tab${active ? ' active' : ''}">${c.label}</button>`;
       }).join('');
+      requestAnimationFrame(() => {
+        const actEl = box.querySelector('.td-shein-tab.active');
+        if (actEl && actEl.scrollIntoView) actEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
     }
     window._applyQuickChip = function(id) {
       window._quickFilter = id;
@@ -6021,7 +6082,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
   <!-- Noon-style Side Menu Drawer (Model 1 Minimal Luxury) -->
   <div id="noonMenuDrawer" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.52);" onclick="if(event.target===this)window.closeNoonMenuDrawer();">
-    <div id="noonMenuPanel" style="position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
+    <div id="noonMenuPanel" style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
       <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;">
         <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=19" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
         <button type="button" onclick="window.closeNoonMenuDrawer()" style="width:34px;height:34px;border-radius:9999px;background:rgba(148,163,184,0.14);border:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;" aria-label="إغلاق">✕</button>
@@ -6035,6 +6096,10 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         <button type="button" onclick="window.closeNoonMenuDrawer(); if(typeof window.openAiAssistModal==='function') window.openAiAssistModal();" style="width:100%;text-align:right;padding:12px 16px;background:transparent;border:none;display:flex;align-items:center;gap:11px;cursor:pointer;color:inherit;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.85;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span style="font-size:13px;font-weight:800;">اسأل تريند</span>
+        </button>
+        <button id="tdDrawerAboutBtn" type="button" onclick="window.closeNoonMenuDrawer(); if(window.openAboutStoreModal) window.openAboutStoreModal();" style="width:100%;text-align:right;padding:12px 16px;background:transparent;border:none;display:flex;align-items:center;gap:11px;cursor:pointer;color:inherit;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.85;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span style="font-size:13px;font-weight:800;">حول المتجر</span>
         </button>
         <div style="margin:8px 16px 0;border-radius:9999px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.16);padding:8px 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
           <button type="button" onclick="window.closeNoonMenuDrawer(); if(typeof switchTab==='function') switchTab('messages');" style="background:transparent;border:none;padding:2px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
@@ -6103,6 +6168,8 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
             </div>
           </div>`;
       }).join('');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
       drawer.style.display = 'block';
       requestAnimationFrame(() => { panel.style.transform = 'translateX(0)'; });
     };
@@ -6111,6 +6178,8 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       const panel = document.getElementById('noonMenuPanel');
       if (!drawer || !panel) return;
       panel.style.transform = 'translateX(100%)';
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
       setTimeout(() => { drawer.style.display = 'none'; }, 240);
     };
   })();
@@ -8231,7 +8300,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     bar.id = 'trendabChatIdBar';
     bar.style.cssText = 'padding:8px 10px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
     bar.innerHTML =
-      '<span style="font-size:11px;font-weight:800;color:#065f46;">هويتك (' + escHtml(ident.clientId) + '):</span>' +
+      '<span style="font-size:11px;font-weight:800;color:#065f46;">رقم المحادثة #' + escHtml((window.__tdCleanDigits ? window.__tdCleanDigits(ident.clientId) : ident.clientId)) + ':</span>' +
       '<input id="tcidName" type="text" placeholder="اسمك (اختياري)" value="' + escHtml(ident.customerName) + '" style="flex:1;min-width:100px;background:#fff;border:1px solid #a7f3d0;border-radius:8px;padding:4px 8px;font-size:11px;" />' +
       '<input id="tcidPhone" type="tel" placeholder="رقم هاتفك" value="' + escHtml(ident.customerPhone) + '" style="flex:1;min-width:100px;background:#fff;border:1px solid #a7f3d0;border-radius:8px;padding:4px 8px;font-size:11px;" />';
     box.parentElement.insertBefore(bar, box);
@@ -9198,10 +9267,23 @@ window.__fireTrendabPush = function(payload) {
 
 <script id="trendab-swipe-and-ptr-v32">
 (function(){
-  // 1) Pull-to-Refresh when at top of page
+  function __hasOpenOverlay(target) {
+    var dr = document.getElementById('noonMenuDrawer');
+    if (dr && dr.style.display !== 'none' && getComputedStyle(dr).display !== 'none') return true;
+    if (target && target.closest && target.closest('#noonMenuDrawer, #noonMenuPanel')) return true;
+    var ids = ['productModal','cartModal','aboutStoreModal','myAccountModal','orderModal','aiAssistModal','filterModal','allCatsModal','custNotifModal','trendabChatLightbox','chatProductModal'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none') return true;
+    }
+    if (typeof activeTab !== 'undefined' && activeTab !== 'shop') return true;
+    return false;
+  }
+
+  // 1) Pull-to-Refresh when at top of page (only on main shop view with no drawer/modal open)
   var ptrStartY = 0, ptrPulling = false;
   document.addEventListener('touchstart', function(e){
-    if (window.scrollY <= 4 && e.touches && e.touches.length === 1) {
+    if (!__hasOpenOverlay(e.target) && window.scrollY <= 4 && e.touches && e.touches.length === 1) {
       ptrStartY = e.touches[0].clientY;
       ptrPulling = true;
     } else { ptrPulling = false; }
@@ -9209,6 +9291,7 @@ window.__fireTrendabPush = function(payload) {
   document.addEventListener('touchend', function(e){
     if (!ptrPulling || !e.changedTouches || !e.changedTouches[0]) return;
     ptrPulling = false;
+    if (__hasOpenOverlay(e.target)) return;
     var dy = e.changedTouches[0].clientY - ptrStartY;
     if (dy > 95 && window.scrollY <= 4) {
       if (typeof showToast === 'function') showToast('↻ جارٍ تحديث المتجر...');
@@ -9221,12 +9304,13 @@ window.__fireTrendabPush = function(payload) {
     }
   }, { passive: true });
 
-  // 2) Horizontal Swipe between main Storefront categories on #productGrid
+  // 2) SHEIN-Style Horizontal Swipe between populated tabs on #productGrid ONLY (never on story icons or carousels)
   var sx = 0, sy = 0;
-  var mainCats = ['الكل', 'التخفيضات 🏷️', 'وصل حديثاً ✨', 'نسائي', 'رجالي', 'الأطفال'];
   document.addEventListener('touchstart', function(e){
     var t = e.target;
-    if (!t || !t.closest || !t.closest('#tab-shop') || t.closest('.overflow-x-auto, #heroSliderTrack, input, select')) { sx = 0; return; }
+    if (__hasOpenOverlay(t) || !t || !t.closest || !t.closest('#productGrid') || t.closest('.h-scroll, .overflow-x-auto, #circularStoryRow, #quickFilterChips, #heroSliderTrack, #noonDealsSection, input, select, button, a')) {
+      sx = 0; return;
+    }
     if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
   }, { passive: true });
   document.addEventListener('touchend', function(e){
@@ -9234,14 +9318,36 @@ window.__fireTrendabPush = function(payload) {
     var dx = e.changedTouches[0].clientX - sx;
     var dy = e.changedTouches[0].clientY - sy;
     sx = 0;
-    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6 && typeof activeCategory !== 'undefined' && typeof renderShop === 'function') {
-      var idx = mainCats.indexOf(activeCategory);
+    if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 2.0 && typeof renderShop === 'function') {
+      var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
+      var tabs = [{ type: 'filter', id: 'all' }, { type: 'filter', id: 'newest' }, { type: 'filter', id: 'deals' }];
+      ['نسائي', 'رجالي', 'الأطفال', 'إلكترونيات'].forEach(function(cn){
+        if (prods.some(function(p){ return String(p.category || '').indexOf(cn) !== -1; })) {
+          tabs.push({ type: 'cat', id: 'cat:' + cn, cat: cn });
+        }
+      });
+      if (tabs.length < 2) return;
+      var curId = (typeof activeCategory !== 'undefined' && activeCategory !== 'الكل') ? ('cat:' + activeCategory) : (window._quickFilter || 'all');
+      var idx = tabs.findIndex(function(x){ return x.id === curId; });
       if (idx === -1) idx = 0;
-      var nextIdx = dx < 0 ? (idx + 1) % mainCats.length : (idx - 1 + mainCats.length) % mainCats.length;
-      activeCategory = mainCats[nextIdx];
-      if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
-      renderShop();
-      if (typeof showToast === 'function') showToast('📂 ' + activeCategory);
+      var isNext = dx < 0;
+      var nextIdx = isNext ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+      var target = tabs[nextIdx];
+      if (target.type === 'cat') {
+        if (typeof window._applySheinCatTab === 'function') window._applySheinCatTab(target.cat);
+      } else {
+        if (typeof activeCategory !== 'undefined') activeCategory = 'الكل';
+        if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
+        window._quickFilter = target.id;
+        if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
+        renderShop();
+      }
+      var grid = document.getElementById('productGrid');
+      if (grid) {
+        grid.classList.remove('td-slide-next', 'td-slide-prev');
+        void grid.offsetWidth;
+        grid.classList.add(isNext ? 'td-slide-next' : 'td-slide-prev');
+      }
     }
   }, { passive: true });
 })();
@@ -9306,21 +9412,25 @@ window.closeAboutStoreModal = function() {
   var m = document.getElementById('aboutStoreModal');
   if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
 };
-(function(){
-  document.addEventListener('DOMContentLoaded', function(){
-    var body = document.getElementById('noonMenuBody');
-    if (body && !document.getElementById('tdDrawerAboutBtn')) {
-      var btn = document.createElement('button');
-      btn.id = 'tdDrawerAboutBtn';
-      btn.type = 'button';
-      btn.onclick = function(){ if (window.closeNoonMenuDrawer) window.closeNoonMenuDrawer(); window.openAboutStoreModal(); };
-      btn.style.cssText = 'width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.2);margin-top:6px;background:transparent;font-size:13px;font-weight:700;color:inherit;cursor:pointer;';
-      btn.innerHTML = '<span>ℹ️ حول المتجر</span><span style="opacity:.5;">‹</span>';
-      var siteRow = document.getElementById('tdDrawerSiteLink');
-      if (siteRow) body.insertBefore(btn, siteRow); else body.appendChild(btn);
-    }
-  });
-})();
+
+</script>
+<script id="trendab-clean-cid-v40">
+window.__tdCleanDigits = function(raw) {
+  var s = String(raw || '').replace(/^C-/i, '').trim();
+  if (/^\d{4,6}$/.test(s)) return s.slice(-4);
+  var h = 0;
+  for (var i = 0; i < s.length; i++) { h = ((h * 31) + s.charCodeAt(i)) % 9000; }
+  return String(1000 + Math.abs(h));
+};
+</script>
+<script id="trendab-shein-tab-fn-v41">
+window._applySheinCatTab = function(catName) {
+  window._quickFilter = 'all';
+  if (typeof activeCategory !== 'undefined') activeCategory = catName || 'الكل';
+  if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
+  if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
+  if (typeof renderShop === 'function') renderShop();
+};
 </script>
 </body>
 </html>
