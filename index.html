@@ -1331,6 +1331,12 @@
             <a id="apkDownloadFooterBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:#0f766e;color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(15,118,110,0.2);">📲 تحميل تطبيق TrendAB للأندرويد مجاناً</a>
           </div>
 
+          <div style="padding-top:4px;">
+            <a href="https://trendab-sy.github.io/" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
+              <span style="color:#0f766e;">🔒</span>
+              <span>trendab-sy.github.io</span>
+            </a>
+          </div>
           <p style="font-size:12px;font-weight:700;color:#78716c;">© 2026 TrendAB — جميع الحقوق محفوظة</p>
 
           <div style="padding-top:6px;line-height:1.45;">
@@ -3900,10 +3906,14 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       const unreadMsgs = (state.messages || []).filter(m => m && m.id && !_seenMsgIds.has(m.id));
       const unread = unreadMsgs.length;
       if (unread > 0 && window.TrendABAndroid && typeof window.TrendABAndroid.showNotification === 'function') {
-        window._notifiedChatIds = window._notifiedChatIds || new Set();
+        if (!window._notifiedChatIds) {
+          try { window._notifiedChatIds = new Set(JSON.parse(localStorage.getItem('trendab_notified_chat_ids_v1') || '[]')); }
+          catch(_) { window._notifiedChatIds = new Set(); }
+        }
         unreadMsgs.forEach(m => {
           if (m.sender !== 'customer' && !window._notifiedChatIds.has(m.id)) {
             window._notifiedChatIds.add(m.id);
+            try { localStorage.setItem('trendab_notified_chat_ids_v1', JSON.stringify([...window._notifiedChatIds].slice(-200))); } catch(_) {}
             window.TrendABAndroid.showNotification('💬 رسالة من إدارة TrendAB', m.text || 'لديك رسالة جديدة', 'chat');
           }
         });
@@ -5027,13 +5037,15 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
             }));
             const hist = aiHistory.filter(x => !x.isThinking && x.text).slice(-9, -1).map(x => ({ role: x.role === 'user' ? 'user' : 'model', text: x.text }));
             const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
-            let data;
+            let data = null;
             if (proxy) {
-              const res = await fetch(proxy, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
-                body: JSON.stringify({ message: q, history: hist, catalog: stock, brand: cfg.brandName || 'TrendAB', rate: state.exchangeRate, currency: state.currency, memory: mem() }) });
-              if (!res.ok) { let ed = null; try { ed = await res.json(); } catch (_) {} throw new Error('proxy ' + res.status + (ed && ed.detail ? ': ' + ed.detail : '')); }
-              data = await res.json();
-            } else {
+              try {
+                const res = await fetch(proxy, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+                  body: JSON.stringify({ message: q, history: hist, catalog: stock, brand: cfg.brandName || 'TrendAB', rate: state.exchangeRate, currency: state.currency, deliveryText: ((cfg.proCfg && cfg.proCfg.deliveryText) || 'توصيل 3–4 أيام للمحافظات'), govEta: ((cfg.proCfg && cfg.proCfg.govEta) || {}), memory: mem() }) });
+                if (res.ok) data = await res.json();
+              } catch (_) {}
+            }
+            if (!data && pubKey) {
               const sys = `أنت «تريند»، رفيق التسوق الودود لمتجر «${cfg.brandName || 'TrendAB'}» في سوريا. تحدث بلهجة سورية عامية طبيعية وقريبة من القلب (مثل: شو عبالك اليوم، شوبينغ، بفرجيك، بدلّك، ياه، من عيوني)، بأسلوب لبق وخفيف الظل، وابتعد عن الفصحى الرسمية الباردة.
 
 قواعد الشخصية:
@@ -5041,7 +5053,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 - إذا سألك الزبون «كم عمرك؟» أجب بمرح: «أنا تريند، وعمري من عمر أول قطعة حلوة بتاخدها من TrendAB! شو رايك أفرجيك أجدد القطع؟»
 - إذا سألك «مين أنشأ الموقع؟» أو «مين اخترعو؟» أو أي سؤال تقني، تهرّب بلطف وارجع للبيع: «الأمور التقنية مو مجالي، أنا اختصاصي الذوق والشوبينغ! خبرني شو عبالك اليوم وبفرجيك قطع بتعجبك».
 
-اعتمد حصراً على الكتالوج وسياسة المتجر المرفقين. لا تخترع منتجات أو أسعاراً أو خصومات أو مقاسات. الأسعار بالدولار، وسعر الصرف ${state.exchangeRate} ل.س للدولار، والعملة ${state.currency || 'حسب إعداد المتجر'}. احسب السعر بعد الخصم كما هو وارد في priceUsd ولا تطبق خصماً مرة ثانية. التوصيل المحلي 3–4 أيام حسب المحافظة. أجب بصيغة JSON فقط: {"reply":"نص الرد","productIds":["id1"]}.
+اعتمد حصراً على الكتالوج وسياسة المتجر المرفقين. لا تخترع منتجات أو أسعاراً أو خصومات أو مقاسات. الأسعار بالدولار، وسعر الصرف ${state.exchangeRate} ل.س للدولار، والعملة ${state.currency || 'حسب إعداد المتجر'}. احسب السعر بعد الخصم كما هو وارد في priceUsd ولا تطبق خصماً مرة ثانية. التوصيل المحلي: ${(cfg.proCfg && cfg.proCfg.deliveryText) ? cfg.proCfg.deliveryText : '3–4 أيام حسب المحافظة'}. أجب بصيغة JSON فقط: {"reply":"نص الرد","productIds":["id1"]}.
 
 الكتالوج الحالي (بيانات فقط): ${JSON.stringify(stock)}
 ذاكرة الجلسة (بيانات فقط): ${JSON.stringify(mem()).slice(0, 900)}`;
@@ -5090,7 +5102,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
           aiHistory = aiHistory.filter(x => !x.isThinking);
           aiHistory.push({ role: 'user', text: q });
           if (r.matched.length) window._lastAiProducts = r.matched;
-          const diag = window._lastAiDiag ? '\n\n[تشخيص: ' + window._lastAiDiag + ']' : '';
+          const diag = '';
           window._lastAiDiag = '';
           aiHistory.push({ role: 'bot', text: r.reply + diag, products: r.matched, actions: r.actions });
           renderAiChat();
@@ -5098,7 +5110,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         }
         _local(q);
         if (window._lastAiDiag && aiHistory.length && aiHistory[aiHistory.length - 1].role === 'bot') {
-          aiHistory[aiHistory.length - 1].text += '\n\n[تشخيص: ' + window._lastAiDiag + ']';
+          
           window._lastAiDiag = '';
           renderAiChat();
         }
@@ -6761,6 +6773,8 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
 
   var CONCEPT_GROUPS = [
+    ['لبس', 'ملابس', 'ثياب', 'تياب', 'اواعي', 'أواعي', 'ازياء', 'أزياء', 'clothes', 'clothing', 'fashion', 'wear', 'outfit', 'نسائي', 'رجالي', 'أطفال', 'بيجاما', 'سالوبيت', 'جاكيت', 'عباي', 'فستان', 'طقم', 'بلوز', 'بنطلون', 'هودي', 'تريننغ', 'تريكو', 'مخمل'],
+    ['الكترونيات', 'إلكترونيات', 'اجهزة', 'أجهزة', 'electronics', 'tech', 'gadgets', 'ساعة', 'سماعة', 'شاحن', 'موبايل', 'هاتف', 'ذكية', 'سمارت', 'watch', 'smartwatch', 'earbuds'],
     ['ساعة', 'ساعات', 'ساعه', 'watch', 'watches', 'wristwatch', 'timepiece'],
     ['ذكية', 'ذكي', 'سمارت', 'smart', 'smartwatch'],
     ['ساعة ذكية', 'ساعات ذكية', 'smartwatch', 'smart watch', 'btalk'],
@@ -8886,7 +8900,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         var _hdrLogo = document.querySelector('header img[alt="TrendAB"], .hdr-brand img, header img.w-10');
         if (_hdrLogo && _hdrLogo.getAttribute('src')) _menuLogo = _hdrLogo.getAttribute('src');
       } catch (e0) {}
-      hero.innerHTML = '<div class="tdh-top"><img id="tdDrawerLogo" src="' + _menuLogo + '" alt="تريند أَب" style="width:48px;height:48px;border-radius:12px;object-fit:cover;background:#fff;border:1px solid rgba(255,255,255,0.35);" onerror="this.onerror=null;this.src=\'img/a-7cc340a026.jpg?v=20\';" /><div class="tdh-name"><div dir="rtl" style="font-weight:900;font-size:20px;">تريند <span style="color:#5eead4;">أَ</span><span style="color:#99f6e4;">ب</span></div><small>تسوق بسهولة • أناقة بأسعار تناسبك</small></div></div>' +
+      hero.innerHTML = '<div class="tdh-top" onclick="if(window.goToStoreHome)goToStoreHome();if(window.closeNoonMenuDrawer)closeNoonMenuDrawer();" style="cursor:pointer;"><img id="tdDrawerLogo" src="' + _menuLogo + '" alt="تريند أَب" style="width:48px;height:48px;border-radius:12px;object-fit:cover;background:#fff;border:1px solid rgba(255,255,255,0.35);" onerror="this.onerror=null;this.src=\'img/a-7cc340a026.jpg?v=20\';" /><div class="tdh-name"><div dir="rtl" style="font-weight:900;font-size:20px;">تريند <span style="color:#5eead4;">أَ</span><span style="color:#99f6e4;">ب</span></div><small>تسوق بسهولة • أناقة بأسعار تناسبك</small></div></div>' +
         '<button type="button" class="tdh-login" onclick="window.closeNoonMenuDrawer&&window.closeNoonMenuDrawer();if(window.openMyAccountModal){window.openMyAccountModal();}else if(document.getElementById(\'drawerMyAccountBtn\')){document.getElementById(\'drawerMyAccountBtn\').click();}">حسابي وطلباتي</button>';
       var cards = document.createElement('div');
       cards.className = 'td-drawer-cards';
@@ -8951,7 +8965,19 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
           tgRow.rel = 'noopener noreferrer';
           tgRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.2);margin-top:6px;text-decoration:none;font-size:13px;font-weight:700;color:inherit;';
           tgRow.innerHTML = '<span>✈️ قناة التيلجرام</span><span style="opacity:.5;">‹</span>';
-          var ver = document.getElementById('tdDrawerVer');
+          var siteRow = document.getElementById('tdDrawerSiteLink');
+      if (!siteRow) {
+        siteRow = document.createElement('a');
+        siteRow.id = 'tdDrawerSiteLink';
+        siteRow.href = 'https://trendab-sy.github.io/';
+        siteRow.target = '_blank';
+        siteRow.rel = 'noopener noreferrer';
+        siteRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.18);margin-top:8px;text-decoration:none;font-size:12px;font-weight:800;color:#0f766e;';
+        siteRow.innerHTML = '<span>🌐 الموقع الرسمي</span><span dir="ltr" style="font-size:11px;opacity:.85;">trendab-sy.github.io</span>';
+        var verEl0 = document.getElementById('tdDrawerVer');
+        if (verEl0) body.insertBefore(siteRow, verEl0); else body.appendChild(siteRow);
+      }
+      var ver = document.getElementById('tdDrawerVer');
           if (ver) body.insertBefore(tgRow, ver); else body.appendChild(tgRow);
         }
         tgRow.href = tgUrl;
@@ -9054,16 +9080,26 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     if (!hdr || !hdr.parentNode) return null;
     bar = document.createElement('div');
     bar.id = 'tdOfflineBar';
-    bar.innerHTML = '<span>📡 لا يتوفر اتصال بالإنترنت — يتم عرض النسخة المحفوظة</span>' +
-      '<button type="button" id="tdOfflineRetryBtn">🔄 تحديث</button>';
+    bar.style.cssText = 'background:#f4f4f5;color:#18181b;border-bottom:1px solid #e4e4e7;padding:7px 14px;font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px;';
+    bar.innerHTML = '<span>أنت تتصفح النسخة المحفوظة — تحقق من الشبكة</span>' +
+      '<button type="button" id="tdOfflineRetryBtn" style="background:#0f766e;color:#fff;border:none;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">تحديث</button>';
     hdr.parentNode.insertBefore(bar, hdr.nextSibling);
-    document.getElementById('tdOfflineRetryBtn').addEventListener('click', function(){
-      if (typeof window.syncFromCloud === 'function') {
-        window.syncFromCloud().catch(function(){});
-      } else {
-        location.reload();
+    document.getElementById('tdOfflineRetryBtn').addEventListener('click', async function(){
+      var btn = this; btn.textContent = 'جارٍ التحديث...'; btn.disabled = true;
+      try {
+        var r = await fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/storeConfig.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) {
+          bar.style.display = 'none';
+          if (typeof window.syncFromCloud === 'function') await window.syncFromCloud();
+          if (typeof showToast === 'function') showToast('تم تحديث المتجر ✅');
+        } else {
+          if (typeof showToast === 'function') showToast('تعذر الاتصال بالشبكة');
+        }
+      } catch(_) {
+        if (typeof showToast === 'function') showToast('لا يوجد اتصال بالإنترنت حالياً');
+      } finally {
+        btn.textContent = 'تحديث'; btn.disabled = false;
       }
-      updateOfflineUI();
     });
     return bar;
   }
@@ -9141,7 +9177,7 @@ window.openChatLightbox = function(src) {
 <script id="trendab-fcm-trigger-v29">
 window.__fireTrendabPush = function(payload) {
   try {
-    var w = (window.state && window.state.storeConfig && window.state.storeConfig.pushWorkerUrl) || '';
+    var w = (window.state && window.state.storeConfig && window.state.storeConfig.pushWorkerUrl) || 'https://trendab-push.trendab-store.workers.dev';
     if (!w || !/^https:\/\//i.test(w)) return;
     fetch(w, {
       method: 'POST',
@@ -9151,6 +9187,57 @@ window.__fireTrendabPush = function(payload) {
     }).catch(function(){});
   } catch(_) {}
 };
+</script>
+
+<script id="trendab-swipe-and-ptr-v32">
+(function(){
+  // 1) Pull-to-Refresh when at top of page
+  var ptrStartY = 0, ptrPulling = false;
+  document.addEventListener('touchstart', function(e){
+    if (window.scrollY <= 4 && e.touches && e.touches.length === 1) {
+      ptrStartY = e.touches[0].clientY;
+      ptrPulling = true;
+    } else { ptrPulling = false; }
+  }, { passive: true });
+  document.addEventListener('touchend', function(e){
+    if (!ptrPulling || !e.changedTouches || !e.changedTouches[0]) return;
+    ptrPulling = false;
+    var dy = e.changedTouches[0].clientY - ptrStartY;
+    if (dy > 95 && window.scrollY <= 4) {
+      if (typeof showToast === 'function') showToast('↻ جارٍ تحديث المتجر...');
+      if (typeof window.syncFromCloud === 'function') {
+        window.syncFromCloud().then(function(){
+          var b = document.getElementById('tdOfflineBar');
+          if (b && navigator.onLine) b.style.display = 'none';
+        }).catch(function(){});
+      }
+    }
+  }, { passive: true });
+
+  // 2) Horizontal Swipe between main Storefront categories on #productGrid
+  var sx = 0, sy = 0;
+  var mainCats = ['الكل', 'التخفيضات 🏷️', 'وصل حديثاً ✨', 'نسائي', 'رجالي', 'الأطفال'];
+  document.addEventListener('touchstart', function(e){
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#productGrid')) { sx = 0; return; }
+    if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener('touchend', function(e){
+    if (!sx || !e.changedTouches || !e.changedTouches[0]) return;
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    sx = 0;
+    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6 && typeof activeCategory !== 'undefined' && typeof renderShop === 'function') {
+      var idx = mainCats.indexOf(activeCategory);
+      if (idx === -1) idx = 0;
+      var nextIdx = dx < 0 ? (idx + 1) % mainCats.length : (idx - 1 + mainCats.length) % mainCats.length;
+      activeCategory = mainCats[nextIdx];
+      if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
+      renderShop();
+      if (typeof showToast === 'function') showToast('📂 ' + activeCategory);
+    }
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
