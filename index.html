@@ -1078,6 +1078,22 @@
   } catch(_) {}
 })();
 </script>
+
+<style id="trendab-shein-shimmer-v31">
+@keyframes trendabShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.product-open > div:first-child,
+#productGrid article > div:first-child {
+  background: linear-gradient(110deg, #f4f4f5 30%, #fafafa 50%, #f4f4f5 70%);
+  background-size: 200% 100%;
+  animation: trendabShimmer 1.4s linear infinite;
+}
+#productGrid article img {
+  transition: opacity .28s ease;
+}
+</style>
 </head>
 <body class="min-h-screen pb-28">
 
