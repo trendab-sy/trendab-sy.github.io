@@ -1333,7 +1333,7 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding-top:6px;">
-            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#15803d;">💵 الدفع عند الاستلام</span>
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#15803d;">💳 خيارات دفع مرنة وآمنة</span>
             <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#0f766e;">🛡️ ضمان الجودة</span>
             <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#18181b;">🚚 شحن لكل سوريا</span>
           </div>
@@ -1347,7 +1347,7 @@
           <p style="font-size:11.5px;font-weight:700;color:#78716c;">© 2026 TrendAB · جميع الحقوق محفوظة</p>
 
           <div style="padding-top:6px;line-height:1.45;">
-            <div id="footerCreditLabel" style="font-size:12px;font-weight:600;color:#78716c;">إنشاء وتصميم</div>
+            <div id="footerCreditLabel" style="font-size:12px;font-weight:600;color:#78716c;">صُمِّمَ بعناية بواسطة</div>
             <div id="footerCreditName" style="font-size:14px;font-weight:900;color:#1c1917;letter-spacing:0.4px;">Anas Baki</div>
           </div>
         </div>
@@ -3841,7 +3841,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleanMsg)
           });
           if (res.ok) {
-            if (cleanMsg.sender === 'customer' && typeof window.__fireTrendabPush === 'function') { window.__fireTrendabPush({ action: 'notify_admin', category: cleanMsg.orderData ? 'order' : 'chat', title: cleanMsg.orderData ? ('🛍️ طلب جديد في TrendAB') : ('💬 رسالة جديدة من ' + custName), body: cleanMsg.text || 'رسالة جديدة' }); }
+            if (cleanMsg.sender === 'customer' && typeof window.__fireTrendabPush === 'function') { window.__fireTrendabPush({ action: 'notify_admin', category: cleanMsg.orderData ? 'order' : 'chat', targetTab: cleanMsg.orderData ? 'orders' : 'messages', title: cleanMsg.orderData ? ('🛍️ طلب جديد في TrendAB') : ('💬 رسالة جديدة من ' + custName), body: cleanMsg.text || 'رسالة جديدة' }); }
           fetch(baseUrl + '/chats/' + encodeURIComponent(BUSHRA_CLIENT_ID) + '/meta.json', {
               method: 'PUT', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ id: BUSHRA_CLIENT_ID, name: custName, lastText: cleanMsg.text || 'رسالة', updatedAt: Date.now() })
@@ -9244,6 +9244,82 @@ window.__fireTrendabPush = function(payload) {
       if (typeof showToast === 'function') showToast('📂 ' + activeCategory);
     }
   }, { passive: true });
+})();
+</script>
+
+<div id="aboutStoreModal" class="fixed inset-0 z-[9999] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.closeAboutStoreModal()">
+  <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
+    <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+      <div class="flex items-center gap-3">
+        <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
+        <div>
+          <div class="text-base font-black">TrendAB | تريند أَب</div>
+          <div class="text-[11px] opacity-90">عالم من الأناقة · متجر إلكتروني متكامل</div>
+        </div>
+      </div>
+      <button type="button" onclick="window.closeAboutStoreModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold flex items-center justify-center">✕</button>
+    </div>
+    <div class="p-5 space-y-4 overflow-y-auto text-right">
+      <p class="text-xs leading-relaxed text-stone-600 font-semibold">
+        متجر <strong>TrendAB | تريند أَب</strong> وجهتك لاختيارات عصرية من الأزياء النسائية والرجالية وملابس الأطفال والإكسسوارات والساعات الذكية، مع خدمة التوصاية الخاصة من المواقع العالمية (SHEIN · AliExpress).
+      </p>
+      <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🚚 شحن سريع لجميع المحافظات السورية</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💳 خيارات دفع مرنة وآمنة</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🛡️ فحص وجودة مضمونة</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💬 متابعة مباشرة مع الإدارة</div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-stone-800">تواصل معنا مباشرة:</div>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="aboutWaLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold text-center no-underline">🟢 واتساب المتجر</a>
+          <a id="aboutFbLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-blue-600 text-white text-xs font-extrabold text-center no-underline">🔵 صفحة فيسبوك</a>
+          <a id="aboutTgLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" class="py-2.5 px-3 rounded-xl bg-sky-600 text-white text-xs font-extrabold text-center no-underline">✈️ قناة تيلجرام</a>
+          <button type="button" onclick="window.closeAboutStoreModal(); if(typeof switchTab==='function') switchTab('messages');" class="py-2.5 px-3 rounded-xl bg-stone-900 text-white text-xs font-extrabold text-center">💬 دردشة المتجر</button>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-stone-100 text-center space-y-1.5">
+        <a href="https://trendab-sy.github.io/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-[11px] font-extrabold no-underline">🔒 trendab-sy.github.io</a>
+        <div class="text-[11px] text-stone-500 font-semibold">صُمِّمَ بعناية بواسطة <strong class="text-stone-900">Anas Baki</strong></div>
+        <div class="text-[10px] text-stone-400">© 2026 TrendAB · جميع الحقوق محفوظة</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="trendab-about-modal-v38">
+window.openAboutStoreModal = function() {
+  try {
+    var wa = (window.state && window.state.whatsappNumber) ? String(window.state.whatsappNumber).replace(/[^0-9]/g, '') : '';
+    var fb = (window.state && window.state.facebookUrl) ? String(window.state.facebookUrl).trim() : '';
+    var tg = (window.state && window.state.storeConfig && window.state.storeConfig.telegramUrl) ? String(window.state.storeConfig.telegramUrl).trim() : '';
+    var waEl = document.getElementById('aboutWaLink');
+    var fbEl = document.getElementById('aboutFbLink');
+    var tgEl = document.getElementById('aboutTgLink');
+    if (waEl && wa) waEl.href = 'https://wa.me/' + wa;
+    if (fbEl && fb) fbEl.href = fb;
+    if (tgEl) { if (tg) { tgEl.href = tg; tgEl.style.display = 'block'; } else { tgEl.style.display = 'none'; } }
+  } catch(_) {}
+  var m = document.getElementById('aboutStoreModal');
+  if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+};
+window.closeAboutStoreModal = function() {
+  var m = document.getElementById('aboutStoreModal');
+  if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+};
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    var body = document.getElementById('noonMenuBody');
+    if (body && !document.getElementById('tdDrawerAboutBtn')) {
+      var btn = document.createElement('button');
+      btn.id = 'tdDrawerAboutBtn';
+      btn.type = 'button';
+      btn.onclick = function(){ if (window.closeNoonMenuDrawer) window.closeNoonMenuDrawer(); window.openAboutStoreModal(); };
+      btn.style.cssText = 'width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.2);margin-top:6px;background:transparent;font-size:13px;font-weight:700;color:inherit;cursor:pointer;';
+      btn.innerHTML = '<span>ℹ️ حول المتجر</span><span style="opacity:.5;">‹</span>';
+      var siteRow = document.getElementById('tdDrawerSiteLink');
+      if (siteRow) body.insertBefore(btn, siteRow); else body.appendChild(btn);
+    }
+  });
 })();
 </script>
 </body>
