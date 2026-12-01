@@ -1048,6 +1048,36 @@
 </style>
 <script>function _esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}</script>
   <meta name="google-site-verification" content="wEeVVrxsO_7hWGDZMHVe-wu5c6yudUBDANNpynbCGdk" />
+
+<style id="trendab-ux-polish-v27">
+@keyframes trendabShake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+.trendab-shake { animation: trendabShake .35s ease; }
+</style>
+<script id="trendab-idb-identity-v27">
+(function(){
+  try {
+    if (!window.indexedDB) return;
+    var req = indexedDB.open('trendab_id_db', 1);
+    req.onupgradeneeded = function(e) { e.target.result.createObjectStore('kv'); };
+    req.onsuccess = function(e) {
+      var db = e.target.result;
+      var tx = db.transaction('kv', 'readwrite');
+      var st = tx.objectStore('kv');
+      var cur = localStorage.getItem('bushra_client_id_v1') || '';
+      var g = st.get('cid');
+      g.onsuccess = function() {
+        if (g.result && !cur) {
+          localStorage.setItem('bushra_client_id_v1', g.result);
+          localStorage.setItem('trendab_chat_cid_v1', g.result);
+          window.BUSHRA_CLIENT_ID = g.result;
+        } else if (cur && g.result !== cur) {
+          st.put(cur, 'cid');
+        }
+      };
+    };
+  } catch(_) {}
+})();
+</script>
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1323,7 +1353,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-stone-600 mb-1" for="custName">الاسم الكامل</label>
-            <input id="custName" autocomplete="name" type="text" placeholder="مثال: بشرى أحمد" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+            <input id="custName" autocomplete="name" type="text" placeholder="الاسم الثلاثي (مثال: سارة الأحمد)" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
           </div>
           <div>
             <label class="block text-xs font-bold text-stone-600 mb-1" for="custPhone">رقم الهاتف / واتساب</label>
@@ -1386,7 +1416,7 @@
   <div id="productModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
       <div id="modalGalleryWrap" class="relative select-none" style="flex-shrink:0;position:relative;overflow:hidden;min-height:200px;max-height:60vh;background:#f7f7f7;display:flex;align-items:center;justify-content:center;">
-        <img id="modalImg" src="" alt="" style="width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;" />
+        <div id="modalGalleryTrack" dir="ltr" style="display:flex;width:100%;height:100%;max-height:60vh;align-items:center;transition:transform .34s cubic-bezier(.22,1,.36,1);will-change:transform;"><img id="modalImg" src="" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;" /></div>
         <button id="closeModalBtn" type="button" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;top:12px;left:12px;width:36px;height:36px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.22);">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -2083,7 +2113,7 @@ function switchTab(tabName) {
             <div class="flex-1 min-w-0">
               <h4 class="text-sm font-extrabold text-stone-900 truncate">${item.name}</h4>
               <p class="text-xs text-stone-500">المقاس: <span class="font-bold text-stone-700">${item.size}</span></p>
-              <p class="text-xs font-extrabold text-amber-700 mt-0.5">${p.primary}${p.secondary ? ' <span class="text-stone-400 font-normal">(' + p.secondary + ')</span>' : ''}</p>
+              <p class="text-xs font-extrabold text-emerald-800 mt-0.5">${p.primary}${p.secondary ? ' <span class="text-stone-400 font-normal text-[11px]">' + p.secondary + '</span>' : ''}</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" data-dec="${item.id}" class="cart-dec w-7 h-7 rounded-lg bg-stone-100 font-bold text-stone-700">-</button>
@@ -2137,12 +2167,30 @@ function switchTab(tabName) {
         showToast('السلة فارغة، أضف منتجاً أولاً');
         return;
       }
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const address = document.getElementById('custAddress').value.trim();
-      if (!name || name.length < 2 || !phone || phone.replace(/\D/g,'').length < 8 || !address || address.length < 3) {
-        showToast('يرجى إدخال اسم صحيح ورقم هاتف (8 أرقام على الأقل) وعنوان واضح'); return;
+      const nameEl = document.getElementById('custName');
+      const phoneEl = document.getElementById('custPhone');
+      const addrEl = document.getElementById('custAddress');
+      const name = (nameEl?.value || '').trim();
+      const phone = (phoneEl?.value || '').trim();
+      const address = (addrEl?.value || '').trim();
+      [nameEl, phoneEl, addrEl].forEach(el => { if (el) el.style.borderColor = ''; });
+      let errMsg = '';
+      if (!name || name.length < 2) { if (nameEl) nameEl.style.borderColor = '#e11d48'; errMsg = 'يرجى كتابة الاسم الكامل'; }
+      else if (!phone || phone.replace(/\D/g,'').length < 8) { if (phoneEl) phoneEl.style.borderColor = '#e11d48'; errMsg = 'يرجى كتابة رقم هاتف صحيح (8 أرقام على الأقل)'; }
+      else if (!address || address.length < 3) { if (addrEl) addrEl.style.borderColor = '#e11d48'; errMsg = 'يرجى كتابة العنوان والتفاصيل'; }
+      let errBox = document.getElementById('checkoutInlineErr');
+      if (!errBox && addrEl && addrEl.closest('.grid')) {
+        errBox = document.createElement('div');
+        errBox.id = 'checkoutInlineErr';
+        errBox.style.cssText = 'display:none;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;margin-top:8px;text-align:center;';
+        addrEl.closest('.grid').insertAdjacentElement('afterend', errBox);
       }
+      if (errMsg) { [nameEl, phoneEl, addrEl].forEach(el => { if (el && el.style.borderColor) { el.classList.remove('trendab-shake'); void el.offsetWidth; el.classList.add('trendab-shake'); } });
+        if (errBox) { errBox.textContent = '⚠️ ' + errMsg; errBox.style.display = 'block'; }
+        else showToast(errMsg);
+        return;
+      }
+      if (errBox) errBox.style.display = 'none';
       if (false) {
         showToast('يرجى تعبئة الاسم ورقم الهاتف والعنوان');
         return;
@@ -2248,7 +2296,7 @@ function switchTab(tabName) {
         if (m.productCard) {
           const pc = m.productCard;
           extraHtml += `
-            <div class="mt-2 flex items-center gap-2 p-2 rounded-xl ${isCustomer ? 'bg-stone-800 border border-stone-700' : 'bg-stone-50 border border-stone-200'}">
+            <div onclick="window.openProductModal && window.openProductModal('${pc.id}')" class="mt-2 flex items-center gap-2 p-2 rounded-xl cursor-pointer hover:opacity-90 active:scale-[0.99] transition ${isCustomer ? 'bg-stone-800 border border-stone-700' : 'bg-stone-50 border border-stone-200'}">
               ${pc.image ? `<img src="${pc.image}" alt="${pc.name}" class="w-12 h-12 rounded-lg object-cover shrink-0" />` : ''}
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-extrabold truncate">${pc.name}</div>
@@ -2260,7 +2308,7 @@ function switchTab(tabName) {
         }
 
         if (m.image) {
-          extraHtml += `<img src="${m.image}" alt="صورة مرفقة" class="mt-2 rounded-xl max-h-48 object-cover border border-stone-700" />`;
+          extraHtml += `<img src="${m.image}" onclick="window.openChatLightbox && window.openChatLightbox(this.src)" alt="صورة مرفقة" class="mt-2 rounded-xl max-h-48 object-cover border border-stone-300 cursor-zoom-in" />`;
         }
 
         return `
@@ -3435,9 +3483,14 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
                     msgToAi += `\n[تحويل تلقائي للعملة: الزبون ذكر ${oldSyp} ل.س قديمة = ${newSyp} ل.س جديدة = $${usdVal} (بسعر صرف ${rate} ل.س جديدة للدولار أي ${oldRate} ل.س قديمة للدولار). رشّح له منتجات تناسب $${usdVal} أو ${newSyp} ل.س جديدة واذكر السعر بوضوح]`;
                   }
                 }
+                const proCfg = (state.storeConfig && state.storeConfig.proCfg) || {};
+                const liveDeliv = (proCfg.deliveryText || 'توصيل 3–4 أيام للمحافظات').trim();
+                const govEtaObj = (proCfg.govEta && typeof proCfg.govEta === 'object') ? proCfg.govEta : {};
+                const etaPairs = Object.entries(govEtaObj).filter(([k, v]) => v && String(v).trim()).map(([k, v]) => k + ': ' + v).join('، ');
+                msgToAi += `\n[إعدادات التوصيل الحية الحالية للمتجر: ${liveDeliv}${etaPairs ? ' | تفصيل المحافظات: ' + etaPairs : ''}. اعتمد هذه المدة بالضبط عند الإجابة عن أي سؤال حول الشحن أو التوصيل]`;
                 return {
                   message: msgToAi, history: hist, catalog: stock,
-                  brand: 'TrendAB', rate: state.exchangeRate, currency: currLabel, memory: {}
+                  brand: 'TrendAB', rate: state.exchangeRate, currency: currLabel, deliveryText: liveDeliv, govEta: govEtaObj, memory: {}
                 };
               })())
             });
@@ -3527,6 +3580,18 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         actions = [
           { label: '🟢 مراسلة واتساب الآن', fn: `window.open('https://wa.me/${wa}', '_blank', 'noopener,noreferrer');` },
           { label: '💬 دردشة التطبيق', fn: "window.closeAiAssistModal(); switchTab('messages');" }
+        ];
+      } else if (ql.includes('توصيل') || ql.includes('شحن') || ql.includes('وصول') || ql.includes('مده') || ql.includes('متى')) {
+        const proCfg = (state.storeConfig && state.storeConfig.proCfg) || {};
+        const liveDeliv = (proCfg.deliveryText || 'توصيل 3–4 أيام للمحافظات').trim();
+        const govEtaObj = (proCfg.govEta && typeof proCfg.govEta === 'object') ? proCfg.govEta : {};
+        const matchedGov = Object.keys(govEtaObj).find(g => govEtaObj[g] && ql.includes(normAr(g)));
+        reply = matchedGov
+          ? `🚚 مدة التوصيل إلى ${matchedGov}: ${govEtaObj[matchedGov]} (السياسة العامة: ${liveDeliv}).`
+          : `🚚 مدة التوصيل المعتمدة حالياً: ${liveDeliv}.`;
+        actions = [
+          { label: '🛒 افتح السلة', fn: "window.closeAiAssistModal(); switchTab('cart');" },
+          { label: '💬 اسأل الإدارة', fn: "window.closeAiAssistModal(); switchTab('messages');" }
         ];
       } else if (ql.includes('كيف اطلب') || ql.includes('طريقه الطلب') || ql.includes('خطوات الطلب') || ql.includes('شراء') || ql.includes('دفع') || ql.includes('كاش') || ql.includes('استلام')) {
         reply = 'طريقة الطلب سهلة جداً في 3 خطوات:\n1) اختر المنتج واضغط «أضف إلى السلة» مع تحديد المقاس واللون.\n2) افتح تبويب السلة واختر محافظتك لتحديد التوصيل.\n3) أرسل الطلب مباشرة عبر التطبيق أو الواتساب، وتُحدَّد طريقة الدفع المناسبة مباشرةً مع الإدارة عند تأكيد الطلب.';
@@ -3705,14 +3770,21 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     // === V15: PRIVATE PER-CUSTOMER CHAT SESSIONS (/chats/{CLIENT_ID}) ===
     let BUSHRA_CLIENT_ID = window.BUSHRA_CLIENT_ID;
     try {
-      BUSHRA_CLIENT_ID = localStorage.getItem('bushra_client_id_v1') || '';
+      var ckMatch = document.cookie.match(/(?:^|;\s*)trendab_cid=([^;]+)/);
+      var ckCid = ckMatch ? decodeURIComponent(ckMatch[1]) : '';
+      BUSHRA_CLIENT_ID = localStorage.getItem('bushra_client_id_v1') || ckCid || '';
       if (!BUSHRA_CLIENT_ID) {
-        BUSHRA_CLIENT_ID = 'c_' + (function(){try{var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,function(b){return b.toString(16).padStart(2,'0')}).join('')}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}})();
-        localStorage.setItem('bushra_client_id_v1', BUSHRA_CLIENT_ID);
+        BUSHRA_CLIENT_ID = 'C-' + String(Math.floor(1000 + Math.random() * 9000));
       }
+      localStorage.setItem('bushra_client_id_v1', BUSHRA_CLIENT_ID);
+      if (!localStorage.getItem('trendab_chat_cid_v1')) {
+        localStorage.setItem('trendab_chat_cid_v1', BUSHRA_CLIENT_ID.indexOf('C-') === 0 ? BUSHRA_CLIENT_ID : ('C-' + BUSHRA_CLIENT_ID.slice(-4)));
+      }
+      document.cookie = 'trendab_cid=' + encodeURIComponent(BUSHRA_CLIENT_ID) + '; max-age=31536000; path=/; SameSite=Lax';
     } catch (e) {
-      BUSHRA_CLIENT_ID = 'c_' + Date.now().toString(36);
+      BUSHRA_CLIENT_ID = 'C-1000';
     }
+    window.BUSHRA_CLIENT_ID = BUSHRA_CLIENT_ID;
 
     pushMessageToCloud = async function(msgObj) {
       if (!CLOUD_DB_URL || !msgObj || !msgObj.id) return;
@@ -3729,14 +3801,19 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       }
       const statusEl = document.getElementById('chatLiveStatus');
       if (statusEl) statusEl.textContent = '🟡 جاري الإرسال...';
-      const custName = (document.getElementById('custName')?.value || '').trim() || cleanMsg.orderData?.customer || ('زبون ' + BUSHRA_CLIENT_ID.slice(-4));
+      const _prof = (function(){ try { return JSON.parse(localStorage.getItem('bushra_cust_profile_v1') || '{}'); } catch(_) { return {}; } })();
+      const _shortCode = (localStorage.getItem('trendab_chat_cid_v1') || BUSHRA_CLIENT_ID || 'C-1000').replace(/^C-/, '').slice(-4);
+      const _rawName = (document.getElementById('tcidName')?.value || document.getElementById('custName')?.value || _prof.name || localStorage.getItem('trendab_chat_name_v1') || cleanMsg.orderData?.customer || '').trim();
+      const _rawPhone = (document.getElementById('tcidPhone')?.value || document.getElementById('custPhone')?.value || _prof.phone || localStorage.getItem('trendab_chat_phone_v1') || '').trim();
+      const custName = _rawName ? (_rawPhone ? _rawName + ' · ' + _rawPhone : _rawName) : ('عميل #' + _shortCode + (_rawPhone ? ' · ' + _rawPhone : ''));
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           const res = await fetch(baseUrl + '/chats/' + encodeURIComponent(BUSHRA_CLIENT_ID) + '/messages/' + encodeURIComponent(cleanMsg.id) + '.json', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleanMsg)
           });
           if (res.ok) {
-            fetch(baseUrl + '/chats/' + encodeURIComponent(BUSHRA_CLIENT_ID) + '/meta.json', {
+            if (cleanMsg.sender === 'customer' && typeof window.__fireTrendabPush === 'function') { window.__fireTrendabPush({ action: 'notify_admin', category: cleanMsg.orderData ? 'order' : 'chat', title: cleanMsg.orderData ? ('🛍️ طلب جديد في TrendAB') : ('💬 رسالة جديدة من ' + custName), body: cleanMsg.text || 'رسالة جديدة' }); }
+          fetch(baseUrl + '/chats/' + encodeURIComponent(BUSHRA_CLIENT_ID) + '/meta.json', {
               method: 'PUT', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ id: BUSHRA_CLIENT_ID, name: custName, lastText: cleanMsg.text || 'رسالة', updatedAt: Date.now() })
             }).catch(() => {});
@@ -5415,45 +5492,52 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
   (function() {
     let _imgs = [];
     let _idx = 0;
+    let _galleryKey = '';
     function renderModalGallery() {
-      const imgEl = document.getElementById('modalImg');
+      const trackEl = document.getElementById('modalGalleryTrack');
       const prevBtn = document.getElementById('modalPrevImgBtn');
       const nextBtn = document.getElementById('modalNextImgBtn');
       const counterEl = document.getElementById('modalImgCounter');
       const dotsEl = document.getElementById('modalImgDots');
-      if (!imgEl || !_imgs.length) return;
-      const dir = window._modalSlideDir || 1;
-      imgEl.style.transition = 'none';
-      imgEl.style.opacity = '0';
-      imgEl.style.transform = `translateX(${dir * 26}px) scale(0.97)`;
-      imgEl.src = _imgs[_idx] || _imgs[0];
-      void imgEl.offsetWidth;
-      imgEl.style.transition = 'opacity .30s cubic-bezier(.22,1,.36,1), transform .34s cubic-bezier(.22,1,.36,1)';
-      imgEl.style.opacity = '1';
-      imgEl.style.transform = 'translateX(0) scale(1)';
-      const multi = _imgs.length > 1;
-      [prevBtn, nextBtn].forEach(el => {
-        if (!el) return;
-        el.style.display = 'none';
-      });
-      [counterEl, dotsEl].forEach(el => {
-        if (!el) return;
-        el.classList.toggle('hidden', !multi);
-      });
-      if (multi && counterEl) counterEl.textContent = 'صورة ' + (_idx + 1) + '/' + _imgs.length;
       const thumbsEl = document.getElementById('modalThumbsRow');
-      if (thumbsEl) {
-        thumbsEl.classList.toggle('hidden', !multi);
-        if (multi) {
-          thumbsEl.innerHTML = _imgs.map((u, i) => `<button type="button" onclick="window._modalSetImg(${i})" style="width:44px;height:44px;flex-shrink:0;border-radius:10px;overflow:hidden;padding:0;border:2px solid ${i === _idx ? 'var(--brand-primary, #111)' : '#e7e5e4'};opacity:${i === _idx ? '1' : '0.68'};transition:all .18s ease;"><img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;"></button>`).join('');
-        } else {
-          thumbsEl.innerHTML = '';
+      if (!trackEl || !_imgs.length) return;
+      const multi = _imgs.length > 1;
+      [prevBtn, nextBtn].forEach(el => { if (el) el.style.display = 'none'; });
+      [counterEl, dotsEl].forEach(el => { if (el) el.classList.toggle('hidden', !multi); });
+      if (multi && counterEl) counterEl.textContent = 'صورة ' + (_idx + 1) + '/' + _imgs.length;
+
+      const key = _imgs.join('|');
+      if (key !== _galleryKey) {
+        _galleryKey = key;
+        trackEl.innerHTML = _imgs.map((u, i) =>
+          `<img ${i === 0 ? 'id="modalImg"' : ''} src="${u}" loading="eager" decoding="async" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;user-select:none;-webkit-user-drag:none;" />`
+        ).join('');
+        if (thumbsEl) {
+          thumbsEl.classList.toggle('hidden', !multi);
+          thumbsEl.innerHTML = multi ? _imgs.map((u, i) =>
+            `<button type="button" onclick="window._modalSetImg(${i})" style="width:46px;height:46px;flex-shrink:0;border-radius:10px;overflow:hidden;padding:0;border:2px solid #e7e5e4;opacity:0.7;transition:border-color .15s,opacity .15s,transform .15s;"><img src="${u}" loading="eager" decoding="async" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;"></button>`
+          ).join('') : '';
+        }
+        if (dotsEl) {
+          dotsEl.innerHTML = multi ? _imgs.map((_, i) =>
+            `<button type="button" onclick="window._modalSetImg(${i})" style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,0.5);border:none;padding:0;transition:all .18s;" aria-label="صورة ${i + 1}"></button>`
+          ).join('') : '';
         }
       }
-      if (multi && dotsEl) {
-        dotsEl.innerHTML = _imgs.map((_, i) =>
-          `<button type="button" onclick="window._modalSetImg(${i})" style="width:${i === _idx ? '14px' : '6px'};height:6px;border-radius:99px;background:${i === _idx ? '#ffffff' : 'rgba(255,255,255,0.5)'};border:none;padding:0;transition:all .2s;" aria-label="صورة ${i + 1}"></button>`
-        ).join('');
+      trackEl.style.transform = `translate3d(-${_idx * 100}%, 0, 0)`;
+      if (thumbsEl && multi) {
+        Array.from(thumbsEl.children).forEach((btn, i) => {
+          btn.style.borderColor = i === _idx ? 'var(--brand-primary, #0f766e)' : '#e7e5e4';
+          btn.style.opacity = i === _idx ? '1' : '0.68';
+          btn.style.transform = i === _idx ? 'scale(1.05)' : 'scale(1)';
+          if (i === _idx && btn.scrollIntoView) { try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch(_) {} }
+        });
+      }
+      if (dotsEl && multi) {
+        Array.from(dotsEl.children).forEach((dot, i) => {
+          dot.style.width = i === _idx ? '14px' : '6px';
+          dot.style.background = i === _idx ? '#ffffff' : 'rgba(255,255,255,0.5)';
+        });
       }
     }
     window._modalSetImg = function(i) {
@@ -8090,11 +8174,11 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
   function getChatIdentity() {
     var cid = '';
     try {
-      cid = localStorage.getItem('trendab_chat_cid_v1') || '';
+      cid = localStorage.getItem('trendab_chat_cid_v1') || (window.BUSHRA_CLIENT_ID ? (window.BUSHRA_CLIENT_ID.indexOf('C-') === 0 ? window.BUSHRA_CLIENT_ID : ('C-' + window.BUSHRA_CLIENT_ID.slice(-4))) : '');
       if (!cid) {
         cid = 'C-' + String(Math.floor(1000 + Math.random() * 9000));
-        localStorage.setItem('trendab_chat_cid_v1', cid);
       }
+      localStorage.setItem('trendab_chat_cid_v1', cid);
     } catch (_) { cid = 'C-1000'; }
     var prof = getLsJson('bushra_customer_profile', {});
     var cName = String(prof.name || localStorage.getItem('trendab_chat_name_v1') || '').trim();
@@ -9019,5 +9103,38 @@ html[data-theme="dark"] .td-drawer-card{background:#252830 !important;}
 #aiChatForm input:focus{border-color:#14b8a6;background:#fff;}
 #aiSendBtn{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(15,118,110,.3);cursor:pointer;}
 </style>
+
+<div id="trendabChatLightbox" onclick="this.classList.add('hidden');this.classList.remove('flex')" class="fixed inset-0 z-[9999] hidden bg-black/90 items-center justify-center p-4">
+  <button type="button" onclick="document.getElementById('trendabChatLightbox').classList.add('hidden');document.getElementById('trendabChatLightbox').classList.remove('flex')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/15 text-white text-xl font-bold flex items-center justify-center">✕</button>
+  <img id="trendabChatLightboxImg" src="" alt="" onclick="event.stopPropagation()" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl" />
+</div>
+<style id="trendab-chat-bg-v28">
+#chatMessagesBox { background: #eef2f6 !important; }
+</style>
+<script id="trendab-chat-lightbox-v28">
+window.openChatLightbox = function(src) {
+  var m = document.getElementById('trendabChatLightbox');
+  var im = document.getElementById('trendabChatLightboxImg');
+  if (!m || !im || !src) return;
+  im.src = src;
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+};
+</script>
+
+<script id="trendab-fcm-trigger-v29">
+window.__fireTrendabPush = function(payload) {
+  try {
+    var w = (window.state && window.state.storeConfig && window.state.storeConfig.pushWorkerUrl) || '';
+    if (!w || !/^https:\/\//i.test(w)) return;
+    fetch(w, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(function(){});
+  } catch(_) {}
+};
+</script>
 </body>
 </html>
