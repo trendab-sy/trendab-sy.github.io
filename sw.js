@@ -1,5 +1,6 @@
 const CACHE_NAME = 'trendab-shell-v147';
 const IMG_CACHE = 'trendab-images-v2';
+const MAX_IMG_CACHE = 80;
 const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -35,7 +36,15 @@ self.addEventListener('fetch', (event) => {
         cache.match(req).then((cached) => {
           if (cached) return cached;
           return fetch(req).then((res) => {
-            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()).catch(() => {});
+            if (res && (res.ok || res.type === 'opaque')) {
+              cache.put(req, res.clone()).then(() =>
+                cache.keys().then((keys) => {
+                  if (keys.length > MAX_IMG_CACHE) {
+                    return Promise.all(keys.slice(0, keys.length - MAX_IMG_CACHE).map((k) => cache.delete(k)));
+                  }
+                })
+              ).catch(() => {});
+            }
             return res;
           }).catch(() => cached || fetch(req));
         })

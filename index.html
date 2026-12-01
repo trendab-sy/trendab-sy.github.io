@@ -1327,17 +1327,24 @@
               <svg viewBox="0 0 32 32" width="14" height="14" fill="currentColor"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>
             </a>
           </div>
-          <div id="apkDownloadFooterWrap" style="display:none;padding-top:4px;">
-            <a id="apkDownloadFooterBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:#0f766e;color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(15,118,110,0.2);">📲 تحميل تطبيق TrendAB للأندرويد مجاناً</a>
+          <div id="apkDownloadFooterWrap" style="display:none;padding-top:6px;">
+            <div style="font-size:11px;font-weight:800;color:#52525b;margin-bottom:6px;">تسوّق أينما كنت</div>
+            <a id="apkDownloadFooterBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:12px;background:#18181b;color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.12);">📲 تحميل تطبيق TrendAB (APK)</a>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding-top:6px;">
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#15803d;">💵 الدفع عند الاستلام</span>
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#0f766e;">🛡️ ضمان الجودة</span>
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#18181b;">🚚 شحن لكل سوريا</span>
           </div>
 
           <div style="padding-top:4px;">
-            <a href="https://trendab-sy.github.io/" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
+            <a href="https://trendab-sy.github.io/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
               <span style="color:#0f766e;">🔒</span>
               <span>trendab-sy.github.io</span>
             </a>
           </div>
-          <p style="font-size:12px;font-weight:700;color:#78716c;">© 2026 TrendAB — جميع الحقوق محفوظة</p>
+          <p style="font-size:11.5px;font-weight:700;color:#78716c;">© 2026 TrendAB · جميع الحقوق محفوظة</p>
 
           <div style="padding-top:6px;line-height:1.45;">
             <div id="footerCreditLabel" style="font-size:12px;font-weight:600;color:#78716c;">إنشاء وتصميم</div>
@@ -3905,7 +3912,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       }
       const unreadMsgs = (state.messages || []).filter(m => m && m.id && !_seenMsgIds.has(m.id));
       const unread = unreadMsgs.length;
-      if (unread > 0 && window.TrendABAndroid && typeof window.TrendABAndroid.showNotification === 'function') {
+      if (unread > 0 && activeTab !== 'messages' && window.TrendABAndroid && typeof window.TrendABAndroid.showNotification === 'function') {
         if (!window._notifiedChatIds) {
           try { window._notifiedChatIds = new Set(JSON.parse(localStorage.getItem('trendab_notified_chat_ids_v1') || '[]')); }
           catch(_) { window._notifiedChatIds = new Set(); }
@@ -5538,12 +5545,12 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       if (key !== _galleryKey) {
         _galleryKey = key;
         trackEl.innerHTML = _imgs.map((u, i) =>
-          `<img ${i === 0 ? 'id="modalImg"' : ''} src="${u}" loading="eager" decoding="async" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;user-select:none;-webkit-user-drag:none;" />`
+          `<img ${i === 0 ? 'id="modalImg"' : ''} src="${u}" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect width='300' height='360' fill='%23f4f4f5'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23a1a1aa' font-family='sans-serif' font-weight='bold' font-size='22' letter-spacing='4'%3ETRENDAB%3C/text%3E%3C/svg%3E\";" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;user-select:none;-webkit-user-drag:none;" />`
         ).join('');
         if (thumbsEl) {
           thumbsEl.classList.toggle('hidden', !multi);
           thumbsEl.innerHTML = multi ? _imgs.map((u, i) =>
-            `<button type="button" onclick="window._modalSetImg(${i})" style="width:46px;height:46px;flex-shrink:0;border-radius:10px;overflow:hidden;padding:0;border:2px solid #e7e5e4;opacity:0.7;transition:border-color .15s,opacity .15s,transform .15s;"><img src="${u}" loading="eager" decoding="async" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;"></button>`
+            `<button type="button" onclick="window._modalSetImg(${i})" style="width:46px;height:46px;flex-shrink:0;border-radius:10px;overflow:hidden;padding:0;border:2px solid #e7e5e4;opacity:0.7;transition:border-color .15s,opacity .15s,transform .15s;"><img src="${u}" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 360'%3E%3Crect width='300' height='360' fill='%23f4f4f5'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23a1a1aa' font-family='sans-serif' font-weight='bold' font-size='22' letter-spacing='4'%3ETRENDAB%3C/text%3E%3C/svg%3E\";" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;"></button>`
           ).join('') : '';
         }
         if (dotsEl) {
@@ -8969,7 +8976,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       if (!siteRow) {
         siteRow = document.createElement('a');
         siteRow.id = 'tdDrawerSiteLink';
-        siteRow.href = 'https://trendab-sy.github.io/';
+        siteRow.href = 'https://trendab-sy.github.io/?open_web=1';
         siteRow.target = '_blank';
         siteRow.rel = 'noopener noreferrer';
         siteRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.18);margin-top:8px;text-decoration:none;font-size:12px;font-weight:800;color:#0f766e;';
@@ -9106,7 +9113,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
   function updateOfflineUI() {
     var bar = ensureOfflineBar();
     if (!bar) return;
-    bar.style.display = navigator.onLine ? 'none' : 'flex';
+    bar.style.display = 'none';
   }
   window.addEventListener('online', function(){
     updateOfflineUI();
@@ -9219,7 +9226,7 @@ window.__fireTrendabPush = function(payload) {
   var mainCats = ['الكل', 'التخفيضات 🏷️', 'وصل حديثاً ✨', 'نسائي', 'رجالي', 'الأطفال'];
   document.addEventListener('touchstart', function(e){
     var t = e.target;
-    if (!t || !t.closest || !t.closest('#productGrid')) { sx = 0; return; }
+    if (!t || !t.closest || !t.closest('#tab-shop') || t.closest('.overflow-x-auto, #heroSliderTrack, input, select')) { sx = 0; return; }
     if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
   }, { passive: true });
   document.addEventListener('touchend', function(e){
