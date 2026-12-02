@@ -1194,6 +1194,99 @@
     ::-webkit-scrollbar { display: none; width: 0; height: 0; }
     .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
   </style>
+
+  <style id="trendab-signature-luxury-v49">
+    :root {
+      --td-ivory: #FAF9F6;
+      --td-emerald: #0F766E;
+      --td-emerald-deep: #064E3B;
+      --td-gold: #D4AF37;
+      --td-obsidian: #0B0F14;
+      --td-card-dark: #141B23;
+    }
+    body {
+      background-color: var(--td-ivory) !important;
+      letter-spacing: -0.01em;
+    }
+    html[data-theme="dark"] body {
+      background-color: var(--td-obsidian) !important;
+    }
+    header {
+      background: rgba(250, 249, 246, 0.88) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.07) !important;
+    }
+    html[data-theme="dark"] header {
+      background: rgba(11, 15, 20, 0.88) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+    #searchInput {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 118, 110, 0.14) !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    #searchInput:focus {
+      border-color: var(--td-emerald) !important;
+      box-shadow: 0 4px 20px rgba(15, 118, 110, 0.14) !important;
+    }
+    html[data-theme="dark"] #searchInput {
+      background: var(--td-card-dark) !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      color: #F3F4F6 !important;
+    }
+    /* Luxury Product Cards */
+    #productGrid > div, #productGrid > article {
+      border-radius: 20px !important;
+      border: 1px solid rgba(28, 25, 23, 0.06) !important;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045) !important;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
+      overflow: hidden;
+    }
+    #productGrid > div:active, #productGrid > article:active {
+      transform: scale(0.978) !important;
+    }
+    html[data-theme="dark"] #productGrid > div,
+    html[data-theme="dark"] #productGrid > article {
+      background: var(--td-card-dark) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+    }
+    /* Hero Banner Luxury Frame */
+    #heroSlidesBar, #singleHeroBannerBox {
+      border-radius: 22px !important;
+      box-shadow: 0 10px 28px rgba(6, 78, 59, 0.12) !important;
+      border: 1px solid rgba(15, 118, 110, 0.10) !important;
+    }
+    /* Category Hero Signature Gold-Emerald Accent */
+    #tdCategoryHero {
+      background: linear-gradient(135deg, #064E3B 0%, #0F766E 62%, #115E59 100%) !important;
+      border: 1px solid rgba(212, 175, 55, 0.28) !important;
+      box-shadow: 0 10px 28px rgba(6, 78, 59, 0.18) !important;
+      border-radius: 20px !important;
+    }
+    /* Compact, refined floating action buttons */
+    .floating-wa-btn, #tdAiFloatBtn {
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16) !important;
+      transition: transform 0.16s ease !important;
+    }
+    .floating-wa-btn:active, #tdAiFloatBtn:active {
+      transform: scale(0.93) !important;
+    }
+    /* Frosted Bottom Nav */
+    nav.fixed.bottom-0, #bottomNavBar {
+      background: rgba(255, 255, 255, 0.90) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-top: 1px solid rgba(15, 118, 110, 0.08) !important;
+    }
+    html[data-theme="dark"] nav.fixed.bottom-0,
+    html[data-theme="dark"] #bottomNavBar {
+      background: rgba(15, 20, 25, 0.92) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1669,7 +1762,7 @@
             </div>
             <div class="text-[10.5px] text-stone-500 font-semibold flex items-center gap-1">
               <span id="tdAiStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-              <span id="tdAiStatusText">متصل الآن • اسأل عن أي منتج أو سعر</span>
+              <span id="tdAiStatusText">متصل الآن • اسأل عن أي منتج</span>
             </div>
           </div>
         </div>
@@ -3992,12 +4085,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js?v=147', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!sessionStorage.getItem('sw_v141_reloaded')) {
-          sessionStorage.setItem('sw_v141_reloaded', '1');
-          location.reload();
-        }
-      });
+      /* smooth SW update on next launch without mid-session reload */
     }
 
     // === V18: REAL UNREAD MESSAGE BADGE (HIDE WHEN OPENED) ===
@@ -6623,12 +6711,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
   (function(){
     if (!('serviceWorker' in navigator)) return;
     var reloaded = false;
-    function softReload(){
-      if (reloaded) return;
-      reloaded = true;
-      try { sessionStorage.setItem('sw_reloaded_v121', '1'); } catch(e) {}
-      location.reload();
-    }
+    function softReload(){ /* no mid-session reload */ }
     // Avoid reload loop
     try { if (sessionStorage.getItem('sw_reloaded_v121') === '1') return; } catch(e) {}
     navigator.serviceWorker.addEventListener('message', function(ev){
@@ -9209,53 +9292,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     flex-shrink: 0;
   }
 </style>
-<script id="trendab-offline-v23">
-(function(){
-  function ensureOfflineBar() {
-    var bar = document.getElementById('tdOfflineBar');
-    if (bar) return bar;
-    var hdr = document.querySelector('header');
-    if (!hdr || !hdr.parentNode) return null;
-    bar = document.createElement('div');
-    bar.id = 'tdOfflineBar';
-    bar.style.cssText = 'background:#f4f4f5;color:#18181b;border-bottom:1px solid #e4e4e7;padding:7px 14px;font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px;';
-    bar.innerHTML = '<span>أنت تتصفح النسخة المحفوظة — تحقق من الشبكة</span>' +
-      '<button type="button" id="tdOfflineRetryBtn" style="background:#0f766e;color:#fff;border:none;border-radius:999px;padding:5px 14px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">تحديث</button>';
-    hdr.parentNode.insertBefore(bar, hdr.nextSibling);
-    document.getElementById('tdOfflineRetryBtn').addEventListener('click', async function(){
-      var btn = this; btn.textContent = 'جارٍ التحديث...'; btn.disabled = true;
-      try {
-        var r = await fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/storeConfig.json?t=' + Date.now(), { cache: 'no-store' });
-        if (r.ok) {
-          bar.style.display = 'none';
-          if (typeof window.syncFromCloud === 'function') await window.syncFromCloud();
-          if (typeof showToast === 'function') showToast('تم تحديث المتجر ✅');
-        } else {
-          if (typeof showToast === 'function') showToast('تعذر الاتصال بالشبكة');
-        }
-      } catch(_) {
-        if (typeof showToast === 'function') showToast('لا يوجد اتصال بالإنترنت حالياً');
-      } finally {
-        btn.textContent = 'تحديث'; btn.disabled = false;
-      }
-    });
-    return bar;
-  }
-  function updateOfflineUI() {
-    var bar = ensureOfflineBar();
-    if (!bar) return;
-    bar.style.display = 'none';
-  }
-  window.addEventListener('online', function(){
-    updateOfflineUI();
-    if (typeof window.syncFromCloud === 'function') {
-      window.syncFromCloud().catch(function(){});
-    }
-  });
-  window.addEventListener('offline', updateOfflineUI);
-  document.addEventListener('DOMContentLoaded', updateOfflineUI);
-})();
-</script>
+
 <style id="td-v24-ui">
 /* ===== Drawer (Souq-style) ===== */
 #noonMenuPanel{background:#f6f6f6 !important;overflow:hidden;}
@@ -9420,6 +9457,10 @@ window.__fireTrendabPush = function(payload) {
         window._quickFilter = target.id;
         if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
         renderShop();
+      }
+      var tabsEl = document.getElementById('quickFilterChips');
+      if (tabsEl && window.scrollY > tabsEl.offsetTop) {
+        window.scrollTo({ top: Math.max(0, tabsEl.offsetTop - 62), behavior: 'smooth' });
       }
       ['tdCategoryHero', 'productGrid'].forEach(function(id){
         var el = document.getElementById(id);
@@ -9586,47 +9627,25 @@ window._applySheinCatTab = function(catName) {
 <script id="trendab-offline-sync-v45">
 (function(){
   function updateConnUI(isOnline) {
+    var oldBar = document.getElementById('tdOfflineBar');
+    if (oldBar) oldBar.style.display = 'none';
     var dot = document.getElementById('tdAiStatusDot');
     var txt = document.getElementById('tdAiStatusText');
     if (dot && txt) {
       if (isOnline) {
         dot.style.background = '#10b981';
-        txt.textContent = 'متصل الآن • اسأل عن أي منتج أو سعر';
+        txt.textContent = 'متصل الآن • اسأل عن أي منتج';
       } else {
         dot.style.background = '#f59e0b';
-        txt.textContent = 'غير متصل بالإنترنت • يعمل من الكاش المحلي';
+        txt.textContent = 'وضع عدم الاتصال • تصفح المنتجات المتاحة';
       }
     }
-    var bar = document.getElementById('tdOfflineBar');
-    if (!bar) {
-      var hdr = document.querySelector('header');
-      if (hdr && hdr.parentNode) {
-        bar = document.createElement('div');
-        bar.id = 'tdOfflineBar';
-        bar.innerHTML = '<span>⚠️ لا يوجد اتصال بالإنترنت</span><button type="button" onclick="if(navigator.onLine&&window.syncFromCloud){window.syncFromCloud();}else{location.reload();}">تحديث</button>';
-        hdr.parentNode.insertBefore(bar, hdr.nextSibling);
-      }
-    }
-    if (bar) bar.style.display = isOnline ? 'none' : 'flex';
   }
   window.__tdUpdateConnUI = updateConnUI;
   window.addEventListener('online', function(){ updateConnUI(true); });
   window.addEventListener('offline', function(){ updateConnUI(false); });
   document.addEventListener('DOMContentLoaded', function(){
     updateConnUI(navigator.onLine !== false);
-    if (typeof window.syncFromCloud === 'function' && !window.__tdWrappedSyncV45) {
-      window.__tdWrappedSyncV45 = true;
-      var origSync = window.syncFromCloud;
-      window.syncFromCloud = function() {
-        return Promise.resolve(origSync.apply(this, arguments)).then(function(r){
-          updateConnUI(navigator.onLine !== false);
-          return r;
-        }).catch(function(err){
-          if (!navigator.onLine) updateConnUI(false);
-          throw err;
-        });
-      };
-    }
   });
 })();
 </script>

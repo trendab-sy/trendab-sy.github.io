@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trendab-shell-v147';
+const CACHE_NAME = 'trendab-shell-v150';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
 const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
@@ -56,18 +56,20 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) return;
   if (url.origin !== location.origin) return;
 
-  // HTML: شبكة أولاً حتى تظهر التحديثات من أول فتح
+  // HTML: شبكة أولاً بمهلة 3 ثوانٍ — لو الإنترنت بطيء جداً يفتح الكاش فوراً مع التحديث بالخلفية
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
+    const netPromise = fetch(url.href, { cache: 'no-store' }).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    });
+    const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000));
     event.respondWith(
-      fetch(url.href, { cache: 'no-store' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.open(CACHE_NAME).then((c) => c.match(req)).then((x) => x || caches.match('./index.html')))
+      Promise.race([netPromise, timeoutPromise]).catch(() =>
+        caches.open(CACHE_NAME).then((c) => c.match(req)).then((x) => x || caches.match('./index.html')).then((y) => y || netPromise)
+      )
     );
     return;
   }
