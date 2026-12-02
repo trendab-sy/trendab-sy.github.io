@@ -1180,6 +1180,20 @@
     .td-slide-next { animation: tdSheinSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
     .td-slide-prev { animation: tdSheinSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
+  <style id="trendab-native-app-feel-v47">
+    * { -webkit-tap-highlight-color: transparent; }
+    body, button, a, img, header, nav, #circularStoryRow, #quickFilterChips, #productGrid {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+    }
+    ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  </style>
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1436,9 +1450,9 @@
           </div>
 
           <div style="padding-top:4px;">
-            <a href="https://trendab-sy.github.io/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
+            <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
               <span style="color:#0f766e;">🔒</span>
-              <span>trendab-sy.github.io</span>
+              <span>trendab.web.app</span>
             </a>
           </div>
           <p style="font-size:11.5px;font-weight:700;color:#78716c;">© 2026 TrendAB · جميع الحقوق محفوظة</p>
@@ -1654,8 +1668,8 @@
               <span class="text-stone-800">تريند أَب</span>
             </div>
             <div class="text-[10.5px] text-stone-500 font-semibold flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-              <span>متصل الآن • اسأل عن أي منتج أو سعر</span>
+              <span id="tdAiStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span id="tdAiStatusText">متصل الآن • اسأل عن أي منتج أو سعر</span>
             </div>
           </div>
         </div>
@@ -9093,11 +9107,11 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       if (!siteRow) {
         siteRow = document.createElement('a');
         siteRow.id = 'tdDrawerSiteLink';
-        siteRow.href = 'https://trendab-sy.github.io/?open_web=1';
+        siteRow.href = 'https://trendab.web.app/?open_web=1';
         siteRow.target = '_blank';
         siteRow.rel = 'noopener noreferrer';
         siteRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.18);margin-top:8px;text-decoration:none;font-size:12px;font-weight:800;color:#0f766e;';
-        siteRow.innerHTML = '<span>🌐 الموقع الرسمي</span><span dir="ltr" style="font-size:11px;opacity:.85;">trendab-sy.github.io</span>';
+        siteRow.innerHTML = '<span>🌐 الموقع الرسمي</span><span dir="ltr" style="font-size:11px;opacity:.85;">trendab.web.app</span>';
         var verEl0 = document.getElementById('tdDrawerVer');
         if (verEl0) body.insertBefore(siteRow, verEl0); else body.appendChild(siteRow);
       }
@@ -9452,7 +9466,7 @@ window.__fireTrendabPush = function(payload) {
         </div>
       </div>
       <div class="pt-3 border-t border-stone-100 text-center space-y-1.5">
-        <a href="https://trendab-sy.github.io/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-[11px] font-extrabold no-underline">🔒 trendab-sy.github.io</a>
+        <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-[11px] font-extrabold no-underline">🔒 trendab.web.app</a>
         <div class="text-[11px] text-stone-500 font-semibold">صُمِّمَ بعناية بواسطة <strong class="text-stone-900">Anas Baki</strong></div>
         <div class="text-[10px] text-stone-400">© 2026 TrendAB · جميع الحقوق محفوظة</div>
       </div>
@@ -9567,6 +9581,81 @@ window._applySheinCatTab = function(catName) {
     }
     setTimeout(syncCategoryPageView, 250);
   });
+})();
+</script>
+<script id="trendab-offline-sync-v45">
+(function(){
+  function updateConnUI(isOnline) {
+    var dot = document.getElementById('tdAiStatusDot');
+    var txt = document.getElementById('tdAiStatusText');
+    if (dot && txt) {
+      if (isOnline) {
+        dot.style.background = '#10b981';
+        txt.textContent = 'متصل الآن • اسأل عن أي منتج أو سعر';
+      } else {
+        dot.style.background = '#f59e0b';
+        txt.textContent = 'غير متصل بالإنترنت • يعمل من الكاش المحلي';
+      }
+    }
+    var bar = document.getElementById('tdOfflineBar');
+    if (!bar) {
+      var hdr = document.querySelector('header');
+      if (hdr && hdr.parentNode) {
+        bar = document.createElement('div');
+        bar.id = 'tdOfflineBar';
+        bar.innerHTML = '<span>⚠️ لا يوجد اتصال بالإنترنت</span><button type="button" onclick="if(navigator.onLine&&window.syncFromCloud){window.syncFromCloud();}else{location.reload();}">تحديث</button>';
+        hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+      }
+    }
+    if (bar) bar.style.display = isOnline ? 'none' : 'flex';
+  }
+  window.__tdUpdateConnUI = updateConnUI;
+  window.addEventListener('online', function(){ updateConnUI(true); });
+  window.addEventListener('offline', function(){ updateConnUI(false); });
+  document.addEventListener('DOMContentLoaded', function(){
+    updateConnUI(navigator.onLine !== false);
+    if (typeof window.syncFromCloud === 'function' && !window.__tdWrappedSyncV45) {
+      window.__tdWrappedSyncV45 = true;
+      var origSync = window.syncFromCloud;
+      window.syncFromCloud = function() {
+        return Promise.resolve(origSync.apply(this, arguments)).then(function(r){
+          updateConnUI(navigator.onLine !== false);
+          return r;
+        }).catch(function(err){
+          if (!navigator.onLine) updateConnUI(false);
+          throw err;
+        });
+      };
+    }
+  });
+})();
+</script>
+<script id="trendab-native-sync-v47">
+(function(){
+  function syncBar() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (window.TrendABAndroid && typeof window.TrendABAndroid.setSystemTheme === 'function') {
+      try { window.TrendABAndroid.setSystemTheme(isDark); } catch(_) {}
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    syncBar();
+    if (typeof window.toggleStoreTheme === 'function' && !window.__tdWrapThemeV47) {
+      window.__tdWrapThemeV47 = true;
+      var orig = window.toggleStoreTheme;
+      window.toggleStoreTheme = function() {
+        var r = orig.apply(this, arguments);
+        syncBar();
+        return r;
+      };
+    }
+  });
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('button, .td-shein-tab') : null;
+    if (btn && window.TrendABAndroid && typeof window.TrendABAndroid.hapticTap === 'function') {
+      try { window.TrendABAndroid.hapticTap(); } catch(_) {}
+    }
+  }, { passive: true });
 })();
 </script>
 </body>
