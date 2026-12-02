@@ -1287,6 +1287,48 @@
       border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
     }
   </style>
+
+  <style id="trendab-v51-fixes">
+    body.td-in-cat #heroSlidesBar,
+    body.td-in-cat #singleHeroBannerBox,
+    body.td-in-cat #circularStoryRow {
+      display: none !important;
+    }
+    #tdCategoryHero { padding: 15px 18px !important; }
+    html[data-theme="dark"] #tab-messages .bg-white,
+    html[data-theme="dark"] #tab-messages .bg-stone-50,
+    html[data-theme="dark"] #chatMessages,
+    html[data-theme="dark"] #chatMessagesBox {
+      background-color: #111827 !important;
+      border-color: rgba(255,255,255,0.08) !important;
+    }
+    html[data-theme="dark"] #productModal > div,
+    html[data-theme="dark"] #cartModal > div,
+    html[data-theme="dark"] #myAccountModal > div,
+    html[data-theme="dark"] #orderModal > div,
+    html[data-theme="dark"] #aiAssistModal > div {
+      background-color: #141B23 !important;
+      color: #F3F4F6 !important;
+      border-color: rgba(255,255,255,0.10) !important;
+    }
+    html[data-theme="dark"] #modalGalleryWrap {
+      background-color: #0B0F14 !important;
+    }
+  </style>
+  <script id="trendab-v51-home-and-ai">
+    window.tdGoHome = function() {
+      window._quickFilter = 'all';
+      if (typeof searchQuery !== 'undefined') searchQuery = '';
+      var si = document.getElementById('searchInput');
+      if (si) si.value = '';
+      if (typeof activeCategory !== 'undefined') activeCategory = 'الكل';
+      if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
+      if (typeof switchTab === 'function') switchTab('shop');
+      if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
+      if (typeof renderShop === 'function') renderShop();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  </script>
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1302,10 +1344,12 @@
         <button type="button" onclick="window.openNoonMenuDrawer && window.openNoonMenuDrawer()" style="width:32px;height:32px;border-radius:10px;background:#f5f5f4;border:1px solid #e7e5e4;color:#1c1917;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;" aria-label="القائمة" title="القائمة">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
+        <div onclick="window.tdGoHome && window.tdGoHome()" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
         <img src="img/a-7cc340a026.jpg?v=19" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
         <div>
           <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
           <p id="headerBrandSub" class="text-[11px] text-stone-500 mt-0.5">عالم من الأناقة</p>
+        </div>
         </div>
       </div>
 
@@ -1647,8 +1691,8 @@
 
   <!-- Product Detail Modal -->
   <div id="productModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
-      <div id="modalGalleryWrap" class="relative select-none" style="flex-shrink:0;position:relative;overflow:hidden;min-height:200px;max-height:60vh;background:#f7f7f7;display:flex;align-items:center;justify-content:center;">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-y-auto shadow-2xl max-h-[92vh] relative" style="-webkit-overflow-scrolling:touch;">
+      <div id="modalGalleryWrap" class="relative select-none" style="position:relative;overflow:hidden;min-height:220px;max-height:58vh;background:#f7f7f7;display:flex;align-items:center;justify-content:center;">
         <div id="modalGalleryTrack" dir="ltr" style="display:flex;width:100%;height:100%;max-height:60vh;align-items:center;transition:transform .34s cubic-bezier(.22,1,.36,1);will-change:transform;"><img id="modalImg" src="" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;" /></div>
         <button id="closeModalBtn" type="button" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;top:12px;left:12px;width:36px;height:36px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.22);">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -3911,7 +3955,14 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         matched = scoredProds.slice(0, 4).map(x => x.p);
         reply = `إليك أدق النتائج المتوفرة لطلبك:\n${matched.slice(0, 2).map(describeProduct).join('\n')}`;
       } else {
-        reply = `أنا المساعد الذكي الخاص بمتجر TrendAB فقط 🛍️\nلم أجد مطابقة دقيقة لطلبك داخل المتجر. اسألني عن المنتجات، الأسعار، المقاسات، التوصيل، أو تواصل مع الإدارة مباشرة:`;
+        const qLow = String(q || '').toLowerCase();
+        if (/اسمك|مين انت|من انت|عرفني|تعارف/.test(qLow)) {
+          reply = `أهلاً بك! أنا **تريند**، مساعدك الذكي للتسوق في متجر **TrendAB** 🛍️\nأقدر أساعدك تلاقي أي قطعة، تعرف الأسعار والمقاسات، أو توصلك بأقوى العروض!`;
+        } else if (/شكر|يسلمو|ممنون|يعطيك/.test(qLow)) {
+          reply = `على الرحب والسعة! دائماً بالخدمة في **TrendAB** — خبرني إذا بدك تبحث عن أي قطعة أو مقاس.`;
+        } else {
+          reply = `أنا **تريند**، مساعدك في متجر TrendAB 🛍️\nاكتب لي نوع القطعة أو اللون أو الميزانية (مثلاً: بيجاما، فستان، هودي، ساعات) أو تواصل مع الإدارة مباشرة:`;
+        }
         actions = [
           { label: '💬 اسأل الإدارة مباشرة', fn: "window.closeAiAssistModal(); switchTab('messages');" },
           { label: '🟢 واتساب المتجر', fn: `window.open('https://wa.me/${normalizeWhatsapp(state.whatsappNumber)}', '_blank', 'noopener,noreferrer');` }
@@ -5912,7 +5963,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       const items = window.getActiveStoryIcons();
       const allBtn = `
         <button type="button" onclick="window.openAllCatsModal()" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">
-          <div style="width:62px; height:62px; border-radius:9999px; background:linear-gradient(135deg,#ecfdf5,#ccfbf1); border:1.5px solid rgba(15,118,110,0.25); box-shadow:0 4px 14px rgba(15,118,110,0.10); display:flex; color:#0f766e; align-items:center; justify-content:center;">
+          <div style="width:62px; height:62px; border-radius:9999px; background:linear-gradient(135deg,#064E3B,#0F766E); border:1.5px solid rgba(212,175,55,0.45); box-shadow:0 6px 16px rgba(15,118,110,0.22); display:flex; color:#FFFFFF; align-items:center; justify-content:center;">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="#44403c"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>
           </div>
           <span class="text-[11px] font-extrabold text-stone-800" style="line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">كل التصنيفات</span>
@@ -9564,6 +9615,7 @@ window._applySheinCatTab = function(catName) {
     var stories = document.getElementById('circularStoryRow');
     var deals = document.getElementById('noonDealsSection');
     var catHero = document.getElementById('tdCategoryHero');
+    document.body.classList.toggle('td-in-cat', !isHome);
     if (heroSlides) heroSlides.style.display = isHome ? '' : 'none';
     if (stories) stories.style.display = isHome ? '' : 'none';
     if (deals && !isHome) deals.classList.add('hidden');
@@ -9574,15 +9626,15 @@ window._applySheinCatTab = function(catName) {
     }
     catHero.classList.remove('hidden');
     var titles = {
-      'newest': '✨ وصل حديثاً',
-      'deals': '🏷️ أقوى التخفيضات',
-      'local': '🏪 التوصيل المحلي السريع',
-      'global': '🌍 تسوق عالمي مستورد',
-      'cheap': '💰 الأقل سعراً',
-      'نسائي': '👗 الأزياء النسائية',
-      'رجالي': '👔 الأزياء الرجالية',
-      'الأطفال': '🧸 أزياء الأطفال',
-      'إلكترونيات': '⌚ ساعات وإلكترونيات'
+      'newest': 'وصل حديثاً',
+      'deals': 'أقوى التخفيضات',
+      'local': 'التوصيل المحلي السريع',
+      'global': 'تسوق عالمي مستورد',
+      'cheap': 'الأقل سعراً',
+      'نسائي': 'الأزياء النسائية',
+      'رجالي': 'الأزياء الرجالية',
+      'الأطفال': 'أزياء الأطفال',
+      'إلكترونيات': 'ساعات وإلكترونيات'
     };
     var tEl = document.getElementById('tdCatHeroTitle');
     var sEl = document.getElementById('tdCatHeroSub');
