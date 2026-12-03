@@ -3877,10 +3877,8 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         window._pushBannerTimer = setTimeout(() => banner.classList.add('hidden'), 9000);
       }
       try {
-        if (window.TrendABAndroid && typeof window.TrendABAndroid.showNotification === 'function') {
+        if (window.TrendABAndroid) {
           if (typeof window.TrendABAndroid.markNotifSeen === 'function') window.TrendABAndroid.markNotifSeen(String(savedN.id || ''));
-          const _nCat = /عرض|تخفيض|خصم/i.test((savedN.title || '') + ' ' + (savedN.body || '')) ? 'offers' : 'posts';
-          window.TrendABAndroid.showNotification(savedN.title || 'TrendAB', savedN.body || '', _nCat, savedN.image || '');
         } else if ('Notification' in window && Notification.permission === 'granted') {
           new Notification(savedN.title || 'TrendAB', { body: savedN.body || '' });
         }
@@ -4460,18 +4458,21 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       }
       const unreadMsgs = (state.messages || []).filter(m => m && m.id && !_seenMsgIds.has(m.id));
       const unread = unreadMsgs.length;
-      if (unread > 0 && activeTab !== 'messages' && window.TrendABAndroid && typeof window.TrendABAndroid.showNotification === 'function') {
+      if (unread > 0) {
         if (!window._notifiedChatIds) {
           try { window._notifiedChatIds = new Set(JSON.parse(localStorage.getItem('trendab_notified_chat_ids_v1') || '[]')); }
           catch(_) { window._notifiedChatIds = new Set(); }
         }
+        let _chatIdsChanged = false;
         unreadMsgs.forEach(m => {
           if (m.sender !== 'customer' && !window._notifiedChatIds.has(m.id)) {
             window._notifiedChatIds.add(m.id);
-            try { localStorage.setItem('trendab_notified_chat_ids_v1', JSON.stringify([...window._notifiedChatIds].slice(-200))); } catch(_) {}
-            window.TrendABAndroid.showNotification('💬 رسالة من إدارة TrendAB', m.text || 'لديك رسالة جديدة', 'chat');
+            _chatIdsChanged = true;
           }
         });
+        if (_chatIdsChanged) {
+          try { localStorage.setItem('trendab_notified_chat_ids_v1', JSON.stringify([...window._notifiedChatIds].slice(-200))); } catch(_) {}
+        }
       }
       mb.textContent = unread;
       mb.classList.toggle('hidden', unread === 0);
