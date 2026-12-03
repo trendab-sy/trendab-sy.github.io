@@ -8371,3 +8371,133 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     });
   });
 })();
+
+;(function() {
+  // Lightbox flex display + zoom toggle
+  window.tdOpenLightbox = function(src) {
+    var m = document.getElementById('tdLightboxModal');
+    var im = document.getElementById('tdLightboxImg');
+    var sc = document.getElementById('tdLightboxScroll');
+    if (!m || !im || !src) return;
+    im.classList.remove('td-zoomed');
+    im.src = src;
+    if (sc) { sc.scrollTop = 0; sc.scrollLeft = 0; }
+    m.classList.remove('hidden');
+    m.style.display = 'flex';
+  };
+  window.tdCloseLightbox = function() {
+    var m = document.getElementById('tdLightboxModal');
+    if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+  };
+  window.tdToggleLightboxZoom = function() {
+    var im = document.getElementById('tdLightboxImg');
+    var sc = document.getElementById('tdLightboxScroll');
+    if (!im) return;
+    var zoomed = im.classList.toggle('td-zoomed');
+    if (sc) sc.style.alignItems = zoomed ? 'flex-start' : 'center';
+  };
+
+  // Visual Search open/close (flex display)
+  window.tdOpenVisualSearch = function() {
+    var m = document.getElementById('tdVisualSearchModal');
+    if (m) m.style.display = 'flex';
+  };
+  window.tdCloseVisualSearch = function() {
+    var m = document.getElementById('tdVisualSearchModal');
+    if (m) m.style.display = 'none';
+  };
+
+  // Compress image via canvas for fast reliable chat upload
+  function compressImg(dataUrl, cb) {
+    var img = new Image();
+    img.onload = function() {
+      var max = 720, w = img.width, h = img.height;
+      if (w > max || h > max) {
+        if (w >= h) { h = Math.round(h * max / w); w = max; }
+        else { w = Math.round(w * max / h); h = max; }
+      }
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL('image/jpeg', 0.76));
+    };
+    img.onerror = function() { cb(dataUrl); };
+    img.src = dataUrl;
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Reposition #tdHomeCamBtn cleanly INSIDE left of search pill
+    var cb = document.getElementById('tdHomeCamBtn');
+    var homeInp = document.getElementById('searchInput');
+    if (cb && homeInp) {
+      cb.style.cssText = 'position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:4;width:30px;height:30px;border-radius:99px;background:rgba(15,118,110,0.09);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
+      homeInp.style.paddingLeft = '44px';
+    }
+
+    var vsFile = null, vsCompressed = '';
+    var fInp = document.getElementById('tdVsFileInput');
+    if (fInp) {
+      fInp.onchange = function() {
+        var file = fInp.files && fInp.files[0];
+        if (!file) return;
+        vsFile = file;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var raw = String((ev && ev.target && ev.target.result) || '');
+          compressImg(raw, function(out) {
+            vsCompressed = out;
+            var pw = document.getElementById('tdVsPreviewWrap');
+            var pi = document.getElementById('tdVsPreviewImg');
+            if (pi) pi.src = vsCompressed;
+            if (pw) pw.style.display = 'flex';
+          });
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
+    var chatBtn = document.getElementById('tdVsSendChatBtn');
+    if (chatBtn) {
+      chatBtn.onclick = function() {
+        if (!vsCompressed) { if (typeof showToast === 'function') showToast('اختر صورة أولاً'); return; }
+        var note = (document.getElementById('tdVsNote') && document.getElementById('tdVsNote').value || '').trim();
+        var msgTxt = '📷 طلب توفير / استفسار عن موديل بالصورة' + (note ? ('\n📝 ' + note) : '');
+        var newMsg = {
+          id: 'm_' + Date.now(),
+          sender: 'customer',
+          text: msgTxt,
+          image: vsCompressed,
+          time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' })
+        };
+        if (window.state && Array.isArray(window.state.messages)) {
+          window.state.messages.push(newMsg);
+          if (typeof pushMessageToCloud === 'function') pushMessageToCloud(newMsg);
+          if (typeof saveState === 'function') saveState();
+          if (typeof updateBadges === 'function') updateBadges();
+          if (typeof renderMessages === 'function') renderMessages();
+        }
+        window.tdCloseVisualSearch();
+        if (typeof switchTab === 'function') switchTab('messages');
+        if (typeof showToast === 'function') showToast('✓ تم إرسال الصورة للإدارة في الدردشة');
+      };
+    }
+
+    var waBtn = document.getElementById('tdVsSendWaBtn');
+    if (waBtn) {
+      waBtn.onclick = async function() {
+        var note = (document.getElementById('tdVsNote') && document.getElementById('tdVsNote').value || '').trim();
+        var txt = 'مرحباً TrendAB، أود الاستفسار عن توفر هذا الموديل بالصورة' + (note ? (': ' + note) : '');
+        if (vsFile && navigator.canShare && navigator.canShare({ files: [vsFile] })) {
+          try {
+            window.tdCloseVisualSearch();
+            await navigator.share({ files: [vsFile], title: 'TrendAB', text: txt });
+            return;
+          } catch(_) {}
+        }
+        var num = (window.state && window.state.whatsappNumber) ? String(window.state.whatsappNumber).replace(/\D/g,'').replace(/^09/,'9639') : '963900000000';
+        window.tdCloseVisualSearch();
+        window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank');
+      };
+    }
+  });
+})();

@@ -2166,3 +2166,18 @@ img.td-img-hidden {
 #tdReviewsBox {
   margin-top: 16px !important;
 }
+
+/* === v96 Lightbox Zoom & Refined Product Page Polish === */
+#tdLightboxImg.td-zoomed { transform: scale(2.15) !important; cursor: zoom-out !important; }
+html[data-theme="dark"] #tdVsCard { background:#151921 !important; border-color:#2d323d !important; color:#f3f4f6 !important; }
+html[data-theme="dark"] #tdVsNote { background:#1c222d !important; border-color:#2d323d !important; color:#f3f4f6 !important; }
+#productModal #modalTitle { font-size: 16.5px !important; line-height: 1.45 !important; letter-spacing: -0.01em; }
+#productModal #modalPricePrimary { font-size: 20px !important; font-weight: 900 !important; }
+#tdModalStickyActions {
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06) !important;
+  padding-top: 10px !important;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html[data-theme="dark"] #tdModalStickyActions {
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35) !important;
+}
