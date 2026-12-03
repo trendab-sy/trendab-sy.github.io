@@ -1350,6 +1350,68 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
   </script>
+
+  <style id="trendab-dark-mode-complete-v55">
+    html[data-theme="dark"] #aiAssistModal > div,
+    html[data-theme="dark"] #aiModalHeaderBar,
+    html[data-theme="dark"] #aiChatForm,
+    html[data-theme="dark"] #aboutStoreModal > div,
+    html[data-theme="dark"] #filterModal > div,
+    html[data-theme="dark"] #allCatsModal > div,
+    html[data-theme="dark"] #custNotifModal > div,
+    html[data-theme="dark"] #chatProductModal > div,
+    html[data-theme="dark"] #noonMenuPanel {
+      background-color: #141B23 !important;
+      color: #F3F4F6 !important;
+      border-color: rgba(255,255,255,0.09) !important;
+    }
+    html[data-theme="dark"] #aiChatBox,
+    html[data-theme="dark"] #aiAssistModal .bg-stone-50,
+    html[data-theme="dark"] #aiAssistModal .bg-stone-50\/60,
+    html[data-theme="dark"] #tab-cart .bg-white,
+    html[data-theme="dark"] #tab-cart .bg-stone-50 {
+      background-color: #0B0F14 !important;
+      border-color: rgba(255,255,255,0.08) !important;
+    }
+    html[data-theme="dark"] #aiAssistModal .bg-white,
+    html[data-theme="dark"] #aboutStoreModal .bg-stone-50,
+    html[data-theme="dark"] #productModal .bg-stone-50,
+    html[data-theme="dark"] #cartModal .bg-stone-50,
+    html[data-theme="dark"] #myAccountModal .bg-stone-50,
+    html[data-theme="dark"] #custNotifModal .bg-stone-50 {
+      background-color: #1E293B !important;
+      color: #F3F4F6 !important;
+      border-color: rgba(255,255,255,0.10) !important;
+    }
+    html[data-theme="dark"] #aiChatInput {
+      background-color: #1E293B !important;
+      color: #F9FAFB !important;
+      border-color: rgba(255,255,255,0.12) !important;
+    }
+    html[data-theme="dark"] #aiAssistModal .text-stone-900,
+    html[data-theme="dark"] #aiAssistModal .text-stone-800,
+    html[data-theme="dark"] #aboutStoreModal .text-stone-800,
+    html[data-theme="dark"] #aboutStoreModal .text-stone-600,
+    html[data-theme="dark"] #productModal .text-stone-900,
+    html[data-theme="dark"] #productModal .text-stone-800,
+    html[data-theme="dark"] #productModal .text-stone-700,
+    html[data-theme="dark"] #cartModal .text-stone-900,
+    html[data-theme="dark"] #myAccountModal .text-stone-900,
+    html[data-theme="dark"] #allCatsModal .text-stone-900,
+    html[data-theme="dark"] #custNotifModal .text-stone-900 {
+      color: #F3F4F6 !important;
+    }
+    html[data-theme="dark"] #aiAssistModal .text-stone-500,
+    html[data-theme="dark"] #aboutStoreModal .text-stone-500,
+    html[data-theme="dark"] #productModal .text-stone-500 {
+      color: #9CA3AF !important;
+    }
+    html[data-theme="dark"] #closeAiAssistBtn {
+      background-color: #1E293B !important;
+      color: #F3F4F6 !important;
+      border-color: rgba(255,255,255,0.14) !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen pb-28">
 
@@ -9833,6 +9895,30 @@ window._applySheinCatTab = function(catName) {
       };
     }
   });
+})();
+</script>
+<script id="trendab-bulletproof-product-open-v55">
+(function(){
+  document.addEventListener('click', function(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.quick-add-btn, [data-sradd], button, a')) return;
+    var card = t.closest('[data-pid], [onclick*="openProductModal"]');
+    if (!card) return;
+    var pid = card.getAttribute('data-pid') || '';
+    if (!pid) {
+      var oc = card.getAttribute('onclick') || '';
+      var m = oc.match(/openProductModal\(['"]([^'"]+)['"]\)/);
+      if (m) pid = m[1];
+    }
+    if (!pid) return;
+    setTimeout(function() {
+      var modal = document.getElementById('productModal');
+      if (modal && modal.classList.contains('hidden') && typeof window.openProductModal === 'function') {
+        try { window.openProductModal(pid); } catch(_) {}
+      }
+    }, 60);
+  }, false);
 })();
 </script>
 </body>
