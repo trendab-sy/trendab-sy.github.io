@@ -10319,5 +10319,74 @@ window._applySheinCatTab = function(catName) {
   window.tdSyncPromoBar();
 })();
 </script>
+
+<script id="trendab-notif-router-v69">
+window.tdHandleNotifRoute = function(tab, pid, cat) {
+  try {
+    window.__tdOpenedFromNotif = true;
+    ['productModal', 'cartModal', 'aiAssistModal', 'allCatsModal', 'chatProductModal'].forEach(function(id) {
+      var m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.style.display = ''; }
+    });
+    var dr = document.getElementById('noonMenuDrawer');
+    if (dr) dr.style.display = 'none';
+    document.body.style.overflow = '';
+  } catch(_) {}
+
+  var t = String(tab || '').trim();
+  var p = String(pid || '').trim();
+  var c = String(cat || '').trim();
+
+  if (p) {
+    if (typeof switchTab === 'function') switchTab('shop');
+    var tries = 0;
+    (function tryOpenProd() {
+      var list = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
+      var found = list.find(function(x) { return String(x.id) === p; });
+      if (found && typeof window.openProductModal === 'function') {
+        window.openProductModal(p);
+      } else if (tries < 40) {
+        tries++;
+        setTimeout(tryOpenProd, 250);
+      }
+    })();
+    return;
+  }
+
+  if (t === 'messages' || c === 'chat') {
+    if (typeof switchTab === 'function') switchTab('messages');
+    setTimeout(function() {
+      try {
+        if (typeof renderMessages === 'function') renderMessages();
+        var box = document.getElementById('chatMessagesBox');
+        if (box) box.scrollTop = box.scrollHeight;
+      } catch(_) {}
+    }, 120);
+    return;
+  }
+
+  if (t === 'offers' || t === 'deals' || c === 'offers') {
+    if (typeof switchTab === 'function') switchTab('shop');
+    setTimeout(function() {
+      if (typeof window._applyQuickChip === 'function') window._applyQuickChip('deals');
+      else if (typeof handleCustomButton === 'function') handleCustomButton('deals');
+    }, 80);
+    return;
+  }
+
+  if (t === 'posts' || t === 'newest' || c === 'posts') {
+    if (typeof switchTab === 'function') switchTab('shop');
+    setTimeout(function() {
+      if (typeof window._applyQuickChip === 'function') window._applyQuickChip('newest');
+      else if (typeof handleCustomButton === 'function') handleCustomButton('newest');
+    }, 80);
+    return;
+  }
+
+  if (t && typeof switchTab === 'function') {
+    switchTab(t);
+  }
+};
+</script>
 </body>
 </html>

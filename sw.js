@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trendab-shell-v168';
+const CACHE_NAME = 'trendab-shell-v169';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
 const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
