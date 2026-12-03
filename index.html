@@ -1415,7 +1415,7 @@
 
   <style id="trendab-60fps-smooth-v58">
     html, body {
-      scroll-behavior: smooth;
+      touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
     }
     header, #quickFilterChips, nav.fixed.bottom-0, #bottomNavBar {
@@ -1961,7 +1961,7 @@
         </button></div>
       </div>
       <div id="modalGalleryWrap" class="relative select-none" style="position:relative;overflow:hidden;min-height:220px;max-height:58vh;background:#f7f7f7;display:flex;align-items:center;justify-content:center;">
-        <div id="modalGalleryTrack" dir="ltr" style="display:flex;width:100%;height:100%;max-height:60vh;align-items:center;transition:transform .34s cubic-bezier(.22,1,.36,1);will-change:transform;"><img id="modalImg" src="" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;" /></div>
+        <div id="modalGalleryTrack" dir="ltr" style="display:flex;width:100%;height:100%;max-height:60vh;align-items:center;transition:transform .24s cubic-bezier(.22,1,.36,1);will-change:transform;"><img id="modalImg" src="" alt="" style="min-width:100%;width:100%;height:auto;max-height:60vh;object-fit:contain;object-position:center;display:block;flex-shrink:0;" /></div>
         
         
         <button id="modalWishBtn" type="button" onclick="window._toggleModalWishlist && window._toggleModalWishlist()" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;bottom:12px;left:12px;width:38px;height:38px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.25);" title="إضافة للمفضلة" aria-label="المفضلة">
@@ -6117,19 +6117,50 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
     const wrap = document.getElementById('modalGalleryWrap');
     if (wrap) {
-      let sx = 0, sy = 0;
+      let sx = 0, sy = 0, st = 0, dragging = false;
       wrap.addEventListener('touchstart', (e) => {
         if (!e.touches || !e.touches[0]) return;
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
+        st = Date.now();
+        dragging = false;
+      }, { passive: true });
+      wrap.addEventListener('touchmove', (e) => {
+        if (_imgs.length <= 1 || !e.touches || !e.touches[0]) return;
+        const dx = e.touches[0].clientX - sx;
+        const dy = e.touches[0].clientY - sy;
+        if (!dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+          dragging = true;
+        }
+        if (dragging) {
+          const trk = document.getElementById('modalGalleryTrack');
+          if (trk) {
+            trk.style.transition = 'none';
+            const edgeFactor = ((_idx === 0 && dx > 0) || (_idx === _imgs.length - 1 && dx < 0)) ? 0.28 : 1;
+            trk.style.transform = `translate3d(calc(-${_idx * 100}% + ${dx * edgeFactor}px), 0, 0)`;
+          }
+        }
       }, { passive: true });
       wrap.addEventListener('touchend', (e) => {
-        if (_imgs.length <= 1 || !e.changedTouches || !e.changedTouches[0]) return;
+        if (_imgs.length <= 1 || !e.changedTouches || !e.changedTouches[0]) { dragging = false; return; }
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
-          window._modalStepImg(dx < 0 ? 1 : -1);
+        const dt = Date.now() - st;
+        const trk = document.getElementById('modalGalleryTrack');
+        if (trk) trk.style.transition = 'transform .24s cubic-bezier(.22,1,.36,1)';
+        const fastFlick = (dt < 260 && Math.abs(dx) > 12);
+        if ((dragging || Math.abs(dx) > 22 || fastFlick) && Math.abs(dx) > Math.abs(dy)) {
+          const step = dx < 0 ? 1 : -1;
+          const nextIdx = _idx + step;
+          if (nextIdx >= 0 && nextIdx < _imgs.length) {
+            window._modalStepImg(step);
+          } else if (trk) {
+            trk.style.transform = `translate3d(-${_idx * 100}%, 0, 0)`;
+          }
+        } else if (dragging && trk) {
+          trk.style.transform = `translate3d(-${_idx * 100}%, 0, 0)`;
         }
+        dragging = false;
       }, { passive: true });
     }
 
@@ -10142,10 +10173,10 @@ window._applySheinCatTab = function(catName) {
     }
     if (typeof window._applyQuickChip === 'function') window._applyQuickChip('deals');
   };
-  window.tdSyncPromoBar = function() {
+  window.tdSyncPromoBar = function(overrideCfg) {
     var bar = document.getElementById('tdPromoMarqueeBar');
     if (!bar) return;
-    var cfg = (window.state && window.state.storeConfig) || {};
+    var cfg = overrideCfg || (window.state && window.state.storeConfig) || {};
     var en = !!cfg.promoTickerEnabled;
     var endTs = Number(cfg.promoTickerEnd || 0);
     if (!en || (endTs > 0 && Date.now() >= endTs)) {
@@ -10158,6 +10189,7 @@ window._applySheinCatTab = function(catName) {
     var pct = Number(cfg.promoCouponPercent || 0);
     var msg = String(cfg.promoTickerText || '🔥 عروض TrendAB الحصرية لفترة محدودة!');
     if (code && pct > 0) msg += '  •  استخدم كود: ' + code + ' لخصم ' + pct + '%';
+    else if (pct > 0 && msg.indexOf('%') === -1) msg += '  •  خصم ' + pct + '%';
     if (txtEl) txtEl.textContent = msg;
     bar.style.display = 'flex';
     var tBadge = document.getElementById('tdPromoTimerBadge');
@@ -10182,19 +10214,29 @@ window._applySheinCatTab = function(catName) {
       tBadge.style.display = 'none';
     }
   };
-  document.addEventListener('DOMContentLoaded', function(){
-    window.tdSyncPromoBar();
-    if (typeof window.syncFromCloud === 'function' && !window.__tdWrapPromoV60) {
-      window.__tdWrapPromoV60 = true;
-      var orig = window.syncFromCloud;
-      window.syncFromCloud = function() {
-        return Promise.resolve(orig.apply(this, arguments)).then(function(r){
-          window.tdSyncPromoBar();
-          return r;
-        });
-      };
-    }
-  });
+
+  // Hook applyStoreConfig immediately (not waiting for DOMContentLoaded)
+  if (typeof window.applyStoreConfig === 'function' && !window.__tdWrapApplyPromoV62) {
+    window.__tdWrapApplyPromoV62 = true;
+    var origApply = window.applyStoreConfig;
+    window.applyStoreConfig = function() {
+      var r = origApply.apply(this, arguments);
+      window.tdSyncPromoBar();
+      return r;
+    };
+  }
+  // Direct Firebase fallback fetch so promo bar always syncs immediately on load
+  try {
+    fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/storeConfig.json?t=' + Date.now())
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(cfg){
+        if (cfg && typeof cfg === 'object') {
+          if (window.state) window.state.storeConfig = Object.assign({}, window.state.storeConfig || {}, cfg);
+          window.tdSyncPromoBar(cfg);
+        }
+      }).catch(function(){});
+  } catch(_) {}
+  window.tdSyncPromoBar();
 })();
 </script>
 </body>
