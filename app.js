@@ -7645,3 +7645,229 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   }, true);
 })();
 ;
+
+;(function() {
+  if (typeof window.openProductModal === 'function' && !window.__tdV80ColorHooked) {
+    window.__tdV80ColorHooked = true;
+    var origOpen = window.openProductModal;
+    window.openProductModal = function(pid) {
+      var res = origOpen.apply(this, arguments);
+      try {
+        var p = window.selectedModalProduct;
+        var colorsWrap = document.getElementById('modalColorsWrap');
+        var colorsBox = document.getElementById('modalColors');
+        var imgs = [];
+        if (p) {
+          if (Array.isArray(p.images) && p.images.length) imgs = p.images.filter(Boolean);
+          else if (p.image) imgs = [p.image];
+        }
+        var hasExplicitColors = p && Array.isArray(p.colors) && p.colors.length > 0;
+        if (!hasExplicitColors && imgs.length > 1 && colorsWrap && colorsBox) {
+          colorsWrap.classList.remove('hidden');
+          var curLabel = 'شكل 1';
+          window.selectedModalColor = curLabel;
+          colorsBox.innerHTML = imgs.map(function(u, idx) {
+            var lbl = 'شكل ' + (idx + 1);
+            var act = idx === 0;
+            return '<button type="button" data-color="' + lbl + '" data-img-idx="' + idx + '" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ' +
+              (act ? 'theme-primary-bg bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200') + '">' +
+              '<img src="' + u + '" alt="" style="width:18px;height:18px;border-radius:5px;object-fit:cover;" />' +
+              '<span>' + lbl + '</span></button>';
+          }).join('');
+
+          var syncActive = function(idx) {
+            var lbl = 'شكل ' + (idx + 1);
+            window.selectedModalColor = lbl;
+            colorsBox.querySelectorAll('[data-color]').forEach(function(b) {
+              var act = Number(b.getAttribute('data-img-idx')) === idx;
+              b.className = 'px-2.5 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ' +
+                (act ? 'theme-primary-bg bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200');
+            });
+          };
+
+          colorsBox.querySelectorAll('[data-img-idx]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var idx = Number(btn.getAttribute('data-img-idx') || 0);
+              syncActive(idx);
+              if (typeof window._modalSetImg === 'function') window._modalSetImg(idx);
+            });
+          });
+
+          if (!window.__tdV80StepHooked && typeof window._modalSetImg === 'function') {
+            window.__tdV80StepHooked = true;
+            var origSet = window._modalSetImg;
+            window._modalSetImg = function(i) {
+              var r = origSet.apply(this, arguments);
+              try {
+                var cp = window.selectedModalProduct;
+                if (cp && (!Array.isArray(cp.colors) || !cp.colors.length)) {
+                  var cbox = document.getElementById('modalColors');
+                  if (cbox && cbox.querySelector('[data-img-idx]')) {
+                    var count = cbox.querySelectorAll('[data-img-idx]').length;
+                    var norm = ((i % count) + count) % count;
+                    var lbl = 'شكل ' + (norm + 1);
+                    window.selectedModalColor = lbl;
+                    cbox.querySelectorAll('[data-color]').forEach(function(b) {
+                      var act = Number(b.getAttribute('data-img-idx')) === norm;
+                      b.className = 'px-2.5 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ' +
+                        (act ? 'theme-primary-bg bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200');
+                    });
+                  }
+                }
+              } catch(_) {}
+              return r;
+            };
+          }
+        }
+      } catch(_) {}
+      return res;
+    };
+  }
+})();
+
+;(function() {
+  if (typeof window.openProductModal === 'function' && !window.__tdV81SmartHooked) {
+    window.__tdV81SmartHooked = true;
+    var prevOpen = window.openProductModal;
+    window.openProductModal = function(pid) {
+      var res = prevOpen.apply(this, arguments);
+      try {
+        var p = window.selectedModalProduct;
+        if (!p) return res;
+        var text = ((p.category || '') + ' ' + (p.subCategory || '') + ' ' + (p.name || '') + ' ' + (p.desc || '')).toLowerCase();
+        var sizeLbl = document.getElementById('tdModalSizeLabel');
+        var sizeBox = document.getElementById('modalSizes');
+        var colorLbl = document.getElementById('tdModalColorLabel');
+
+        var isHealthBeauty = /فيتامين|مكمل|كبسول|حبوب|أوميغا|اوميغا|omega|كولاجين|سيروم|كريم|شامبو|عطر|برفان|عناية|بشرة|تجميل|\b\d+\s*(ml|مل|g|غ|mg|كبسولة|حبة)\b/.test(text);
+        var isAccessoryTech = /ساعة|ساعات|سماعة|إلكترون|الكترون|شاحن|باور|حقيبة|شنطة|اكسسوار|إكسسوار|خاتم|عقد|سلسال|نظارة|محفظة|سوار|ديكور/.test(text);
+        var isShoe = /حذاء|أحذية|شوز|بوت|صندل|كوتشي/.test(text);
+
+        var origSizes = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
+        var onlyGenericClothing = !origSizes.length || origSizes.every(function(s){ return /^(S|M|L|XL|XXL|XXXL|ستندر|قياس موحد)$/i.test(String(s).trim()); });
+
+        if (isHealthBeauty) {
+          if (sizeLbl) sizeLbl.textContent = 'الحجم / العبوة:';
+          if (onlyGenericClothing && sizeBox) {
+            var m = text.match(/(\d+\s*(?:ml|مل|g|غرام|كبسولة|حبة|قرص|oz))/i);
+            var autoPack = m ? m[1] : 'عبوة أصلية';
+            window.selectedModalSize = autoPack;
+            sizeBox.innerHTML = '<button type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-stone-900 text-white border-stone-900">' + autoPack + '</button>';
+          }
+        } else if (isAccessoryTech) {
+          if (sizeLbl) sizeLbl.textContent = 'المواصفة / القياس:';
+          if (onlyGenericClothing && sizeBox) {
+            window.selectedModalSize = 'قياس قياسي';
+            sizeBox.innerHTML = '<button type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-stone-900 text-white border-stone-900">قياس قياسي</button>';
+          }
+        } else if (isShoe) {
+          if (sizeLbl) sizeLbl.textContent = 'اختر المقاس:';
+          if (onlyGenericClothing && sizeBox) {
+            var shoeSizes = ['37', '38', '39', '40', '41'];
+            window.selectedModalSize = shoeSizes[1];
+            sizeBox.innerHTML = shoeSizes.map(function(sz) {
+              var act = sz === window.selectedModalSize;
+              return '<button type="button" data-auto-sz="' + sz + '" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ' + (act ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200') + '">' + sz + '</button>';
+            }).join('');
+            sizeBox.querySelectorAll('[data-auto-sz]').forEach(function(b) {
+              b.onclick = function() {
+                window.selectedModalSize = b.getAttribute('data-auto-sz');
+                sizeBox.querySelectorAll('[data-auto-sz]').forEach(function(x) {
+                  var a = x === b;
+                  x.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ' + (a ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200');
+                });
+              };
+            });
+          }
+        } else {
+          if (sizeLbl) sizeLbl.textContent = 'اختر المقاس:';
+        }
+
+        if (colorLbl) {
+          colorLbl.textContent = (isHealthBeauty || isAccessoryTech) ? 'اختر الشكل / النوع:' : 'اختر اللون / الشكل:';
+        }
+      } catch(_) {}
+      return res;
+    };
+  }
+})();
+
+;(function() {
+  window.tdExtractSmartSizes = function(text) {
+    if (!text) return [];
+    var t = String(text);
+    // 1) Pattern: مقاس 1 بلبس 46 48 50
+    var tiered = [];
+    var reTier = /مقاس\s*(\d+)\s*[^\d\n]{0,18}?(\d{2}(?:\s*[-–/,]\s*\d{2}|\s+\d{2})+)/g;
+    var m;
+    while ((m = reTier.exec(t)) !== null) {
+      var nums = m[2].match(/\d{2}/g) || [];
+      if (nums.length >= 2) tiered.push('مقاس ' + m[1] + ' (' + nums[0] + '-' + nums[nums.length - 1] + ')');
+      else tiered.push('مقاس ' + m[1]);
+    }
+    if (tiered.length) return tiered;
+
+    // 2) Pattern: مقاسات من 38 الى 48 / 38-48
+    var rng = t.match(/من\s*(\d{2})\s*(?:الى|إلى|لـ?|حتى|-)\s*(\d{2})/);
+    if (rng) {
+      var a = parseInt(rng[1], 10), b = parseInt(rng[2], 10);
+      if (a >= 26 && b <= 64 && b >= a && (b - a) <= 20) {
+        var step = ((b - a) % 2 === 0 && (b - a) >= 4) ? 2 : 1;
+        var out = [];
+        for (var x = a; x <= b; x += step) out.push(String(x));
+        if (out.length) return out;
+      }
+    }
+
+    // 3) Pattern: *M.l.xl.xxl* or S / M / L / XL / XXL
+    var letterMatches = t.match(/\b(3XL|XXL|2XL|XL|XS|S|M|L)\b/gi);
+    if (letterMatches && letterMatches.length >= 2) {
+      var seen = {}, res = [];
+      letterMatches.forEach(function(s) {
+        var u = s.toUpperCase();
+        if (!seen[u]) { seen[u] = 1; res.push(u); }
+      });
+      return res;
+    }
+    return [];
+  };
+
+  if (typeof window.openProductModal === 'function' && !window.__tdV82WaSizeHooked) {
+    window.__tdV82WaSizeHooked = true;
+    var prevOpen = window.openProductModal;
+    window.openProductModal = function(pid) {
+      var res = prevOpen.apply(this, arguments);
+      try {
+        var p = window.selectedModalProduct;
+        if (!p) return res;
+        var origSizes = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
+        var onlyGeneric = !origSizes.length || origSizes.every(function(s){ return /^(S|M|L|XL|XXL|XXXL|ستندر|قياس موحد)$/i.test(String(s).trim()); });
+        if (onlyGeneric) {
+          var extracted = window.tdExtractSmartSizes((p.name || '') + '\n' + (p.desc || ''));
+          if (extracted.length) {
+            var sizeBox = document.getElementById('modalSizes');
+            var sizeLbl = document.getElementById('tdModalSizeLabel');
+            if (sizeLbl) sizeLbl.textContent = 'اختر المقاس:';
+            if (sizeBox) {
+              window.selectedModalSize = extracted[0];
+              sizeBox.innerHTML = extracted.map(function(sz) {
+                var act = sz === window.selectedModalSize;
+                return '<button type="button" data-wa-sz="' + sz + '" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ' + (act ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200') + '">' + sz + '</button>';
+              }).join('');
+              sizeBox.querySelectorAll('[data-wa-sz]').forEach(function(b) {
+                b.onclick = function() {
+                  window.selectedModalSize = b.getAttribute('data-wa-sz');
+                  sizeBox.querySelectorAll('[data-wa-sz]').forEach(function(x) {
+                    var a = x === b;
+                    x.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition ' + (a ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200');
+                  });
+                };
+              });
+            }
+          }
+        }
+      } catch(_) {}
+      return res;
+    };
+  }
+})();
