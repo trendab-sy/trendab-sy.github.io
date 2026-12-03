@@ -297,7 +297,7 @@
 
   
 
-  <link rel="stylesheet" href="./styles.css?v=96" />
+  <link rel="stylesheet" href="./styles.css?v=97" />
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1135,7 +1135,7 @@
 
 
 
-<script src="./app.js?v=96"></script>
+<script src="./app.js?v=97"></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1177,5 +1177,20 @@
     </div>
   </div>
 </div>
+
+<div id="tdVisualSearchPage" role="dialog" aria-label="البحث بالصورة">
+  <div id="tdVsPageTop" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
+    <button type="button" onclick="window.tdCloseVsPage && window.tdCloseVsPage()" style="width:36px;height:36px;border-radius:99px;background:rgba(148,163,184,0.14);border:none;font-size:18px;font-weight:900;cursor:pointer;">→</button>
+    <span style="font-size:14px;font-weight:900;">البحث بالصورة</span>
+    <span style="width:36px;"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(28,25,23,0.06);flex-shrink:0;">
+    <img id="tdVsPageThumb" src="" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1.5px solid #0F766E;flex-shrink:0;background:#f4f4f5;" />
+    <label for="tdVsFileInput" style="flex:1;padding:10px 12px;border-radius:14px;background:#0F766E;color:#fff;font-size:12.5px;font-weight:900;text-align:center;cursor:pointer;">📷 جرّب صورة أخرى</label>
+    <button type="button" id="tdVsPageAskAdmin" style="padding:10px 12px;border-radius:14px;background:#18181B;color:#fff;font-size:11.5px;font-weight:800;border:none;cursor:pointer;white-space:nowrap;">💬 طلب توفيرها</button>
+  </div>
+  <div id="tdVsPageBody" style="flex:1;overflow-y:auto;padding:14px;"></div>
+</div>
+
 </body>
 </html>

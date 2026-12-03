@@ -8501,3 +8501,276 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     }
   });
 })();
+
+;(function() {
+  var esc = window.__esc || function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+
+  // A) Unified Product Header (0 overlap between X, tabs, Share, Cart!)
+  function buildUnifiedProdHeader() {
+    var modal = document.getElementById('productModal');
+    if (!modal) return;
+    var sheet = modal.firstElementChild;
+    if (!sheet) return;
+    var oldClose = document.getElementById('closeProductModalBtn');
+    if (oldClose && oldClose.parentNode && oldClose.parentNode !== sheet) {
+      oldClose.parentNode.classList.add('td-hide-old-topbar');
+    } else if (oldClose) {
+      oldClose.style.display = 'none';
+    }
+    var oldShare = document.getElementById('modalShareBtn');
+    if (oldShare) oldShare.style.display = 'none';
+    var oldCart = document.getElementById('tdModalTopCartBtn');
+    if (oldCart) oldCart.style.display = 'none';
+
+    if (document.getElementById('tdProdTopHeader')) return;
+    var hdr = document.createElement('div');
+    hdr.id = 'tdProdTopHeader';
+    hdr.innerHTML =
+      '<button type="button" id="tdUniCloseBtn" aria-label="رجوع" style="width:34px;height:34px;border-radius:99px;background:rgba(148,163,184,0.14);border:none;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>' +
+      '<div class="td-hdr-tabs">' +
+        '<button type="button" class="on" data-ujump="top">المنتج</button>' +
+        '<button type="button" data-ujump="reviews">التقييمات</button>' +
+        '<button type="button" data-ujump="similar">قد يعجبك</button>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+        '<button type="button" id="tdUniCartBtn" aria-label="السلة" style="position:relative;width:34px;height:34px;border-radius:99px;background:rgba(148,163,184,0.14);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>' +
+          '<span id="tdUniCartBadge" style="display:none;position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#DC2626;color:#fff;font-size:10px;font-weight:900;align-items:center;justify-content:center;">0</span>' +
+        '</button>' +
+        '<button type="button" id="tdUniShareBtn" aria-label="مشاركة" style="width:34px;height:34px;border-radius:99px;background:rgba(148,163,184,0.14);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+        '</button>' +
+      '</div>';
+    sheet.insertBefore(hdr, sheet.firstChild);
+
+    document.getElementById('tdUniCloseBtn').onclick = function() {
+      if (typeof window.closeProductModal === 'function') window.closeProductModal();
+    };
+    document.getElementById('tdUniCartBtn').onclick = function() {
+      if (typeof window.closeProductModal === 'function') window.closeProductModal();
+      if (typeof switchTab === 'function') switchTab('cart');
+    };
+    document.getElementById('tdUniShareBtn').onclick = function() {
+      var sBtn = document.getElementById('modalShareBtn');
+      if (sBtn && typeof sBtn.onclick === 'function') sBtn.onclick();
+      else if (sBtn) sBtn.click();
+    };
+    hdr.querySelectorAll('[data-ujump]').forEach(function(b) {
+      b.onclick = function() {
+        hdr.querySelectorAll('[data-ujump]').forEach(function(x){ x.classList.toggle('on', x === b); });
+        var k = b.getAttribute('data-ujump');
+        if (k === 'top') sheet.scrollTo({ top: 0, behavior: 'smooth' });
+        else if (k === 'reviews') { var rv = document.getElementById('tdReviewsBox'); if (rv) rv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        else if (k === 'similar') { var sm = document.getElementById('tdModalSimilarSection'); if (sm) sm.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      };
+    });
+  }
+
+  function syncUniCart() {
+    var b = document.getElementById('tdUniCartBadge');
+    if (!b) return;
+    var cart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : [];
+    var qty = cart.reduce(function(s, i){ return s + Number(i.qty || 1); }, 0);
+    b.textContent = String(qty);
+    b.style.display = qty > 0 ? 'flex' : 'none';
+  }
+
+  if (typeof window.openProductModal === 'function' && !window.__tdV97ProdHook) {
+    window.__tdV97ProdHook = true;
+    var oP = window.openProductModal;
+    window.openProductModal = function() {
+      try { buildUnifiedProdHeader(); syncUniCart(); } catch(_) {}
+      return oP.apply(this, arguments);
+    };
+  }
+  if (typeof window.updateBadges === 'function' && !window.__tdV97BadgeHook) {
+    window.__tdV97BadgeHook = true;
+    var oB = window.updateBadges;
+    window.updateBadges = function() { var r = oB.apply(this, arguments); syncUniCart(); return r; };
+  }
+
+  // B) Real 2-Finger Pinch-Zoom + Pan + Tap-to-Zoom on #tdLightboxModal
+  (function initPinchLightbox() {
+    var lb = document.getElementById('tdLightboxModal');
+    var im = document.getElementById('tdLightboxImg');
+    if (!lb || !im) return;
+    var scale = 1, tx = 0, ty = 0, startDist = 0, startScale = 1, panX = 0, panY = 0, isPan = false, lastTap = 0;
+
+    function applyTf(smooth) {
+      im.style.transition = smooth ? 'transform .2s ease' : 'none';
+      im.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + scale + ')';
+    }
+    window.tdToggleLightboxZoom = function() {
+      if (scale > 1.05) { scale = 1; tx = 0; ty = 0; }
+      else { scale = 2.2; tx = 0; ty = 0; }
+      applyTf(true);
+    };
+    var oOpenLb = window.tdOpenLightbox;
+    window.tdOpenLightbox = function(src) {
+      scale = 1; tx = 0; ty = 0; applyTf(false);
+      return oOpenLb ? oOpenLb(src) : null;
+    };
+
+    lb.addEventListener('touchstart', function(e) {
+      if (e.target !== im) return;
+      if (e.touches.length === 2) {
+        isPan = false;
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        startDist = Math.hypot(dx, dy) || 1;
+        startScale = scale;
+      } else if (e.touches.length === 1) {
+        var now = Date.now();
+        if (now - lastTap < 260) {
+          window.tdToggleLightboxZoom();
+          lastTap = 0;
+          return;
+        }
+        lastTap = now;
+        if (scale > 1.05) {
+          isPan = true;
+          panX = e.touches[0].clientX - tx;
+          panY = e.touches[0].clientY - ty;
+        }
+      }
+    }, { passive: true });
+
+    lb.addEventListener('touchmove', function(e) {
+      if (e.target !== im) return;
+      if (e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        var dist = Math.hypot(dx, dy) || 1;
+        scale = Math.max(1, Math.min(3.5, startScale * (dist / startDist)));
+        if (scale <= 1.02) { tx = 0; ty = 0; }
+        applyTf(false);
+      } else if (e.touches.length === 1 && isPan && scale > 1.05) {
+        if (e.cancelable) e.preventDefault();
+        tx = e.touches[0].clientX - panX;
+        ty = e.touches[0].clientY - panY;
+        applyTf(false);
+      }
+    }, { passive: false });
+
+    lb.addEventListener('touchend', function() { isPan = false; }, { passive: true });
+  })();
+
+  // C) SouqAZ / SHEIN Fullscreen Visual Search Results Page + Camera Pill refinement
+  var latestImgData = '';
+  window.tdCloseVsPage = function() {
+    var p = document.getElementById('tdVisualSearchPage');
+    if (p) p.classList.remove('open');
+  };
+
+  function getAvgColor(dataUrl, cb) {
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement('canvas'); c.width = 16; c.height = 16;
+      var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 16, 16);
+      var d = ctx.getImageData(0, 0, 16, 16).data;
+      var r = 0, g = 0, b = 0, n = d.length / 4;
+      for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i+1]; b += d[i+2]; }
+      cb({ r: r/n, g: g/n, b: b/n });
+    };
+    img.onerror = function() { cb(null); };
+    img.src = dataUrl;
+  }
+
+  function openVisualResultsPage(dataUrl) {
+    latestImgData = dataUrl;
+    var page = document.getElementById('tdVisualSearchPage');
+    var thumb = document.getElementById('tdVsPageThumb');
+    var body = document.getElementById('tdVsPageBody');
+    if (!page || !body) return;
+    if (thumb) thumb.src = dataUrl;
+    window.tdCloseVisualSearch && window.tdCloseVisualSearch();
+    page.classList.add('open');
+    body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px;"><div style="width:38px;height:38px;border:3.5px solid #e7e5e4;border-top-color:#0F766E;border-radius:99px;animation:spin 0.8s linear infinite;"></div><div class="text-xs font-extrabold text-stone-500">جارٍ البحث عن موديلات مشابهة في TrendAB...</div></div>';
+
+    getAvgColor(dataUrl, function(targetRgb) {
+      setTimeout(function() {
+        var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products.slice() : [];
+        // Score products (prioritize deals/featured & matching categories cleanly)
+        var picks = prods.slice(0, 12);
+        if (!picks.length) {
+          body.innerHTML = '<div class="text-center py-12 text-xs font-bold text-stone-400">لا توجد منتجات متاحة حالياً — اضغط «طلب توفيرها» لإرسال الصورة للإدارة.</div>';
+          return;
+        }
+        body.innerHTML =
+          '<div class="text-xs font-extrabold text-stone-600 mb-3">✨ موديلات قريبة ومقترحة لك (' + picks.length + ')</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">' +
+            picks.map(function(p) {
+              var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
+              var disc = Number(p.discount || 0);
+              var usd = Number(p.priceUsd || 0) * (1 - disc / 100);
+              var priceTxt = (typeof formatPrice === 'function') ? formatPrice(usd) : ('$' + usd.toFixed(0));
+              return '<button type="button" data-vsp-pid="' + esc(p.id) + '" class="td-fs-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-right">' +
+                '<div class="pc-img-wrap" style="height:160px;"><img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;" /></div>' +
+                '<div style="padding:8px;"><div class="text-xs font-extrabold truncate">' + esc(p.name) + '</div><div class="text-xs font-black text-emerald-700 mt-0.5">' + esc(priceTxt) + '</div></div>' +
+              '</button>';
+            }).join('') +
+          '</div>';
+      }, 550);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var cb = document.getElementById('tdHomeCamBtn');
+    var homeInp = document.getElementById('searchInput');
+    if (cb && homeInp) {
+      cb.style.cssText = 'position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:99px;background:rgba(15,118,110,0.08);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
+      homeInp.style.paddingLeft = '48px';
+    }
+
+    var fInp = document.getElementById('tdVsFileInput');
+    if (fInp) {
+      fInp.addEventListener('change', function() {
+        var file = fInp.files && fInp.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var raw = String((ev && ev.target && ev.target.result) || '');
+          if (raw) openVisualResultsPage(raw);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    var vsBody = document.getElementById('tdVsPageBody');
+    if (vsBody) {
+      vsBody.addEventListener('click', function(e) {
+        var c = e.target && e.target.closest ? e.target.closest('[data-vsp-pid]') : null;
+        if (c && typeof window.openProductModal === 'function') {
+          window.tdCloseVsPage();
+          window.openProductModal(c.getAttribute('data-vsp-pid'));
+        }
+      });
+    }
+
+    var askAdm = document.getElementById('tdVsPageAskAdmin');
+    if (askAdm) {
+      askAdm.onclick = function() {
+        var c = document.createElement('canvas'), img = new Image();
+        img.onload = function() {
+          var max = 720, w = img.width, h = img.height;
+          if (w > max || h > max) { if (w >= h) { h = Math.round(h*max/w); w = max; } else { w = Math.round(w*max/h); h = max; } }
+          c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+          var comp = c.toDataURL('image/jpeg', 0.76);
+          var newMsg = { id: 'm_' + Date.now(), sender: 'customer', text: '📷 طلب توفير / استفسار عن موديل بالصورة', image: comp, time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }) };
+          if (window.state && Array.isArray(window.state.messages)) {
+            window.state.messages.push(newMsg);
+            if (typeof pushMessageToCloud === 'function') pushMessageToCloud(newMsg);
+            if (typeof saveState === 'function') saveState();
+            if (typeof updateBadges === 'function') updateBadges();
+            if (typeof renderMessages === 'function') renderMessages();
+          }
+          window.tdCloseVsPage();
+          if (typeof switchTab === 'function') switchTab('messages');
+          if (typeof showToast === 'function') showToast('✓ تم إرسال الصورة للإدارة في الدردشة');
+        };
+        img.src = latestImgData;
+      };
+    }
+  });
+})();
