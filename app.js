@@ -7525,13 +7525,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   // 2) Customer Reviews inside #productModal
   var revRating = 5;
   function ensureReviewsBox() {
-    var desc = document.getElementById('modalDesc');
-    if (!desc) return null;
+    var anchor = document.getElementById('tdModalStickyActions') || document.getElementById('modalColorsWrap') || document.getElementById('modalDesc');
+    if (!anchor) return null;
     var box = document.getElementById('tdReviewsBox');
     if (!box) {
       box = document.createElement('div');
       box.id = 'tdReviewsBox';
-      desc.parentNode.insertBefore(box, desc.nextSibling);
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
     }
     return box;
   }
@@ -7539,7 +7539,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   window.tdLoadProductReviews = async function(pid) {
     var box = ensureReviewsBox();
     if (!box || !pid) return;
-    box.innerHTML = '<div class="flex items-center justify-between"><span class="text-xs font-extrabold text-stone-800">⭐ تقييمات الزبائن</span><button type="button" id="tdToggleRevFormBtn" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">✍️ أضف تقييمك</button></div><div id="tdRevList" class="text-[11px] text-stone-500 mt-1.5">جارٍ تحميل التقييمات...</div><div id="tdRevFormWrap" class="hidden mt-2.5 pt-2.5 border-t border-stone-200 space-y-2"></div>';
+    box.innerHTML = '<div class="flex items-center justify-between"><span class="text-xs font-extrabold text-stone-800">⭐ تقييمات المشترين</span>' + ((window.state && Array.isArray(window.state.orders) && window.state.orders.length > 0) ? '<button type="button" id="tdToggleRevFormBtn" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">✍️ قيّم مشترياتك</button>' : '<span class="text-[10.5px] font-bold text-stone-400">متاح بعد الشراء</span>') + '</div><div id="tdRevList" class="text-[11px] text-stone-500 mt-1.5">جارٍ تحميل التقييمات...</div><div id="tdRevFormWrap" class="hidden mt-2.5 pt-2.5 border-t border-stone-200 space-y-2"></div>';
     var toggleBtn = document.getElementById('tdToggleRevFormBtn');
     var formWrap = document.getElementById('tdRevFormWrap');
     if (toggleBtn && formWrap) {
@@ -7896,7 +7896,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   var esc = window.__esc || function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
 
   window.tdRenderModalSimilar = function(pid) {
-    var revBox = document.getElementById('tdReviewsBox') || document.getElementById('modalDesc');
+    var revBox = document.getElementById('tdReviewsBox') || document.getElementById('tdModalStickyActions') || document.getElementById('modalDesc');
     if (!revBox || !window.state || !Array.isArray(window.state.products)) return;
     var cur = window.state.products.find(function(x){ return String(x.id) === String(pid); });
     if (!cur) return;

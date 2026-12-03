@@ -2136,3 +2136,33 @@ html[data-theme="dark"] #tdVisualSearchModal input { background:#1c222d !importa
 img.td-img-hidden {
   opacity: 0 !important;
 }
+
+/* === v94 Fix Product Image Vertical Cut-off & Proper Modal Layout === */
+#productModal > div {
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+#modalGalleryWrap {
+  flex-shrink: 0 !important;
+  height: auto !important;
+  min-height: 260px !important;
+  max-height: 54vh !important;
+}
+#modalGalleryTrack {
+  height: auto !important;
+  max-height: 54vh !important;
+}
+#modalGalleryTrack img {
+  max-height: 54vh !important;
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+#modalThumbsRow, #tdProdJumpTabs, #tdModalStickyActions {
+  flex-shrink: 0 !important;
+}
+#tdReviewsBox {
+  margin-top: 16px !important;
+}
