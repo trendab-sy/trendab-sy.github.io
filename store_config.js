@@ -23,3 +23,4 @@ const StoreConfig = {
     { size: "14Y", maxAge: 14, maxHeight: 164, maxWeight: 51 }
   ]
 };
+window.STORE_CONFIG = Object.assign(window.STORE_CONFIG || {}, { enableAccounts: true });
