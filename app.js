@@ -7415,7 +7415,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     try { localStorage.setItem(RV_KEY, JSON.stringify(list.slice(0, 14))); } catch(_) {}
   }
 
-  window.tdRenderRecentlyViewed = function() {
+  window.tdRenderRecentlyViewed = function() { return;
     var host = document.getElementById('tdDrawerRvHost');
     if (!host || !window.state || !Array.isArray(window.state.products)) return;
     var ids = getRv();
@@ -8115,7 +8115,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   function ensureJumpTabs() {
     var modal = document.getElementById('productModal');
     if (!modal) return;
-    var sheet = modal.querySelector('> div');
+    var sheet = modal.firstElementChild;
     if (!sheet || document.getElementById('tdProdJumpTabs')) return;
     var bar = document.createElement('div');
     bar.id = 'tdProdJumpTabs';
@@ -8155,7 +8155,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     window.__tdV90ProdHooked = true;
     var origProd = window.openProductModal;
     window.openProductModal = function() {
-      ensureJumpTabs();
+      try { ensureJumpTabs(); } catch(_) {}
       try {
         var pm = document.getElementById('productModal');
         if (pm && pm.classList.contains('hidden')) history.pushState({ tdOverlay: 'product' }, '');
@@ -8249,7 +8249,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       cb.id = 'tdHomeCamBtn';
       cb.type = 'button';
       cb.setAttribute('aria-label', 'طلب أو بحث بالصورة');
-      cb.style.cssText = 'background:transparent;border:none;padding:4px 6px;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;';
+      cb.style.cssText = 'position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:3;background:transparent;border:none;padding:4px;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
+      homeInp.style.paddingLeft = '36px';
       cb.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
       cb.onclick = function(e) { e.stopPropagation(); window.tdOpenVisualSearch(); };
       homeInp.parentNode.appendChild(cb);
