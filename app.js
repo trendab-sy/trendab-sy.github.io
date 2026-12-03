@@ -7871,3 +7871,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     };
   }
 })();
+
+;(function() {
+  if (typeof window.openAboutStoreModal === 'function' && !window.__tdV85AboutLock) {
+    window.__tdV85AboutLock = true;
+    var origO = window.openAboutStoreModal;
+    var origC = window.closeAboutStoreModal;
+    window.openAboutStoreModal = function() {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      return origO.apply(this, arguments);
+    };
+    if (typeof origC === 'function') {
+      window.closeAboutStoreModal = function() {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        return origC.apply(this, arguments);
+      };
+    }
+  }
+})();
