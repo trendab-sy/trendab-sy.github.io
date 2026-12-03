@@ -9912,13 +9912,31 @@ window._applySheinCatTab = function(catName) {
       if (m) pid = m[1];
     }
     if (!pid) return;
+    var mNow = document.getElementById('productModal');
+    if (mNow && mNow.style.display === 'none') mNow.style.display = '';
     setTimeout(function() {
       var modal = document.getElementById('productModal');
-      if (modal && modal.classList.contains('hidden') && typeof window.openProductModal === 'function') {
+      if (modal && (modal.classList.contains('hidden') || getComputedStyle(modal).display === 'none') && typeof window.openProductModal === 'function') {
+        modal.style.display = '';
         try { window.openProductModal(pid); } catch(_) {}
       }
-    }, 60);
+    }, 50);
   }, false);
+})();
+</script>
+<script id="trendab-fix-modal-display-v56">
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    if (typeof window.openProductModal === 'function' && !window.__tdWrapDisplayV56) {
+      window.__tdWrapDisplayV56 = true;
+      var orig = window.openProductModal;
+      window.openProductModal = function() {
+        var pm = document.getElementById('productModal');
+        if (pm) pm.style.display = '';
+        return orig.apply(this, arguments);
+      };
+    }
+  });
 })();
 </script>
 </body>
