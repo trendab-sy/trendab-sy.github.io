@@ -2126,3 +2126,13 @@ html[data-theme="dark"] #tdProdJumpTabs button.on { color: #34d399; border-botto
 /* === v92 Visual Search Dark Mode & Smooth Image Polish === */
 html[data-theme="dark"] #tdVisualSearchModal > div { background:#151921 !important; border-color:#2d323d !important; color:#f3f4f6 !important; }
 html[data-theme="dark"] #tdVisualSearchModal input { background:#1c222d !important; border-color:#2d323d !important; color:#f3f4f6 !important; }
+
+/* === v93 Clean Offline/Loading Image Handling (Hide broken icon & alt text) === */
+.pc-img-wrap img, #modalGalleryWrap img, .td-sim-card img, .td-rv-card img, .td-fs-card img {
+  color: transparent !important;
+  font-size: 0 !important;
+  transition: opacity .22s ease;
+}
+img.td-img-hidden {
+  opacity: 0 !important;
+}

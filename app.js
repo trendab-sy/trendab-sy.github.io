@@ -8343,3 +8343,30 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     };
   }
 })();
+
+;(function() {
+  document.addEventListener('error', function(e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG') return;
+    if (im.closest && im.closest('.pc-img-wrap, #modalGalleryWrap, .td-sim-card, .td-rv-card, .td-fs-card, .pc')) {
+      im.classList.add('td-img-hidden');
+      im.setAttribute('data-td-retry-src', im.currentSrc || im.src || '');
+    }
+  }, true);
+
+  document.addEventListener('load', function(e) {
+    var im = e.target;
+    if (im && im.tagName === 'IMG' && im.classList.contains('td-img-hidden')) {
+      im.classList.remove('td-img-hidden');
+    }
+  }, true);
+
+  window.addEventListener('online', function() {
+    document.querySelectorAll('img.td-img-hidden[data-td-retry-src]').forEach(function(im) {
+      var s = im.getAttribute('data-td-retry-src');
+      if (s && s.indexOf('data:') !== 0) {
+        im.src = s + (s.indexOf('?') === -1 ? '?' : '&') + '_r=' + Date.now();
+      }
+    });
+  });
+})();
