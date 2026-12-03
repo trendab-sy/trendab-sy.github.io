@@ -1298,8 +1298,22 @@
     html[data-theme="dark"] #tab-messages .bg-white,
     html[data-theme="dark"] #tab-messages .bg-stone-50,
     html[data-theme="dark"] #chatMessages,
-    html[data-theme="dark"] #chatMessagesBox {
-      background-color: #111827 !important;
+    html[data-theme="dark"] #chatMessagesBox,
+    html[data-theme="dark"] div#chatMessagesBox {
+      background: #0F1419 !important;
+      background-color: #0F1419 !important;
+      border-color: rgba(255,255,255,0.08) !important;
+    }
+    html[data-theme="dark"] #chatForm {
+      background: #141B23 !important;
+      border-color: rgba(255,255,255,0.08) !important;
+    }
+    html[data-theme="dark"] #chatInput {
+      background: #1E293B !important;
+      color: #F3F4F6 !important;
+    }
+    html[data-theme="dark"] #modalThumbsRow {
+      background: #141B23 !important;
       border-color: rgba(255,255,255,0.08) !important;
     }
     html[data-theme="dark"] #productModal > div,
@@ -1310,6 +1324,13 @@
       background-color: #141B23 !important;
       color: #F3F4F6 !important;
       border-color: rgba(255,255,255,0.10) !important;
+    }
+    html[data-theme="dark"] #productModal #modalTitle,
+    html[data-theme="dark"] #productModal #modalPricePrimary {
+      color: #F9FAFB !important;
+    }
+    html[data-theme="dark"] #productModal #modalDesc {
+      color: #D1D5DB !important;
     }
     html[data-theme="dark"] #modalGalleryWrap {
       background-color: #0B0F14 !important;
@@ -1709,7 +1730,7 @@
         <div id="modalImgDots" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(15,23,42,0.48);backdrop-filter:blur(6px);"></div>
       </div>
       <div id="modalThumbsRow" class="hidden px-4 pt-2.5 pb-1 flex items-center gap-2 overflow-x-auto bg-white border-b border-stone-100" style="flex-shrink:0;"></div>
-      <div class="p-5 space-y-4 overflow-y-auto">
+      <div class="p-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
             <span id="modalCategory" class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full"></span>
@@ -9727,6 +9748,91 @@ window._applySheinCatTab = function(catName) {
       try { window.TrendABAndroid.hapticTap(); } catch(_) {}
     }
   }, { passive: true });
+})();
+</script>
+
+<div id="tdAppUpdateModal" class="fixed inset-0 z-[9998] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.dismissAppUpdateModal()">
+  <div id="tdAppUpdateCard" style="background:#ffffff;color:#1c1917;width:100%;max-width:360px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.28);border:1px solid rgba(15,118,110,0.18);">
+    <div style="background:linear-gradient(135deg,#064E3B,#0F766E);color:#ffffff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-size:18px;">✨</div>
+        <div>
+          <div style="font-size:15px;font-weight:900;">تحديث جديد متوفر</div>
+          <div id="tdAppUpdateVerBadge" style="font-size:11px;opacity:0.88;font-weight:700;">الإصدار الجديد</div>
+        </div>
+      </div>
+      <button type="button" onclick="window.dismissAppUpdateModal()" style="width:30px;height:30px;border-radius:999px;background:rgba(255,255,255,0.18);color:#fff;border:0;font-weight:800;cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:18px 20px;text-align:right;">
+      <p style="font-size:13px;line-height:1.65;margin:0 0 16px;opacity:0.86;font-weight:600;">
+        تتوفر نسخة أحدث من تطبيق <strong>TrendAB</strong> تتضمن تحسينات في السرعة والأداء والإشعارات.
+      </p>
+      <div style="display:flex;gap:8px;">
+        <a id="tdAppUpdateDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="window.dismissAppUpdateModal()" style="flex:1;background:linear-gradient(135deg,#064E3B,#0F766E);color:#ffffff;padding:11px 14px;border-radius:14px;font-size:13px;font-weight:900;text-align:center;text-decoration:none;">⬇️ تنزيل التحديث</a>
+        <button type="button" onclick="window.dismissAppUpdateModal()" style="padding:11px 16px;border-radius:14px;font-size:12.5px;font-weight:800;border:1px solid rgba(120,113,108,0.28);background:transparent;color:inherit;cursor:pointer;">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="trendab-app-update-checker-v53">
+(function(){
+  function cmpVer(a, b) {
+    var pa = String(a || '').replace(/[^0-9.]/g, '').split('.').map(Number);
+    var pb = String(b || '').replace(/[^0-9.]/g, '').split('.').map(Number);
+    for (var i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
+      var x = pa[i] || 0, y = pb[i] || 0;
+      if (x > y) return 1;
+      if (x < y) return -1;
+    }
+    return 0;
+  }
+  window.dismissAppUpdateModal = function() {
+    var m = document.getElementById('tdAppUpdateModal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    if (window._tdLatestApkVer) {
+      try { sessionStorage.setItem('td_skip_apk_ver', window._tdLatestApkVer); } catch(_) {}
+    }
+  };
+  window.checkTrendabAppUpdate = function() {
+    if (!window.TrendABAndroid || typeof window.TrendABAndroid.getAppVersion !== 'function') return;
+    var cfg = (window.state && window.state.storeConfig) || {};
+    var latest = String(cfg.latestAppVersion || '').trim();
+    var dlUrl = String(cfg.apkDownloadUrl || '').trim();
+    if (!latest || !dlUrl) return;
+    var installed = '';
+    try { installed = String(window.TrendABAndroid.getAppVersion() || '').trim(); } catch(_) {}
+    if (!installed || cmpVer(latest, installed) <= 0) return;
+    try { if (sessionStorage.getItem('td_skip_apk_ver') === latest) return; } catch(_) {}
+    window._tdLatestApkVer = latest;
+    var card = document.getElementById('tdAppUpdateCard');
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (card) {
+      card.style.background = isDark ? '#141B23' : '#ffffff';
+      card.style.color = isDark ? '#F3F4F6' : '#1c1917';
+    }
+    var badge = document.getElementById('tdAppUpdateVerBadge');
+    if (badge) badge.textContent = 'الإصدار ' + latest + ' متاح الآن';
+    var btn = document.getElementById('tdAppUpdateDownloadBtn');
+    if (btn) {
+      var finalUrl = dlUrl + (dlUrl.indexOf('?') === -1 ? '?open_web=1' : '&open_web=1');
+      btn.href = finalUrl;
+    }
+    var m = document.getElementById('tdAppUpdateModal');
+    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+  };
+  document.addEventListener('DOMContentLoaded', function(){
+    setTimeout(window.checkTrendabAppUpdate, 2200);
+    if (typeof window.syncFromCloud === 'function' && !window.__tdWrapUpdSync) {
+      window.__tdWrapUpdSync = true;
+      var orig = window.syncFromCloud;
+      window.syncFromCloud = function() {
+        return Promise.resolve(orig.apply(this, arguments)).then(function(r){
+          setTimeout(window.checkTrendabAppUpdate, 300);
+          return r;
+        });
+      };
+    }
+  });
 })();
 </script>
 </body>
