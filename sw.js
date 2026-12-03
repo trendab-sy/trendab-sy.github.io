@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trendab-shell-v164';
+const CACHE_NAME = 'trendab-shell-v166';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
 const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
@@ -56,23 +56,28 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) return;
   if (url.origin !== location.origin) return;
 
-  // HTML: فتح فوري من الكاش (50ms) مع التحديث الصامت بالخلفية لمنع أي تعليق عند التحديث
+  // HTML: شبكة أولاً مع مهلة سريعة (2.2 ثانية) والرجوع للكاش إذا كان النت بطيئاً أو منقطعاً
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(req).then((cached) => {
-          const net = fetch(url.href, { cache: 'no-store' }).then((res) => {
-            if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
-            return res;
-          }).catch(() => cached);
-          if (cached) {
-            event.waitUntil(net.catch(() => {}));
-            return cached;
-          }
-          return net;
-        })
-      ).catch(() => fetch(req))
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(req) || await cache.match('./index.html');
+      const netPromise = fetch(url.href, { cache: 'no-store' }).then((res) => {
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      });
+      if (!cached) {
+        try { return await netPromise; } catch (_) { return fetch(req); }
+      }
+      try {
+        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2200));
+        const res = await Promise.race([netPromise, timeoutPromise]);
+        if (res && res.ok) return res;
+        return cached;
+      } catch (_) {
+        event.waitUntil(netPromise.catch(() => {}));
+        return cached;
+      }
+    })());
     return;
   }
 
