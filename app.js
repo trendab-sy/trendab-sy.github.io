@@ -2235,7 +2235,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=223', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=224', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3479,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=223', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=224', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -10288,6 +10288,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     activeTabIdx = nextIdx;
     var w = vp.clientWidth || window.innerWidth || 360;
     applyTrackX(activeTabIdx * w, smooth !== false);
+    var activePane = trk.children[activeTabIdx];
+    if (activePane) {
+      vp.style.height = Math.max(220, activePane.scrollHeight) + 'px';
+    }
 
     // Highlight active tab in #quickFilterChips
     var target = tabs[activeTabIdx];
@@ -10308,16 +10312,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         try { window.TrendABAndroid.hapticTap(); } catch(_) {}
       }
       var savedPos = paneScrollMap[nextIdx];
-      setTimeout(function() {
+      requestAnimationFrame(function() {
         if (typeof savedPos === 'number') {
-          window.scrollTo({ top: savedPos, behavior: 'auto' });
+          window.scrollTo(0, savedPos);
         } else {
           var vpTop = vp.getBoundingClientRect().top + (window.scrollY || 0);
           var hdr = document.querySelector('header');
           var hdrH = hdr ? hdr.offsetHeight : 100;
-          window.scrollTo({ top: Math.max(0, vpTop - hdrH - 8), behavior: 'auto' });
+          window.scrollTo(0, Math.max(0, vpTop - hdrH - 8));
         }
-      }, 40);
+      });
     }
   }
 
@@ -10386,7 +10390,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         var dx = e.touches[0].clientX - sx;
         var dy = e.touches[0].clientY - sy;
         if (!mode) {
-          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) mode = 'x';
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 0.9) mode = 'x';
           else if (Math.abs(dy) > 10) mode = 'y';
         }
         if (mode === 'x') {
@@ -10425,6 +10429,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         pDiv.innerHTML = renderPaneCards(prods.filter(tabs[i].filter));
         trkEl.appendChild(pDiv);
       }
+      var curP = trkEl.children[activeTabIdx];
+      if (curP && vp) vp.style.height = Math.max(220, curP.scrollHeight) + 'px';
     }
   }
 

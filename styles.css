@@ -2539,3 +2539,6 @@ html[data-theme="dark"] .td-lux-origin {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .td-fs-card:active { transform: scale(0.98); }
+
+#tab-shop { touch-action: pan-y; }
+#tdFeedViewport { overflow: hidden !important; }
