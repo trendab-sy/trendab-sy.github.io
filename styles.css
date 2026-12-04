@@ -1139,11 +1139,10 @@ html, body {
     nav.fixed.bottom-0, #bottomNavBar { background: rgba(255, 255, 255, 0.98) !important; }
     html[data-theme="dark"] nav.fixed.bottom-0, html[data-theme="dark"] #bottomNavBar { background: rgba(15, 20, 25, 0.98) !important; }
 
-    /* 60fps Product Grid rendering */
+    /* Product cards natural full height (no 260px clipping) */
     #productGrid > div, #productGrid > article {
-      content-visibility: auto;
-      contain-intrinsic-size: 260px;
-      contain: layout style;
+      content-visibility: visible;
+      contain: none;
     }
 
     /* Ultra-smooth Product Modal scroll & gallery swipe */
@@ -2541,7 +2540,7 @@ html[data-theme="dark"] .td-lux-origin {
 .td-fs-card:active { transform: scale(0.98); }
 
 #tab-shop { touch-action: pan-y; }
-#tdFeedViewport { overflow: hidden !important; }
+#tdFeedViewport { overflow-x: clip !important; overflow-y: visible !important; }
 
 /* === v128: Dark-mode root-cause fix + floating button overlaps ===
    السبب: كان الهيدر وشريط التنقل السفلي يحملان background:#fff !important داخل HTML فيتغلبان على الوضع الداكن.
