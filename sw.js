@@ -1,7 +1,7 @@
-const CACHE_NAME = 'trendab-shell-v227';
+const CACHE_NAME = 'trendab-shell-v229';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
-const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=126', './app.js?v=126', './store-plus.js?v=1', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
+const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=128', './app.js?v=127', './performance.js?v=1', './store-plus.js?v=1', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -59,39 +59,40 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(req, { ignoreSearch: true }) || await cache.match('./index.html');
-      const netPromise = fetch(url.href, { cache: 'no-store' }).then((res) => {
+      const refresh = fetch(req, { cache: 'no-store' }).then((res) => {
         if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
         return res;
       });
-      if (!cached) {
-        try { return await netPromise; } catch (_) { return fetch(req); }
-      }
-      try {
-        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000));
-        const res = await Promise.race([netPromise, timeoutPromise]);
-        if (res && res.ok) return res;
-        return cached;
-      } catch (_) {
-        event.waitUntil(netPromise.catch(() => {}));
+      if (cached) {
+        event.waitUntil(refresh.then(() => self.clients.matchAll({ type: 'window' })).then((clients) => {
+          clients.forEach((client) => { try { client.postMessage({ type: 'TRENDAB_CACHE_REFRESHED' }); } catch (_) {} });
+        }).catch(() => {}));
         return cached;
       }
+      try { return await refresh; }
+      catch (_) { return new Response('تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', {
+        status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      }); }
     })());
     return;
   }
 
-  // JS, CSS, JSON: شبكة أولاً مع تحديث الكاش
+  // Versioned app assets: serve cached files immediately, refresh in the background.
   if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json')) {
-    event.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }))
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      const refresh = fetch(req, { cache: 'no-store' }).then((res) => {
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      });
+      if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cached;
+      }
+      try { return await refresh; }
+      catch (_) { return new Response('', { status: 504 }); }
+    })());
     return;
   }
 

@@ -190,3 +190,46 @@
 
   try { renderShop(); } catch (e) {}
 })();
+
+/* v128 — مزامنة الوضع الداكن (شريط الحالة + theme-color) وإخفاء الأزرار العائمة عند النوافذ */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  function syncTheme() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    try {
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      Array.prototype.forEach.call(metas, function (m) { m.setAttribute('content', dark ? '#0b0f14' : '#ffffff'); });
+    } catch (_) {}
+    try {
+      if (window.TrendABAndroid && typeof window.TrendABAndroid.setSystemTheme === 'function') window.TrendABAndroid.setSystemTheme(dark);
+    } catch (_) {}
+  }
+  syncTheme();
+  try { new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); } catch (_) {}
+
+  var ids = ['productModal','cartModal','aiAssistModal','myAccountModal','orderModal','chatProductModal','filterModal','custNotifModal','aboutStoreModal','allCatsModal','tdLightboxModal','tdFullSearchPage','tdVisualSearchPage','trendabSearchResultsModal'];
+  function visible(el) {
+    if (!el) return false;
+    if (el.classList.contains('hidden') && !el.classList.contains('open')) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+  var pending = false;
+  function check() {
+    pending = false;
+    var open = false;
+    for (var i = 0; i < ids.length; i++) { if (visible(document.getElementById(ids[i]))) { open = true; break; } }
+    document.body.classList.toggle('td-overlay-open', open);
+  }
+  function schedule() { if (!pending) { pending = true; setTimeout(check, 80); } }
+  try {
+    new MutationObserver(function (muts) {
+      for (var k = 0; k < muts.length; k++) {
+        var t = muts[k].target;
+        if (t && t.id && ids.indexOf(t.id) !== -1) { schedule(); return; }
+      }
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  } catch (_) {}
+  check();
+})();

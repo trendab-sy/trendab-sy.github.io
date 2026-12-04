@@ -2542,3 +2542,35 @@ html[data-theme="dark"] .td-lux-origin {
 
 #tab-shop { touch-action: pan-y; }
 #tdFeedViewport { overflow: hidden !important; }
+
+/* === v128: Dark-mode root-cause fix + floating button overlaps ===
+   السبب: كان الهيدر وشريط التنقل السفلي يحملان background:#fff !important داخل HTML فيتغلبان على الوضع الداكن.
+   أُزيلا من HTML، وهذه القواعد تحافظ على الشكل الفاتح كما كان تماماً. */
+html:not([data-theme="dark"]) header { background: #ffffff !important; }
+html:not([data-theme="dark"]) nav.souq-nav { background: #ffffff !important; }
+html[data-theme="dark"] header, html[data-theme="dark"] header.sticky { background-color: #0b0f14 !important; background: #0b0f14 !important; border-bottom-color: rgba(255,255,255,0.08) !important; box-shadow: none !important; }
+html[data-theme="dark"] nav.souq-nav, html[data-theme="dark"] nav.fixed.bottom-0.souq-nav { background-color: #141922 !important; background: #141922 !important; border-top-color: rgba(255,255,255,0.08) !important; box-shadow: 0 -6px 24px rgba(0,0,0,0.35) !important; }
+html[data-theme="dark"] #quickFilterChips,
+html[data-theme="dark"] #tdQuickChipsSlot { background: #0b0f14 !important; }
+html[data-theme="dark"] html, html[data-theme="dark"] { background-color: #0b0f14; }
+html[data-theme="dark"] .souq-nav .nav-btn:not(.text-stone-900) { color: #a1a1aa !important; }
+html[data-theme="dark"] .trendab-wordmark > span:first-child,
+html[data-theme="dark"] #headerBrandName { color: #ffffff !important; }
+html[data-theme="dark"] #headerBrandSub { color: #5eead4 !important; }
+html[data-theme="dark"] #sortSelect { background: #252830 !important; color: #f3f4f6 !important; border-color: #343946 !important; color-scheme: dark !important; }
+html[data-theme="dark"] #productsCountLabel { color: #d4d4d8 !important; }
+html[data-theme="dark"] .ai-prompt-bubble { background: rgba(30,33,40,0.94) !important; color: #f3f4f6 !important; border-color: rgba(255,255,255,0.12) !important; }
+html[data-theme="dark"] .trendab-upsell-toast { background: rgba(24,26,31,0.98) !important; color: #f3f4f6 !important; }
+html[data-theme="dark"] #toastBanner { background: #f3f4f6; color: #111316; }
+
+/* أزرار عائمة: لا تلمس شريط التنقل ولا تتراكب على بعضها */
+#scrollTopBtn { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; width: 38px !important; height: 38px !important; z-index: 44 !important; touch-action: manipulation; }
+html[data-theme="dark"] #scrollTopBtn { background: rgba(30,33,40,0.96) !important; color: #f3f4f6 !important; border-color: #343946 !important; }
+.floating-wa-btn { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; touch-action: manipulation; }
+.floating-ai-wrap { bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important; }
+/* ضمان مسافة أسفل المحتوى كي لا يختفي آخر منتج تحت الشريط والأزرار */
+body { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+/* إخفاء الأزرار العائمة عند فتح نافذة/صفحة كاملة */
+body.td-overlay-open .floating-wa-btn,
+body.td-overlay-open .floating-ai-wrap,
+body.td-overlay-open #scrollTopBtn { opacity: 0 !important; pointer-events: none !important; visibility: hidden; }
