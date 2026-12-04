@@ -2603,3 +2603,20 @@ html[data-theme="dark"] #tdCartRecsSection .td-fs-card {
   border-color: rgba(255,255,255,0.08) !important;
   color: #f3f4f6 !important;
 }
+
+/* === v133 Absolute Zero-Clip Guarantee on #productGrid & #storeFooter === */
+#tdFeedViewport, #tdFeedTrack, #productGrid {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+#productGrid > div, #productGrid > article, #productGrid .pc {
+  height: auto !important;
+  max-height: none !important;
+}
+#storeFooter {
+  position: relative !important;
+  z-index: 1 !important;
+  margin-top: 28px !important;
+  clear: both !important;
+}
