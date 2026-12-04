@@ -1150,8 +1150,6 @@ html, body {
     #productModal > div {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      transform: translateZ(0);
-      will-change: scroll-position;
     }
     #modalGalleryWrap {
       touch-action: pan-y !important;
@@ -1167,7 +1165,6 @@ html, body {
       from { opacity: 0.4; transform: translate3d(0, 32px, 0); }
       to   { opacity: 1;   transform: translate3d(0, 0, 0); }
     }
-    #productModal:not(.hidden) > div,
     #cartModal:not(.hidden) > div,
     #aboutStoreModal:not(.hidden) > div,
     #myAccountModal:not(.hidden) > div,
@@ -1307,18 +1304,12 @@ html, body {
       box-shadow: 0 4px 14px rgba(220, 38, 38, 0.24) !important;
     }
     #modalGalleryWrap {
-      contain: layout style;
       touch-action: pan-y !important;
     }
     #modalGalleryTrack {
       will-change: transform;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
     }
     #modalGalleryTrack img {
-      transform: translateZ(0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
       pointer-events: none;
     }
 
@@ -2146,19 +2137,25 @@ img.td-img-hidden {
 }
 #modalGalleryWrap {
   flex-shrink: 0 !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 340px !important;
   min-height: 260px !important;
-  max-height: 54vh !important;
+  max-height: 52vh !important;
+  overflow: hidden !important;
 }
 #modalGalleryTrack {
-  height: auto !important;
-  max-height: 54vh !important;
+  height: 100% !important;
+  max-height: 100% !important;
 }
 #modalGalleryTrack img {
-  max-height: 54vh !important;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
+  max-height: 100% !important;
   object-fit: contain !important;
+  object-position: center center !important;
+}
+#tdReviewsBox, #tdModalSimilarSection {
+  scroll-margin-top: 58px !important;
 }
 #modalThumbsRow, #tdProdJumpTabs, #tdModalStickyActions {
   flex-shrink: 0 !important;
@@ -2192,12 +2189,14 @@ html[data-theme="dark"] #tdModalStickyActions {
   justify-content: space-between;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.97);
+  background: #ffffff !important;
+  z-index: 60 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   border-bottom: 1px solid rgba(28, 25, 23, 0.08);
   flex-shrink: 0;
 }
 html[data-theme="dark"] #tdProdTopHeader {
-  background: rgba(18, 23, 32, 0.97) !important;
+  background: #121720 !important;
   border-bottom-color: rgba(255, 255, 255, 0.09) !important;
 }
 #tdProdTopHeader .td-hdr-tabs {
@@ -2236,3 +2235,104 @@ html[data-theme="dark"] #tdProdTopHeader .td-hdr-tabs button.on { color: #34d399
 #tdVisualSearchPage.open { display: flex; }
 html[data-theme="dark"] #tdVisualSearchPage { background: #0B0F14 !important; color: #f3f4f6 !important; }
 html[data-theme="dark"] #tdVsPageTop { background: #121720 !important; border-bottom-color: rgba(255,255,255,0.08) !important; }
+
+/* === v100 AliExpress-Grade Visual Search UI === */
+.td-vs-region-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  padding: 2px;
+  border: 2px solid rgba(255,255,255,0.18);
+  background: #1f2937;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.td-vs-region-btn.on {
+  border-color: #ef4444;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px rgba(239,68,68,0.28);
+}
+.td-vs-region-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+.td-vs-sort-btn {
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b7280;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.td-vs-sort-btn.on {
+  color: #dc2626;
+  font-weight: 900;
+}
+html[data-theme="dark"] #tdVsSortBar {
+  background: #141820 !important;
+  border-bottom-color: rgba(255,255,255,0.08) !important;
+}
+html[data-theme="dark"] #tdVsPageBody {
+  background: #0b0f14 !important;
+}
+html[data-theme="dark"] .td-vs-sort-btn { color: #9ca3af; }
+html[data-theme="dark"] .td-vs-sort-btn.on { color: #f87171; }
+@keyframes tdScanPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.7; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+
+/* === v101 AliExpress Discovery Tiles & Upgraded Cart === */
+.td-discover-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid rgba(28,25,23,0.07);
+  text-align: right;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.td-discover-tile:active { transform: scale(0.98); }
+.td-discover-tile img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #e7e5e4;
+}
+html[data-theme="dark"] .td-discover-tile {
+  background: #1a2029 !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+.td-cart-chk {
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  border: 2px solid #d6d3d1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: #fff;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+.td-cart-chk.on {
+  background: #0F766E;
+  border-color: #0F766E;
+}
