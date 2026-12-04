@@ -2235,7 +2235,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=214', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=215', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3479,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=214', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=215', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -6867,24 +6867,14 @@ window.__fireTrendabPush = function(payload) {
     if (!sx || !e.touches || !e.touches[0]) return;
     var dx = e.touches[0].clientX - sx;
     var dy = e.touches[0].clientY - sy;
-    if (!sDragging && Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy) * 2.2) sDragging = true;
-    if (sDragging) {
-      var g = document.getElementById('productGrid');
-      if (g) {
-        var clamped = Math.max(-45, Math.min(45, dx * 0.35));
-        g.style.transform = 'translate3d(' + clamped + 'px,0,0)';
-        g.style.opacity = String(Math.max(0.65, 1 - Math.abs(clamped) / 140));
-      }
-    }
+    if (!sDragging && Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 2.2) sDragging = true;
   }, { passive: true });
   document.addEventListener('touchend', function(e){
-    var gReset = document.getElementById('productGrid');
-    if (gReset) { gReset.style.transform = ''; gReset.style.opacity = ''; }
     if (!sx || !e.changedTouches || !e.changedTouches[0]) { sDragging = false; return; }
     var dx = e.changedTouches[0].clientX - sx;
     var dy = e.changedTouches[0].clientY - sy;
     sx = 0; sDragging = false;
-    if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 2.0 && typeof renderShop === 'function') {
+    if (Math.abs(dx) > 78 && Math.abs(dx) > Math.abs(dy) * 2.0 && typeof renderShop === 'function') {
       var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
       var tabs = [{ type: 'filter', id: 'all' }, { type: 'filter', id: 'newest' }, { type: 'filter', id: 'deals' }];
       ['نسائي', 'رجالي', 'الأطفال', 'إلكترونيات'].forEach(function(cn){
@@ -6899,27 +6889,31 @@ window.__fireTrendabPush = function(payload) {
       var isNext = dx < 0;
       var nextIdx = isNext ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
       var target = tabs[nextIdx];
-      if (target.type === 'cat') {
-        if (typeof window._applySheinCatTab === 'function') window._applySheinCatTab(target.cat);
-      } else {
-        if (typeof activeCategory !== 'undefined') activeCategory = 'الكل';
-        if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
-        window._quickFilter = target.id;
-        if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
-        renderShop();
-      }
-      var tabsEl = document.getElementById('quickFilterChips');
-      if (tabsEl && window.scrollY > tabsEl.offsetTop) {
-        window.scrollTo({ top: Math.max(0, tabsEl.offsetTop - 62), behavior: 'smooth' });
-      }
-      ['tdCategoryHero', 'productGrid'].forEach(function(id){
-        var el = document.getElementById(id);
-        if (el) {
-          el.classList.remove('td-slide-next', 'td-slide-prev');
-          void el.offsetWidth;
-          el.classList.add(isNext ? 'td-slide-next' : 'td-slide-prev');
+
+      // Show AliExpress-style skeleton loading grid briefly while switching category smoothly
+      var grid = document.getElementById('productGrid');
+      if (grid) {
+        var skel = '';
+        for (var k = 0; k < 6; k++) {
+          skel += '<div class="td-skel-card"><div class="td-skel-box" style="height:175px;width:100%;"></div><div style="padding:10px;"><div class="td-skel-box" style="height:12px;width:85%;border-radius:6px;"></div><div class="td-skel-box" style="height:12px;width:55%;border-radius:6px;margin-top:8px;"></div></div></div>';
         }
-      });
+        grid.innerHTML = skel;
+      }
+
+      // If scrolled down, keep sticky category bar docked & jump cleanly to top of feed (130px, NOT top:0!)
+      var wasScrolled = (window.scrollY || 0) > 130;
+      setTimeout(function() {
+        if (target.type === 'cat') {
+          if (typeof window._applySheinCatTab === 'function') window._applySheinCatTab(target.cat);
+        } else {
+          if (typeof activeCategory !== 'undefined') activeCategory = 'الكل';
+          if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
+          window._quickFilter = target.id;
+          if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
+          renderShop();
+        }
+        if (wasScrolled) window.scrollTo({ top: 132, behavior: 'auto' });
+      }, 240);
     }
   }, { passive: true });
 })();

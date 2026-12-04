@@ -2432,3 +2432,26 @@ nav.souq-nav {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* === v115 AliExpress Skeleton Shimmer for Smooth Category Switch === */
+@keyframes tdSkelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.td-skel-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(28,25,23,0.06);
+  padding-bottom: 10px;
+}
+.td-skel-box {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: tdSkelShimmer 1.1s linear infinite;
+}
+html[data-theme="dark"] .td-skel-card { background: #141922; border-color: rgba(255,255,255,0.07); }
+html[data-theme="dark"] .td-skel-box {
+  background: linear-gradient(90deg, #1e2430 25%, #2a3242 50%, #1e2430 75%);
+  background-size: 200% 100%;
+}
