@@ -297,7 +297,7 @@
 
   
 
-  <link rel="stylesheet" href="./styles.css?v=97" />
+  <link rel="stylesheet" href="./styles.css?v=98" />
 </head>
 <body class="min-h-screen pb-28">
 
@@ -347,7 +347,8 @@
       <div id="topSearchBarWrap" style="display:flex;align-items:center;gap:8px;">
         <div class="relative" style="flex:1;min-width:0;">
           <button class="trendab-search-submit" type="button" onclick="goToSearchResults()" aria-label="عرض نتائج البحث" title="بحث" style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;background:transparent;color:#a8a29e;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;"><i data-lucide="search" class="w-4 h-4" style="width:16px;height:16px;display:block;"></i></button>
-          <input id="searchInput" aria-label="ابحث في منتجات متجر TrendAB" type="text" placeholder="ابحث في TrendAB" class="w-full bg-white border border-stone-200 rounded-full pr-12 pl-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"  style="min-height:44px;" />
+          <input id="searchInput" aria-label="ابحث في منتجات متجر TrendAB" type="text" placeholder="ابحث في TrendAB" class="w-full bg-white border border-stone-200 rounded-full pr-12 pl-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"  style="min-height:44px;padding-left:46px !important;" />
+          <button id="tdHomeCamBtn" type="button" onclick="window.tdOpenVisualSearch && window.tdOpenVisualSearch()" aria-label="طلب أو بحث بالصورة" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:99px;background:rgba(15,118,110,0.09);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
         </div>
         <button id="topWishlistBtn" type="button" onclick="window.__setStoreFilter && window.__setStoreFilter('الكل', 'الكل', { wishlist: true });" style="width:40px;height:40px;border-radius:9999px;background:#ffffff;border:1px solid #e7e5e4;box-shadow:0 2px 8px rgba(0,0,0,0.05);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;" aria-label="المفضلة" title="المفضلة">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="1.5"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -666,7 +667,7 @@
   <!-- Product Detail Modal -->
   <div id="productModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-y-auto shadow-2xl max-h-[92vh] relative" style="-webkit-overflow-scrolling:touch;">
-      <div style="position:sticky;top:0;z-index:35;height:0;overflow:visible;pointer-events:none;">
+      <div class="td-hide-old-topbar" style="display:none !important;position:sticky;top:0;z-index:35;height:0;overflow:visible;pointer-events:none;">
         <div style="pointer-events:auto;"><button id="closeModalBtn" type="button" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;top:12px;left:12px;width:36px;height:36px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.22);">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button><button id="modalShareBtn" type="button" onclick="window._shareActiveProduct && window._shareActiveProduct()" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;top:12px;left:56px;width:36px;height:36px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.22);" title="مشاركة المنتج" aria-label="مشاركة">
@@ -1135,7 +1136,7 @@
 
 
 
-<script src="./app.js?v=97"></script>
+<script src="./app.js?v=98"></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">

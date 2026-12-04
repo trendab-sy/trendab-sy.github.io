@@ -8437,7 +8437,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     var vsFile = null, vsCompressed = '';
     var fInp = document.getElementById('tdVsFileInput');
     if (fInp) {
-      fInp.onchange = function() {
+      fInp.__tdOldOnchange = function() {
         var file = fInp.files && fInp.files[0];
         if (!file) return;
         vsFile = file;
@@ -8511,7 +8511,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     if (!modal) return;
     var sheet = modal.firstElementChild;
     if (!sheet) return;
-    var oldClose = document.getElementById('closeProductModalBtn');
+    var oldClose = document.getElementById('closeModalBtn');
     if (oldClose && oldClose.parentNode && oldClose.parentNode !== sheet) {
       oldClose.parentNode.classList.add('td-hide-old-topbar');
     } else if (oldClose) {
@@ -8544,7 +8544,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     sheet.insertBefore(hdr, sheet.firstChild);
 
     document.getElementById('tdUniCloseBtn').onclick = function() {
-      if (typeof window.closeProductModal === 'function') window.closeProductModal();
+      var c = document.getElementById('closeModalBtn');
+      if (c) c.click();
+      else if (typeof window.closeProductModal === 'function') window.closeProductModal();
     };
     document.getElementById('tdUniCartBtn').onclick = function() {
       if (typeof window.closeProductModal === 'function') window.closeProductModal();
