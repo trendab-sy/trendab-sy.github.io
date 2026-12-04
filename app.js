@@ -7041,21 +7041,24 @@ window._applySheinCatTab = function(catName) {
     if (el) return el;
     el = document.createElement('div');
     el.id = 'tdOfflineBanner';
-    el.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;z-index:99998;background:linear-gradient(90deg,#1f2937,#111827);color:#fff;padding:8px 12px;font-size:11.5px;font-weight:800;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,0.28);border-bottom:2px solid #f59e0b;';
+    el.style.cssText = 'display:none;width:100%;background:#f8fafc;color:#475569;padding:8px 14px;font-size:11.5px;font-weight:800;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e2e8f0;';
     el.innerHTML =
       '<div style="display:flex;align-items:center;gap:7px;min-width:0;">' +
-        '<span style="width:8px;height:8px;border-radius:99px;background:#f59e0b;flex-shrink:0;"></span>' +
-        '<span style="truncate">لا يوجد اتصال بالإنترنت — وضع التصفح من الذاكرة</span>' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>' +
+        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">تعذر الاتصال بالشبكة، تحقق من الإنترنت</span>' +
       '</div>' +
-      '<button type="button" id="tdOfflineRetryBtn" style="padding:4px 10px;border-radius:99px;background:#f59e0b;color:#111827;border:none;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;">تحديث ↻</button>';
-    document.body.appendChild(el);
+      '<button type="button" id="tdOfflineRetryBtn" style="padding:4px 11px;border-radius:99px;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">إعادة المحاولة</button>';
+    var hdr = document.querySelector('header');
+    if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(el, hdr.nextSibling);
+    else document.body.insertBefore(el, document.body.firstChild);
+
     el.querySelector('#tdOfflineRetryBtn').onclick = function() {
       if (navigator.onLine) {
         updateConnUI(true);
         if (typeof window.syncFromCloud === 'function') window.syncFromCloud();
-        if (typeof showToast === 'function') showToast('✓ جاري تحديث البيانات...');
+        if (typeof showToast === 'function') showToast('✓ جاري تحديث المتجر...');
       } else {
-        if (typeof showToast === 'function') showToast('📡 ما زال الهاتف غير متصل بالإنترنت');
+        if (typeof showToast === 'function') showToast('تعذر الاتصال بالشبكة، تحقق من الإنترنت');
       }
     };
     return el;
