@@ -2235,7 +2235,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=222', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=223', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3479,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=222', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=223', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -10204,7 +10204,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
 ;(function() {
   var esc = window.__esc || function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
   var activeTabIdx = 0;
-  var panesBuiltForCount = -1;
+  var panesBuiltSig = '';
+  var paneScrollMap = {};
 
   function getPagerTabs() {
     var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
@@ -10214,19 +10215,33 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       { id: 'deals', label: 'التخفيضات', filter: function(p){ return Number(p.discount || 0) > 0 || p.isDeal; } },
       { id: 'local', label: 'محلي سريع', filter: function(p){ return !p.isGlobal && !p.imported; } }
     ];
-    ['نسائي', 'رجالي', 'الأطفال', 'إلكترونيات'].forEach(function(cn) {
-      var hits = prods.filter(function(p){ return String(p.category || '').indexOf(cn) !== -1; });
-      if (hits.length) list.push({ id: 'cat:' + cn, label: cn, cat: cn, filter: function(p){ return String(p.category || '').indexOf(cn) !== -1; } });
+    // Include ALL categories present in #quickFilterChips or products
+    var seenCats = {};
+    document.querySelectorAll('#quickFilterChips [data-shein-tab^="cat:"]').forEach(function(b) {
+      var cid = b.getAttribute('data-shein-tab');
+      var cn = cid.slice(4);
+      if (cn && !seenCats[cn]) {
+        seenCats[cn] = true;
+        list.push({ id: cid, label: cn, cat: cn, filter: function(p){ return String(p.category || '').indexOf(cn) !== -1; } });
+      }
     });
+    prods.forEach(function(p) {
+      var cn = String(p.category || '').trim();
+      if (cn && cn !== 'الكل' && !seenCats[cn]) {
+        seenCats[cn] = true;
+        list.push({ id: 'cat:' + cn, label: cn, cat: cn, filter: function(p){ return String(p.category || '').indexOf(cn) !== -1; } });
+      }
+    });
+    list.push({ id: 'global', label: 'عالمي مستورد', filter: function(p){ return !!(p.isGlobal || p.imported); } });
     return list;
   }
 
   function renderPaneCards(prods) {
     if (!prods.length) {
-      return '<div style="padding:48px 16px;text-align:center;font-size:12.5px;font-weight:800;color:#94a3b8;">لا توجد منتجات في هذا القسم حالياً</div>';
+      return '<div style="padding:36px 16px;text-align:center;font-size:12.5px;font-weight:800;color:#94a3b8;">لا توجد منتجات في هذا القسم حالياً</div>';
     }
     var wishSet = new Set((window.state && Array.isArray(window.state.wishlist)) ? window.state.wishlist.map(String) : []);
-    return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 24px;">' +
+    return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 18px;">' +
       prods.slice(0, 24).map(function(p) {
         var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
         var disc = Number(p.discount || 0);
@@ -10260,16 +10275,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     trk.style.transform = 'translate3d(' + px + 'px,0,0)';
   }
 
-  function snapToIndex(idx, smooth) {
+  function snapToIndex(idx, smooth, restoreScroll) {
     var vp = document.getElementById('tdFeedViewport');
     var trk = document.getElementById('tdFeedTrack');
     if (!vp || !trk) return;
     var tabs = getPagerTabs();
-    activeTabIdx = Math.max(0, Math.min(idx, tabs.length - 1));
+    var prevIdx = activeTabIdx;
+    var nextIdx = Math.max(0, Math.min(idx, tabs.length - 1));
+    if (nextIdx !== prevIdx) {
+      paneScrollMap[prevIdx] = window.scrollY || 0;
+    }
+    activeTabIdx = nextIdx;
     var w = vp.clientWidth || window.innerWidth || 360;
-    // In RTL dir="rtl", page i sits to the left at -i*w, so moving track +i*w brings page i into view
     applyTrackX(activeTabIdx * w, smooth !== false);
 
+    // Highlight active tab in #quickFilterChips
     var target = tabs[activeTabIdx];
     var chips = document.getElementById('quickFilterChips');
     if (chips && target) {
@@ -10280,6 +10300,24 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
           try { chips.scrollTo({ left: b.offsetLeft - chips.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } catch(_) {}
         }
       });
+    }
+
+    // AliExpress per-page scroll memory: new page starts at top of feed; previously visited page resumes exact scroll!
+    if (restoreScroll && nextIdx !== prevIdx) {
+      if (window.TrendABAndroid && typeof window.TrendABAndroid.hapticTap === 'function') {
+        try { window.TrendABAndroid.hapticTap(); } catch(_) {}
+      }
+      var savedPos = paneScrollMap[nextIdx];
+      setTimeout(function() {
+        if (typeof savedPos === 'number') {
+          window.scrollTo({ top: savedPos, behavior: 'auto' });
+        } else {
+          var vpTop = vp.getBoundingClientRect().top + (window.scrollY || 0);
+          var hdr = document.querySelector('header');
+          var hdrH = hdr ? hdr.offsetHeight : 100;
+          window.scrollTo({ top: Math.max(0, vpTop - hdrH - 8), behavior: 'auto' });
+        }
+      }, 40);
     }
   }
 
@@ -10325,10 +10363,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         if (c && typeof window.openProductModal === 'function') window.openProductModal(c.getAttribute('data-vp-pid'));
       });
 
-      // Live 1:1 finger-tracking swipe between independent pages
+      // Attach swipe listener to #tab-shop so swiping works ANYWHERE on the store page (above, below, over buttons/cards!)
+      var swipeHost = document.getElementById('tab-shop') || vp;
       var sx = 0, sy = 0, st = 0, mode = '', startX = 0, vpW = 360;
-      vp.addEventListener('touchstart', function(e) {
+
+      swipeHost.addEventListener('touchstart', function(e) {
         if (!e.touches || e.touches.length !== 1) return;
+        var t = e.target;
+        if (t && t.closest && t.closest('.h-scroll, .overflow-x-auto, #circularStoryRow, #quickFilterChips, #heroSlidesBar, #heroSliderTrack, #noonDealsSection, input, select')) {
+          mode = 'skip'; return;
+        }
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
         st = Date.now();
@@ -10337,12 +10381,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         startX = activeTabIdx * vpW;
       }, { passive: true });
 
-      vp.addEventListener('touchmove', function(e) {
-        if (!e.touches || e.touches.length !== 1) return;
+      swipeHost.addEventListener('touchmove', function(e) {
+        if (mode === 'skip' || !e.touches || e.touches.length !== 1) return;
         var dx = e.touches[0].clientX - sx;
         var dy = e.touches[0].clientY - sy;
         if (!mode) {
-          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) mode = 'x';
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) mode = 'x';
           else if (Math.abs(dy) > 10) mode = 'y';
         }
         if (mode === 'x') {
@@ -10356,23 +10400,24 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         }
       }, { passive: false });
 
-      vp.addEventListener('touchend', function(e) {
+      swipeHost.addEventListener('touchend', function(e) {
         if (mode !== 'x' || !e.changedTouches || !e.changedTouches[0]) return;
         var dx = e.changedTouches[0].clientX - sx;
         var dt = Date.now() - st;
-        var fast = Math.abs(dx) > 25 && dt < 240;
+        var fast = Math.abs(dx) > 22 && dt < 260;
         var nextIdx = activeTabIdx;
-        if (dx > 55 || (fast && dx > 0)) nextIdx = activeTabIdx + 1;
-        else if (dx < -55 || (fast && dx < 0)) nextIdx = activeTabIdx - 1;
-        snapToIndex(nextIdx, true);
+        if (dx > 50 || (fast && dx > 0)) nextIdx = activeTabIdx + 1;
+        else if (dx < -50 || (fast && dx < 0)) nextIdx = activeTabIdx - 1;
+        snapToIndex(nextIdx, true, nextIdx !== activeTabIdx);
       }, { passive: true });
 
-      window.addEventListener('resize', function() { snapToIndex(activeTabIdx, false); }, { passive: true });
+      window.addEventListener('resize', function() { snapToIndex(activeTabIdx, false, false); }, { passive: true });
     }
 
     var trkEl = document.getElementById('tdFeedTrack');
-    if (trkEl && panesBuiltForCount !== prods.length + tabs.length) {
-      panesBuiltForCount = prods.length + tabs.length;
+    var sig = prods.length + ':' + tabs.map(function(t){ return t.id; }).join(',');
+    if (trkEl && panesBuiltSig !== sig) {
+      panesBuiltSig = sig;
       while (trkEl.children.length > 1) trkEl.removeChild(trkEl.lastChild);
       for (var i = 1; i < tabs.length; i++) {
         var pDiv = document.createElement('div');
@@ -10387,7 +10432,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     buildFeedPager();
     var tabs = getPagerTabs();
     var idx = tabs.findIndex(function(t) { return t.id === tabId; });
-    if (idx !== -1) snapToIndex(idx, true);
+    if (idx !== -1) snapToIndex(idx, true, false);
   }
 
   if (typeof window.renderShop === 'function' && !window.__tdV121PagerHook) {
@@ -10421,7 +10466,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     setTimeout(buildFeedPager, 250);
   });
 })();
-
 ;(function() {
   // Tap active Shop bottom nav button to smoothly scroll back to top (AliExpress / SHEIN / Trendyol standard)
   document.addEventListener('DOMContentLoaded', function() {
