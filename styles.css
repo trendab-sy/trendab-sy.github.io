@@ -2404,3 +2404,16 @@ html[data-theme="dark"] #tdCartStickyBar {
   background: #141922 !important;
   border-top-color: rgba(255,255,255,0.09) !important;
 }
+
+/* === v111 Solid Header + Fullscreen Categories Page === */
+html[data-theme="dark"] header { background: #0b0f14 !important; }
+html[data-theme="dark"] nav.souq-nav { background: #141922 !important; }
+html[data-theme="dark"] #allCatsModal,
+html[data-theme="dark"] #allCatsModal > div,
+html[data-theme="dark"] #tdCatsTopBar,
+html[data-theme="dark"] #allCatsModalBody {
+  background: #0b0f14 !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #tdCatsSidebar { background: #121720 !important; }
+html[data-theme="dark"] .td-cat-side-btn.on { background: #1a2029 !important; color: #34d399 !important; }
