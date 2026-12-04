@@ -7952,22 +7952,19 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     }
     sec.style.display = 'block';
     sec.innerHTML =
-      '<div class="flex items-center justify-between mb-2">' +
+      '<div class="flex items-center justify-between mb-2.5">' +
         '<span class="text-xs font-extrabold text-stone-800">✨ قد يعجبك أيضاً</span>' +
-        '<span class="text-[11px] font-bold text-stone-400">اسحب ←</span>' +
+        '<span class="text-[11px] font-bold text-stone-400">' + picks.length + ' منتجات</span>' +
       '</div>' +
-      '<div class="h-scroll pb-1" style="gap:8px;">' +
-        picks.map(function(p) {
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">' +
+        picks.slice(0, 6).map(function(p) {
           var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
           var disc = Number(p.discount || 0);
           var usd = Number(p.priceUsd || 0) * (1 - disc / 100);
           var priceTxt = (typeof formatPrice === 'function') ? formatPrice(usd) : ('$' + usd.toFixed(0));
-          return '<button type="button" class="td-sim-card" data-sim-pid="' + esc(p.id) + '">' +
-            '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />' +
-            '<div style="padding:6px 7px;">' +
-              '<div class="td-sim-title text-[11px] font-extrabold text-stone-800 truncate">' + esc(p.name) + '</div>' +
-              '<div class="text-[11px] font-black text-emerald-700 mt-0.5">' + esc(priceTxt) + '</div>' +
-            '</div>' +
+          return '<button type="button" class="td-fs-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-right" data-sim-pid="' + esc(p.id) + '" style="width:100%;display:block;">' +
+            '<div class="pc-img-wrap" style="height:150px;"><img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" /></div>' +
+            '<div style="padding:8px;"><div class="td-sim-title text-xs font-extrabold text-stone-800 truncate">' + esc(p.name) + '</div><div class="text-xs font-black text-emerald-700 mt-0.5">' + esc(priceTxt) + '</div></div>' +
           '</button>';
         }).join('') +
       '</div>';
@@ -9172,9 +9169,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
 
   function resetVisualSearchInputs() {
     var f1 = document.getElementById('tdVsFileInput');
-    var f2 = document.getElementById('tdVsCameraInput');
     if (f1) f1.value = '';
-    if (f2) f2.value = '';
   }
 
   window.tdOpenVisualSearch = function() {
@@ -9330,22 +9325,51 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     return gDist * 0.36 + hDist * 0.42 + eDist * 0.22;
   }
 
-  // Auto-detect screenshot margins & build clickable AliExpress-style crop regions
+  // Scan image rows to strip uniform white/black screenshot UI bars & locate real subject bounds
+  function detectContentBounds(img) {
+    var S = 64;
+    var c = document.createElement('canvas'); c.width = S; c.height = S;
+    var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, S, S);
+    var d = ctx.getImageData(0, 0, S, S).data;
+    var rowActive = [];
+    for (var y = 0; y < S; y++) {
+      var minL = 255, maxL = 0, colorful = 0;
+      for (var x = 2; x < S - 2; x++) {
+        var p = (y * S + x) * 4;
+        var r = d[p], g = d[p + 1], b = d[p + 2];
+        var l = (r + g + b) / 3;
+        if (l < minL) minL = l;
+        if (l > maxL) maxL = l;
+        if (Math.max(r, g, b) - Math.min(r, g, b) > 18 || (l > 24 && l < 235)) colorful++;
+      }
+      rowActive.push((maxL - minL > 28) && colorful >= 8);
+    }
+    var topY = 0, botY = S - 1;
+    while (topY < S - 10 && !rowActive[topY]) topY++;
+    while (botY > topY + 12 && !rowActive[botY]) botY--;
+    var ry = Math.max(0.03, topY / S);
+    var rh = Math.max(0.28, Math.min(0.94, (botY - topY + 1) / S));
+    return { ry: ry, rh: rh };
+  }
+
+  // Auto-detect screenshot margins & build clickable AliExpress-style crop regions (no black/white bars!)
   function buildSmartRegions(img) {
     var w = img.width, h = img.height;
     var isScreenshot = h > w * 1.38;
+    var bounds = detectContentBounds(img);
     var specs = [];
     if (isScreenshot) {
-      // Focus on upper-center product box in mobile screenshots, plus upper/lower/full
-      specs.push({ label: 'المنتج', rx: 0.06, ry: 0.11, rw: 0.88, rh: 0.46 });
-      specs.push({ label: 'الجزء العلوي', rx: 0.10, ry: 0.12, rw: 0.80, rh: 0.26 });
-      specs.push({ label: 'الجزء السفلي', rx: 0.10, ry: 0.34, rw: 0.80, rh: 0.25 });
-      specs.push({ label: 'كامل', rx: 0.04, ry: 0.06, rw: 0.92, rh: 0.88 });
+      var photoH = Math.min(0.56, bounds.rh * 0.72);
+      var photoY = Math.max(0.06, bounds.ry);
+      specs.push({ label: 'المنتج', rx: 0.06, ry: photoY, rw: 0.88, rh: photoH });
+      specs.push({ label: 'اليمين', rx: 0.46, ry: photoY + 0.02, rw: 0.48, rh: photoH * 0.92 });
+      specs.push({ label: 'اليسار', rx: 0.06, ry: photoY + 0.02, rw: 0.48, rh: photoH * 0.92 });
+      specs.push({ label: 'الوسط', rx: 0.16, ry: photoY + photoH * 0.1, rw: 0.68, rh: photoH * 0.8 });
     } else {
-      specs.push({ label: 'المنتج', rx: 0.06, ry: 0.06, rw: 0.88, rh: 0.88 });
-      specs.push({ label: 'اليمين', rx: 0.44, ry: 0.08, rw: 0.50, rh: 0.84 });
-      specs.push({ label: 'اليسار', rx: 0.06, ry: 0.08, rw: 0.50, rh: 0.84 });
-      specs.push({ label: 'الوسط', rx: 0.18, ry: 0.14, rw: 0.64, rh: 0.72 });
+      specs.push({ label: 'المنتج', rx: 0.05, ry: bounds.ry, rw: 0.90, rh: bounds.rh });
+      specs.push({ label: 'اليمين', rx: 0.45, ry: bounds.ry + 0.02, rw: 0.50, rh: bounds.rh * 0.94 });
+      specs.push({ label: 'اليسار', rx: 0.05, ry: bounds.ry + 0.02, rw: 0.50, rh: bounds.rh * 0.94 });
+      specs.push({ label: 'الوسط', rx: 0.18, ry: bounds.ry + bounds.rh * 0.1, rw: 0.64, rh: bounds.rh * 0.8 });
     }
 
     var regions = specs.map(function(sp) {
@@ -9398,9 +9422,48 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     im.src = proxyUrl;
   }
 
+  function loadUrlSig(url, cb) {
+    if (!url) return cb(null);
+    if (window.__tdImgSigCache[url]) return cb(window.__tdImgSigCache[url]);
+    var done = false;
+    var timer = setTimeout(function() { if (!done) { done = true; cb(null); } }, 2400);
+    function finish(sig) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (sig) window.__tdImgSigCache[url] = sig;
+      cb(sig);
+    }
+    var proxyUrl = 'https://wsrv.nl/?url=' + encodeURIComponent(url.replace(/^https?:\/\//, '')) + '&w=64&h=64&fit=contain&output=webp';
+    var im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = function() {
+      try { finish(extractVisualSig(im, 0.04, 0.04, 0.92, 0.92)); } catch(_) { finish(null); }
+    };
+    im.onerror = function() {
+      var im2 = new Image();
+      im2.crossOrigin = 'anonymous';
+      im2.onload = function() {
+        try { finish(extractVisualSig(im2, 0.04, 0.04, 0.92, 0.92)); } catch(_) { finish(null); }
+      };
+      im2.onerror = function() { finish(null); };
+      im2.src = url;
+    };
+    im.src = proxyUrl;
+  }
+
+  function getProductImageUrls(p) {
+    var urls = [];
+    function pushU(u) { if (u && typeof u === 'string' && urls.indexOf(u) === -1) urls.push(u); }
+    pushU(p.image);
+    if (Array.isArray(p.images)) p.images.forEach(pushU);
+    if (Array.isArray(p.colors)) p.colors.forEach(function(c) { if (c && c.image) pushU(c.image); });
+    return urls.slice(0, 4);
+  }
+
   function rankByRegion(regionSig, prods, cb) {
     var scored = new Array(prods.length);
-    var idx = 0, active = 0, MAX_CONC = 8;
+    var idx = 0, active = 0, MAX_CONC = 6;
     function next() {
       if (idx >= prods.length && active === 0) {
         scored.sort(function(a, b) { return a.dist - b.dist; });
@@ -9410,11 +9473,26 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         (function(i) {
           active++;
           var p = prods[i];
-          loadProductSig(p, function(pSig) {
-            var d = (pSig && regionSig) ? sigDistance(regionSig, pSig) : 0.88;
-            scored[i] = { prod: p, dist: d, hasSig: !!pSig, origIdx: i };
+          var urls = getProductImageUrls(p);
+          if (!urls.length) {
+            scored[i] = { prod: p, dist: 0.92, hasSig: false, origIdx: i };
             active--;
-            next();
+            return next();
+          }
+          var rem = urls.length, bestD = 0.92, gotAny = false;
+          urls.forEach(function(u) {
+            loadUrlSig(u, function(sig) {
+              if (sig && regionSig) {
+                gotAny = true;
+                var d = sigDistance(regionSig, sig);
+                if (d < bestD) bestD = d;
+              }
+              if (--rem === 0) {
+                scored[i] = { prod: p, dist: bestD, hasSig: gotAny, origIdx: i };
+                active--;
+                next();
+              }
+            });
           });
         })(idx++);
       }
@@ -9461,7 +9539,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     var bestDist = vsActiveRanked[0] ? vsActiveRanked[0].dist : 1;
     var wishSet = new Set((window.state && Array.isArray(window.state.wishlist)) ? window.state.wishlist.map(String) : []);
 
-    body.innerHTML =
+    var lowMatchNote = (vsActiveSort === 'best' && bestDist > 0.33)
+      ? '<div style="margin-bottom:10px;padding:10px 12px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;font-weight:800;">💡 لم نجد تطابقاً قريباً في المتجر حالياً — إليك أقرب الموديلات، أو اضغط «طلب توفير الموديل» وسنوفّره لك!</div>'
+      : '';
+    body.innerHTML = lowMatchNote +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:68px;">' +
         picks.map(function(item, rankIdx) {
           var p = item.prod;
@@ -9564,7 +9645,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       });
     }
     bindImgPicker(document.getElementById('tdVsFileInput'));
-    bindImgPicker(document.getElementById('tdVsCameraInput'));
 
     var histRow = document.getElementById('tdVsHistoryRow');
     if (histRow) {
@@ -9771,13 +9851,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       });
     }
 
-    // AliExpress-style "أصناف ربما تعجبك أيضاً" right below Cart
+    var checkoutCard = document.getElementById('checkoutCard');
+    if (checkoutCard) checkoutCard.style.display = cart.length ? '' : 'none';
+
+    // AliExpress-style "أصناف ربما تعجبك أيضاً" placed AFTER #checkoutCard at the bottom of #tab-cart
+    var tabCart = document.getElementById('tab-cart') || container.parentNode;
+    var oldRecSec = document.getElementById('tdCartRecsSection');
+    if (oldRecSec && oldRecSec.parentNode) oldRecSec.parentNode.removeChild(oldRecSec);
+
     var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
-    if (prods.length) {
+    if (prods.length && tabCart) {
       var cartIds = new Set(cart.map(function(i) { return String(i.productId); }));
       var recs = prods.filter(function(p) { return !cartIds.has(String(p.id)); }).slice(0, 6);
       if (recs.length) {
         var recSec = document.createElement('div');
+        recSec.id = 'tdCartRecsSection';
         recSec.style.marginTop = '16px';
         recSec.innerHTML =
           '<div class="text-xs font-extrabold text-stone-800 mb-2.5">✨ أصناف ربما تعجبك أيضاً</div>' +
@@ -9797,7 +9885,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
           var c = e.target && e.target.closest ? e.target.closest('[data-crec-pid]') : null;
           if (c && typeof window.openProductModal === 'function') window.openProductModal(c.getAttribute('data-crec-pid'));
         });
-        container.appendChild(recSec);
+        tabCart.appendChild(recSec);
       }
     }
   }
