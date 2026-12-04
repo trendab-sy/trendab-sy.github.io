@@ -2235,7 +2235,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=213', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=214', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3479,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=213', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=214', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -10136,21 +10136,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       return;
     }
 
-    var hdrBottom = hdr.getBoundingClientRect().bottom;
-    var slotTop = slot.getBoundingClientRect().top;
-    // Account for chips height when docked inside header
-    var triggerY = docked ? (hdrBottom - chips.offsetHeight - 4) : hdrBottom;
-
-    if (!docked && slotTop <= triggerY) {
+    var sy = window.scrollY || document.documentElement.scrollTop || 0;
+    if (!docked && sy >= 115) {
       docked = true;
       slot.style.minHeight = (chips.offsetHeight || 40) + 'px';
-      chips.style.marginTop = '4px';
+      chips.style.marginTop = '6px';
+      chips.style.paddingTop = '4px';
+      chips.style.borderTop = '1px solid rgba(28,25,23,0.06)';
       hdr.appendChild(chips);
-    } else if (docked && slotTop > triggerY + 4) {
+    } else if (docked && sy <= 85) {
       docked = false;
       slot.appendChild(chips);
       slot.style.minHeight = '';
       chips.style.marginTop = '';
+      chips.style.paddingTop = '';
+      chips.style.borderTop = '';
     }
   }
 
