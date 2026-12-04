@@ -2336,3 +2336,71 @@ html[data-theme="dark"] .td-discover-tile {
   background: #0F766E;
   border-color: #0F766E;
 }
+
+/* === v110 SHEIN Pulsing TrendAB + 2-Dot Orbit Loader + Sticky Cart Bar === */
+@keyframes tdSheinBlink {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.78; }
+}
+@keyframes tdDotSwapL {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(14px) scale(0.85); }
+}
+@keyframes tdDotSwapR {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(-14px) scale(1.12); }
+}
+.pc-img-wrap::before, #modalGalleryWrap::before {
+  animation: tdSheinBlink 1.6s ease-in-out infinite;
+}
+.td-shein-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 16px;
+  text-align: center;
+}
+.td-shein-brand-pulse {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #cbd5e1;
+  animation: tdSheinBlink 1.3s ease-in-out infinite;
+  user-select: none;
+}
+html[data-theme="dark"] .td-shein-brand-pulse { color: #334155; }
+.td-two-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.td-two-dots span:first-child {
+  width: 9px; height: 9px; border-radius: 99px; background: #0F766E;
+  animation: tdDotSwapL 0.85s ease-in-out infinite;
+}
+.td-two-dots span:last-child {
+  width: 9px; height: 9px; border-radius: 99px; background: #18181b;
+  animation: tdDotSwapR 0.85s ease-in-out infinite;
+}
+html[data-theme="dark"] .td-two-dots span:last-child { background: #e5e7eb; }
+
+#tdCartStickyBar {
+  display: none;
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  z-index: 44;
+  background: #ffffff;
+  border-top: 1px solid rgba(28,25,23,0.1);
+  padding: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+}
+html[data-theme="dark"] #tdCartStickyBar {
+  background: #141922 !important;
+  border-top-color: rgba(255,255,255,0.09) !important;
+}

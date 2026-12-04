@@ -2235,7 +2235,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=209', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=210', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3479,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=209', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=210', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -9935,4 +9935,101 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       return r;
     };
   }
+})();
+
+;(function() {
+  function syncStickyCartBar() {
+    var bar = document.getElementById('tdCartStickyBar');
+    var tabCart = document.getElementById('tab-cart');
+    var isCartActive = tabCart && tabCart.classList.contains('active');
+    var cart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : [];
+    if (!isCartActive || !cart.length) {
+      if (bar) bar.style.display = 'none';
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'tdCartStickyBar';
+      bar.innerHTML =
+        '<button type="button" id="tdStickyCartAll" style="display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:900;">' +
+          '<span id="tdStickyChk" class="td-cart-chk on">✓</span>' +
+          '<span>الكل</span>' +
+        '</button>' +
+        '<div style="flex:1;text-align:center;font-size:13px;font-weight:900;" id="tdStickyTotal">0 ل.س</div>' +
+        '<button type="button" id="tdStickyGoCheckout" style="padding:9px 16px;border-radius:99px;background:#0F766E;color:#fff;border:none;font-size:12px;font-weight:900;cursor:pointer;">إكمال طلب (0)</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('#tdStickyCartAll').onclick = function() {
+        var b = document.getElementById('tdCartSelectAll');
+        if (b) b.click();
+      };
+      bar.querySelector('#tdStickyGoCheckout').onclick = function() {
+        var card = document.getElementById('checkoutCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    }
+
+    var selItems = cart.filter(function(it) { return it.selected !== false; });
+    var allSel = selItems.length === cart.length;
+    var selUsd = selItems.reduce(function(s, it) { return s + Number(it.priceUsd || 0) * Number(it.qty || 1); }, 0);
+    var priceTxt = (typeof window.formatPrice === 'function') ? window.formatPrice(selUsd) : ('$' + selUsd.toFixed(0));
+
+    var chk = document.getElementById('tdStickyChk');
+    if (chk) { chk.classList.toggle('on', allSel); chk.textContent = allSel ? '✓' : ''; }
+    var tot = document.getElementById('tdStickyTotal');
+    if (tot) tot.textContent = priceTxt;
+    var go = document.getElementById('tdStickyGoCheckout');
+    if (go) {
+      go.textContent = 'إكمال طلب (' + selItems.length + ')';
+      go.style.opacity = selItems.length ? '1' : '0.5';
+    }
+    bar.style.display = 'flex';
+  }
+
+  // Show SHEIN-style pulsing TrendAB + 2-dot empty-offline card when offline AND no products cached
+  function syncEmptyOfflineState() {
+    var grid = document.getElementById('productsGrid');
+    var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
+    var existing = document.getElementById('tdSheinEmptyOffline');
+    if (navigator.onLine === false && !prods.length && grid) {
+      if (!existing) {
+        existing = document.createElement('div');
+        existing.id = 'tdSheinEmptyOffline';
+        existing.className = 'td-shein-loader';
+        existing.innerHTML =
+          '<div class="td-shein-brand-pulse">TRENDAB</div>' +
+          '<div class="td-two-dots"><span></span><span></span></div>' +
+          '<div style="font-size:12.5px;font-weight:800;color:#64748b;">تعذر الاتصال بالشبكة — يرجى المحاولة مجدداً</div>' +
+          '<button type="button" onclick="location.reload()" style="padding:8px 20px;border-radius:99px;background:#0F766E;color:#fff;border:none;font-size:12px;font-weight:900;cursor:pointer;">تحديث</button>';
+        grid.parentNode.insertBefore(existing, grid);
+      }
+      existing.style.display = 'flex';
+    } else if (existing) {
+      existing.style.display = 'none';
+    }
+  }
+
+  if (typeof window.renderCart === 'function' && !window.__tdV110CartHook) {
+    window.__tdV110CartHook = true;
+    var oRC = window.renderCart;
+    window.renderCart = function() {
+      var r = oRC.apply(this, arguments);
+      try { syncStickyCartBar(); } catch(_) {}
+      return r;
+    };
+  }
+  if (typeof window.switchTab === 'function' && !window.__tdV110TabHook) {
+    window.__tdV110TabHook = true;
+    var oST = window.switchTab;
+    window.switchTab = function() {
+      var r = oST.apply(this, arguments);
+      try { syncStickyCartBar(); } catch(_) {}
+      return r;
+    };
+  }
+  window.addEventListener('online', syncEmptyOfflineState);
+  window.addEventListener('offline', syncEmptyOfflineState);
+  document.addEventListener('DOMContentLoaded', function() {
+    syncStickyCartBar();
+    syncEmptyOfflineState();
+  });
 })();
