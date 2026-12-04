@@ -2463,25 +2463,79 @@ html[data-theme="dark"] .td-skel-box {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
-/* === v120 Real AliExpress Horizontal ViewPager (#tdFeedPager) === */
-#tdFeedPager {
+/* === v121 True 1:1 GPU RTL AliExpress ViewPager (Zero Scroll Trap) === */
+#tdFeedViewport {
+  width: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+  touch-action: pan-y;
+}
+#tdFeedTrack {
   display: flex !important;
   flex-direction: row !important;
-  overflow-x: auto !important;
-  overflow-y: visible !important;
-  scroll-snap-type: x mandatory !important;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  touch-action: pan-x pan-y;
   width: 100%;
+  will-change: transform;
+  align-items: flex-start;
 }
-#tdFeedPager::-webkit-scrollbar { display: none; }
 .td-pager-pane {
   flex: 0 0 100% !important;
   width: 100% !important;
   min-width: 100% !important;
-  scroll-snap-align: start !important;
-  scroll-snap-stop: always !important;
   min-height: 72vh;
   box-sizing: border-box;
 }
+
+/* === v122 Trendyol / SHEIN / Noon Unified Luxury Card Polish === */
+.td-lux-badge-disc {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 99px;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(220,38,38,0.28);
+}
+.td-lux-wish-btn {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 28px;
+  height: 28px;
+  border-radius: 99px;
+  background: rgba(15,23,42,0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform 0.14s ease;
+}
+.td-lux-wish-btn:active { transform: scale(0.84); }
+.td-lux-wish-btn.liked { color: #f43f5e; background: rgba(255,255,255,0.92); }
+.td-lux-origin {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(15,118,110,0.09);
+  color: #0F766E;
+  margin-top: 3px;
+}
+html[data-theme="dark"] .td-lux-origin {
+  background: rgba(52,211,153,0.14);
+  color: #34d399;
+}
+.td-fs-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.td-fs-card:active { transform: scale(0.98); }
