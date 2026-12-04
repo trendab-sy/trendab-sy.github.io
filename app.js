@@ -4717,7 +4717,17 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
     // Avoid reload loop
     try { if (sessionStorage.getItem('sw_reloaded_v121') === '1') return; } catch(e) {}
     navigator.serviceWorker.addEventListener('message', function(ev){
-      if (ev && ev.data && ev.data.type === 'SW_UPDATED') softReload();
+      if (ev && ev.data && ev.data.type === 'SW_UPDATED') {
+        var nv = String(ev.data.v || '');
+        try {
+          if (nv && navigator.onLine !== false && sessionStorage.getItem('td_sw_reloaded') !== nv) {
+            sessionStorage.setItem('td_sw_reloaded', nv);
+            location.reload();
+            return;
+          }
+        } catch(_) {}
+        softReload();
+      }
     });
     navigator.serviceWorker.addEventListener('controllerchange', softReload);
   })();
@@ -9325,31 +9335,48 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     return gDist * 0.36 + hDist * 0.42 + eDist * 0.22;
   }
 
-  // Scan image rows to strip uniform white/black screenshot UI bars & locate real subject bounds
+  // Scan image rows & columns to strip uniform white/black screenshot UI bars & locate real subject bounds
   function detectContentBounds(img) {
     var S = 64;
     var c = document.createElement('canvas'); c.width = S; c.height = S;
     var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, S, S);
     var d = ctx.getImageData(0, 0, S, S).data;
-    var rowActive = [];
+    var rowActive = [], colActive = [];
     for (var y = 0; y < S; y++) {
-      var minL = 255, maxL = 0, colorful = 0;
+      var minL = 255, maxL = 0, mid = 0;
       for (var x = 2; x < S - 2; x++) {
         var p = (y * S + x) * 4;
         var r = d[p], g = d[p + 1], b = d[p + 2];
         var l = (r + g + b) / 3;
         if (l < minL) minL = l;
         if (l > maxL) maxL = l;
-        if (Math.max(r, g, b) - Math.min(r, g, b) > 18 || (l > 24 && l < 235)) colorful++;
+        if (l > 26 && l < 232) mid++;
       }
-      rowActive.push((maxL - minL > 28) && colorful >= 8);
+      rowActive.push((maxL - minL > 32) && mid >= 10);
     }
-    var topY = 0, botY = S - 1;
-    while (topY < S - 10 && !rowActive[topY]) topY++;
+    for (var x2 = 0; x2 < S; x2++) {
+      var minL2 = 255, maxL2 = 0, mid2 = 0;
+      for (var y2 = 4; y2 < S - 4; y2++) {
+        var p2 = (y2 * S + x2) * 4;
+        var r2 = d[p2], g2 = d[p2 + 1], b2 = d[p2 + 2];
+        var l2 = (r2 + g2 + b2) / 3;
+        if (l2 < minL2) minL2 = l2;
+        if (l2 > maxL2) maxL2 = l2;
+        if (l2 > 26 && l2 < 232) mid2++;
+      }
+      colActive.push((maxL2 - minL2 > 30) && mid2 >= 10);
+    }
+    var topY = 0, botY = S - 1, leftX = 0, rightX = S - 1;
+    while (topY < S - 12 && !rowActive[topY]) topY++;
     while (botY > topY + 12 && !rowActive[botY]) botY--;
-    var ry = Math.max(0.03, topY / S);
-    var rh = Math.max(0.28, Math.min(0.94, (botY - topY + 1) / S));
-    return { ry: ry, rh: rh };
+    while (leftX < S - 12 && !colActive[leftX]) leftX++;
+    while (rightX > leftX + 12 && !colActive[rightX]) rightX--;
+    return {
+      rx: Math.max(0.03, leftX / S),
+      rw: Math.max(0.35, Math.min(0.94, (rightX - leftX + 1) / S)),
+      ry: Math.max(0.03, topY / S),
+      rh: Math.max(0.28, Math.min(0.94, (botY - topY + 1) / S))
+    };
   }
 
   // Auto-detect screenshot margins & build clickable AliExpress-style crop regions (no black/white bars!)
@@ -9550,7 +9577,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
           var disc = Number(p.discount || 0);
           var usd = Number(p.priceUsd || 0) * (1 - disc / 100);
           var priceTxt = (typeof formatPrice === 'function') ? formatPrice(usd) : ('$' + usd.toFixed(0));
-          var isTop = vsActiveSort === 'best' && item.hasSig && (rankIdx === 0 || item.dist <= bestDist + 0.055) && item.dist < 0.38;
+          var isTop = vsActiveSort === 'best' && item.hasSig && (rankIdx === 0 || item.dist <= bestDist + 0.04) && item.dist < 0.28;
           var liked = wishSet.has(String(p.id));
           var badge = isTop ? '<span style="position:absolute;top:7px;right:7px;background:#0F766E;color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,0.2);">أفضل تطابق</span>' : '';
           var heartBtn = '<button type="button" data-vs-wish="' + esc(p.id) + '" aria-label="المفضلة" style="position:absolute;top:7px;left:7px;width:28px;height:28px;border-radius:99px;background:rgba(15,23,42,0.45);border:none;color:' + (liked ? '#f43f5e' : '#fff') + ';display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer;font-size:14px;">' + (liked ? '♥' : '♡') + '</button>';
@@ -9600,6 +9627,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         return;
       }
 
+      var scanStart = Date.now();
       var smart = buildSmartRegions(loadedImg);
       vsActiveRegions = smart.regions;
       vsActiveRegionIdx = 0;
@@ -9617,8 +9645,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products.slice() : [];
       rankByRegion(vsActiveRegions[0] ? vsActiveRegions[0].sig : null, prods, function(ranked) {
         if (myToken !== vsSearchToken) return;
-        vsActiveRanked = ranked;
-        renderVsResultsGrid();
+        var elapsed = Date.now() - scanStart;
+        var waitMs = Math.max(0, 680 - elapsed);
+        setTimeout(function() {
+          if (myToken !== vsSearchToken) return;
+          vsActiveRanked = ranked;
+          renderVsResultsGrid();
+        }, waitMs);
       });
     });
   }
