@@ -2455,3 +2455,33 @@ html[data-theme="dark"] .td-skel-box {
   background: linear-gradient(90deg, #1e2430 25%, #2a3242 50%, #1e2430 75%);
   background-size: 200% 100%;
 }
+
+/* === v119 Smooth AliExpress Feed Pager (No Scroll Jump, Silky Slide) === */
+#productGrid {
+  min-height: 82vh;
+  touch-action: pan-y;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+/* === v120 Real AliExpress Horizontal ViewPager (#tdFeedPager) === */
+#tdFeedPager {
+  display: flex !important;
+  flex-direction: row !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  scroll-snap-type: x mandatory !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  width: 100%;
+}
+#tdFeedPager::-webkit-scrollbar { display: none; }
+.td-pager-pane {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always !important;
+  min-height: 72vh;
+  box-sizing: border-box;
+}
