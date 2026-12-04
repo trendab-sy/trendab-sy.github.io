@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script>
+    (function(){
+      var V = '116';
+      try {
+        if (localStorage.getItem('td_app_ver') !== V) {
+          localStorage.setItem('td_app_ver', V);
+          if ('caches' in window) {
+            caches.keys().then(function(ks){ ks.forEach(function(k){ if (k !== 'trendab-images-v2') caches.delete(k); }); }).catch(function(){});
+          }
+        }
+      } catch(_) {}
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -297,7 +310,7 @@
 
   
 
-  <link rel="stylesheet" href="./styles.css?v=115" />
+  <link rel="stylesheet" href="./styles.css?v=116" />
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1137,7 +1150,7 @@
 
 
 
-<script src="./app.js?v=115"></script>
+<script src="./app.js?v=116"></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
