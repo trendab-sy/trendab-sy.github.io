@@ -2574,3 +2574,33 @@ body { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !importan
 body.td-overlay-open .floating-wa-btn,
 body.td-overlay-open .floating-ai-wrap,
 body.td-overlay-open #scrollTopBtn { opacity: 0 !important; pointer-events: none !important; visibility: hidden; }
+
+/* === v130 Complete Dark Mode Polish (Filter Button, Drawer, Offline Banner, Cards) === */
+html[data-theme="dark"] #trendabOpenFilterBtn,
+html[data-theme="dark"] .trendab-filter-trigger {
+  background: #1a2029 !important;
+  color: #f3f4f6 !important;
+  border-color: #2d3442 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-sheet,
+html[data-theme="dark"] #trendabFilterDrawer > div:last-child {
+  background: #141922 !important;
+  color: #f3f4f6 !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+html[data-theme="dark"] #tdOfflineBanner {
+  background: #141922 !important;
+  color: #cbd5e1 !important;
+  border-bottom-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] #tdOfflineRetryBtn {
+  background: #1f2937 !important;
+  color: #f3f4f6 !important;
+  border-color: #374151 !important;
+}
+html[data-theme="dark"] .td-fs-card,
+html[data-theme="dark"] #tdCartRecsSection .td-fs-card {
+  background: #141922 !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  color: #f3f4f6 !important;
+}
