@@ -949,21 +949,36 @@ function switchTab(tabName) {
         }
         if (data) {
           if (data && typeof data === 'object') {
+            const prevSig = JSON.stringify({
+              p: (state.products || []).map(x => [x.id, x.name, x.priceUsd, x.discount, x.category, x.image]),
+              r: state.exchangeRate,
+              u: state.storeConfig?.updatedAt || 0,
+              t: state.storeConfig?.promoBannerText || ''
+            });
             if (data.productsCleared === true) state.products = []; else if (Array.isArray(data.products) && (data.products.length || Number(data.updatedAt || 0) > 0)) state.products = data.products;
             if (data.exchangeRate) state.exchangeRate = Number(data.exchangeRate) || state.exchangeRate;
             if (data.whatsappNumber) state.whatsappNumber = data.whatsappNumber;
             if (data.facebookUrl) state.facebookUrl = data.facebookUrl;
             if (data.storeConfig) {
-        const curTs = Number(state.storeConfig?.updatedAt || 0);
-        const newTs = Number(data.storeConfig?.updatedAt || 0);
-        if (!curTs || newTs >= curTs) {
-          state.storeConfig = { ...(state.storeConfig || {}), ...data.storeConfig };
-        }
-      }
+              const curTs = Number(state.storeConfig?.updatedAt || 0);
+              const newTs = Number(data.storeConfig?.updatedAt || 0);
+              if (!curTs || newTs >= curTs) {
+                state.storeConfig = { ...(state.storeConfig || {}), ...data.storeConfig };
+              }
+            }
+            const nextSig = JSON.stringify({
+              p: (state.products || []).map(x => [x.id, x.name, x.priceUsd, x.discount, x.category, x.image]),
+              r: state.exchangeRate,
+              u: state.storeConfig?.updatedAt || 0,
+              t: state.storeConfig?.promoBannerText || ''
+            });
+            const alreadyPainted = !!document.querySelector('#productGrid .pc');
             await saveState();
-            applyStoreConfig();
-            syncHeaderLinks();
-            renderShop();
+            if (!alreadyPainted || prevSig !== nextSig) {
+              applyStoreConfig();
+              syncHeaderLinks();
+              renderShop();
+            }
           }
         }
         /* old shared /messages.json removed */
@@ -2235,7 +2250,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=225', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=226', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3494,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=225', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=226', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -4167,13 +4182,25 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         { id: 'all', label: 'الكل', type: 'filter', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="margin-inline-end:4px;opacity:.85;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' },
         { id: 'newest', label: 'وصل حديثاً', type: 'filter', ico: '' },
         { id: 'deals', label: 'التخفيضات', type: 'filter', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-inline-end:4px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' },
-        { id: 'local', label: 'محلي سريع', type: 'filter', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-inline-end:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
-        { id: 'cat:نسائي', label: 'نسائي', type: 'cat', cat: 'نسائي', ico: '' },
-        { id: 'cat:رجالي', label: 'رجالي', type: 'cat', cat: 'رجالي', ico: '' },
-        { id: 'cat:الأطفال', label: 'الأطفال', type: 'cat', cat: 'الأطفال', ico: '' },
-        { id: 'cat:إلكترونيات', label: 'إلكترونيات', type: 'cat', cat: 'إلكترونيات', ico: '' },
-        { id: 'global', label: 'عالمي مستورد', type: 'filter', ico: '' }
+        { id: 'local', label: 'محلي سريع', type: 'filter', ico: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-inline-end:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' }
       ];
+      const seenCats = new Set();
+      const cfgCats = (state.storeConfig && Array.isArray(state.storeConfig.categories)) ? state.storeConfig.categories : [];
+      cfgCats.forEach(c => {
+        const nm = String((c && (c.name || c.label || c)) || '').trim();
+        if (nm && nm !== 'الكل' && !seenCats.has(nm)) {
+          seenCats.add(nm);
+          baseTabs.push({ id: 'cat:' + nm, label: nm, type: 'cat', cat: nm, ico: '' });
+        }
+      });
+      (state.products || []).forEach(p => {
+        const nm = String(p.category || '').trim();
+        if (nm && nm !== 'الكل' && !seenCats.has(nm)) {
+          seenCats.add(nm);
+          baseTabs.push({ id: 'cat:' + nm, label: nm, type: 'cat', cat: nm, ico: '' });
+        }
+      });
+      baseTabs.push({ id: 'global', label: 'عالمي مستورد', type: 'filter', ico: '' });
       box.innerHTML = baseTabs.map(c => {
         const isCatActive = c.type === 'cat' && typeof activeCategory !== 'undefined' && activeCategory === c.cat;
         const isFilterActive = c.type === 'filter' && (typeof activeCategory === 'undefined' || activeCategory === 'الكل') && (window._quickFilter || 'all') === c.id;
