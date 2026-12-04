@@ -2235,7 +2235,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
     };
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=212', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=213', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3479,7 +3479,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=212', { updateViaCache: 'none' }).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=213', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -10111,4 +10111,62 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     var m = document.getElementById('allCatsModal');
     if (m && m.style.display === 'flex') window.closeAllCatsModal();
   });
+})();
+
+;(function() {
+  var docked = false;
+  var rafPending = false;
+
+  function updateStickyCats() {
+    rafPending = false;
+    var hdr = document.querySelector('header');
+    var slot = document.getElementById('tdQuickChipsSlot');
+    var chips = document.getElementById('quickFilterChips');
+    var tabShop = document.getElementById('tab-shop');
+    if (!hdr || !slot || !chips) return;
+
+    var isShop = tabShop && tabShop.classList.contains('active');
+    if (!isShop) {
+      if (docked) {
+        docked = false;
+        slot.appendChild(chips);
+        slot.style.minHeight = '';
+        chips.style.marginTop = '';
+      }
+      return;
+    }
+
+    var hdrBottom = hdr.getBoundingClientRect().bottom;
+    var slotTop = slot.getBoundingClientRect().top;
+    // Account for chips height when docked inside header
+    var triggerY = docked ? (hdrBottom - chips.offsetHeight - 4) : hdrBottom;
+
+    if (!docked && slotTop <= triggerY) {
+      docked = true;
+      slot.style.minHeight = (chips.offsetHeight || 40) + 'px';
+      chips.style.marginTop = '4px';
+      hdr.appendChild(chips);
+    } else if (docked && slotTop > triggerY + 4) {
+      docked = false;
+      slot.appendChild(chips);
+      slot.style.minHeight = '';
+      chips.style.marginTop = '';
+    }
+  }
+
+  window.addEventListener('scroll', function() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(updateStickyCats);
+  }, { passive: true });
+
+  if (typeof window.switchTab === 'function' && !window.__tdV113TabHook) {
+    window.__tdV113TabHook = true;
+    var oST = window.switchTab;
+    window.switchTab = function() {
+      var r = oST.apply(this, arguments);
+      setTimeout(updateStickyCats, 20);
+      return r;
+    };
+  }
 })();
