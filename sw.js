@@ -1,7 +1,7 @@
-const CACHE_NAME = 'trendab-shell-v202';
+const CACHE_NAME = 'trendab-shell-v203';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
-const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css', './app.js', './store-plus.js', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
+const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=103', './app.js?v=103', './store-plus.js?v=1', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,7 +29,6 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
 
-  // صور السحابة — كاش أولاً (دقة عالية + سرعة بالزيارة الثانية)
   if (url.hostname.includes('ibb.co') || url.hostname.includes('imgbb.com') || url.hostname.includes('cloudinary.com') || url.pathname === '/img-opt') {
     event.respondWith(
       caches.open(IMG_CACHE).then((cache) =>
@@ -56,11 +55,10 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) return;
   if (url.origin !== location.origin) return;
 
-  // HTML: شبكة أولاً مع مهلة سريعة (2.2 ثانية) والرجوع للكاش إذا كان النت بطيئاً أو منقطعاً
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(req) || await cache.match('./index.html');
+      const cached = await cache.match(req, { ignoreSearch: true }) || await cache.match('./index.html');
       const netPromise = fetch(url.href, { cache: 'no-store' }).then((res) => {
         if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
         return res;
@@ -69,7 +67,7 @@ self.addEventListener('fetch', (event) => {
         try { return await netPromise; } catch (_) { return fetch(req); }
       }
       try {
-        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000));
+        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000));
         const res = await Promise.race([netPromise, timeoutPromise]);
         if (res && res.ok) return res;
         return cached;
@@ -81,8 +79,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // JS/JSON: شبكة أولاً
-  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.json')) {
+  // JS, CSS, JSON: شبكة أولاً مع تحديث الكاش
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => {
@@ -92,15 +90,14 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
 
-  // باقي الأصول
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.match(req).then((cached) => {
+      cache.match(req, { ignoreSearch: true }).then((cached) => {
         const net = fetch(req).then((res) => {
           if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
           return res;

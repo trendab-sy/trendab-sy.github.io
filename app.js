@@ -7026,9 +7026,36 @@ window._applySheinCatTab = function(catName) {
 ;
 
 (function(){
+  function ensureOfflineBanner() {
+    var el = document.getElementById('tdOfflineBanner');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'tdOfflineBanner';
+    el.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;z-index:99998;background:linear-gradient(90deg,#1f2937,#111827);color:#fff;padding:8px 12px;font-size:11.5px;font-weight:800;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,0.28);border-bottom:2px solid #f59e0b;';
+    el.innerHTML =
+      '<div style="display:flex;align-items:center;gap:7px;min-width:0;">' +
+        '<span style="width:8px;height:8px;border-radius:99px;background:#f59e0b;flex-shrink:0;"></span>' +
+        '<span style="truncate">لا يوجد اتصال بالإنترنت — وضع التصفح من الذاكرة</span>' +
+      '</div>' +
+      '<button type="button" id="tdOfflineRetryBtn" style="padding:4px 10px;border-radius:99px;background:#f59e0b;color:#111827;border:none;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;">تحديث ↻</button>';
+    document.body.appendChild(el);
+    el.querySelector('#tdOfflineRetryBtn').onclick = function() {
+      if (navigator.onLine) {
+        updateConnUI(true);
+        if (typeof window.syncFromCloud === 'function') window.syncFromCloud();
+        if (typeof showToast === 'function') showToast('✓ جاري تحديث البيانات...');
+      } else {
+        if (typeof showToast === 'function') showToast('📡 ما زال الهاتف غير متصل بالإنترنت');
+      }
+    };
+    return el;
+  }
+
   function updateConnUI(isOnline) {
     var oldBar = document.getElementById('tdOfflineBar');
     if (oldBar) oldBar.style.display = 'none';
+    var banner = ensureOfflineBanner();
+    if (banner) banner.style.display = isOnline ? 'none' : 'flex';
     var dot = document.getElementById('tdAiStatusDot');
     var txt = document.getElementById('tdAiStatusText');
     if (dot && txt) {
