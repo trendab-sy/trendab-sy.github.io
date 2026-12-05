@@ -2670,7 +2670,7 @@ html[data-theme="dark"] #tdCartRecsSection .td-fs-card {
 }
 
 /* === v137 Browser-Only Sleek App Download Banner === */
-#tdPromoMarqueeBar { display: none !important; }
+#tdPromoMarqueeBar, #promoBannerBar { display: none !important; }
 #tdBrowserAppBanner {
   align-items: center;
   justify-content: space-between;

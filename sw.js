@@ -1,7 +1,7 @@
-const CACHE_NAME = 'trendab-shell-v238';
+const CACHE_NAME = 'trendab-shell-v240';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
-const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=133', './app.js?v=133', './performance.js?v=1', './store-plus.js?v=1', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
+const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=140', './app.js?v=140', './performance.js?v=1', './store-plus.js?v=1', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -22,6 +22,25 @@ self.addEventListener('activate', (event) => {
     )
   );
 });
+
+async function networkFirstWithTimeout(req, timeoutMs) {
+  const cache = await caches.open(CACHE_NAME);
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tmr = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(req, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (tmr) clearTimeout(tmr);
+    if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+    return res;
+  } catch (_) {
+    if (tmr) clearTimeout(tmr);
+    const cached = await cache.match(req, { ignoreSearch: true }) || await cache.match('./index.html');
+    if (cached) return cached;
+    return new Response('تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', {
+      status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -56,54 +75,23 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(req, { ignoreSearch: true }) || await cache.match('./index.html');
-      const refresh = fetch(req, { cache: 'no-store' }).then((res) => {
-        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
-        return res;
-      });
-      if (cached) {
-        event.waitUntil(refresh.then(() => self.clients.matchAll({ type: 'window' })).then((clients) => {
-          clients.forEach((client) => { try { client.postMessage({ type: 'TRENDAB_CACHE_REFRESHED' }); } catch (_) {} });
-        }).catch(() => {}));
-        return cached;
-      }
-      try { return await refresh; }
-      catch (_) { return new Response('تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', {
-        status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      }); }
-    })());
+    event.respondWith(networkFirstWithTimeout(req, 3500));
     return;
   }
 
-  // Versioned app assets: serve cached files immediately, refresh in the background.
   if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(req, { ignoreSearch: true });
-      const refresh = fetch(req, { cache: 'no-store' }).then((res) => {
-        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
-        return res;
-      });
-      if (cached) {
-        event.waitUntil(refresh.catch(() => {}));
-        return cached;
-      }
-      try { return await refresh; }
-      catch (_) { return new Response('', { status: 504 }); }
-    })());
+    event.respondWith(networkFirstWithTimeout(req, 3500));
     return;
   }
 
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.match(req, { ignoreSearch: true }).then((cached) => {
-        const net = fetch(req).then((res) => {
+      cache.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
           if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
           return res;
-        }).catch(() => cached);
-        return cached || net;
+        });
       })
     ).catch(() => fetch(req))
   );
