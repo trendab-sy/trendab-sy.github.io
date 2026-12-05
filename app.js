@@ -4502,7 +4502,7 @@ document.addEventListener('visibilitychange', () => {
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
       drawer.style.display = 'block';
-      requestAnimationFrame(() => { panel.style.transform = 'translateX(0)'; });
+      requestAnimationFrame(() => { requestAnimationFrame(() => { panel.style.transform = 'translateX(0)'; }); });
     };
     window.closeNoonMenuDrawer = function() {
       const drawer = document.getElementById('noonMenuDrawer');
@@ -6723,7 +6723,7 @@ window.getMyAccountProfile = function () {
 (function(){
   function syncSocialAndApkLinks() {
     var cfg = (window.state && window.state.storeConfig) || {};
-    var tgUrl = (cfg.telegramUrl || '').trim();
+    var tgUrl = (cfg.telegramUrl || '').trim() || 'https://t.me/TrendAB_Store';
     var apkUrl = (cfg.apkDownloadUrl || '').trim() || tgUrl;
     var inApk = !!(window.TrendABAndroid);
 
@@ -6749,7 +6749,7 @@ window.getMyAccountProfile = function () {
           tgRow.target = '_blank';
           tgRow.rel = 'noopener noreferrer';
           tgRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.2);margin-top:6px;text-decoration:none;font-size:13px;font-weight:700;color:inherit;';
-          tgRow.innerHTML = '<span>✈️ قناة التيلجرام</span><span style="opacity:.5;">‹</span>';
+          tgRow.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;"><svg viewBox="0 0 24 24" width="16" height="16" fill="#0284c7"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg><span>قناة التيلجرام</span></span><span style="opacity:.5;">‹</span>';
           var siteRow = document.getElementById('tdDrawerSiteLink');
       if (!siteRow) {
         siteRow = document.createElement('a');
@@ -6982,7 +6982,7 @@ window.openAboutStoreModal = function() {
   try {
     var wa = (window.state && window.state.whatsappNumber) ? String(window.state.whatsappNumber).replace(/[^0-9]/g, '') : '';
     var fb = (window.state && window.state.facebookUrl) ? String(window.state.facebookUrl).trim() : '';
-    var tg = (window.state && window.state.storeConfig && window.state.storeConfig.telegramUrl) ? String(window.state.storeConfig.telegramUrl).trim() : '';
+    var tg = (window.state && window.state.storeConfig && window.state.storeConfig.telegramUrl) ? String(window.state.storeConfig.telegramUrl).trim() : 'https://t.me/TrendAB_Store';
     var waEl = document.getElementById('aboutWaLink');
     var fbEl = document.getElementById('aboutFbLink');
     var tgEl = document.getElementById('aboutTgLink');
@@ -7210,7 +7210,8 @@ window._applySheinCatTab = function(catName) {
     if (badge) badge.textContent = 'الإصدار ' + latest + ' متاح الآن';
     var btn = document.getElementById('tdAppUpdateDownloadBtn');
     if (btn) {
-      var finalUrl = dlUrl + (dlUrl.indexOf('?') === -1 ? '?open_web=1' : '&open_web=1');
+      var isDirectFile = /\.apk(?:$|[?#])/i.test(dlUrl) || /^https?:\/\/(?!trendab\.web\.app|trendab-sy\.github\.io)/i.test(dlUrl);
+      var finalUrl = isDirectFile ? dlUrl : (dlUrl + (dlUrl.indexOf('?') === -1 ? '?open_web=1' : '&open_web=1'));
       btn.href = finalUrl;
     }
     var m = document.getElementById('tdAppUpdateModal');
