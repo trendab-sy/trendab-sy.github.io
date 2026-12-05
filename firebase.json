@@ -2,7 +2,9 @@
   "hosting": {
     "site": "trendab",
     "public": ".",
-    "ignore": [
+    "ignore": ["*.apk",
+"**/*.apk"
+      
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
