@@ -6721,10 +6721,16 @@ window.getMyAccountProfile = function () {
 ;
 
 (function(){
+  function normalizeDirectApkUrl(u) {
+    u = String(u || '').trim();
+    var m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i);
+    if (m && m[1]) return 'https://drive.usercontent.google.com/download?id=' + m[1] + '&export=download&confirm=t';
+    return u;
+  }
   function syncSocialAndApkLinks() {
     var cfg = (window.state && window.state.storeConfig) || {};
     var tgUrl = (cfg.telegramUrl || '').trim() || 'https://t.me/TrendAB_Store';
-    var apkUrl = (cfg.apkDownloadUrl || '').trim() || tgUrl;
+    var apkUrl = normalizeDirectApkUrl(cfg.apkDownloadUrl) || tgUrl;
     var inApk = !!(window.TrendABAndroid);
 
     var tgFoot = document.getElementById('tgFooterLink');
@@ -6732,7 +6738,7 @@ window.getMyAccountProfile = function () {
       if (tgUrl) { tgFoot.href = tgUrl; tgFoot.style.display = 'inline-flex'; }
       else { tgFoot.style.display = 'none'; }
     }
-    var apkDirect = (cfg.apkDownloadUrl || '').trim() || 'https://github.com/trendab-sy/TrendAB-Download-apk/releases/latest/download/TrendAB.apk';
+    var apkDirect = normalizeDirectApkUrl(cfg.apkDownloadUrl) || 'https://drive.usercontent.google.com/download?id=18dQ_UF4tCN2A2aZ_dtMZKOrJhN2gxiQT&export=download&confirm=t';
     var apkWrap = document.getElementById('apkDownloadFooterWrap');
     var apkBtn = document.getElementById('apkDownloadFooterBtn');
     if (apkWrap && apkBtn) {
@@ -7206,6 +7212,8 @@ window._applySheinCatTab = function(catName) {
     var cfg = (window.state && window.state.storeConfig) || {};
     var latest = String(cfg.latestAppVersion || '').trim();
     var dlUrl = String(cfg.apkDownloadUrl || '').trim();
+    var _gm = dlUrl.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i);
+    if (_gm && _gm[1]) dlUrl = 'https://drive.usercontent.google.com/download?id=' + _gm[1] + '&export=download&confirm=t';
     if (!latest || !dlUrl) return;
     var installed = '';
     try { installed = String(window.TrendABAndroid.getAppVersion() || '').trim(); } catch(_) {}
