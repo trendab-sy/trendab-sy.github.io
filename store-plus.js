@@ -13,38 +13,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var inApp = !!window.TrendABAndroid;
 
-  /* ---------- 1) تثبيت التطبيق ---------- */
-  (function installPrompt() {
-    return; // Disabled: direct APK download banner used instead
-    try {
-      if (inApp) return;
-      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
-      var deferred = null;
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault(); deferred = e;
-        var last = parseInt(ls.get('tdp_install_dismissed') || '0', 10);
-        if (last && Date.now() - last < 7 * 864e5) return;
-        showPill();
-      });
-      window.addEventListener('appinstalled', function () { hidePill(); deferred = null; });
-      function showPill() {
-        if ($('tdpInstallPill')) return;
-        var b = document.createElement('div');
-        b.id = 'tdpInstallPill'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'تثبيت التطبيق');
-        b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:10px;background:#18181b;color:#fff;padding:9px 12px 9px 14px;border-radius:9999px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-weight:700;font-size:12px;line-height:1;white-space:nowrap;width:max-content;max-width:92vw;';
-        b.innerHTML = '<span>📲 ثبّت TrendAB على شاشتك</span>' +
-          '<button type="button" id="tdpInstallGo" style="background:#0f766e;color:#fff;border:0;border-radius:9999px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer">تثبيت</button>' +
-          '<button type="button" id="tdpInstallNo" aria-label="إغلاق" style="background:transparent;color:#a1a1aa;border:0;font-size:16px;cursor:pointer;padding:0 4px">✕</button>';
-        document.body.appendChild(b);
-        $('tdpInstallGo').onclick = function () {
-          if (!deferred) return hidePill();
-          try { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; hidePill(); }); } catch (_) { hidePill(); }
-        };
-        $('tdpInstallNo').onclick = function () { ls.set('tdp_install_dismissed', String(Date.now())); hidePill(); };
-      }
-      function hidePill() { var b = $('tdpInstallPill'); if (b && b.parentNode) b.parentNode.removeChild(b); }
-    } catch (_) {}
-  })();
+  /* PWA install pill permanently removed */
 
   /* ---------- 2) حساب زبون اختياري (Firebase Auth عبر REST) ---------- */
   (function accounts() {

@@ -1,7 +1,7 @@
-const CACHE_NAME = 'trendab-shell-v241';
+const CACHE_NAME = 'trendab-shell-v242';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
-const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=141', './app.js?v=141', './performance.js?v=1', './store-plus.js?v=2', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
+const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=142', './app.js?v=142', './performance.js?v=1', './store-plus.js?v=3', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -75,12 +75,12 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
-    event.respondWith(networkFirstWithTimeout(req, 3500));
+    event.respondWith(networkFirstWithTimeout(req, 8000));
     return;
   }
 
   if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json')) {
-    event.respondWith(networkFirstWithTimeout(req, 3500));
+    event.respondWith(networkFirstWithTimeout(req, 8000));
     return;
   }
 
