@@ -15,6 +15,7 @@
 
   /* ---------- 1) تثبيت التطبيق ---------- */
   (function installPrompt() {
+    return; // Disabled: direct APK download banner used instead
     try {
       if (inApp) return;
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;

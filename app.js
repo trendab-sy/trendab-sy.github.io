@@ -6786,8 +6786,7 @@ window.getMyAccountProfile = function () {
         if (!apkRow) {
           apkRow = document.createElement('a');
           apkRow.id = 'tdDrawerApkLink';
-          apkRow.target = '_blank';
-          apkRow.rel = 'noopener noreferrer';
+          // direct download without blank tab
           apkRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(15,118,110,0.08);border:1px solid rgba(15,118,110,0.25);margin-top:6px;text-decoration:none;font-size:13px;font-weight:800;color:#0f766e;';
           apkRow.innerHTML = '<span>📲 تحميل تطبيق الأندرويد</span><span style="opacity:.7;">‹</span>';
           var ver2 = document.getElementById('tdDrawerVer');

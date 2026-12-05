@@ -2758,3 +2758,5 @@ html[data-theme="dark"] #tdBrowserAppBanner {
   align-items: center;
   justify-content: center;
 }
+
+#tdpInstallPill { display: none !important; }
