@@ -6732,11 +6732,24 @@ window.getMyAccountProfile = function () {
       if (tgUrl) { tgFoot.href = tgUrl; tgFoot.style.display = 'inline-flex'; }
       else { tgFoot.style.display = 'none'; }
     }
+    var apkDirect = (cfg.apkDownloadUrl || '').trim() || 'https://github.com/trendab-sy/TrendAB-Download-apk/releases/latest/download/TrendAB.apk';
     var apkWrap = document.getElementById('apkDownloadFooterWrap');
     var apkBtn = document.getElementById('apkDownloadFooterBtn');
     if (apkWrap && apkBtn) {
       if (!inApk && apkUrl) { apkBtn.href = apkUrl; apkWrap.style.display = 'block'; }
       else { apkWrap.style.display = 'none'; }
+    }
+    var appBan = document.getElementById('tdBrowserAppBanner');
+    var appBanBtn = document.getElementById('tdBrowserAppDownloadBtn');
+    if (appBan && appBanBtn) {
+      var dismissed = false;
+      try { dismissed = sessionStorage.getItem('td_hide_app_banner') === '1'; } catch(_) {}
+      if (!inApk && !dismissed) {
+        appBanBtn.href = apkDirect;
+        appBan.style.display = 'flex';
+      } else {
+        appBan.style.display = 'none';
+      }
     }
 
     var body = document.getElementById('noonMenuBody');
@@ -7297,6 +7310,8 @@ window._applySheinCatTab = function(catName) {
     if (typeof window._applyQuickChip === 'function') window._applyQuickChip('deals');
   };
   window.tdSyncPromoBar = function(overrideCfg) {
+    try { var _b = document.getElementById('tdPromoMarqueeBar'); if (_b) _b.style.display = 'none'; if (typeof timerId !== 'undefined' && timerId) { clearInterval(timerId); timerId = null; } } catch(_) {}
+    return;
     var bar = document.getElementById('tdPromoMarqueeBar');
     if (!bar) return;
     var cfg = overrideCfg || (window.state && window.state.storeConfig) || {};

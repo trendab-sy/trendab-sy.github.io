@@ -2646,3 +2646,115 @@ html[data-theme="dark"] #tdCartRecsSection .td-fs-card {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+
+/* === v136 Eliminate Top Marquee & Floating Wobble Repaint Stutter === */
+.td-mq-text {
+  animation: none !important;
+  transform: none !important;
+  white-space: normal !important;
+  display: block !important;
+  text-align: center !important;
+  line-height: 1.45 !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+}
+.td-mq-track-wrap {
+  white-space: normal !important;
+  overflow: visible !important;
+}
+#tdPromoMarqueeBar {
+  contain: layout style;
+}
+.floating-ai-btn {
+  animation: none !important;
+}
+
+/* === v137 Browser-Only Sleek App Download Banner === */
+#tdPromoMarqueeBar { display: none !important; }
+#tdBrowserAppBanner {
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+html[data-theme="dark"] #tdBrowserAppBanner {
+  background: linear-gradient(135deg, #134e4a 0%, #0f766e 100%);
+  border-color: rgba(94, 234, 212, 0.22);
+}
+.td-bab-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.td-bab-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #ffffff;
+  object-fit: cover;
+  flex-shrink: 0;
+  padding: 2px;
+}
+.td-bab-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.td-bab-text strong {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.td-bab-text span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #ccfbf1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.td-bab-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.td-bab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #0f766e !important;
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.td-bab-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
