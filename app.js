@@ -2066,6 +2066,27 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       } else if (ql.includes('شو عندك') || ql.includes('كل المنتجات') || ql.includes('بتبيع') || ql.includes('تشكيله')) {
         matched = inStockProds.slice(0, 4);
         reply = 'إليك أبرز المنتجات المتوفرة لدينا حالياً — اضغط على أي قطعة لفتحها:';
+      } else if (/تطبيق|برنامج|apk|تنزيل|تحميل|تيلجرام|تيليجرام|تلغرام|قناه/.test(ql) && !/فستان|بيجاما|هودي|ساعه|ساعات|حقيبه|شنطه|بنطلون|جاكيت/.test(ql)) {
+        var _cfgAi = (window.state && window.state.storeConfig) || {};
+        var _apkAi = (_cfgAi.apkDownloadUrl || '').trim() || 'https://trendab-push.trendab-store.workers.dev/TrendAB.apk';
+        var _tgAi = (_cfgAi.telegramUrl || '').trim() || 'https://t.me/TrendAB_Store';
+        reply = `أكيد! لدينا تطبيق رسمي خفيف وسريع لمتجر **TrendAB** على أندرويد (بدون VPN)، ويمكنك تنزيله مباشرة أو عبر قناتنا على تيلجرام 📲`;
+        actions = [
+          { label: '📲 تنزيل تطبيق TrendAB', fn: `window.open('${_apkAi}', '_blank', 'noopener,noreferrer');` },
+          { label: '✈️ قناة التيلجرام', fn: `window.open('${_tgAi}', '_blank', 'noopener,noreferrer');` }
+        ];
+      } else if (/صممك|برمجك|طورك|مين عملك|صاحب المتجر/.test(ql)) {
+        reply = `أنا **تريند**، مساعد التسوق الذكي الخاص بمتجر **TrendAB** 🛍️\nتم تصميمي وتطويري خصيصاً لمتجر TrendAB بإدارة **أنس باقي** لمساعدتك في العثور على أفضل المنتجات والعروض بسرعة وسهولة.`;
+        actions = [
+          { label: '💬 دردشة المتجر', fn: "window.closeAiAssistModal(); switchTab('messages');" },
+          { label: '🟢 واتساب المتجر', fn: `window.open('https://wa.me/${normalizeWhatsapp(state.whatsappNumber)}', '_blank', 'noopener,noreferrer');` }
+        ];
+      } else if (/كيفك|شخبارك|شو اخبارك|عامل ايه/.test(ql)) {
+        reply = `أهلاً بك! أنا بخير والحمد لله 😊 وجاهز أساعدك تلاقي أحلى القطع والعروض اليوم في **TrendAB**. شو عم تدور؟`;
+        actions = [
+          { label: '🔥 عرض التخفيضات', fn: "window.closeAiAssistModal(); if(window._applyQuickChip) window._applyQuickChip('deals');" },
+          { label: '✨ وصل حديثاً', fn: "window.closeAiAssistModal(); if(window._applyQuickChip) window._applyQuickChip('newest');" }
+        ];
       } else if (scoredProds.length > 0) {
         matched = scoredProds.slice(0, 4).map(x => x.p);
         reply = `إليك أدق النتائج المتوفرة لطلبك:\n${matched.slice(0, 2).map(describeProduct).join('\n')}`;
@@ -6738,7 +6759,7 @@ window.getMyAccountProfile = function () {
       if (tgUrl) { tgFoot.href = tgUrl; tgFoot.style.display = 'inline-flex'; }
       else { tgFoot.style.display = 'none'; }
     }
-    var apkDirect = normalizeDirectApkUrl(cfg.apkDownloadUrl) || 'https://drive.usercontent.google.com/download?id=18dQ_UF4tCN2A2aZ_dtMZKOrJhN2gxiQT&export=download&confirm=t';
+    var apkDirect = normalizeDirectApkUrl(cfg.apkDownloadUrl) || 'https://trendab-push.trendab-store.workers.dev/TrendAB.apk';
     var apkWrap = document.getElementById('apkDownloadFooterWrap');
     var apkBtn = document.getElementById('apkDownloadFooterBtn');
     if (apkWrap && apkBtn) {
