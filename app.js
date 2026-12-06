@@ -87,6 +87,9 @@ const STORAGE_KEY = 'bushra_online_state_v3';
     let activeCategory = 'الكل';
     let activeSubCategory = 'الكل';
     let searchQuery = '';
+    let shopVisibleCount = 24;
+    let shopFilterSignature = '';
+    let shopLoadObserver = null;
     let activeTab = 'shop';
     let chatSenderMode = 'customer';
     let adminUnlocked = false;
@@ -339,13 +342,20 @@ function switchTab(tabName) {
         return matchCat && matchSub && matchQ;
       });
 
+      const filterSignature = [activeCategory, activeSubCategory, searchQuery.trim().toLowerCase()].join('|');
+      if (filterSignature !== shopFilterSignature) {
+        shopFilterSignature = filterSignature;
+        shopVisibleCount = 24;
+      }
+      if (shopLoadObserver) { shopLoadObserver.disconnect(); shopLoadObserver = null; }
+
       const grid = document.getElementById('productGrid');
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-400 text-sm">لا توجد منتجات مطابقة لبحثك حالياً.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
+      grid.innerHTML = filtered.slice(0, shopVisibleCount).map(p => {
         const price = getDisplayPrice(p.priceUsd);
         return `
           <article class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
@@ -371,6 +381,13 @@ function switchTab(tabName) {
         `;
       }).join('');
 
+      if (filtered.length > shopVisibleCount) {
+        grid.insertAdjacentHTML('beforeend',
+          '<div id="shopLoadMoreSentinel" class="col-span-full flex justify-center py-4">' +
+          '<button type="button" id="shopLoadMoreBtn" class="px-6 py-3 rounded-full border border-stone-300 bg-white text-stone-700 text-xs font-extrabold shadow-sm">تحميل المزيد</button>' +
+          '</div>');
+      }
+
       grid.querySelectorAll('.product-open').forEach(el => {
         el.addEventListener('click', () => openProductModal(el.dataset.id));
       });
@@ -380,6 +397,21 @@ function switchTab(tabName) {
           if (prod) addToCart(prod, prod.sizes[0] || 'M');
         });
       });
+
+      const loadMore = function () {
+        if (shopVisibleCount >= filtered.length) return;
+        shopVisibleCount = Math.min(shopVisibleCount + 24, filtered.length);
+        renderShop();
+      };
+      const loadMoreBtn = document.getElementById('shopLoadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.addEventListener('click', loadMore);
+      const sentinel = document.getElementById('shopLoadMoreSentinel');
+      if (sentinel && 'IntersectionObserver' in window) {
+        shopLoadObserver = new IntersectionObserver(function (entries) {
+          if (entries.some(entry => entry.isIntersecting)) loadMore();
+        }, { rootMargin: '500px 0px' });
+        shopLoadObserver.observe(sentinel);
+      }
 
       lucide.createIcons();
     }
@@ -1572,6 +1604,25 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       }
     }
 
+    /* v146: إعادة رسم المتجر بعد المزامنة فقط عند تغيّر المحتوى فعلاً، مع حفظ موضع التمرير (لا "إعادة تحميل" مفاجئة أثناء التصفح) */
+    window.__tdSafeRenderShop = function (fn) {
+      try {
+        var st = window.state || state;
+        var sig = JSON.stringify([
+          (st.products || []).map(function (x) { return [x.id, x.name, x.priceUsd, x.discount, x.category, x.image, x.soldOut, x.stock]; }),
+          st.exchangeRate, (st.storeConfig && st.storeConfig.updatedAt) || 0
+        ]);
+        var painted = !!document.querySelector('#productGrid .pc');
+        if (painted && sig === window.__tdLastShopSig) return;
+        window.__tdLastShopSig = sig;
+        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        fn();
+        if (painted && y > 0) {
+          requestAnimationFrame(function () { try { window.scrollTo(0, y); } catch (_) {} });
+        }
+      } catch (e) { try { fn(); } catch (_) {} }
+    };
+
     function applyCloudStoreData(data) {
       if (!data || typeof data !== 'object') return;
       window._cloudStoreLoaded = true;
@@ -1580,7 +1631,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       if (data.whatsappNumber) state.whatsappNumber = data.whatsappNumber;
       if (data.facebookUrl) state.facebookUrl = data.facebookUrl;
       if (data.storeConfig) state.storeConfig = { ...(state.storeConfig || {}), ...data.storeConfig };
-      saveState(); applyStoreConfig(); syncHeaderLinks(); renderShop();
+      saveState(); applyStoreConfig(); syncHeaderLinks(); window.__tdSafeRenderShop(renderShop);
       if (activeTab === 'cart') renderCart();
     }
 
@@ -1591,7 +1642,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       if (cfg.whatsappNumber) state.whatsappNumber = cfg.whatsappNumber;
       if (cfg.facebookUrl) state.facebookUrl = cfg.facebookUrl;
       state.storeConfig = { ...(state.storeConfig || {}), ...cfg };
-      saveState(); applyStoreConfig(); syncHeaderLinks(); renderShop();
+      saveState(); applyStoreConfig(); syncHeaderLinks(); window.__tdSafeRenderShop(renderShop);
       if (activeTab === 'cart') renderCart();
     }
 
@@ -2270,8 +2321,8 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       }
     };
 
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=233', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.TrendABAndroid) {
+      navigator.serviceWorker.register('./sw.js?v=234', { updateViaCache: 'none' }).then((reg) => { try { reg.update(); } catch(_){} }).catch(() => {});
       /* smooth SW update on next launch without mid-session reload */
     }
 
@@ -3209,7 +3260,7 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
         const lines = (arr) => arr.map(p => `• ${p.name}: ${fmt(p)}${Number(p.discount || 0) > 0 ? ` (خصم ${p.discount}%)` : ''}`).join('\n');
         const out = (reply, matched, actions) => { if (Array.isArray(matched) && matched.length) window._lastAiProds = matched; return { reply, matched: matched || [], actions: actions || [] }; };
         if (/^(مرحبا|اهلا|هلا|هاي|السلام|صباح|مساء|هلو)/.test(qn) && qn.split(' ').length <= 4)
-          return out('أهلاً وسهلاً فيك! أنا مساعد التسوق. فيني ساعدك تلاقي قطعة حسب ميزانيتك أو القسم أو اللون أو المقاس، أو أعرّفك عالعروض وأحدث المنتجات. شو بدك اليوم؟');
+          return out('أهلاً وسهلاً فيك! أنا تريند، مساعدك الذكي في متجر TrendAB 🛍️ فيني أساعدك تلاقي أي قطعة حسب ميزانيتك أو اللون أو المقاس، أو أجاوبك على أي استفسار. شو بدك اليوم؟');
         if (/(شكرا|يسلمو|تسلم|مشكور)/.test(qn)) return out('العفو، بخدمتك دايماً. إذا بدك شي تاني أنا هون.');
         if (/(عرض|عروض|تخفيض|تنزيل|خصم|خصوم|حسم|حسوم|اوفر|توفير|اوكازيون|سيل|sale|offer|discount)/.test(qn)) {
           const d = stock.filter(p => Number(p.discount || 0) > 0).sort((a, b) => b.discount - a.discount).slice(0, 4);
@@ -3514,8 +3565,8 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
 
 
       // ---- 6) تثبيت كتطبيق (PWA): Service Worker على https فقط ----
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=233', { updateViaCache: 'none' }).catch(() => {}));
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !PREVIEW && !window.TrendABAndroid) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=234', { updateViaCache: 'none' }).catch(() => {}));
       }
       const st = document.createElement('style');
       st.textContent = `[data-preview] #floatingAiWrap, [data-preview] #openAiAssistBtn, [data-preview] .floating-wa-btn { position: fixed !important; bottom: 58px !important; left: 10px !important; z-index: 45; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,#25D366,#16a34a); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(22,163,74,0.34); border: 2px solid rgba(255,255,255,0.88); transition: transform .2s ease; }`;
@@ -4401,9 +4452,27 @@ let wishlistIds = new Set(readLocalArraySafe005('bushra_wishlist_v1'));
       if (!p) return;
       const fUsd = typeof getDiscountedUsd === 'function' ? getDiscountedUsd(p) : p.priceUsd;
       const priceTxt = typeof formatSyp === 'function' ? `${formatSyp(fUsd)} (${formatUsd(fUsd)})` : `$${fUsd}`;
-      const text = `🛍️ ${p.name}\n💰 السعر: ${priceTxt}\n📦 متجر ${(window.getBrandName ? window.getBrandName() : 'TrendAB')}\n${location.href}`;
+      const prodUrl = `https://trendab.web.app/?product=${encodeURIComponent(p.id)}`;
+      const text = `🛍️ ${p.name}\n💰 السعر: ${priceTxt}\n📦 متجر ${(window.getBrandName ? window.getBrandName() : 'TrendAB')}\n${prodUrl}`;
       if (navigator.share) {
-        try { await navigator.share({ title: p.name, text }); return; } catch (_) {}
+        try {
+          if (p.image && navigator.canShare) {
+            const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const tm = ac ? setTimeout(() => ac.abort(), 2500) : null;
+            const res = await fetch(p.image, ac ? { signal: ac.signal } : undefined).catch(() => null);
+            if (tm) clearTimeout(tm);
+            if (res && res.ok) {
+              const blob = await res.blob();
+              const ext = /png/i.test(blob.type) ? 'png' : (/webp/i.test(blob.type) ? 'webp' : 'jpg');
+              const file = new File([blob], `TrendAB-${p.id}.${ext}`, { type: blob.type || 'image/jpeg' });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: p.name, text, files: [file] });
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+        try { await navigator.share({ title: p.name, text, url: prodUrl }); return; } catch (_) {}
       }
       try {
         await navigator.clipboard.writeText(text);
@@ -10581,4 +10650,60 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     var vsm = document.getElementById('tdVisualSearchModal');
     if (vsm && vsm.style.display === 'flex' && typeof window.tdCloseVisualSearch === 'function') { window.tdCloseVisualSearch(); return; }
   });
+})();
+
+;
+/* === v149 Real Cart Coupon Support (reads Admin promoCouponCode & promoCouponPercent) === */
+(function(){
+  window._tdAppliedCoupon = null;
+  window.tdApplyCartCoupon = function() {
+    var inp = document.getElementById('tdCartCouponInput');
+    var st = document.getElementById('tdCartCouponStatus');
+    var code = (inp ? inp.value : '').trim().toUpperCase();
+    var cfg = (window.state && window.state.storeConfig) || {};
+    var validCode = String(cfg.promoCouponCode || '').trim().toUpperCase();
+    var pct = Number(cfg.promoCouponPercent || 0);
+    if (!code) {
+      window._tdAppliedCoupon = null;
+      if (st) { st.className = 'hidden text-[11px] font-bold'; st.textContent = ''; }
+      if (typeof renderCart === 'function') renderCart();
+      return;
+    }
+    if (validCode && pct > 0 && code === validCode) {
+      window._tdAppliedCoupon = { code: validCode, pct: Math.min(90, pct) };
+      if (st) {
+        st.className = 'text-[11px] font-extrabold text-emerald-700';
+        st.textContent = '✅ تم تطبيق كود الخصم ' + validCode + ' (خصم ' + window._tdAppliedCoupon.pct + '%)';
+      }
+      if (typeof showToast === 'function') showToast('🎟️ تم تطبيق خصم ' + window._tdAppliedCoupon.pct + '%');
+    } else {
+      window._tdAppliedCoupon = null;
+      if (st) {
+        st.className = 'text-[11px] font-bold text-rose-600';
+        st.textContent = '⚠️ كود الخصم غير صحيح أو غير مفعّل حالياً';
+      }
+    }
+    if (typeof renderCart === 'function') renderCart();
+  };
+  var origRenderCart = window.renderCart;
+  if (typeof origRenderCart === 'function') {
+    window.renderCart = function() {
+      origRenderCart.apply(this, arguments);
+      try {
+        var cp = window._tdAppliedCoupon;
+        if (!cp || !cp.pct) return;
+        var cart = (window.state && window.state.cart) || [];
+        var sel = cart.filter(function(it){ return it && it.selected !== false; });
+        var baseUsd = sel.reduce(function(s, it){ return s + Number(it.priceUsd || 0) * Number(it.qty || 1); }, 0);
+        var finalUsd = Math.max(0, baseUsd * (1 - cp.pct / 100));
+        if (typeof getDisplayPrice === 'function') {
+          var d = getDisplayPrice(finalUsd);
+          var pEl = document.getElementById('cartTotalPrimary');
+          var sEl = document.getElementById('cartTotalSecondary');
+          if (pEl) pEl.textContent = d.primary;
+          if (sEl) sEl.textContent = d.secondary + ' (بعد خصم ' + cp.pct + '%)';
+        }
+      } catch(_) {}
+    };
+  }
 })();

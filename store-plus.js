@@ -88,3 +88,44 @@
     } catch (_) {}
   })();
 })();
+
+
+/* TrendAB native bridge v68 — safe enhancements */
+(function(){
+  try {
+    // شارة الرسائل غير المقروءة للتطبيق
+    window.tdSetAppBadge = function(n){
+      try {
+        n = parseInt(n,10)||0;
+        if (window.TrendABAndroid && window.TrendABAndroid.setBadgeCount) {
+          window.TrendABAndroid.setBadgeCount(n);
+        }
+      } catch(e){}
+    };
+    window.tdClearAppBadge = function(){
+      try {
+        if (window.TrendABAndroid && window.TrendABAndroid.clearBadge) window.TrendABAndroid.clearBadge();
+        else if (window.TrendABAndroid && window.TrendABAndroid.setBadgeCount) window.TrendABAndroid.setBadgeCount(0);
+      } catch(e){}
+    };
+    // عند فتح تبويب الرسائل امسح الشارة
+    var _st = window.switchTab;
+    if (typeof _st === 'function' && !window.__tdBadgeHook) {
+      window.__tdBadgeHook = 1;
+      window.switchTab = function(name){
+        var r = _st.apply(this, arguments);
+        try { if (name === 'messages') window.tdClearAppBadge(); } catch(e){}
+        return r;
+      };
+    }
+    // اهتزاز خفيف عند إضافة للسلة إن وُجد الجسر
+    if (!window.__tdHapticCart && typeof window.addToCart === 'function') {
+      window.__tdHapticCart = 1;
+      var _ac = window.addToCart;
+      window.addToCart = function(){
+        try { if (window.TrendABAndroid && window.TrendABAndroid.hapticTap) window.TrendABAndroid.hapticTap(); } catch(e){}
+        return _ac.apply(this, arguments);
+      };
+    }
+  } catch(e){}
+})();

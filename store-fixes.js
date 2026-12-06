@@ -233,3 +233,49 @@
   } catch (_) {}
   check();
 })();
+
+
+/* v146 — تجربة تطبيق أصلي: إشارة الجاهزية للغلاف، إزالة سلوك المتصفح، تنظيف SW، وPixel اختياري */
+(function () {
+  'use strict';
+  var A = window.TrendABAndroid;
+  var root = document.documentElement;
+  if (A) {
+    root.classList.add('td-app');
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+      }
+    } catch (_) {}
+    var signalled = false;
+    function ready() {
+      if (signalled) return; signalled = true;
+      try { if (typeof A.appReady === 'function') A.appReady(); } catch (_) {}
+    }
+    function check() { if (document.querySelector('#productGrid .pc')) { ready(); return true; } return false; }
+    if (!check()) {
+      try {
+        var mo = new MutationObserver(function () { if (check()) mo.disconnect(); });
+        mo.observe(document.body, { childList: true, subtree: true });
+      } catch (_) {}
+      setTimeout(ready, 3200);
+    }
+    // منع قائمة الضغط المطوّل وسحب الصور (سلوك متصفح)
+    document.addEventListener('contextmenu', function (e) {
+      var t = e.target; if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return; e.preventDefault();
+    }, true);
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
+  }
+
+  /* Facebook Pixel: يعمل فقط عند ضبط storeConfig.fbPixelId من لوحة الإدارة؛ لا يغيّر أي منطق للطلبات */
+  function initPixel() {
+    try {
+      var id = window.state && window.state.storeConfig && window.state.storeConfig.fbPixelId;
+      if (!id || window.__tdFbq || !/^\d{8,20}$/.test(String(id))) return;
+      window.__tdFbq = true;
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', String(id)); window.fbq('track', 'PageView');
+    } catch (_) {}
+  }
+  setTimeout(initPixel, 2500); setTimeout(initPixel, 8000);
+})();

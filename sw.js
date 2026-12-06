@@ -1,7 +1,7 @@
-const CACHE_NAME = 'trendab-shell-v244';
+const CACHE_NAME = 'trendab-shell-v252';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
-const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './styles.css?v=144', './app.js?v=144', './performance.js?v=1', './store-plus.js?v=3', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
+const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js', './store-v3.js?v=2', './store-v4.js?v=1', './styles.css?v=152', './app.js?v=152', './performance.js?v=1', './store-plus.js?v=3', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,7 +23,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirstWithTimeout(req, timeoutMs) {
+async function networkFirstWithTimeout(req, timeoutMs, allowIndexFallback) {
   const cache = await caches.open(CACHE_NAME);
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const tmr = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
@@ -34,9 +34,32 @@ async function networkFirstWithTimeout(req, timeoutMs) {
     return res;
   } catch (_) {
     if (tmr) clearTimeout(tmr);
-    const cached = await cache.match(req, { ignoreSearch: true }) || await cache.match('./index.html');
+    const cached = await cache.match(req, { ignoreSearch: true });
     if (cached) return cached;
+    if (allowIndexFallback) {
+      const shell = await cache.match('./index.html');
+      if (shell) return shell;
+    }
     return new Response('تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.', {
+      status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
+
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req, { ignoreSearch: false });
+  const update = fetch(req).then((res) => {
+    if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+    return res;
+  });
+  if (cached) {
+    update.catch(() => {});
+    return cached;
+  }
+  try { return await update; }
+  catch (_) {
+    return new Response('المورد غير متاح حالياً.', {
       status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });
   }
@@ -75,12 +98,12 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
-    event.respondWith(networkFirstWithTimeout(req, 8000));
+    event.respondWith(networkFirstWithTimeout(req, 5000, true));
     return;
   }
 
   if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json')) {
-    event.respondWith(networkFirstWithTimeout(req, 8000));
+    event.respondWith(staleWhileRevalidate(req));
     return;
   }
 

@@ -2,16 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <script>
+    /* Version marker only. Cache lifecycle is owned by sw.js so app updates
+       never erase the offline shell before the replacement has been cached. */
     (function(){
-      var V = '133';
-      try {
-        if (localStorage.getItem('td_app_ver') !== V) {
-          localStorage.setItem('td_app_ver', V);
-          if ('caches' in window) {
-            caches.keys().then(function(ks){ ks.forEach(function(k){ if (k !== 'trendab-images-v2') caches.delete(k); }); }).catch(function(){});
-          }
-        }
-      } catch(_) {}
+      try { localStorage.setItem('td_app_ver', '152'); } catch(_) {}
     })();
   </script>
   <meta charset="UTF-8" />
@@ -310,7 +304,7 @@
 
   
 
-  <link rel="stylesheet" href="./styles.css?v=144" />
+  <link rel="stylesheet" href="./styles.css?v=152" />
 </head>
 <body class="min-h-screen pb-28">
 
@@ -616,6 +610,11 @@
 
       <!-- Checkout Form -->
       <div id="checkoutCard" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-4 shadow-sm">
+        <div id="tdCartCouponWrap" class="flex items-center gap-2 pb-2 border-b border-stone-100">
+          <input id="tdCartCouponInput" type="text" placeholder="كود الخصم (إن وُجد)" class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-700" />
+          <button id="tdCartCouponApplyBtn" type="button" onclick="window.tdApplyCartCoupon && window.tdApplyCartCoupon()" class="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-extrabold shrink-0 cursor-pointer">تطبيق</button>
+        </div>
+        <div id="tdCartCouponStatus" class="hidden text-[11px] font-bold text-emerald-700 -mt-2"></div>
         <div class="flex items-center justify-between border-b border-stone-100 pb-3">
           <span class="text-sm font-bold text-stone-600">الإجمالي المطلوب</span>
           <div class="text-left">
@@ -1163,8 +1162,10 @@
 
 
 <script src="./performance.js?v=1" defer></script>
-  <script src="./app.js?v=144"></script>
-<script src="./store-fixes.js?v=45"></script>
+  <script src="./app.js?v=152"></script>
+<script src="./store-fixes.js?v=46"></script>
+  <script src="./store-v3.js?v=2" defer></script>
+  <script src="./store-v4.js?v=1" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
