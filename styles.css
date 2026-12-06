@@ -3094,3 +3094,13 @@ html[data-theme="dark"] .td-rail-ico {
 html[data-theme="dark"] .td-rail-item.active .td-rail-lbl {
   color: #2dd4bf !important;
 }
+
+/* === 120Hz / 90Hz WebView Smoothness v156 === */
+.td-pager-pane { contain: layout style; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#productGrid .product-card, .td-pager-pane .product-card { content-visibility: auto; contain-intrinsic-size: 290px; }
+#productModal .modal-tab-btn, #productModal button { touch-action: manipulation; }
+
+/* === Luxury Photo Category Tiles v157 === */
+.td-rail-ico:has(.td-rail-img) { padding: 0 !important; background: #f5efe6 !important; }
+.td-rail-img { width: 100%; height: 100%; object-fit: cover; border-radius: 17px; display: block; }
+html[data-theme="dark"] .quick-add-btn { background: rgba(16,185,129,0.16) !important; border-color: rgba(45,212,191,0.32) !important; color: #34d399 !important; }

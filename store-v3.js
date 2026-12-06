@@ -195,7 +195,24 @@
         if (/إكسسوار|اكسسوار|مجوهر|خاتم|سوار/.test(t)) return 'gem';
         return 'all';
       }
-      function svg(key) { return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[key] || ICONS.all) + '</svg>'; }
+      var PHOTO_ICONS = {
+        all: 'img/cat-all.webp',
+        deals: 'img/cat-deals.webp',
+        newest: 'img/cat-newest.webp',
+        local: 'img/cat-local.webp',
+        dress: 'img/cat-women.webp',
+        shirt: 'img/cat-men.webp',
+        baby: 'img/cat-kids.webp',
+        watch: 'img/cat-watches.webp',
+        phones: 'img/cat-watches.webp',
+        gem: 'img/cat-acc.webp'
+      };
+      function svg(key, label) {
+        if (PHOTO_ICONS[key]) {
+          return '<img src="' + PHOTO_ICONS[key] + '" alt="' + esc(label || '') + '" class="td-rail-img" loading="eager" decoding="async" />';
+        }
+        return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[key] || ICONS.all) + '</svg>';
+      }
       function items() {
         var st = window.state || {};
         var list = [
@@ -225,7 +242,7 @@
         if (!rail) { rail = document.createElement('div'); rail.id = 'tdCatRail'; rail.className = 'h-scroll td-rail'; rail.setAttribute('role', 'tablist'); story.parentNode.insertBefore(rail, story.nextSibling); }
         rail.innerHTML = list.map(function (it, i) {
           var pal = PAL[i % PAL.length];
-          return '<button type="button" role="tab" data-rail="' + esc(it.id) + '" style="--c1:' + pal[0] + ';--c2:' + pal[1] + ';" class="td-rail-item"><span class="td-rail-ico">' + svg(it.ico) + '</span><span class="td-rail-lbl">' + esc(it.label) + '</span></button>';
+          return '<button type="button" role="tab" data-rail="' + esc(it.id) + '" style="--c1:' + pal[0] + ';--c2:' + pal[1] + ';" class="td-rail-item"><span class="td-rail-ico">' + svg(it.ico, it.label) + '</span><span class="td-rail-lbl">' + esc(it.label) + '</span></button>';
         }).join('');
         rail.onclick = function (e) {
           var b = e.target.closest && e.target.closest('.td-rail-item'); if (!b) return;

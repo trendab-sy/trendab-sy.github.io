@@ -367,15 +367,17 @@ function switchTab(tabName) {
             <div class="p-3 flex-1 flex flex-col justify-between gap-2">
               <div>
                 <h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 cursor-pointer product-open" data-id="${p.id}">${p.name}</h3>
-                <div class="mt-1">
-                  <span class="text-sm font-extrabold text-amber-700">${price.primary}</span>
-                  <span class="block text-[10px] text-stone-500">${price.secondary}</span>
-                  <span class="block text-[10px] text-stone-400">${price.oldSyp}</span>
+                <div class="mt-1 flex items-end justify-between gap-2">
+                  <div class="leading-tight">
+                    <span class="text-sm font-extrabold text-amber-700">${price.primary}</span>
+                    <span class="block text-[10px] text-stone-500">${price.secondary}</span>
+                    <span class="block text-[10px] text-stone-400">${price.oldSyp}</span>
+                  </div>
+                  ${p.inStock === false
+                    ? '<span class="px-2 py-1 rounded-full bg-stone-200 text-stone-500 text-[10px] font-bold">نفد</span>'
+                    : `<button type="button" data-add="${p.id}" aria-label="أضف للسلة" class="quick-add-btn w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-700 hover:text-white transition flex items-center justify-center shrink-0 shadow-sm"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></button>`}
                 </div>
               </div>
-              <button type="button" data-add="${p.id}" ${p.inStock === false ? 'disabled' : ''} class="quick-add-btn w-full py-2 rounded-xl ${p.inStock === false ? 'bg-stone-200 text-stone-500 cursor-not-allowed' : 'bg-stone-900 text-white hover:bg-stone-800'} text-xs font-bold transition flex items-center justify-center gap-1.5">
-                ${p.inStock === false ? '<span>غير متوفر حالياً</span>' : '<i data-lucide="plus" class="w-3.5 h-3.5 text-amber-300"></i><span>أضف للسلة</span>'}
-              </button>
             </div>
           </article>
         `;
@@ -10413,8 +10415,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   function applyTrackX(px, smooth) {
     var trk = document.getElementById('tdFeedTrack');
     if (!trk) return;
-    trk.style.transition = smooth ? 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    trk.style.willChange = 'transform';
+    trk.style.transition = smooth ? 'transform 0.19s cubic-bezier(0.2, 0.9, 0.3, 1)' : 'none';
     trk.style.transform = 'translate3d(' + px + 'px,0,0)';
+    if (smooth) {
+      clearTimeout(trk.__wcTimer);
+      trk.__wcTimer = setTimeout(function() { trk.style.willChange = 'auto'; }, 220);
+    }
   }
 
   function snapToIndex(idx, smooth, restoreScroll) {
