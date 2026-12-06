@@ -5460,7 +5460,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
             '<div class="tsr-name">' + escHtml(p.name) + '</div>' +
             '<div class="tsr-price-row">' +
               '<span class="tsr-price">' + escHtml(fmtPrimary(fUsd)) + '</span>' +
-              '<button type="button" class="tsr-add-btn" data-sradd="' + escHtml(p.id) + '">+ للسلة</button>' +
+              '' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -10951,6 +10951,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
           var fUsd = rawUsd * (1 - disc / 100);
           var priceTxt = (typeof window.formatPrice === 'function') ? window.formatPrice(fUsd) : ('$' + fUsd.toFixed(0));
           var oldTxt = disc > 0 ? ((typeof window.formatPrice === 'function') ? window.formatPrice(rawUsd) : ('$' + rawUsd.toFixed(0))) : '';
+          var curMode = (window.state && window.state.currency) ? window.state.currency : 'SYP';
+          var oldSypTxt = '';
+          if (curMode === 'SYP') {
+            if (typeof window.formatOldSyp === 'function') oldSypTxt = window.formatOldSyp(fUsd);
+            else if (typeof window.fmtOldSyp === 'function') oldSypTxt = window.fmtOldSyp(fUsd);
+            else {
+              var rate = Number((window.state && window.state.exchangeRate) || 14500);
+              oldSypTxt = '(' + Math.round(fUsd * rate).toLocaleString('en-US') + ' ل.س قديمة)';
+            }
+          }
           var liked = wishSet.has(String(p.id));
           var originTxt = (!p.isGlobal && !p.imported) ? 'محلي' : 'مستورد';
           return '<article data-cat-pid="' + esc(p.id) + '" class="product-card bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col" style="text-align:right;">' +
@@ -10964,6 +10974,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
               '<h3 class="text-xs font-extrabold text-stone-900 line-clamp-2 leading-snug">' + esc(p.name) + '</h3>' +
               '<div class="pt-0.5">' +
                 '<div class="text-sm font-black text-amber-700">' + esc(priceTxt) + '</div>' +
+                (oldSypTxt ? '<div class="text-[10px] font-bold text-stone-500">' + esc(oldSypTxt) + '</div>' : '') +
                 (oldTxt ? '<div class="text-[10px] text-stone-400 line-through">' + esc(oldTxt) + '</div>' : '') +
               '</div>' +
             '</div>' +
@@ -11028,5 +11039,92 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       }
       renderIsolatedCategoryPage();
     }, 300);
+  });
+})();
+
+;(function(){
+  var isDraft = false;
+  try { isDraft = /[?&]preview=draft/.test(location.search); } catch(_) {}
+
+  function applyFullThemeFromCfg(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    var root = document.documentElement;
+    if (cfg.primaryColor) root.style.setProperty('--td-primary', cfg.primaryColor);
+    if (cfg.accentColor) root.style.setProperty('--td-accent', cfg.accentColor);
+    if (cfg.headerBg && cfg.headerBg.toLowerCase() !== '#ffffff') {
+      var hdr = document.querySelector('header');
+      if (hdr) hdr.style.setProperty('background', cfg.headerBg, 'important');
+    }
+    if (cfg.navBg && cfg.navBg.toLowerCase() !== '#ffffff') {
+      var nav = document.querySelector('nav.souq-nav, nav.fixed.bottom-0, #bottomNavBar');
+      if (nav) nav.style.setProperty('background', cfg.navBg, 'important');
+    }
+    var pri = cfg.primaryColor || '#0f766e';
+    var acc = cfg.accentColor || '#d97706';
+    var drw = cfg.drawerBg || pri;
+    var hro = cfg.heroBg || pri;
+    var stEl = document.getElementById('tdDynamicThemeStyle');
+    if (!stEl) {
+      stEl = document.createElement('style');
+      stEl.id = 'tdDynamicThemeStyle';
+      document.head.appendChild(stEl);
+    }
+    stEl.textContent =
+      '#tdCategoryHero { background: linear-gradient(135deg, ' + hro + ' 0%, ' + hro + 'dd 100%) !important; }' +
+      '#noonMenuDrawer > div:first-child { background: linear-gradient(135deg, ' + drw + ' 0%, ' + drw + 'dd 100%) !important; }' +
+      '.td-shein-tab.active { color: ' + pri + ' !important; border-bottom-color: ' + pri + ' !important; }' +
+      '.text-emerald-700 { color: ' + pri + ' !important; }' +
+      '.text-amber-700 { color: ' + acc + ' !important; }' +
+      'nav.souq-nav .nav-btn.active { color: ' + pri + ' !important; }';
+    if (cfg.brandColor) {
+      document.querySelectorAll('.brand-title, .brand-sub, #footerBrandTitle').forEach(function(el) {
+        el.style.setProperty('color', cfg.brandColor, 'important');
+      });
+    }
+    if (cfg.brandName) {
+      document.querySelectorAll('.brand-title, #footerBrandTitle').forEach(function(el) {
+        el.textContent = cfg.brandName;
+      });
+    }
+    if (cfg.brandSub) {
+      document.querySelectorAll('.brand-sub, #footerBrandSub').forEach(function(el) {
+        el.textContent = cfg.brandSub;
+      });
+    }
+    if (cfg.footerTagline) {
+      var ft = document.getElementById('footerTagline');
+      if (ft) ft.textContent = cfg.footerTagline;
+    }
+  }
+
+  function showDraftBanner() {
+    if (document.getElementById('tdDraftPreviewBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'tdDraftPreviewBar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:linear-gradient(90deg,#0f766e,#d97706);color:#fff;padding:7px 12px;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+    bar.innerHTML = '<span>👁️ وضع المعاينة الخاصة — مسودة غير منشورة للزبائن</span><button type="button" onclick="location.href=location.pathname" style="background:rgba(255,255,255,0.22);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;">خروج</button>';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  async function loadDraftIfPreview() {
+    if (!isDraft) return;
+    showDraftBanner();
+    try {
+      var res = await fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/storeConfigDraft.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      var draft = await res.json();
+      if (draft && typeof draft === 'object') {
+        if (window.state) window.state.storeConfig = Object.assign({}, window.state.storeConfig || {}, draft);
+        if (typeof window.applyStoreConfigToDom === 'function') { try { window.applyStoreConfigToDom(); } catch(_) {} }
+        applyFullThemeFromCfg(draft);
+      }
+    } catch(_) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      if (window.state && window.state.storeConfig) applyFullThemeFromCfg(window.state.storeConfig);
+      loadDraftIfPreview();
+    }, 350);
   });
 })();
