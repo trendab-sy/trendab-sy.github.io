@@ -249,7 +249,7 @@
 
   function runAll() {
     try { syncQuickSortBar(); } catch (_) {}
-    try { renderVisualCatGrid(); } catch (_) {}
+    /* Category icons handled cleanly by #tdV3CatBar */
     try { enhanceProductCards(); } catch (_) {}
   }
 
