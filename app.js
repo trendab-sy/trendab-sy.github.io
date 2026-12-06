@@ -5398,7 +5398,8 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
         modal.querySelectorAll('.tsr-pill').forEach(function (b) {
           b.classList.toggle('active', b === btn);
         });
-        renderSearchResultsModal(tsrInput.value || '');
+        if (window._tsrInFilterMode) renderFilteredResultsModal();
+        else renderSearchResultsModal(tsrInput.value || '');
       });
     });
 
@@ -5411,6 +5412,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
   }
 
   function renderSearchResultsModal(query) {
+    window._tsrInFilterMode = false;
     var modal = ensureSearchResultsModal();
     var q = String(query || '').trim();
     if ($('tsrInput')) $('tsrInput').value = q;
@@ -5494,6 +5496,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
 
 
   function renderFilteredResultsModal() {
+    window._tsrInFilterMode = true;
     var modal = ensureSearchResultsModal();
     if ($('tsrInput')) $('tsrInput').value = '';
 
@@ -11077,7 +11080,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     }
     stEl.textContent =
       '#tdCategoryHero { background: linear-gradient(135deg, ' + hro + ' 0%, ' + hro + 'dd 100%) !important; }' +
-      '#noonMenuDrawer > div:first-child { background: linear-gradient(135deg, ' + drw + ' 0%, ' + drw + 'dd 100%) !important; }' +
+      '#noonMenuPanel > div:first-child { background: linear-gradient(135deg, ' + drw + ' 0%, ' + drw + 'dd 100%) !important; }' +
       '.td-shein-tab.active { color: ' + pri + ' !important; border-bottom-color: ' + pri + ' !important; }' +
       '.text-emerald-700 { color: ' + pri + ' !important; }' +
       
