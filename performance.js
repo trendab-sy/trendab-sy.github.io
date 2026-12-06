@@ -1,16 +1,30 @@
-/* TrendAB performance helper v1: browser-native image scheduling; no image recompression. */
+/* TrendAB performance helper v173: fast grid thumbnails + native image scheduling. */
 (function () {
   'use strict';
+  function toThumbUrl(src) {
+    if (!src || typeof src !== 'string') return src;
+    if (src.indexOf('res.cloudinary.com/') === -1 || src.indexOf('/image/upload/') === -1) return src;
+    var parts = src.split('/image/upload/');
+    if (parts.length !== 2) return src;
+    var rest = parts[1];
+    if (/^(?:[^/]*,)?(?:w_|c_|f_auto|q_auto)/.test(rest)) return src;
+    return parts[0] + '/image/upload/f_auto,q_auto:good,w_480,c_limit/' + rest;
+  }
+  window.tdThumbUrl = toThumbUrl;
+
   function tuneImage(img) {
     if (!(img instanceof HTMLImageElement) || img.dataset.tdPerfReady === '1') return;
     img.dataset.tdPerfReady = '1';
     img.decoding = 'async';
-    var eager = img.hasAttribute('data-eager') ||
+    var isFullResZone = img.hasAttribute('data-eager') ||
       !!img.closest('#heroSlidesBar, #singleHeroBannerBox, .brand-logo, .logo, #productModal, #aiAssistModal');
-    if (eager) {
+    if (isFullResZone) {
       img.loading = 'eager';
       return;
     }
+    var cur = img.getAttribute('src') || '';
+    var opt = toThumbUrl(cur);
+    if (opt && opt !== cur) img.setAttribute('src', opt);
     img.loading = 'lazy';
   }
   function scan(root) {

@@ -5398,7 +5398,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
         modal.querySelectorAll('.tsr-pill').forEach(function (b) {
           b.classList.toggle('active', b === btn);
         });
-        if (window._tsrInFilterMode) renderFilteredResultsModal();
+        if (window._tsrInFilterMode || (!String(tsrInput.value || '').trim() && advFilter.active)) renderFilteredResultsModal();
         else renderSearchResultsModal(tsrInput.value || '');
       });
     });
@@ -5412,12 +5412,16 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
   }
 
   function renderSearchResultsModal(query) {
+    var q0 = String(query || '').trim();
+    // كلمة بحث فارغة + تصفية فعّالة ← نعرض نتائج التصفية بدل «0 منتج»
+    if (!q0 && (window._tsrInFilterMode || advFilter.active)) { renderFilteredResultsModal(); return; }
     window._tsrInFilterMode = false;
     var modal = ensureSearchResultsModal();
-    var q = String(query || '').trim();
+    var q = q0;
     if ($('tsrInput')) $('tsrInput').value = q;
 
-    var matches = getSearchMatches(q).slice();
+    // كلمة فارغة بلا تصفية ← نعرض كل المنتجات (تصفّح) بدل صفحة فارغة
+    var matches = (q ? getSearchMatches(q) : getProducts().filter(Boolean)).slice();
     if (srSortMode === 'sale') {
       matches = matches.filter(function (p) { return Number(p.discount || 0) > 0; });
     } else if (srSortMode === 'price_asc') {
@@ -5426,7 +5430,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
       matches.sort(function (a, b) { return getProductFinalUsd(b) - getProductFinalUsd(a); });
     }
 
-    $('tsrCountLabel').textContent = 'نتائج «' + q + '» (' + matches.length + ' منتج)';
+    $('tsrCountLabel').textContent = q ? ('نتائج «' + q + '» (' + matches.length + ' منتج)') : ('كل المنتجات (' + matches.length + ' منتج)');
     var grid = $('tsrGrid');
 
     if (!matches.length) {
@@ -5757,7 +5761,9 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
     return prods.filter(function (p) {
       if (!p) return false;
       if (advFilter.category !== 'الكل') {
-        var catMatch = p.category === advFilter.category || (advFilter.category === 'إلكترونيات' && (p.category || '').indexOf('إلكترونيات') !== -1);
+        var pcat = String(p.category || '');
+        var catMatch = pcat === advFilter.category || pcat.indexOf(advFilter.category) !== -1 ||
+          ((advFilter.category === 'إلكترونيات' || advFilter.category === 'ساعات وإلكترونيات') && /ساع|إلكترون|الكترون/.test(pcat));
         if (!catMatch) return false;
       }
       if (advFilter.source === 'local' && p.isLocal !== true && p.origin !== 'local') return false;
@@ -6055,8 +6061,35 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
     if (applyBtn) applyBtn.textContent = 'عرض النتائج (' + cnt + ' منتج)';
   }
 
+  /* v170: أقسام التصفية تُبنى من أقسام المتجر الحقيقية (كانت ثابتة وبأسماء لا تطابق المنتجات فتعطي 0 نتيجة)،
+     وتبدأ على القسم الحالي إذا فتح الزبون التصفية من صفحة قسم. */
+  function prepareDrawerCategories(d) {
+    var ac = (typeof activeCategory !== 'undefined') ? activeCategory : 'الكل';
+    if (!advFilter.active) advFilter.category = (ac && ac !== 'الكل') ? ac : 'الكل';
+    var cats = ['الكل'];
+    getProducts().forEach(function (p) {
+      var c = String((p && p.category) || '').trim();
+      if (c && c !== 'الكل' && cats.indexOf(c) === -1) cats.push(c);
+    });
+    if (advFilter.category !== 'الكل' && cats.indexOf(advFilter.category) === -1) cats.push(advFilter.category);
+    var box = d.querySelector('#tfdCatChips');
+    if (!box) return;
+    box.innerHTML = cats.map(function (c) {
+      return '<button type="button" class="tfd-chip' + (advFilter.category === c ? ' active' : '') + '" data-fcat="' + escHtml(c) + '">' + escHtml(c) + '</button>';
+    }).join('');
+    box.querySelectorAll('[data-fcat]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        advFilter.category = b.getAttribute('data-fcat');
+        advFilter.active = true;
+        box.querySelectorAll('[data-fcat]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        syncDrawerUI();
+      });
+    });
+  }
+
   function openFilterDrawer() {
     var d = ensureFilterDrawer();
+    try { prepareDrawerCategories(d); } catch (_) {}
     syncDrawerUI();
     d.classList.remove('hidden');
   }
@@ -10873,8 +10906,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     return prods.filter(function(p) {
       if (!p) return false;
       if (sq) {
-        var hay = (String(p.name||'') + ' ' + String(p.desc||'') + ' ' + String(p.category||'')).toLowerCase();
-        if (hay.indexOf(sq.toLowerCase()) === -1) return false;
+        var normFn = window.tdNormAr || function(x){ return String(x||'').toLowerCase(); };
+        var hay = normFn(String(p.name||'') + ' ' + String(p.desc||'') + ' ' + String(p.category||''));
+        var toks = normFn(sq).split(' ').filter(Boolean);
+        for (var ti = 0; ti < toks.length; ti++) {
+          if (hay.indexOf(toks[ti]) === -1) return false;
+        }
       }
       if (cat && cat !== 'الكل') {
         var pc = String(p.category || '');
@@ -11080,7 +11117,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     }
     stEl.textContent =
       '#tdCategoryHero { background: linear-gradient(135deg, ' + hro + ' 0%, ' + hro + 'dd 100%) !important; }' +
-      '#noonMenuPanel > div:first-child { background: linear-gradient(135deg, ' + drw + ' 0%, ' + drw + 'dd 100%) !important; }' +
+      '.td-drawer-hero { background: linear-gradient(135deg, ' + drw + ' 0%, ' + drw + 'dd 100%) !important; }' +
       '.td-shein-tab.active { color: ' + pri + ' !important; border-bottom-color: ' + pri + ' !important; }' +
       '.text-emerald-700 { color: ' + pri + ' !important; }' +
       
