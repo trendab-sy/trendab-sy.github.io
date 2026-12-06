@@ -160,6 +160,7 @@
   (function categoryRail() {
     try {
       var ICONS = {
+        grid: '<rect x="3" y="3" width="8" height="8" rx="2.5" fill="#0f766e" fill-opacity="0.22" stroke="#0f766e" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2.5" fill="#14b8a6" fill-opacity="0.3" stroke="#0f766e" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2.5" fill="#14b8a6" fill-opacity="0.3" stroke="#0f766e" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2.5" fill="#fbbf24" fill-opacity="0.38" stroke="#d97706" stroke-width="1.8"/>',
         all: '<rect x="3" y="3" width="8" height="8" rx="2.5" fill="var(--c1)" fill-opacity="0.22" stroke="var(--c2)" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2.5" fill="var(--c2)" fill-opacity="0.35" stroke="var(--c1)" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2.5" fill="var(--c2)" fill-opacity="0.35" stroke="var(--c1)" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2.5" fill="#fbbf24" fill-opacity="0.35" stroke="#d97706" stroke-width="1.8"/>',
         deals: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" fill="var(--c2)" fill-opacity="0.26" stroke="var(--c2)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.6" fill="#fbbf24"/><path d="M10.5 14.5l4-4" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>',
         newest: '<path d="M12 2.5l2.2 5.6 5.8 2.1-5.8 2.1L12 18l-2.2-5.7L4 10.2l5.8-2.1z" fill="var(--c2)" fill-opacity="0.3" stroke="var(--c2)" stroke-width="1.7" stroke-linejoin="round"/><path d="M19 15l.9 2.3L22 18.2l-2.1.9L19 21.5l-.9-2.4-2.1-.9 2.1-.9z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.2" stroke-linejoin="round"/>',
@@ -217,7 +218,6 @@
         var st = window.state || {};
         var list = [
           { id: 'all', label: 'الكل', ico: 'all', fn: "_applyQuickChip('all')" },
-          { id: 'allcats', label: 'جميع الفئات', ico: 'all', fn: "openAllCatsPage()" },
           { id: 'deals', label: 'التخفيضات', ico: 'deals', fn: "_applyQuickChip('deals')" },
           { id: 'newest', label: 'وصل حديثاً', ico: 'newest', fn: "_applyQuickChip('newest')" },
           { id: 'local', label: 'محلي سريع', ico: 'local', fn: "_applyQuickChip('local')" }
@@ -232,6 +232,7 @@
         cfg.forEach(function (c) { addCat(c && (c.name || c.label || c)); });
         (st.products || []).forEach(function (p) { addCat(p && p.category); });
         list.push({ id: 'global', label: 'عالمي', ico: 'global', fn: "_applyQuickChip('global')" });
+        list.push({ id: 'allcats', label: 'جميع الفئات', ico: 'grid', fn: "openAllCatsPage()" });
         return list;
       }
       var sig = '';
