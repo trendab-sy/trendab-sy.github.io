@@ -10987,7 +10987,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
 
     pg.innerHTML =
       '<div class="h-scroll" style="display:flex;align-items:center;gap:8px;padding:8px 0 10px;">' +
-        '<button type="button" onclick="if(window.openFilterDrawer)window.openFilterDrawer();" style="flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #0f766e;background:#ecfdf5;color:#0f766e;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">🎛️ تصفية</button>' +
+        '<button type="button" data-cat-filter="1" style="flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #0f766e;background:#ecfdf5;color:#0f766e;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">🎛️ تصفية</button>' +
         sortBtns.map(function(b){
           var on = currentCatSort === b.id;
           return '<button type="button" data-catsort="' + b.id + '" style="flex-shrink:0;padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid ' + (on ? '#0f766e' : 'rgba(15,23,42,0.12)') + ';background:' + (on ? '#0f766e' : '#ffffff') + ';color:' + (on ? '#ffffff' : '#334155') + ';cursor:pointer;">' + b.label + '</button>';
@@ -10996,6 +10996,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       cardsHtml;
 
     pg.onclick = function(e) {
+      var fb = e.target && e.target.closest ? e.target.closest('[data-cat-filter]') : null;
+      if (fb) {
+        e.stopPropagation();
+        if (typeof window.openFilterDrawer === 'function') window.openFilterDrawer();
+        else {
+          var ob = document.querySelector('#tdOrigSortFilterBar button');
+          if (ob) ob.click();
+        }
+        return;
+      }
       var wb = e.target && e.target.closest ? e.target.closest('[data-cat-wish]') : null;
       if (wb) {
         e.stopPropagation();
@@ -11070,7 +11080,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       '#noonMenuDrawer > div:first-child { background: linear-gradient(135deg, ' + drw + ' 0%, ' + drw + 'dd 100%) !important; }' +
       '.td-shein-tab.active { color: ' + pri + ' !important; border-bottom-color: ' + pri + ' !important; }' +
       '.text-emerald-700 { color: ' + pri + ' !important; }' +
-      '.text-amber-700 { color: ' + acc + ' !important; }' +
+      
       'nav.souq-nav .nav-btn.active { color: ' + pri + ' !important; }';
     if (cfg.brandColor) {
       document.querySelectorAll('.brand-title, .brand-sub, #footerBrandTitle').forEach(function(el) {

@@ -1,7 +1,7 @@
-const CACHE_NAME = 'trendab-shell-v267';
+const CACHE_NAME = 'trendab-shell-v268';
 const IMG_CACHE = 'trendab-images-v2';
 const MAX_IMG_CACHE = 80;
-const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js?v=167', './store-v3.js?v=167', './store-v4.js?v=167', './styles.css?v=167', './app.js?v=167', './performance.js?v=167', './store-plus.js?v=167', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
+const SHELL = ['./', './index.html', './manifest.json', './store_config.js', './store-fixes.js?v=168', './store-v3.js?v=168', './store-v4.js?v=168', './styles.css?v=168', './app.js?v=168', './performance.js?v=168', './store-plus.js?v=168', './icon-192.png', './icon-512.png', './img/ai-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
