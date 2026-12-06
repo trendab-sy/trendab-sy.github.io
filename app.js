@@ -10852,3 +10852,183 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     if (typeof origCat === 'function') return origCat.apply(this, arguments);
   };
 })();
+
+;(function(){
+  var catScrollMap = {};
+  var currentCatSort = 'newest';
+
+  function getActiveCatKey() {
+    var cat = (typeof activeCategory !== 'undefined') ? activeCategory : 'الكل';
+    var qf = window._quickFilter || 'all';
+    var sq = (typeof searchQuery !== 'undefined' ? searchQuery : '').trim();
+    if (sq) return 'search:' + sq;
+    if (cat && cat !== 'الكل') return 'cat:' + cat;
+    if (qf && qf !== 'all') return 'qf:' + qf;
+    return 'all';
+  }
+
+  function filterProductsForCat(prods, cat, qf, sq) {
+    return prods.filter(function(p) {
+      if (!p) return false;
+      if (sq) {
+        var hay = (String(p.name||'') + ' ' + String(p.desc||'') + ' ' + String(p.category||'')).toLowerCase();
+        if (hay.indexOf(sq.toLowerCase()) === -1) return false;
+      }
+      if (cat && cat !== 'الكل') {
+        var pc = String(p.category || '');
+        if (cat === 'ساعات وإلكترونيات') {
+          if (pc.indexOf(cat) === -1 && !/ساع|إلكترون|الكترون/.test(pc)) return false;
+        } else if (pc.indexOf(cat) === -1) {
+          return false;
+        }
+        var sub = (typeof activeSubCategory !== 'undefined') ? activeSubCategory : 'الكل';
+        if (sub && sub !== 'الكل') {
+          var subHay = (String(p.subCategory||'') + ' ' + String(p.name||'') + ' ' + String(p.desc||''));
+          if (subHay.indexOf(sub) === -1) return false;
+        }
+      } else if (qf === 'deals') {
+        if (!(Number(p.discount || 0) > 0 || p.isDeal)) return false;
+      } else if (qf === 'local') {
+        if (p.isGlobal || p.imported) return false;
+      } else if (qf === 'global') {
+        if (!(p.isGlobal || p.imported)) return false;
+      }
+      return true;
+    });
+  }
+
+  function sortCatProducts(arr, mode) {
+    var copy = arr.slice();
+    if (mode === 'deals') copy.sort(function(a,b){ return Number(b.discount||0) - Number(a.discount||0); });
+    else if (mode === 'price_asc') copy.sort(function(a,b){ return Number(a.priceUsd||0) - Number(b.priceUsd||0); });
+    else if (mode === 'price_desc') copy.sort(function(a,b){ return Number(b.priceUsd||0) - Number(a.priceUsd||0); });
+    return copy;
+  }
+
+  function renderIsolatedCategoryPage() {
+    var shop = document.getElementById('tab-shop');
+    if (!shop) return;
+    var cat = (typeof activeCategory !== 'undefined') ? activeCategory : 'الكل';
+    var qf = window._quickFilter || 'all';
+    var sq = (document.getElementById('searchInput')?.value || '').trim();
+    var isHome = (cat === 'الكل' && qf === 'all' && !sq);
+
+    var pg = document.getElementById('tdCategoryPage');
+    if (isHome) {
+      if (pg) pg.classList.add('hidden');
+      return;
+    }
+
+    if (!pg) {
+      pg = document.createElement('div');
+      pg.id = 'tdCategoryPage';
+      var heroEl = document.getElementById('tdCategoryHero');
+      if (heroEl && heroEl.parentNode) heroEl.parentNode.insertBefore(pg, heroEl.nextSibling);
+      else shop.appendChild(pg);
+    }
+    pg.classList.remove('hidden');
+
+    var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
+    var filtered = sortCatProducts(filterProductsForCat(prods, cat, qf, sq), currentCatSort);
+
+    var cntEl = document.getElementById('productCount');
+    if (cntEl) cntEl.textContent = filtered.length + ' منتج';
+    var sEl = document.getElementById('tdCatHeroSub');
+    if (sEl) sEl.textContent = 'متوفر الآن: ' + filtered.length + ' منتج';
+
+    var sortBtns = [
+      { id: 'newest', label: 'الأحدث' },
+      { id: 'deals', label: 'الأعلى خصماً' },
+      { id: 'price_asc', label: 'الأقل سعراً' },
+      { id: 'price_desc', label: 'الأعلى سعراً' }
+    ];
+    var wishSet = new Set((window.state && Array.isArray(window.state.wishlist)) ? window.state.wishlist.map(String) : []);
+    var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+    var cardsHtml = filtered.length ? (
+      '<div id="tdCatPageGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 28px;">' +
+        filtered.map(function(p) {
+          var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
+          var disc = Number(p.discount || 0);
+          var rawUsd = Number(p.priceUsd || 0);
+          var fUsd = rawUsd * (1 - disc / 100);
+          var priceTxt = (typeof window.formatPrice === 'function') ? window.formatPrice(fUsd) : ('$' + fUsd.toFixed(0));
+          var oldTxt = disc > 0 ? ((typeof window.formatPrice === 'function') ? window.formatPrice(rawUsd) : ('$' + rawUsd.toFixed(0))) : '';
+          var liked = wishSet.has(String(p.id));
+          var originTxt = (!p.isGlobal && !p.imported) ? 'محلي' : 'مستورد';
+          return '<article data-cat-pid="' + esc(p.id) + '" class="product-card bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col" style="text-align:right;">' +
+            '<div class="relative bg-stone-100" style="aspect-ratio:4/5;overflow:hidden;">' +
+              '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;" />' +
+              (disc > 0 ? '<span class="absolute top-2 right-2 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">-' + Math.round(disc) + '%</span>' : '') +
+              '<button type="button" data-cat-wish="' + esc(p.id) + '" class="td-lux-wish-btn' + (liked ? ' liked' : '') + '" aria-label="المفضلة">' + (liked ? '♥' : '♡') + '</button>' +
+            '</div>' +
+            '<div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">' +
+              '<div class="text-[10px] font-bold text-emerald-700">' + esc(p.category || 'TrendAB') + ' • ' + originTxt + '</div>' +
+              '<h3 class="text-xs font-extrabold text-stone-900 line-clamp-2 leading-snug">' + esc(p.name) + '</h3>' +
+              '<div class="pt-0.5">' +
+                '<div class="text-sm font-black text-amber-700">' + esc(priceTxt) + '</div>' +
+                (oldTxt ? '<div class="text-[10px] text-stone-400 line-through">' + esc(oldTxt) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('') +
+      '</div>'
+    ) : (
+      '<div style="padding:48px 18px;text-align:center;background:#fff;border-radius:18px;border:1px solid rgba(15,118,110,0.1);margin-top:8px;">' +
+        '<div style="font-size:14px;font-weight:900;color:#0f172a;margin-bottom:6px;">لا توجد منتجات في هذا القسم حالياً</div>' +
+        '<div style="font-size:12px;color:#64748b;margin-bottom:14px;">سيتم إضافة منتجات جديدة قريباً</div>' +
+        '<button type="button" onclick="window.goHomeView()" style="background:#0f766e;color:#fff;border:none;border-radius:999px;padding:8px 18px;font-size:12px;font-weight:800;cursor:pointer;">← العودة للرئيسية</button>' +
+      '</div>'
+    );
+
+    pg.innerHTML =
+      '<div class="h-scroll" style="display:flex;gap:8px;padding:8px 0 10px;">' +
+        sortBtns.map(function(b){
+          var on = currentCatSort === b.id;
+          return '<button type="button" data-catsort="' + b.id + '" style="flex-shrink:0;padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid ' + (on ? '#0f766e' : 'rgba(15,23,42,0.12)') + ';background:' + (on ? '#0f766e' : '#ffffff') + ';color:' + (on ? '#ffffff' : '#334155') + ';cursor:pointer;">' + b.label + '</button>';
+        }).join('') +
+      '</div>' +
+      cardsHtml;
+
+    pg.onclick = function(e) {
+      var wb = e.target && e.target.closest ? e.target.closest('[data-cat-wish]') : null;
+      if (wb) {
+        e.stopPropagation();
+        if (typeof window.toggleWishlist === 'function') window.toggleWishlist(wb.getAttribute('data-cat-wish'));
+        renderIsolatedCategoryPage();
+        return;
+      }
+      var card = e.target && e.target.closest ? e.target.closest('[data-cat-pid]') : null;
+      if (card && typeof window.openProductModal === 'function') {
+        window.openProductModal(card.getAttribute('data-cat-pid'));
+      }
+    };
+    pg.querySelectorAll('[data-catsort]').forEach(function(btn) {
+      btn.onclick = function() {
+        currentCatSort = btn.getAttribute('data-catsort') || 'newest';
+        renderIsolatedCategoryPage();
+      };
+    });
+  }
+
+  window.__renderIsolatedCategoryPage = renderIsolatedCategoryPage;
+  var prevSync = window.__syncCategoryPageView;
+  window.__syncCategoryPageView = function() {
+    if (typeof prevSync === 'function') prevSync();
+    renderIsolatedCategoryPage();
+  };
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      if (typeof window.renderShop === 'function' && !window.__tdV160IsoWrap) {
+        window.__tdV160IsoWrap = true;
+        var orig = window.renderShop;
+        window.renderShop = function() {
+          var r = orig.apply(this, arguments);
+          renderIsolatedCategoryPage();
+          return r;
+        };
+      }
+      renderIsolatedCategoryPage();
+    }, 300);
+  });
+})();

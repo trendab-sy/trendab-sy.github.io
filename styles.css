@@ -3149,3 +3149,22 @@ body.td-in-cat #tdRecentlyViewedSec {
 body:not(.td-in-cat) #tdQuickSortBar {
   display: none !important;
 }
+
+/* === True Isolated Category Page v160 (Zero Home Leakage) === */
+body.td-in-cat #tdFeedViewport,
+body.td-in-cat #productGrid,
+body.td-in-cat #emptyProducts,
+body.td-in-cat #emptySuggestionsWrap,
+body.td-in-cat #tdQuickSortBar,
+body.td-in-cat #storeFooter,
+body.td-in-cat .products-toolbar,
+body.td-in-cat #productsCountLabel {
+  display: none !important;
+}
+html[data-theme="dark"] #tdCategoryPage .product-card {
+  background: #141c24 !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+html[data-theme="dark"] #tdCategoryPage h3 {
+  color: #f1f5f9 !important;
+}
