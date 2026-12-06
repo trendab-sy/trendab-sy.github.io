@@ -227,6 +227,7 @@
           nm = String(nm || '').trim(); if (!nm || nm === 'الكل' || seen[nm]) return; seen[nm] = 1;
           list.push({ id: 'cat:' + nm, label: nm, ico: pick(nm), cat: nm });
         }
+        ['نسائي', 'رجالي', 'أطفال', 'ساعات وإلكترونيات'].forEach(addCat);
         cfg.forEach(function (c) { addCat(c && (c.name || c.label || c)); });
         (st.products || []).forEach(function (p) { addCat(p && p.category); });
         list.push({ id: 'global', label: 'عالمي', ico: 'global', fn: "_applyQuickChip('global')" });

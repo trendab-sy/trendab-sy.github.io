@@ -3104,3 +3104,36 @@ html[data-theme="dark"] .td-rail-item.active .td-rail-lbl {
 .td-rail-ico:has(.td-rail-img) { padding: 0 !important; background: #f5efe6 !important; }
 .td-rail-img { width: 100%; height: 100%; object-fit: cover; border-radius: 17px; display: block; }
 html[data-theme="dark"] .quick-add-btn { background: rgba(16,185,129,0.16) !important; border-color: rgba(45,212,191,0.32) !important; color: #34d399 !important; }
+
+/* === Dedicated All Categories Page v158 === */
+body.td-allcats-open #heroSlidesBar,
+body.td-allcats-open #singleHeroBannerBox,
+body.td-allcats-open #circularStoryRow,
+body.td-allcats-open #tdCatRail,
+body.td-allcats-open #temuTrustBar,
+body.td-allcats-open #noonDealsSection,
+body.td-allcats-open #tdQuickSortBar,
+body.td-allcats-open #tdCategoryHero,
+body.td-allcats-open #tdFeedViewport,
+body.td-allcats-open #productGrid,
+body.td-allcats-open #flashDealsSection,
+body.td-allcats-open #categoriesGridSection,
+body.td-allcats-open #featuredCarouselSection,
+body.td-allcats-open #tdRecentlyViewedSec,
+body.td-allcats-open #storeFooter {
+  display: none !important;
+}
+.td-allcat-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: #ffffff; border: 1px solid rgba(15, 118, 110, 0.12);
+  border-radius: 18px; padding: 10px 8px; cursor: pointer; text-align: center;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); transition: transform 0.15s ease;
+}
+.td-allcat-tile:active { transform: scale(0.95); }
+.td-allcat-imgwrap { width: 68px; height: 68px; border-radius: 16px; overflow: hidden; background: #f5efe6; }
+.td-allcat-imgwrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.td-allcat-name { font-size: 12px; font-weight: 900; color: #0f172a; line-height: 1.25; }
+.td-allcat-cnt { font-size: 10px; font-weight: 700; color: #0f766e; }
+html[data-theme="dark"] .td-allcat-tile { background: #141c24; border-color: rgba(255,255,255,0.08); }
+html[data-theme="dark"] .td-allcat-name { color: #f1f5f9; }
+html[data-theme="dark"] .td-allcat-cnt { color: #2dd4bf; }

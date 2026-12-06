@@ -373,9 +373,6 @@ function switchTab(tabName) {
                     <span class="block text-[10px] text-stone-500">${price.secondary}</span>
                     <span class="block text-[10px] text-stone-400">${price.oldSyp}</span>
                   </div>
-                  ${p.inStock === false
-                    ? '<span class="px-2 py-1 rounded-full bg-stone-200 text-stone-500 text-[10px] font-bold">نفد</span>'
-                    : `<button type="button" data-add="${p.id}" aria-label="أضف للسلة" class="quick-add-btn w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-700 hover:text-white transition flex items-center justify-center shrink-0 shadow-sm"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></button>`}
                 </div>
               </div>
             </div>
@@ -7666,7 +7663,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
           var usd = Number(p.priceUsd || 0) * (1 - disc / 100);
           var priceTxt = (typeof formatPrice === 'function') ? formatPrice(usd) : ('$' + usd.toFixed(0));
           return '<button type="button" class="td-rv-card" data-rv-pid="' + esc(p.id) + '">' +
-            '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />' +
+            '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="eager" decoding="sync" />' +
             '<div style="padding:7px 8px;">' +
               '<div class="td-rv-title text-[11px] font-extrabold text-stone-800 truncate">' + esc(p.name) + '</div>' +
               '<div class="text-[11px] font-black text-emerald-700 mt-0.5">' + esc(priceTxt) + '</div>' +
@@ -8612,14 +8609,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         '<span class="text-xs font-extrabold text-stone-800">✨ قد يعجبك أيضاً</span>' +
         '<span class="text-[11px] font-bold text-stone-400">اسحب ←</span>' +
       '</div>' +
-      '<div class="h-scroll pb-1" style="gap:8px;">' +
+      '<div class="h-scroll pb-1" style="gap:8px;min-height:168px;transform:translateZ(0);-webkit-transform:translateZ(0);">' +
         picks.map(function(p) {
           var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
           var disc = Number(p.discount || 0);
           var usd = Number(p.priceUsd || 0) * (1 - disc / 100);
           var priceTxt = (typeof formatPrice === 'function') ? formatPrice(usd) : ('$' + usd.toFixed(0));
           return '<button type="button" class="td-sim-card" data-sim-pid="' + esc(p.id) + '">' +
-            '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />' +
+            '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="eager" decoding="sync" />' +
             '<div style="padding:6px 7px;">' +
               '<div class="td-sim-title text-[11px] font-extrabold text-stone-800 truncate">' + esc(p.name) + '</div>' +
               '<div class="text-[11px] font-black text-emerald-700 mt-0.5">' + esc(priceTxt) + '</div>' +
@@ -10369,6 +10366,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
         list.push({ id: cid, label: cn, cat: cn, filter: function(p){ return String(p.category || '').indexOf(cn) !== -1; } });
       }
     });
+    ['نسائي', 'رجالي', 'أطفال', 'ساعات وإلكترونيات'].forEach(function(cn) {
+      if (!seenCats[cn]) {
+        seenCats[cn] = true;
+        list.push({ id: 'cat:' + cn, label: cn, cat: cn, filter: function(p){ return String(p.category || '').indexOf(cn) !== -1 || (cn === 'ساعات وإلكترونيات' && /ساع|إلكترون|الكترون/.test(String(p.category || ''))); } });
+      }
+    });
     prods.forEach(function(p) {
       var cn = String(p.category || '').trim();
       if (cn && cn !== 'الكل' && !seenCats[cn]) {
@@ -10737,4 +10740,106 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       } catch(_) {}
     };
   }
+})();
+
+;(function(){
+  var CAT_PHOTOS = [
+    { id: 'cat:نسائي', cat: 'نسائي', label: 'نسائي', img: 'img/cat-women.webp' },
+    { id: 'cat:رجالي', cat: 'رجالي', label: 'رجالي', img: 'img/cat-men.webp' },
+    { id: 'cat:أطفال', cat: 'أطفال', label: 'أطفال', img: 'img/cat-kids.webp' },
+    { id: 'cat:ساعات وإلكترونيات', cat: 'ساعات وإلكترونيات', label: 'ساعات وإلكترونيات', img: 'img/cat-watches.webp' },
+    { id: 'cat:إكسسوارات', cat: 'إكسسوارات', label: 'إكسسوارات', img: 'img/cat-acc.webp' },
+    { id: 'deals', label: 'التخفيضات', img: 'img/cat-deals.webp' },
+    { id: 'newest', label: 'وصل حديثاً', img: 'img/cat-newest.webp' },
+    { id: 'local', label: 'محلي سريع', img: 'img/cat-local.webp' }
+  ];
+  function renderAllCatsPage() {
+    var shop = document.getElementById('tab-shop');
+    if (!shop) return null;
+    var pg = document.getElementById('tdAllCatsPage');
+    if (!pg) {
+      pg = document.createElement('div');
+      pg.id = 'tdAllCatsPage';
+      pg.className = 'hidden';
+      var anchor = document.getElementById('tdCategoryHero') || shop.firstElementChild;
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(pg, anchor);
+      else shop.appendChild(pg);
+    }
+    var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
+    var seen = {};
+    var items = CAT_PHOTOS.slice();
+    items.forEach(function(x){ seen[x.label] = true; });
+    var cfg = (window.state && window.state.storeConfig && Array.isArray(window.state.storeConfig.categories)) ? window.state.storeConfig.categories : [];
+    cfg.forEach(function(c){
+      var nm = String(c && (c.name || c.label || c) || '').trim();
+      if (nm && nm !== 'الكل' && !seen[nm]) { seen[nm] = true; items.push({ id: 'cat:' + nm, cat: nm, label: nm, img: 'img/cat-all.webp' }); }
+    });
+    prods.forEach(function(p){
+      var nm = String(p && p.category || '').trim();
+      if (nm && nm !== 'الكل' && !seen[nm]) { seen[nm] = true; items.push({ id: 'cat:' + nm, cat: nm, label: nm, img: 'img/cat-all.webp' }); }
+    });
+    function countFor(it) {
+      if (it.id === 'deals') return prods.filter(function(p){ return Number(p.discount||0) > 0; }).length;
+      if (it.id === 'newest') return prods.length;
+      if (it.id === 'local') return prods.filter(function(p){ return !p.isGlobal && !p.imported; }).length;
+      return prods.filter(function(p){
+        var c = String(p.category||'');
+        return c.indexOf(it.cat) !== -1 || (it.cat === 'ساعات وإلكترونيات' && /ساع|إلكترون|الكترون/.test(c));
+      }).length;
+    }
+    pg.innerHTML =
+      '<div style="background:linear-gradient(135deg,#064E3B 0%,#0F766E 65%,#115E59 100%);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+        '<div><div style="font-size:17px;font-weight:900;">جميع الفئات والأقسام</div><div style="font-size:11.5px;opacity:0.86;margin-top:2px;">اختر القسم لتصفح منتجاته في صفحة مستقلة</div></div>' +
+        '<button type="button" onclick="window.closeAllCatsPage()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">← الرئيسية</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:24px;">' +
+        items.map(function(it) {
+          var cnt = countFor(it);
+          var fn = it.cat
+            ? "window.closeAllCatsPage(true);window._applySheinCatTab('" + it.cat.replace(/'/g, "\\'") + "');"
+            : "window.closeAllCatsPage(true);window._applyQuickChip('" + it.id + "');";
+          return '<button type="button" onclick="' + fn + '" class="td-allcat-tile">' +
+            '<div class="td-allcat-imgwrap"><img src="' + it.img + '" alt="' + it.label + '" /></div>' +
+            '<div class="td-allcat-name">' + it.label + '</div>' +
+            '<div class="td-allcat-cnt">' + (cnt > 0 ? (cnt + ' منتج') : 'تصفح القسم') + '</div>' +
+          '</button>';
+        }).join('') +
+      '</div>';
+    return pg;
+  }
+  window.openAllCatsPage = function() {
+    var pg = renderAllCatsPage();
+    if (!pg) return;
+    document.body.classList.add('td-allcats-open');
+    pg.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  window.closeAllCatsPage = function(keepScroll) {
+    document.body.classList.remove('td-allcats-open');
+    var pg = document.getElementById('tdAllCatsPage');
+    if (pg) pg.classList.add('hidden');
+    if (!keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  window.goHomeView = function() {
+    window.closeAllCatsPage(true);
+    window._quickFilter = 'all';
+    if (window.__setStoreFilter) window.__setStoreFilter('الكل', 'الكل', { dealsOnly: false, sort: 'newest' });
+    if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
+    if (typeof renderNoonDealsStrip === 'function') renderNoonDealsStrip();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  var origQuick = window._applyQuickChip;
+  window._applyQuickChip = function(id) {
+    if (id === 'all') {
+      window.openAllCatsPage();
+      return;
+    }
+    window.closeAllCatsPage(true);
+    if (typeof origQuick === 'function') return origQuick.apply(this, arguments);
+  };
+  var origCat = window._applySheinCatTab;
+  window._applySheinCatTab = function() {
+    window.closeAllCatsPage(true);
+    if (typeof origCat === 'function') return origCat.apply(this, arguments);
+  };
 })();
