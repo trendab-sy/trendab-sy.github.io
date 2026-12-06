@@ -5533,27 +5533,24 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
       var ro = $('tsrReopenFilter');
       if (ro) ro.addEventListener('click', function () { closeSearchResultsModal(); openFilterDrawer(); });
     } else {
-      grid.innerHTML = matches.map(function (p) {
+      grid.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 14px 28px;align-items:stretch;">' + matches.map(function (p) {
         var disc = Number(p.discount || 0);
         var fUsd = getProductFinalUsd(p);
         var oldSypHtml = (getCurrencyMode() === 'SYP')
           ? '<div style="font-size:10px;color:#78716c;font-weight:700;">' + escHtml(fmtOldSyp(fUsd)) + '</div>'
           : '';
-        return '<div class="tsr-card" data-srpid="' + escHtml(p.id) + '">' +
-          '<div class="tsr-img-wrap">' +
-            '<img src="' + escHtml(p.image || '') + '" alt="' + escHtml(p.name) + '" loading="lazy" />' +
+        return '<div class="tsr-card" style="display:flex;flex-direction:column;background:#ffffff;border:1px solid #e7e5e4;border-radius:16px;overflow:hidden;cursor:pointer;" data-srpid="' + escHtml(p.id) + '">' +
+          '<div class="tsr-img-wrap" style="width:100%;height:170px;position:relative;flex-shrink:0;background:#f5f5f4;overflow:hidden;">' +
+            '<img src="' + escHtml(p.image || '') + '" alt="' + escHtml(p.name) + '" loading="eager" style="width:100%;height:100%;object-fit:cover;display:block;" />' +
             (disc > 0 ? '<span class="trendab-disc-badge">-' + disc + '%</span>' : '') +
           '</div>' +
-          '<div class="tsr-card-body">' +
-            '<div class="tsr-cat">' + escHtml(p.category || '') + '</div>' +
-            '<div class="tsr-name">' + escHtml(p.name) + '</div>' +
-            '<div class="tsr-price-row" style="align-items:flex-end;">' +
-              '<div><span class="tsr-price">' + escHtml(fmtPrimary(fUsd)) + '</span>' + oldSypHtml + '</div>' +
-              '<button type="button" class="tsr-add-btn" data-sradd="' + escHtml(p.id) + '">+ للسلة</button>' +
-            '</div>' +
+          '<div class="tsr-card-body" style="padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px;flex:1;justify-content:space-between;background:#ffffff;">' +
+            '<div class="tsr-cat" style="font-size:10px;font-weight:800;color:#0f766e;">' + escHtml(p.category || '') + '</div>' +
+            '<div class="tsr-name" style="font-size:12px;font-weight:800;color:#1c1917;line-height:1.35;">' + escHtml(p.name) + '</div>' +
+            '<div style="padding-top:2px;"><span class="tsr-price" style="font-size:13.5px;font-weight:900;color:#b45309;">' + escHtml(fmtPrimary(fUsd)) + '</span>' + oldSypHtml + '</div>' +
           '</div>' +
         '</div>';
-      }).join('');
+      }).join('') + '</div>';
 
       grid.querySelectorAll('.tsr-card').forEach(function (card) {
         card.addEventListener('click', function (e) {
@@ -10982,7 +10979,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     );
 
     pg.innerHTML =
-      '<div class="h-scroll" style="display:flex;gap:8px;padding:8px 0 10px;">' +
+      '<div class="h-scroll" style="display:flex;align-items:center;gap:8px;padding:8px 0 10px;">' +
+        '<button type="button" onclick="if(window.openFilterDrawer)window.openFilterDrawer();" style="flex-shrink:0;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #0f766e;background:#ecfdf5;color:#0f766e;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">🎛️ تصفية</button>' +
         sortBtns.map(function(b){
           var on = currentCatSort === b.id;
           return '<button type="button" data-catsort="' + b.id + '" style="flex-shrink:0;padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid ' + (on ? '#0f766e' : 'rgba(15,23,42,0.12)') + ';background:' + (on ? '#0f766e' : '#ffffff') + ';color:' + (on ? '#ffffff' : '#334155') + ';cursor:pointer;">' + b.label + '</button>';
