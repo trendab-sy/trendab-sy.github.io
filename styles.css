@@ -3289,3 +3289,17 @@ img { image-rendering: auto; }
 #modalMainImg {
   cursor: zoom-in !important;
 }
+
+/* === Edge-to-Edge Category Icons v180 === */
+.td-rail-ico:has(.td-rail-img), .td-allcat-imgwrap {
+  overflow: hidden !important;
+  padding: 0 !important;
+  background: #f5efe6 !important;
+}
+.td-rail-img, .td-allcat-imgwrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transform: scale(1.12) !important;
+  border-radius: 0 !important;
+}

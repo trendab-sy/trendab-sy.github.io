@@ -10884,6 +10884,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   };
   var origQuick = window._applyQuickChip;
   window._applyQuickChip = function(id) {
+    if (id === 'allcats' && typeof window.openAllCatsPage === 'function') { window.openAllCatsPage(); return; }
     if (id === 'all') {
       window.goHomeView();
       return;
@@ -10892,7 +10893,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     if (typeof origQuick === 'function') return origQuick.apply(this, arguments);
   };
   var origCat = window._applySheinCatTab;
-  window._applySheinCatTab = function() {
+  window._applySheinCatTab = function(catName) {
+    if (catName === 'جميع الفئات' && typeof window.openAllCatsPage === 'function') { window.openAllCatsPage(); return; }
     window.closeAllCatsPage(true);
     if (typeof origCat === 'function') return origCat.apply(this, arguments);
   };
