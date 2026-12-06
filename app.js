@@ -10871,6 +10871,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     if (typeof window.__tdMarkRailActive === 'function') window.__tdMarkRailActive();
     if (typeof window.__tdJumpHomePane === 'function') window.__tdJumpHomePane();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    requestAnimationFrame(function() { window.scrollTo(0, 0); });
+    setTimeout(function() { window.scrollTo(0, 0); }, 80);
   };
   var origQuick = window._applyQuickChip;
   window._applyQuickChip = function(id) {
@@ -10985,7 +10987,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 
     var cardsHtml = filtered.length ? (
-      '<div id="tdCatPageGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 28px;">' +
+      '<div id="tdCatPageGrid" class="td-cat-resp-grid">' +
         filtered.map(function(p) {
           var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
           var disc = Number(p.discount || 0);

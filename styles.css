@@ -3274,3 +3274,18 @@ img { image-rendering: auto; }
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+
+/* === Responsive Cat Grid & Bottom Clearance v175 === */
+.td-cat-resp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 0 92px; }
+@media (min-width: 640px) { .td-cat-resp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 1024px) { .td-cat-resp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1280px) { .td-cat-resp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } }
+#tab-shop { padding-bottom: 92px !important; }
+
+/* === Card Framing & Luxury Refinements v176 === */
+#productGrid img, #tdCatPageGrid img, .tsr-img-wrap img {
+  object-position: center 15% !important;
+}
+#modalMainImg {
+  cursor: zoom-in !important;
+}

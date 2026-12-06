@@ -17,9 +17,9 @@
     img.dataset.tdPerfReady = '1';
     img.decoding = 'async';
     var isFullResZone = img.hasAttribute('data-eager') ||
-      !!img.closest('#heroSlidesBar, #singleHeroBannerBox, .brand-logo, .logo, #productModal, #aiAssistModal');
+      !!img.closest('#heroSlidesBar, #singleHeroBannerBox, .brand-logo, .logo, #productModal, #modalThumbsRow, #aiAssistModal');
     if (isFullResZone) {
-      img.loading = 'eager';
+      img.loading = 'eager'; img.decoding = 'sync';
       return;
     }
     var cur = img.getAttribute('src') || '';
