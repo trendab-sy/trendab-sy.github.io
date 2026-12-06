@@ -5409,6 +5409,14 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
   function closeSearchResultsModal() {
     var modal = $('trendabSearchResultsModal');
     if (modal) modal.classList.add('hidden');
+    var si = $('searchInput');
+    if (si && si.value) si.value = '';
+    if (typeof searchQuery !== 'undefined') searchQuery = '';
+    if (typeof window.goHomeView === 'function' && (!window._quickFilter || window._quickFilter === 'all') && (typeof activeCategory === 'undefined' || activeCategory === 'الكل')) {
+      window.goHomeView();
+    } else if (typeof window.renderShop === 'function') {
+      window.renderShop();
+    }
   }
 
   function renderSearchResultsModal(query) {
@@ -5454,7 +5462,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
         });
       });
     } else {
-      grid.innerHTML = matches.map(function (p) {
+      grid.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 14px 28px;align-items:stretch;">' + matches.map(function (p) {
         var disc = Number(p.discount || 0);
         var fUsd = getProductFinalUsd(p);
         return '<div class="tsr-card" data-srpid="' + escHtml(p.id) + '">' +
@@ -5471,7 +5479,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
             '</div>' +
           '</div>' +
         '</div>';
-      }).join('');
+      }).join('') + '</div>';
 
       grid.querySelectorAll('.tsr-card').forEach(function (card) {
         card.addEventListener('click', function (e) {
@@ -8501,10 +8509,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       var cb = document.createElement('button');
       cb.id = 'tdHomeCamBtn';
       cb.type = 'button';
-      cb.setAttribute('aria-label', 'طلب أو بحث بالصورة');
+      cb.setAttribute('aria-label', 'بحث بصورة من المعرض');
       cb.style.cssText = 'position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:99px;background:rgba(15,118,110,0.08);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
       homeInp.style.paddingLeft = '48px';
-      cb.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+      cb.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
       cb.onclick = function(e) { e.stopPropagation(); if (typeof window.tdOpenVisualSearch === 'function') window.tdOpenVisualSearch(); };
       homeInp.parentNode.appendChild(cb);
     }
@@ -8953,7 +8961,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
       var cb = document.createElement('button');
       cb.id = 'tdHomeCamBtn';
       cb.type = 'button';
-      cb.setAttribute('aria-label', 'طلب أو بحث بالصورة');
+      cb.setAttribute('aria-label', 'بحث بصورة من المعرض');
       cb.style.cssText = 'position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:99px;background:rgba(15,118,110,0.08);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
       homeInp.style.paddingLeft = '48px';
       cb.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
@@ -11011,7 +11019,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
               '<h3 class="text-xs font-extrabold text-stone-900 line-clamp-2 leading-snug">' + esc(p.name) + '</h3>' +
               '<div class="pt-0.5">' +
                 '<div class="text-sm font-black text-amber-700">' + esc(priceTxt) + '</div>' +
-                (secTxt ? '<div class="text-[10px] text-stone-500">' + esc(secTxt) + '</div>' : '') +
+                (secTxt && secTxt !== oldSypTxt ? '<div class="text-[10px] text-stone-500">' + esc(secTxt) + '</div>' : '') +
                 (oldSypTxt ? '<div class="text-[10px] font-bold text-stone-400">' + esc(oldSypTxt) + '</div>' : '') +
                 (oldTxt ? '<div class="text-[10px] text-stone-400 line-through">' + esc(oldTxt) + '</div>' : '') +
               '</div>' +
