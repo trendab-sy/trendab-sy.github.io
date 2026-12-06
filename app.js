@@ -305,7 +305,7 @@ function switchTab(tabName) {
 
     function renderShop() {
       try { if (typeof renderNoonDealsStrip === 'function') renderNoonDealsStrip(); } catch(_) {}
-      const cats = ['الكل', 'نسائي', 'رجالي', 'أطفال', 'منوعات وإلكترونيات'];
+      const cats = ['الكل', 'نسائي', 'رجالي', 'أطفال', 'ساعات وإلكترونيات'];
       const chipsEl = document.getElementById('categoryChips');
       chipsEl.innerHTML = cats.map(c => {
         const active = c === activeCategory;
@@ -5889,7 +5889,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
           '<div class="tfd-sec">' +
             '<div class="tfd-sec-title">القسم والفئة</div>' +
             '<div class="tfd-chips" id="tfdCatChips">' +
-              ['الكل', 'نسائي', 'رجالي', 'أطفال', 'منوعات وإلكترونيات'].map(function (c) {
+              ['الكل', 'نسائي', 'رجالي', 'أطفال', 'ساعات وإلكترونيات'].map(function (c) {
                 return '<button type="button" class="tfd-chip' + (advFilter.category === c ? ' active' : '') + '" data-fcat="' + c + '">' + c + '</button>';
               }).join('') +
             '</div>' +
