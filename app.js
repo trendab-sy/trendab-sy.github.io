@@ -256,6 +256,7 @@ const STORAGE_KEY = 'bushra_online_state_v3';
     }
     window.formatPrice = function(usdVal) { try { return getDisplayPrice(usdVal).primary; } catch(_) { return "$" + Number(usdVal || 0).toFixed(0); } };
 
+    window.getDisplayPrice = getDisplayPrice;
     function goToStoreHome() {
   activeCategory = 'الكل';
   activeSubCategory = 'الكل';
@@ -6056,6 +6057,7 @@ try { document.documentElement.classList.remove('bushra-preload'); } catch(e) {}
     syncDrawerUI();
     d.classList.remove('hidden');
   }
+  window.openFilterDrawer = openFilterDrawer;
 
   function closeFilterDrawer() {
     var d = $('trendabFilterDrawer');
@@ -10949,18 +10951,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
           var disc = Number(p.discount || 0);
           var rawUsd = Number(p.priceUsd || 0);
           var fUsd = rawUsd * (1 - disc / 100);
-          var priceTxt = (typeof window.formatPrice === 'function') ? window.formatPrice(fUsd) : ('$' + fUsd.toFixed(0));
-          var oldTxt = disc > 0 ? ((typeof window.formatPrice === 'function') ? window.formatPrice(rawUsd) : ('$' + rawUsd.toFixed(0))) : '';
-          var curMode = (window.state && window.state.currency) ? window.state.currency : 'SYP';
-          var oldSypTxt = '';
-          if (curMode === 'SYP') {
-            if (typeof window.formatOldSyp === 'function') oldSypTxt = window.formatOldSyp(fUsd);
-            else if (typeof window.fmtOldSyp === 'function') oldSypTxt = window.fmtOldSyp(fUsd);
-            else {
-              var rate = Number((window.state && window.state.exchangeRate) || 14500);
-              oldSypTxt = '(' + Math.round(fUsd * rate).toLocaleString('en-US') + ' ل.س قديمة)';
-            }
-          }
+          var dp = (typeof window.getDisplayPrice === 'function') ? window.getDisplayPrice(fUsd) : null;
+          var priceTxt = dp ? dp.primary : ((typeof window.formatPrice === 'function') ? window.formatPrice(fUsd) : ('$' + fUsd.toFixed(0)));
+          var secTxt = dp ? dp.secondary : '';
+          var oldSypTxt = dp ? dp.oldSyp : '';
+          var oldTxt = disc > 0 ? (typeof window.getDisplayPrice === 'function' ? window.getDisplayPrice(rawUsd).primary : ('$' + rawUsd.toFixed(0))) : '';
           var liked = wishSet.has(String(p.id));
           var originTxt = (!p.isGlobal && !p.imported) ? 'محلي' : 'مستورد';
           return '<article data-cat-pid="' + esc(p.id) + '" class="product-card bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col" style="text-align:right;">' +
@@ -10974,7 +10969,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
               '<h3 class="text-xs font-extrabold text-stone-900 line-clamp-2 leading-snug">' + esc(p.name) + '</h3>' +
               '<div class="pt-0.5">' +
                 '<div class="text-sm font-black text-amber-700">' + esc(priceTxt) + '</div>' +
-                (oldSypTxt ? '<div class="text-[10px] font-bold text-stone-500">' + esc(oldSypTxt) + '</div>' : '') +
+                (secTxt ? '<div class="text-[10px] text-stone-500">' + esc(secTxt) + '</div>' : '') +
+                (oldSypTxt ? '<div class="text-[10px] font-bold text-stone-400">' + esc(oldSypTxt) + '</div>' : '') +
                 (oldTxt ? '<div class="text-[10px] text-stone-400 line-through">' + esc(oldTxt) + '</div>' : '') +
               '</div>' +
             '</div>' +
