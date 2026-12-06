@@ -10624,6 +10624,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
     }
   }
 
+  window.__tdJumpHomePane = function() { jumpPagerToTabId('all'); };
   function jumpPagerToTabId(tabId) {
     buildFeedPager();
     var tabs = getPagerTabs();
@@ -10823,15 +10824,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&typeof wind
   window.goHomeView = function() {
     window.closeAllCatsPage(true);
     window._quickFilter = 'all';
-    if (window.__setStoreFilter) window.__setStoreFilter('الكل', 'الكل', { dealsOnly: false, sort: 'newest' });
+    window._dealsOnlyFilter = false;
+    window._originQuickFilter = '';
+    if (typeof wishlistFilterActive !== 'undefined') wishlistFilterActive = false;
+    var sInp = document.getElementById('searchInput');
+    if (sInp && sInp.value) { sInp.value = ''; if (typeof searchQuery !== 'undefined') searchQuery = ''; }
+    if (window.__setStoreFilter) window.__setStoreFilter('الكل', 'الكل', { dealsOnly: false, sort: 'newest', wishlist: false });
     if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
     if (typeof renderNoonDealsStrip === 'function') renderNoonDealsStrip();
+    if (typeof window.__syncCategoryPageView === 'function') window.__syncCategoryPageView();
+    if (typeof window.__tdMarkRailActive === 'function') window.__tdMarkRailActive();
+    if (typeof window.__tdJumpHomePane === 'function') window.__tdJumpHomePane();
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
   var origQuick = window._applyQuickChip;
   window._applyQuickChip = function(id) {
     if (id === 'all') {
-      window.openAllCatsPage();
+      window.goHomeView();
       return;
     }
     window.closeAllCatsPage(true);

@@ -74,47 +74,6 @@
         else body.appendChild(row);
       }
 
-      // Quick Add-to-Cart button
-      if (!body.querySelector('.td-v4-atc')) {
-        var out = (p.inStock === false) || Number(p.stock) === 0 || !!p.soldOut;
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'td-v4-atc' + (out ? ' out' : '');
-        btn.disabled = out;
-        btn.innerHTML = out
-          ? '<span>نفذت الكمية</span>'
-          : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>أضف للسلة</span>';
-        btn.onclick = function (e) {
-          e.stopPropagation();
-          if (out) return;
-          var sizes = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
-          var cols = Array.isArray(p.colors) ? p.colors.filter(Boolean) : [];
-          // If product has multiple sizes or multiple colors, open modal so user picks accurately
-          if (sizes.length > 1 || cols.length > 1) {
-            if (typeof window.openProductModal === 'function') window.openProductModal(p.id);
-            return;
-          }
-          try {
-            if (window.state && Array.isArray(window.state.cart)) {
-              var sz = sizes[0] || 'فري سايز';
-              var cl = cols[0] || '';
-              var unit = typeof window.getDiscountedUsd === 'function' ? window.getDiscountedUsd(p) : Number(p.priceUsd || 0);
-              var existing = window.state.cart.find(function (it) {
-                return String(it.id) === String(p.id) && (it.size || '') === sz && (it.color || '') === cl;
-              });
-              if (existing) existing.qty = Number(existing.qty || 1) + 1;
-              else window.state.cart.push({ id: p.id, name: p.name, priceUsd: unit, image: p.image, size: sz, color: cl, qty: 1, selected: true });
-              if (typeof window.saveState === 'function') window.saveState();
-              if (typeof window.updateBadges === 'function') window.updateBadges();
-              if (window.TrendABAndroid && typeof window.TrendABAndroid.hapticTap === 'function') window.TrendABAndroid.hapticTap();
-              if (typeof window.showToast === 'function') window.showToast('✅ تمت إضافة "' + p.name + '" للسلة');
-              return;
-            }
-          } catch (_) {}
-          if (typeof window.openProductModal === 'function') window.openProductModal(p.id);
-        };
-        body.appendChild(btn);
-      }
     });
   }
 

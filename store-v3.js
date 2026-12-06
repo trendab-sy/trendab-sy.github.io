@@ -217,6 +217,7 @@
         var st = window.state || {};
         var list = [
           { id: 'all', label: 'الكل', ico: 'all', fn: "_applyQuickChip('all')" },
+          { id: 'allcats', label: 'جميع الفئات', ico: 'all', fn: "openAllCatsPage()" },
           { id: 'deals', label: 'التخفيضات', ico: 'deals', fn: "_applyQuickChip('deals')" },
           { id: 'newest', label: 'وصل حديثاً', ico: 'newest', fn: "_applyQuickChip('newest')" },
           { id: 'local', label: 'محلي سريع', ico: 'local', fn: "_applyQuickChip('local')" }
@@ -250,7 +251,7 @@
           var id = b.getAttribute('data-rail'), it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return;
           try { if (window.TrendABAndroid && window.TrendABAndroid.hapticTap) window.TrendABAndroid.hapticTap(); } catch (_) {}
           try {
-            if (it.cat) window._applySheinCatTab(it.cat); else window._applyQuickChip(it.id);
+            if (it.id === 'allcats' && window.openAllCatsPage) window.openAllCatsPage(); else if (it.cat) window._applySheinCatTab(it.cat); else window._applyQuickChip(it.id);
           } catch (_) {}
           markActive();
         };

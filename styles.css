@@ -3137,3 +3137,15 @@ body.td-allcats-open #storeFooter {
 html[data-theme="dark"] .td-allcat-tile { background: #141c24; border-color: rgba(255,255,255,0.08); }
 html[data-theme="dark"] .td-allcat-name { color: #f1f5f9; }
 html[data-theme="dark"] .td-allcat-cnt { color: #2dd4bf; }
+
+/* === Clean Category Isolation & Zero Overlapping Pills v159 === */
+body.td-in-cat #tdRecentSection,
+body.td-in-cat #tdRecentlyViewedSec {
+  display: none !important;
+}
+#aiPromptBubble, .ai-prompt-bubble {
+  display: none !important;
+}
+body:not(.td-in-cat) #tdQuickSortBar {
+  display: none !important;
+}
