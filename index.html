@@ -99,14 +99,14 @@
   #aiAssistModal > div { background:#fafafa !important; }
   #aiModalHeaderBar { background:#fff !important; }
   #aiChatBox { background:#f5f5f4 !important; }
-  .floating-ai-btn img { background:#0f766e; }
+  .floating-ai-btn img { background:#fff; width:100%; height:100%; object-fit:contain; padding:3px; border-radius:50%; }
   #floatingAiWrap #openAiAssistBtn {
-    box-sizing:border-box !important; width:48px !important; height:48px !important;
-    min-width:48px !important; min-height:48px !important; padding:0 !important;
+    box-sizing:border-box !important; width:42px !important; height:42px !important;
+    min-width:42px !important; min-height:42px !important; padding:0 !important;
     display:inline-flex !important; flex-direction:row !important; align-items:center !important;
     justify-content:center !important; gap:0 !important; overflow:hidden !important;
     border-radius:50% !important; border:2px solid rgba(255,255,255,.94) !important;
-    background:linear-gradient(135deg,#0f766e,#115e59) !important;
+    background:#ffffff !important;
     color:#fff !important; opacity:1 !important; line-height:0 !important;
   }
   #floatingAiWrap #openAiAssistBtn > .ai-assist-icon { width:25px !important; height:25px !important; display:block !important; flex:none !important; }
@@ -304,7 +304,7 @@
 
   
 
-  <link rel="stylesheet" href="./styles.css?v=192" />
+  <link rel="stylesheet" href="./styles.css?v=203" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 </head>
@@ -323,7 +323,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
         <div onclick="window.tdGoHome && window.tdGoHome()" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-        <img src="img/a-7cc340a026.jpg?v=19" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
+        <img src="img/a-7cc340a026.jpg?v=203" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
         <div>
           <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
           <p id="headerBrandSub" class="text-[11px] text-stone-500 mt-0.5">عالم من الأناقة</p>
@@ -413,7 +413,7 @@
         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/30 to-transparent flex flex-col justify-end p-5 text-white">
           <span id="heroBadgeText" class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-amber-500/90 text-stone-950 text-[11px] font-bold mb-2">اكتشف تشكيلة الموسم</span>
           <h2 id="heroTitleText" class="text-xl sm:text-3xl font-extrabold leading-snug">أناقتك تبدأ من تريند أَب</h2>
-          <p id="heroSubText" class="text-xs sm:text-sm text-stone-200 mt-1">اختيارات عصرية وأنيقة — تفاصيل تليق بك</p>
+          <p id="heroSubText" class="text-xs sm:text-sm text-stone-200 mt-1">اطلب مباشرة داخل التطبيق أو عبر واتساب — الدفع بالدولار أو الليرة السورية</p>
         </div>
       </div>
 
@@ -425,7 +425,7 @@
       <div id="circularStoryRow" class="h-scroll py-1.5 px-0.5" style="gap:10px;"></div>
       
             <div id="temuTrustBar" class="flex items-center justify-around gap-2 flex-wrap px-3 py-1.5 rounded-xl text-[11px] font-bold" style="background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.14);color:#0f766e;">
-        <span>✨ اختيارات منتقاة بعناية</span>
+        <span>🛡️ دفع آمن</span>
         <span style="opacity:.25;">•</span>
         <span id="trendabDeliveryTrustSpan">🚚 توصيل سريع 3-4 أيام</span>
         <span style="opacity:.25;">•</span>
@@ -574,7 +574,7 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding-top:6px;">
-            
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#15803d;">💳 خيارات دفع مرنة وآمنة</span>
             <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#0f766e;">🛡️ ضمان الجودة</span>
             <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#18181b;">🚚 شحن لكل سوريا</span>
           </div>
@@ -732,7 +732,7 @@
           <span style="color:#d6d3d1;">•</span>
           <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#292524;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            خامات مختارة بعناية
+            دفع آمن ومرن
           </span>
           <span style="color:#d6d3d1;">•</span>
           <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#111827;">محلي جاهز للشحن</span>
@@ -789,7 +789,7 @@
   <div id="floatingAiWrap" class="floating-ai-wrap">
     <button id="aiPromptBubble" type="button" onclick="window.triggerAiBubblePrompt && window.triggerAiBubblePrompt()" class="ai-prompt-bubble">التخفيضات 🏷️</button>
     <button id="openAiAssistBtn" type="button" onclick="window.openAiAssistModal && window.openAiAssistModal()" class="floating-ai-btn" aria-label="فتح مساعد التسوق" title="مساعد التسوق">
-      <img class="ai-assist-logo" src="img/ai-logo.png?v=5" alt="" width="44" height="44" decoding="async" />
+      <img class="ai-assist-logo" src="img/ai-logo.png?v=203" alt="" width="44" height="44" decoding="async" />
     </button>
   </div>
 
@@ -798,7 +798,7 @@
     <div style="height:82vh; max-height:82vh; display:flex; flex-direction:column;" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
       <div id="aiModalHeaderBar" class="bg-white border-b border-stone-200 text-stone-900 px-4 py-3 flex items-center justify-between" style="min-height:58px;">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=5" alt="" width="40" height="40" decoding="async" /></span>
+          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=203" alt="" width="40" height="40" decoding="async" /></span>
           <div class="min-w-0">
             <div id="aiModalBrandTitle" class="text-sm font-black tracking-tight flex items-center gap-1.5 truncate">
               <span style="color:#0f766e;">مساعد التسوق</span>
@@ -816,7 +816,7 @@
       <div class="px-3 py-2 bg-stone-50 border-b border-stone-200 flex gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" onclick="askAiAssistant('التخفيضات 🏷️')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">التخفيضات 🏷️</button>
         <button type="button" onclick="askAiAssistant('شو بتقترح علي اشتري؟')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">شو بتقترح علي؟ ✨</button>
-                
+                <button type="button" onclick="askAiAssistant('كيف الدفع؟')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">كيف الدفع؟ 💳</button>
         <button type="button" onclick="askAiAssistant('مدة التوصيل 🚚')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">مدة التوصيل 🚚</button>
       </div>
       <div id="aiChatBox" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-stone-50/60"></div>
@@ -916,7 +916,7 @@
   <div id="noonMenuDrawer" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.52);" onclick="if(event.target===this)window.closeNoonMenuDrawer();">
     <div id="noonMenuPanel" style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
       <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;">
-        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=19" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
+        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=203" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
         <button type="button" onclick="window.closeNoonMenuDrawer()" style="width:34px;height:34px;border-radius:9999px;background:rgba(148,163,184,0.14);border:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;" aria-label="إغلاق">✕</button>
       </div>
       <div id="noonMenuBody" style="flex:1;overflow-y:auto;padding:4px 0 8px;"></div>
@@ -1066,7 +1066,7 @@
   <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
     <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
       <div class="flex items-center gap-3">
-        <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
+        <img src="img/a-7cc340a026.jpg?v=203" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
         <div>
           <div class="text-base font-black">TrendAB | تريند أَب</div>
           <div class="text-[11px] opacity-90">عالم من الأناقة · متجر إلكتروني متكامل</div>
@@ -1080,7 +1080,7 @@
       </p>
       <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🚚 شحن سريع لجميع المحافظات السورية</div>
-        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">✨ اختيارات عصرية وأنيقة</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💳 خيارات دفع مرنة وآمنة</div>
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🛡️ فحص وجودة مضمونة</div>
         <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💬 متابعة مباشرة مع الإدارة</div>
       </div>
@@ -1160,10 +1160,10 @@
 
 
 
-<script src="./performance.js?v=192" defer></script>
-  <script src="./app.js?v=192"></script>
-  <script src="./trendab-enhancements.js?v=192" defer></script>
-  <script src="./trendab-diag.js?v=192" defer></script>
+<script src="./performance.js?v=203" defer></script>
+  <script src="./app.js?v=203"></script>
+  <script src="./trendab-enhancements.js?v=203" defer></script>
+  <script src="./trendab-diag.js?v=203" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
