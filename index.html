@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>
+    /* Version marker only. Cache lifecycle is owned by sw.js so app updates
+       never erase the offline shell before the replacement has been cached. */
+    (function(){
+      try { localStorage.setItem('td_app_ver', '209'); } catch(_) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
+  <link rel="preconnect" href="https://i.ibb.co" crossorigin />
+  <link rel="preconnect" href="https://wsrv.nl" crossorigin />
+  <link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
+  <link rel="dns-prefetch" href="https://i.ibb.co" />
+  <script>
+  /* ===== محسّن الصور: يحافظ على مقاسات وجودة الطلب نفسها مهما كانت سرعة الشبكة، ويرجع للأصل إن فشل التحويل. ===== */
+  (function () {
+    'use strict';
+    try {
+      var DPR = Math.min(window.devicePixelRatio || 1, 2);
+      var EDGE = /^https?:$/.test(location.protocol);
+      var HOSTS = /^https?:\/\/(i\.ibb\.co|i\.ibb\.co\.com|res\.cloudinary\.com)\//i;
+      function pick(kind) {                       // kind: thumb | card | hero | big
+        var base = { thumb: 160, card: 520, hero: 1000, big: 1400 }[kind] || 520;
+        var w = Math.round(base * (kind === 'big' ? 1 : DPR) / 2) * 2;
+        return Math.min(w, 1600);
+      }
+      function opt(url, kind) {
+        if (!url || !HOSTS.test(url) || url.indexOf('/__nofix') > -1) return url;
+        var w = pick(kind), q = kind === 'big' ? 88 : 80;
+        if (/res\.cloudinary\.com/i.test(url)) {
+          return /\/upload\/(?!.*\bw_\d)/.test(url) ? url.replace('/upload/', '/upload/w_' + w + ',c_limit/') : url;
+        }
+        if (EDGE) return '/img-opt?u=' + encodeURIComponent(url) + '&w=' + w + '&q=' + q;   // Cloudflare edge (قريب من الزبون + كاش)
+        return wsrv(url, w, q);
+      }
+      function wsrv(url, w, q) { return 'https://wsrv.nl/?url=' + encodeURIComponent(url.replace(/^https?:\/\//, '')) + '&w=' + w + '&we&output=webp&q=' + q; }
+      function kindOf(tag) {
+        if (/class="[^"]*\b(w-1[0-9]|h-1[0-9]|w-8|w-9|w-10)\b/.test(tag) || /width:\s*(4|5|6|7)\dpx/.test(tag)) return 'thumb';
+        if (/\bhs\b|heroSlide|hero/i.test(tag)) return 'hero';
+        return 'card';
+      }
+      function rewrite(html) {
+        if (typeof html !== 'string' || html.indexOf('<img') < 0) return html;
+        return html.replace(/<img\b[^>]*>/gi, function (tag) {
+          var m = tag.match(/\bsrc=(["'])(https?:\/\/[^"']+)\1/i);
+          if (!m || /data-orig=/.test(tag)) return tag;
+          var o = opt(m[2], kindOf(tag));
+          if (o === m[2]) return tag;
+          return tag.replace(m[0], 'data-orig="' + m[2].replace(/"/g, '&quot;') + '" src="' + o + '"');
+        });
+      }
+      var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+      if (d && d.set) Object.defineProperty(Element.prototype, 'innerHTML', { get: d.get, set: function (v) { d.set.call(this, rewrite(v)); }, configurable: true });
+      var ia = Element.prototype.insertAdjacentHTML;
+      Element.prototype.insertAdjacentHTML = function (pos, v) { return ia.call(this, pos, rewrite(v)); };
+      // صور تُعيَّن مباشرة عبر .src (مثل مودال المنتج): دقة عالية
+      var sd = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+      if (sd && sd.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { get: sd.get, set: function (v) {
+        try {
+          if (typeof v === 'string' && HOSTS.test(v)) {
+            var big = this.id === 'modalImg' || !!(this.closest && this.closest('#productModal'));
+            this.setAttribute('data-orig', v); this.removeAttribute('data-fb'); v = opt(v, big ? 'big' : 'card');
+          }
+        } catch (e) {}
+        sd.set.call(this, v);
+      }, configurable: true });
+      // فشل النسخة المُحسَّنة؟ ارجع للصورة الأصلية مرة واحدة
+      document.addEventListener('error', function (e) {
+        var im = e.target;
+        if (!im || im.tagName !== 'IMG') return;
+        var o = im.getAttribute('data-orig');
+        if (!o) return;
+        var fb = im.getAttribute('data-fb');
+        var cur = im.getAttribute('src') || '';
+        if (!fb && cur.indexOf('/img-opt?') > -1) {          // فشل الـ edge → جرّب wsrv ثم الأصل
+          var mw = cur.match(/[?&]w=(\d+)/), mq = cur.match(/[?&]q=(\d+)/);
+          im.setAttribute('data-fb', '1'); sd.set.call(im, wsrv(o, mw ? mw[1] : 520, mq ? mq[1] : 80));
+        } else if (fb !== '2') { im.setAttribute('data-fb', '2'); sd.set.call(im, o); }
+      }, true);
+      // هيكل لامع أثناء تحميل الصور (يختفي عند اكتمال الصورة)
+      try {
+        var st = document.createElement('style');
+        st.textContent = '@keyframes tabShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}img[data-orig]:not([data-ld]){background:linear-gradient(110deg,rgba(120,113,108,.12) 30%,rgba(120,113,108,.24) 50%,rgba(120,113,108,.12) 70%);background-size:200% 100%;animation:tabShimmer 1.3s linear infinite}';
+        document.head.appendChild(st);
+        document.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG') t.setAttribute('data-ld', '1'); }, true);
+      } catch (e) {}
+      window.__imgOpt = { opt: opt, rewrite: rewrite };
+    } catch (e) {}
+  })();
+  </script>
+  <style id="antiFoucStyle">html.bushra-preload body{opacity:1 !important;}html:not(.bushra-preload) body{transition:opacity .12s ease;}#singleHeroBannerBox{display:none;}#heroSlidesBar{background:rgba(0,0,0,0.03) !important;}
+  /* AI assistant — clean pro polish */
+  #aiAssistModal > div { background:#fafafa !important; }
+  #aiModalHeaderBar { background:#fff !important; }
+  #aiChatBox { background:#f5f5f4 !important; }
+  .floating-ai-btn img { background:#0f766e; }
+  #floatingAiWrap #openAiAssistBtn {
+    box-sizing:border-box !important; width:48px !important; height:48px !important;
+    min-width:48px !important; min-height:48px !important; padding:0 !important;
+    display:inline-flex !important; flex-direction:row !important; align-items:center !important;
+    justify-content:center !important; gap:0 !important; overflow:hidden !important;
+    border-radius:50% !important; border:2px solid rgba(255,255,255,.94) !important;
+    background:linear-gradient(135deg,#0f766e,#115e59) !important;
+    color:#fff !important; opacity:1 !important; line-height:0 !important;
+  }
+  #floatingAiWrap #openAiAssistBtn > .ai-assist-icon { width:25px !important; height:25px !important; display:block !important; flex:none !important; }
+  .ai-assist-avatar {
+    box-sizing:border-box; width:40px; height:40px; flex:0 0 40px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    color:#0f766e; background:#ecfdf5; border:1px solid #ccfbf1;
+  }
+  .ai-assist-avatar > .ai-assist-icon { width:22px; height:22px; display:block; flex:none; }
+  .ai-assist-logo { display:block; width:100%; height:100%; object-fit:contain; border-radius:50%; background:#fff !important; mix-blend-mode:multiply; transform:scale(1.1); }
+  .ai-assist-avatar { background:#fff !important; border:1px solid #e7e5e4 !important; overflow:hidden; }
+  #floatingAiWrap #openAiAssistBtn { background:#fff !important; box-shadow:0 4px 14px rgba(0,0,0,.18) !important; border:1.5px solid #e7e5e4 !important; }
+
+</style>
+  <script>
+    (function(){
+      document.documentElement.classList.add('bushra-preload');
+      try { if (!/[?&]preview=1/.test(location.search)) { window.__earlyStoreData = fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r && r.ok ? r.json() : null; }).catch(function(){ return null; }); } } catch (e) {}
+      try {
+        var c = JSON.parse(localStorage.getItem('bushra_cfg_cache_v1') || 'null');
+        if (c && typeof c === 'object') {
+          var r = document.documentElement.style;
+          if (c.primaryColor) r.setProperty('--brand-primary', c.primaryColor);
+          if (c.accentColor) r.setProperty('--brand-accent', c.accentColor);
+          if (c.bgColor) r.setProperty('--brand-bg', c.bgColor);
+          if (c.surfaceColor) r.setProperty('--brand-surface', c.surfaceColor);
+          if (c.textColor) r.setProperty('--brand-text', c.textColor);
+        }
+      } catch(e) {}
+      setTimeout(function(){ document.documentElement.classList.remove('bushra-preload'); }, 1200);
+    })();
+  </script>
+  <script>window.__esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TrendAB","alternateName":"تريند أَب","url":"https://trendab.web.app/","inLanguage":"ar"}</script>
+  <title>TrendAB | تريند أَب — عالم من الأناقة</title>
+  <meta name="description" content="أناقتك تبدأ من تريند أَب — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك. اكتشف تشكيلتنا وتسوق الأزياء والساعات والإكسسوارات بسهولة في سوريا." />
+  <meta name="keywords" content="أزياء, ملابس, ساعات ذكية, إكسسوارات, تسوق أونلاين, سوريا, حلب, دمشق, تريند أب, TrendAB" />
+  <meta name="author" content="TrendAB" />
+  <meta name="color-scheme" content="light dark" />
+  <script id="trendab-theme-init">
+    (function(){
+      try {
+        var t = localStorage.getItem('trendab_theme_v1') || 'light';
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.setAttribute('data-theme', 'light');
+      } catch(_) {}
+    })();
+  </script>
+
+  <meta name="theme-color" content="#1c1917" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TrendAB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TrendAB" />
+  <meta property="og:title" content="TrendAB | تريند أَب — عالم من الأناقة" />
+  <meta property="og:description" content="أناقتك تبدأ من تريند أَب — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك. اكتشف تشكيلتنا وتسوق الأزياء والساعات والإكسسوارات بسهولة في سوريا." />
+  <meta property="og:image" content="./icon-512.png" />
+  <meta property="og:locale" content="ar_SY" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="TrendAB | تريند أَب — عالم من الأناقة" />
+  <meta name="twitter:description" content="أناقتك تبدأ من تريند أَب — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك. اكتشف تشكيلتنا وتسوق الأزياء والساعات والإكسسوارات بسهولة في سوريا." />
+  <meta name="twitter:image" content="./icon-512.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  
+  <script>
+    // Offline-first inline SVG icon renderer (replaces external unpkg lucide script)
+    window.lucide = (function () {
+      const ICONS = {
+        'coins': '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+        'facebook': '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+        'image-plus': '<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" x2="22" y1="5" y2="5"/><line x1="19" x2="19" y1="2" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+        'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+        'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        'package-check': '<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/>',
+        'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'plus-circle': '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+        'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+        'send': '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+        'settings': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+        'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        'sliders-horizontal': '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+        'store': '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/>',
+                'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+        'package': '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+        'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+        'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+      };
+      return {
+        createIcons: function () {
+          document.querySelectorAll('i[data-lucide]').forEach(function (el) {
+            const name = el.getAttribute('data-lucide');
+            const paths = ICONS[name] || '';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            if (el.className) svg.setAttribute('class', el.className);
+            var stAttr = el.getAttribute('style');
+            if (stAttr) svg.setAttribute('style', stAttr);
+            if (!stAttr && !(el.className || '').match(/\bw-\d|\bh-\d/)) {
+              svg.setAttribute('width', '18');
+              svg.setAttribute('height', '18');
+            }
+            svg.innerHTML = paths;
+            el.replaceWith(svg);
+          });
+        }
+      };
+    })();
+  </script>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1c1917" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  
+  <meta name="google-site-verification" content="pZzHijMndoaxzHgA_dplhdQRLWPJ6aQ5eku5bwT8xqk" />
+  <meta name="google-site-verification" content="dWkdVkFLUEiFvoDo3w8vJ6-_6cTPXhPCXoyB6Jcj7Yo" />
+<!-- TRENDAB_LAYOUT_REPAIRS_V1 -->
+
+
+
+
+
+<script>function _esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}</script>
+  <meta name="google-site-verification" content="wEeVVrxsO_7hWGDZMHVe-wu5c6yudUBDANNpynbCGdk" />
+
+
+<script id="trendab-idb-identity-v27">
+(function(){
+  try {
+    if (!window.indexedDB) return;
+    var req = indexedDB.open('trendab_id_db', 1);
+    req.onupgradeneeded = function(e) { e.target.result.createObjectStore('kv'); };
+    req.onsuccess = function(e) {
+      var db = e.target.result;
+      var tx = db.transaction('kv', 'readwrite');
+      var st = tx.objectStore('kv');
+      var cur = localStorage.getItem('bushra_client_id_v1') || '';
+      var g = st.get('cid');
+      g.onsuccess = function() {
+        if (g.result && !cur) {
+          localStorage.setItem('bushra_client_id_v1', g.result);
+          localStorage.setItem('trendab_chat_cid_v1', g.result);
+          window.BUSHRA_CLIENT_ID = g.result;
+        } else if (cur && g.result !== cur) {
+          st.put(cur, 'cid');
+        }
+      };
+    };
+  } catch(_) {}
+})();
+</script>
+
+
+
+  
+  
+
+  
+
+  
+  <script id="trendab-v51-home-and-ai">
+    window.tdGoHome = function() {
+      window._quickFilter = 'all';
+      if (typeof searchQuery !== 'undefined') searchQuery = '';
+      var si = document.getElementById('searchInput');
+      if (si) si.value = '';
+      if (typeof activeCategory !== 'undefined') activeCategory = 'الكل';
+      if (typeof activeSubCategory !== 'undefined') activeSubCategory = 'الكل';
+      if (typeof switchTab === 'function') switchTab('shop');
+      if (typeof renderQuickFilterChips === 'function') renderQuickFilterChips();
+      if (typeof renderShop === 'function') renderShop();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  </script>
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  <link rel="stylesheet" href="./styles.css?v=208" />
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
+</head>
+<body class="min-h-screen pb-28">
+
+  <!-- Top Announcement Bar -->
+  <div id="promoBannerBar" class="hidden theme-primary-bg text-white text-center text-xs font-bold px-4 py-1.5">
+    <span id="promoBannerText"></span>
+  </div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white border-b border-stone-100 px-4 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+    <div class="hdr-bar">
+      <div class="hdr-brand" style="gap:6px;">
+        <button type="button" onclick="window.openNoonMenuDrawer && window.openNoonMenuDrawer()" style="width:32px;height:32px;border-radius:10px;background:#f5f5f4;border:1px solid #e7e5e4;color:#1c1917;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;" aria-label="القائمة" title="القائمة">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <div onclick="window.tdGoHome && window.tdGoHome()" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
+        <img src="img/a-7cc340a026.jpg?v=19" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
+        <div>
+          <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
+          <p id="headerBrandSub" class="text-[11px] text-stone-500 mt-0.5">عالم من الأناقة</p>
+        </div>
+        </div>
+      </div>
+
+      <div class="hdr-actions">
+        <button id="custNotifBellBtn" type="button" title="الإشعارات" class="relative w-9 h-9 rounded-full bg-stone-50 border border-stone-200/80 text-stone-700 flex items-center justify-center hover:bg-stone-100 transition">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="custNotifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white"></span>
+        </button>
+        <div id="currencySwitchGroup" style="margin-inline-start:6px;" class="shrink-0 inline-flex items-center bg-stone-100 border border-stone-200 rounded-full p-0.5 shadow-sm">
+          <button id="currBtnSyp" type="button" onclick="setStoreCurrency('SYP')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition">ل.س</button>
+          <button id="currBtnUsd" type="button" onclick="setStoreCurrency('USD')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition">USD $</button>
+        </div>
+
+
+      </div>
+    </div>
+  </header>
+
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: SHOP ==================== -->
+    <section id="tab-shop" class="tab-panel active space-y-4">
+      <!-- Top Search Bar + Noon-style Heart Wishlist Button directly under Header -->
+      <div id="topSearchBarWrap" style="display:flex;align-items:center;gap:8px;">
+        <div class="relative" style="flex:1;min-width:0;">
+          <button class="trendab-search-submit" type="button" onclick="goToSearchResults()" aria-label="عرض نتائج البحث" title="بحث" style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;background:transparent;color:#a8a29e;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;"><i data-lucide="search" class="w-4 h-4" style="width:16px;height:16px;display:block;"></i></button>
+          <input id="searchInput" aria-label="ابحث في منتجات متجر TrendAB" type="text" placeholder="ابحث في TrendAB" class="w-full bg-white border border-stone-200 rounded-full pr-12 pl-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"  style="min-height:44px;padding-left:46px !important;" />
+          <button id="tdHomeCamBtn" type="button" onclick="window.tdOpenVisualSearch && window.tdOpenVisualSearch()" aria-label="طلب أو بحث بالصورة" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:4;width:28px;height:28px;border-radius:99px;background:rgba(15,118,110,0.09);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        </div>
+        <button id="topWishlistBtn" type="button" onclick="window.__setStoreFilter && window.__setStoreFilter('الكل', 'الكل', { wishlist: true });" style="width:40px;height:40px;border-radius:9999px;background:#ffffff;border:1px solid #e7e5e4;box-shadow:0 2px 8px rgba(0,0,0,0.05);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;" aria-label="المفضلة" title="المفضلة">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="1.5"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+      </div>
+  <div id="tdBrowserAppBanner" style="display:none;">
+    <div class="td-bab-info">
+      <img src="icon-192.png" alt="TrendAB" class="td-bab-icon" loading="eager" decoding="async" />
+      <div class="td-bab-text">
+        <strong>تطبيق TrendAB الرسمي</strong>
+        <span>تصفّح أسرع وإشعارات فورية بأحدث العروض</span>
+      </div>
+    </div>
+    <div class="td-bab-actions">
+      <a id="tdBrowserAppDownloadBtn" href="https://trendab-push.trendab-store.workers.dev/TrendAB.apk" class="td-bab-btn">تنزيل التطبيق</a>
+      <button type="button" aria-label="إغلاق" onclick="var b=document.getElementById('tdBrowserAppBanner');if(b)b.style.display='none';try{sessionStorage.setItem('td_hide_app_banner','1');}catch(_){}" class="td-bab-close">✕</button>
+    </div>
+  </div>
+      <!-- Delivery Location Bar (Souq AZ Style) -->
+      <div class="flex items-center justify-between bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs shadow-sm">
+        <div class="flex items-center gap-1.5 font-bold text-stone-700">
+          <span>📍 التوصيل إلى:</span>
+          <select id="govSelect" class="bg-stone-100 rounded-lg px-2 py-1 font-extrabold text-stone-900 focus:outline-none">
+            <option value="حلب">حلب</option>
+            <option value="دمشق">دمشق</option>
+            <option value="حمص">حمص</option>
+            <option value="حماة">حماة</option>
+            <option value="اللاذقية">اللاذقية</option>
+            <option value="طرطوس">طرطوس</option>
+            <option value="إدلب">إدلب</option>
+            <option value="درعا">درعا</option>
+            <option value="ريف دمشق">ريف دمشق</option>
+            <option value="السويداء">السويداء</option>
+          </select>
+        </div>
+        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">3–4 أيام حسب شركة الشحن 🚚</span>
+      </div>
+
+      <div id="tdQuickChipsSlot"><div id="quickFilterChips" class="h-scroll py-1 px-0.5" style="gap:7px;"></div></div>
+      <div id="tdCategoryHero" class="hidden rounded-2xl overflow-hidden shadow-sm border border-emerald-900/10" style="background:linear-gradient(135deg,#0f766e 0%,#115e59 55%,#134e4a 100%);color:#ffffff;padding:14px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div id="tdCatHeroTitle" style="font-size:17px;font-weight:900;line-height:1.3;">القسم</div>
+            <div id="tdCatHeroSub" style="font-size:11.5px;opacity:0.86;margin-top:2px;">تصفح التشكيلة المختارة</div>
+          </div>
+          <button type="button" onclick="window.goHomeView ? window.goHomeView() : window._applyQuickChip('all')" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">← الرئيسية</button>
+        </div>
+        <div id="tdCatHeroSubs" class="h-scroll" style="display:flex;gap:8px;margin-top:10px;padding-bottom:2px;"></div>
+      </div>
+      <!-- Hero Banner -->
+      <div id="singleHeroBannerBox" class="relative rounded-2xl overflow-hidden shadow-md bg-stone-900">
+        <img src="img/a-d617ba3c92.webp" id="heroBannerImg" alt="TrendAB Collection" class="w-full h-44 sm:h-64 object-cover opacity-85" loading="eager" decoding="async" fetchpriority="high" />
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/30 to-transparent flex flex-col justify-end p-5 text-white">
+          <span id="heroBadgeText" class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-amber-500/90 text-stone-950 text-[11px] font-bold mb-2">اكتشف تشكيلة الموسم</span>
+          <h2 id="heroTitleText" class="text-xl sm:text-3xl font-extrabold leading-snug">أناقتك تبدأ من تريند أَب</h2>
+          <p id="heroSubText" class="text-xs sm:text-sm text-stone-200 mt-1">اطلب مباشرة داخل التطبيق أو عبر واتساب — الدفع بالدولار أو الليرة السورية</p>
+        </div>
+      </div>
+
+      <div id="heroSlidesBar" dir="ltr" style="height:175px; max-height:175px; overflow:hidden;" class="relative rounded-2xl overflow-hidden shadow-md border border-stone-200 bg-stone-900">
+        <div id="heroSlidesTrack" style="display:flex; width:100%; height:175px; transition:transform .38s cubic-bezier(.22,1,.36,1); will-change:transform;"></div>
+        <div id="heroSlidesDots" class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 z-10"></div>
+      </div>
+
+      <div id="circularStoryRow" class="h-scroll py-1.5 px-0.5" style="gap:10px;"></div>
+      
+            <div id="temuTrustBar" class="flex items-center justify-around gap-2 flex-wrap px-3 py-1.5 rounded-xl text-[11px] font-bold" style="background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.14);color:#0f766e;">
+        <span>🛡️ دفع آمن</span>
+        <span style="opacity:.25;">•</span>
+        <span id="trendabDeliveryTrustSpan">🚚 توصيل سريع 3-4 أيام</span>
+        <span style="opacity:.25;">•</span>
+        <span>✨ جودة مضمونة</span>
+      </div>
+      <div id="noonDealsSection" class="hidden space-y-2 pt-1">
+        <div class="flex items-center justify-between px-0.5">
+          <div class="flex items-center gap-1.5">
+            <span style="background:#e11d48;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:8px;">🏷️ أقوى التخفيضات</span>
+          </div>
+          <button type="button" onclick="handleCustomButton('deals')" class="text-[11px] font-extrabold text-amber-700">عرض الكل ←</button>
+        </div>
+        <div id="noonDealsRow" class="h-scroll pb-1" style="gap:10px;"></div>
+      </div>
+
+      <!-- Search & Categories -->
+      <div class="space-y-3">
+
+
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered by JS -->
+        </div>
+        <div id="subCategoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      
+
+      <!-- Dynamic Scrollable Quick Buttons (يمين / يسار — يتحكم بها المدير يدوياً) -->
+      <div id="customButtonsStrip" class="h-scroll py-1"></div>
+
+      <!-- Sort & Filter Bar -->
+      <div id="tdOrigSortFilterBar" class="flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl px-3 py-2 shadow-sm">
+        <span id="productsCountLabel" class="text-xs font-bold text-stone-600">عرض المنتجات</span>
+        <select id="sortSelect" style="background:#ffffff;color:#111827;border:1px solid #d6d3d1;color-scheme:light;" class="rounded-xl px-3 py-1.5 text-xs font-extrabold focus:outline-none cursor-pointer">
+          <option value="newest">الأحدث</option>
+          <option value="deals">العروض والخصومات</option>
+          <option value="price_asc">السعر: الأقل أولاً</option>
+          <option value="price_desc">السعر: الأعلى أولاً</option>
+          <option value="wishlist">❤️ المفضلة</option>
+          <option value="local">🏪 منتجات محلية داخل سوريا</option>
+          <option value="global">🌍 منتجات عالمية</option>
+        </select>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+        <!-- Rendered by JS -->
+      </div>
+      <div id="emptyProducts" class="hidden py-4 px-3 bg-white border border-stone-200 rounded-2xl space-y-3" style="color-scheme:light;">
+        <div class="text-center space-y-1.5">
+          <div class="text-xs font-extrabold text-stone-800">🛍️ غير متوفر منتجات في هذا القسم حالياً</div>
+          <div class="text-[11px] text-stone-500">تصفح باقي الأقسام أو تواصل معنا لتوفير طلبك</div>
+          <button type="button" onclick="window._quickFilter='all'; if(window.__setStoreFilter) window.__setStoreFilter('الكل','الكل',{dealsOnly:false,sort:'newest'}); if(typeof renderQuickFilterChips==='function') renderQuickFilterChips();" class="mt-1 px-4 py-1.5 rounded-xl bg-stone-900 text-white text-[11px] font-extrabold">عرض كل المنتجات</button>
+        </div>
+        <div id="emptySuggestionsWrap" class="hidden pt-2 border-t border-stone-100 space-y-2">
+          <div class="text-[11px] font-extrabold text-stone-600 text-right">✨ قد يعجبك أيضاً</div>
+          <div id="emptySuggestionsGrid" class="h-scroll pb-1" style="gap:8px;"></div>
+        </div>
+      </div>
+
+    
+      <!-- Flash Deals Horizontal Carousel (عروض اليوم) -->
+      <div id="flashDealsSection" class="hidden space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold text-stone-900 flex items-center gap-1.5">🔥 عروض اليوم والتخفيضات</h3>
+          <button type="button" onclick="document.getElementById('sortSelect').value='deals'; document.getElementById('sortSelect').dispatchEvent(new Event('change'));" class="text-xs font-bold theme-accent-text text-amber-700">عرض الكل ←</button>
+        </div>
+        <div id="flashDealsCarousel" class="h-scroll pb-1"></div>
+      </div>
+
+      
+      <!-- 2-Column Categories Overview (كل الأقسام) -->
+      <div id="categoriesGridSection" class="space-y-2">
+        <h3 class="text-sm font-extrabold text-stone-900 px-1">🛍️ تسوق حسب الفئة</h3>
+        <div id="categoriesOverviewGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Featured Horizontal Scrollable Products (اختياراتنا لك يمين/يسار) -->
+      <div id="featuredCarouselSection" class="hidden space-y-2" style="display:none !important;">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-extrabold text-stone-900">✨ اختياراتنا لك (اسحب يمين ويسار)</h3>
+        </div>
+        <div id="featuredProductsCarousel" class="h-scroll pb-1"></div>
+      </div>
+
+      <!-- Official Professional Footer -->
+      <footer id="storeFooter" style="padding-bottom: 92px;" class="mt-10 pt-6 border-t border-stone-200/80">
+        <!-- 3-Column Centered Trust Strip (Zero Text Truncation on Mobile!) -->
+        <div class="max-w-xl mx-auto px-2 pb-5 mb-5 border-b border-stone-200/70 grid grid-cols-3 gap-2 text-center">
+          <div class="flex flex-col items-center gap-1.5">
+            <span style="width:32px;height:32px;border-radius:50%;border:1px solid #e7e5e4;background:#faf8f5;color:#854d0e;display:inline-flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div id="trust1Title" style="font-size:10.5px;font-weight:900;color:#1c1917;">توصيل المحافظات</div>
+              <div id="trust1Sub" style="font-size:9px;font-weight:600;color:#78716c;">شحن سريع ومضمون</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5">
+            <span style="width:32px;height:32px;border-radius:50%;border:1px solid #e7e5e4;background:#faf8f5;color:#854d0e;display:inline-flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div id="trust2Title" style="font-size:10.5px;font-weight:900;color:#1c1917;">خامات فاخرة وموثوقة</div>
+              <div id="trust2Sub" style="font-size:9px;font-weight:600;color:#78716c;">اختيارات عصرية وأنيقة</div>
+            </div>
+          </div>
+
+          <div onclick="switchTab('messages')" style="cursor:pointer;" class="flex flex-col items-center gap-1.5">
+            <span style="width:32px;height:32px;border-radius:50%;border:1px solid #e7e5e4;background:#faf8f5;color:#854d0e;display:inline-flex;align-items:center;justify-content:center;">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div id="trust3Title" style="font-size:10.5px;font-weight:900;color:#1c1917;">خدمة مباشرة</div>
+              <div id="trust3Sub" style="font-size:9px;font-weight:600;color:#78716c;">نحن هنا لمساعدتك</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centered Editorial Brand + Small Monochrome Social Circles + Copyright -->
+        <div class="max-w-lg mx-auto px-4 text-center space-y-2.5">
+          <div id="footerBrandCard" dir="ltr" style="display:flex;justify-content:flex-start;padding:2px 2px 0;text-align:left;"><div style="line-height:1.15;"><div id="footerBrandTitle" dir="ltr" style="font-size:16px;font-weight:900;letter-spacing:-0.02em;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></div><div id="footerBrandSub" dir="rtl" style="display:none;font-size:11px;font-weight:700;color:#0f766e;text-align:left;">عالم من الأناقة</div></div></div>
+
+          <p id="footerTagline" style="font-size:13px;font-weight:600;color:#78716c;">أناقتك تبدأ من تريند أب - اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك.</p>
+
+          <div style="font-size:12px;font-weight:800;color:#78716c;padding-top:4px;">تواصل معنا</div>
+          <div class="flex items-center justify-center gap-2.5 pt-0.5">
+            <a id="fbHeaderLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك"
+               style="width:32px;height:32px;border-radius:9999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#52525b;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+            </a>
+            <a id="tgFooterLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" title="تيلجرام" aria-label="تيلجرام" style="display:inline-flex;width:32px;height:32px;border-radius:9999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#0284c7;align-items:center;justify-content:center;text-decoration:none;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            </a>
+            <a id="waHeaderLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب"
+               style="width:32px;height:32px;border-radius:9999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#52525b;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+              <svg viewBox="0 0 32 32" width="14" height="14" fill="currentColor"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>
+            </a>
+          </div>
+          <div id="apkDownloadFooterWrap" style="display:none;padding-top:6px;">
+            <div style="font-size:11px;font-weight:800;color:#52525b;margin-bottom:6px;">تسوّق أينما كنت</div>
+            <a id="apkDownloadFooterBtn" href="#" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:12px;background:#18181b;color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.12);">📲 تحميل تطبيق TrendAB (APK)</a>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding-top:6px;">
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#15803d;">💳 خيارات دفع مرنة وآمنة</span>
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#0f766e;">🛡️ ضمان الجودة</span>
+            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#18181b;">🚚 شحن لكل سوريا</span>
+          </div>
+
+          <div style="padding-top:4px;">
+            <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
+              <span style="color:#0f766e;">🔒</span>
+              <span>trendab.web.app</span>
+            </a>
+          </div>
+          <p style="font-size:11.5px;font-weight:700;color:#78716c;">© 2026 TrendAB · جميع الحقوق محفوظة</p>
+
+          <div style="padding-top:6px;line-height:1.45;">
+            <div id="footerCreditLabel" style="font-size:12px;font-weight:600;color:#78716c;">صُمِّمَ بعناية بواسطة</div>
+            <div id="footerCreditName" style="font-size:14px;font-weight:900;color:#1c1917;letter-spacing:0.4px;">Anas Baki</div>
+          </div>
+        </div>
+      </footer>
+
+          </section>
+
+    <!-- ==================== TAB 2: CART & CHECKOUT ==================== -->
+    <section id="tab-cart" class="tab-panel space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xl font-extrabold text-stone-900">سلة المشتريات</h2>
+        <div class="flex items-center gap-2.5">
+          <button id="clearCartBtn" type="button" class="text-xs font-bold text-rose-600 hover:underline">إفراغ السلة</button>
+          <button type="button" onclick="switchTab('shop')" style="width:36px;height:36px;border-radius:9999px;background:#f5f5f4;border:1px solid #e7e5e4;color:#1c1917;font-weight:900;font-size:16px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;" aria-label="إغلاق السلة" title="إغلاق">✕</button>
+        </div>
+      </div>
+
+      <div id="cartItemsContainer" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Checkout Form -->
+      <div id="checkoutCard" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-4 shadow-sm">
+        <div id="tdCartCouponWrap" class="flex items-center gap-2 pb-2 border-b border-stone-100">
+          <input id="tdCartCouponInput" type="text" placeholder="كود الخصم (إن وُجد)" class="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-emerald-700" />
+          <button id="tdCartCouponApplyBtn" type="button" onclick="window.tdApplyCartCoupon && window.tdApplyCartCoupon()" class="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-extrabold shrink-0 cursor-pointer">تطبيق</button>
+        </div>
+        <div id="tdCartCouponStatus" class="hidden text-[11px] font-bold text-emerald-700 -mt-2"></div>
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <span class="text-sm font-bold text-stone-600">الإجمالي المطلوب</span>
+          <div class="text-left">
+            <div id="cartTotalPrimary" class="text-lg font-extrabold text-stone-900">$0.00</div>
+            <div id="cartTotalSecondary" class="text-xs text-stone-500">0 ل.س</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1" for="custName">الاسم الكامل</label>
+            <input id="custName" autocomplete="name" type="text" placeholder="الاسم الثلاثي (مثال: سارة الأحمد)" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-600 mb-1" for="custPhone">رقم الهاتف / واتساب</label>
+            <input id="custPhone" autocomplete="tel" type="tel" placeholder="09xxxxxxxx" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-stone-600 mb-1" for="custAddress">العنوان والتفاصيل</label>
+            <input id="custAddress" autocomplete="street-address" type="text" placeholder="المحافظة، الحي، أقرب نقطة علام" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="submitInAppOrderBtn" type="button" class="w-full py-3 rounded-xl bg-stone-900 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-stone-800 transition shadow-sm">
+            <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
+            <span>إرسال الطلب داخل التطبيق</span>
+          </button>
+          <button id="submitWhatsappOrderBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-700 transition shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>إرسال عبر واتساب</span>
+          </button>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MESSAGES ==================== -->
+    <section id="tab-messages" class="tab-panel space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-stone-900">رسائل المتجر</h2>
+          <p class="text-xs text-stone-500">تواصل مباشر ومتابعة حالة الطلبات</p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-[58vh] min-h-[360px]">
+        <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-3 bg-stone-50/70">
+          <!-- Rendered by JS -->
+        </div>
+        <form id="chatForm" class="p-2.5 bg-white border-t border-stone-200 flex items-center gap-1.5">
+          <button id="attachProductBtn" type="button" title="إرسال منتج من المتجر" class="w-10 h-10 shrink-0 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center hover:bg-stone-100 transition">
+            <i data-lucide="package" class="w-4 h-4"></i>
+          </button>
+          <label for="chatImageInput" title="إرسال صورة من الهاتف" class="cursor-pointer w-10 h-10 shrink-0 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center hover:bg-stone-200 transition">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+          </label>
+          <input id="chatImageInput" type="file" accept="image/*" class="sr-only" />
+          <input id="chatInput" type="text" placeholder="اكتب رسالتك أو أرفق صورة/منتج..." class="flex-1 min-w-0 bg-stone-100 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+          <button type="submit" class="px-3.5 py-2.5 shrink-0 rounded-xl bg-stone-900 text-white text-sm font-bold hover:bg-stone-800 transition flex items-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>إرسال</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+
+  </main>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-y-auto shadow-2xl max-h-[92vh] relative" style="-webkit-overflow-scrolling:touch;">
+      <div class="td-hide-old-topbar" style="display:none !important;visibility:hidden !important;position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+        <div style="pointer-events:auto;"><button id="closeModalBtn" type="button" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;top:12px;left:12px;width:36px;height:36px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.22);">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button><button id="modalShareBtn" type="button" onclick="window._shareActiveProduct && window._shareActiveProduct()" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;top:12px;left:56px;width:36px;height:36px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.22);" title="مشاركة المنتج" aria-label="مشاركة">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button></div>
+      </div>
+      <div id="modalGalleryWrap" class="relative select-none" style="position:relative;overflow:hidden;width:100%;height:340px;max-height:52vh;background:#f7f7f7;display:flex;align-items:center;justify-content:center;">
+        <div id="modalGalleryTrack" dir="ltr" style="display:flex;width:100%;height:100%;align-items:center;transition:transform .24s cubic-bezier(.22,1,.36,1);will-change:transform;"><img id="modalImg" src="" alt="" style="min-width:100%;width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;display:block;flex-shrink:0;" /></div>
+        
+        
+        <button id="modalWishBtn" type="button" onclick="window._toggleModalWishlist && window._toggleModalWishlist()" class="absolute rounded-full flex items-center justify-center transition active:scale-90" style="z-index:20;bottom:12px;left:12px;width:38px;height:38px;background:rgba(15,23,42,0.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.25);" title="إضافة للمفضلة" aria-label="المفضلة">
+          <svg id="modalWishHeartSvg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button id="modalImgCounter" type="button" onclick="window._modalStepImg && window._modalStepImg(1)" class="hidden px-3 py-1 rounded-full text-white text-[11px] font-extrabold tracking-wide cursor-pointer" style="position:absolute;bottom:12px;right:12px;z-index:18;background:rgba(15,23,42,0.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.22);">صورة 1/1</button>
+        <button id="modalPrevImgBtn" type="button" style="display:none !important;"></button>
+        <button id="modalNextImgBtn" type="button" style="display:none !important;"></button>
+        <div id="modalImgDots" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(15,23,42,0.48);backdrop-filter:blur(6px);"></div>
+      </div>
+      <div id="modalThumbsRow" class="hidden px-4 pt-2.5 pb-1 flex items-center gap-2 overflow-x-auto bg-white border-b border-stone-100" style="flex-shrink:0;"></div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="modalCategory" class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full"></span>
+            <h3 id="modalTitle" class="text-lg font-extrabold text-stone-900 mt-1"></h3>
+          </div>
+          <div class="text-left shrink-0">
+            <div id="modalPricePrimary" class="text-xl font-black text-stone-900 tracking-tight"></div>
+            <div id="modalPriceSecondary" class="text-xs font-bold text-stone-500 mt-0.5"></div>
+            <div id="modalPriceOldSyp" class="text-[10px] text-stone-400"></div>
+          </div>
+        </div>
+
+        <!-- Luxury Trust Micro-Strip -->
+        <div id="modalTrustStrip" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;border-radius:12px;background:#faf9f6;border:1px solid rgba(28,25,23,0.08);">
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#292524;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            توصيل 3–4 أيام
+          </span>
+          <span style="color:#d6d3d1;">•</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#292524;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            دفع آمن ومرن
+          </span>
+          <span style="color:#d6d3d1;">•</span>
+          <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#111827;">محلي جاهز للشحن</span>
+        </div>
+
+        <p id="modalDesc" style="font-size:13.5px;color:#44403c;line-height:1.75;border-right:2px solid #d6d3d1;padding-right:10px;margin:0;"></p>
+        <div id="modalSpecsBox" class="hidden" style="background:#faf9f6;border:1px solid rgba(28,25,23,0.1);border-radius:14px;padding:12px 14px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1c1917;letter-spacing:0.01em;padding-bottom:8px;border-bottom:1px solid rgba(28,25,23,0.08);margin-bottom:4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>التفاصيل والمواصفات</span>
+          </div>
+          <ul id="modalSpecsList" style="list-style:none;margin:0;padding:0;"></ul>
+        </div>
+
+        <div>
+          <span id="tdModalSizeLabel" class="block text-xs font-bold text-stone-700 mb-2">اختر المقاس:</span>
+          <div id="modalSizes" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="modalColorsWrap" class="hidden">
+          <div id="tdModalColorLabel" class="text-xs font-bold text-stone-700 mb-2">اختر اللون / الشكل:</div>
+          <div id="modalColors" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="tdModalStickyActions">
+          <button id="modalAddToCartBtn" type="button" class="flex-1 py-3.5 rounded-2xl bg-stone-900 text-white font-extrabold text-sm hover:bg-stone-800 transition flex items-center justify-center gap-2 shadow-md shadow-stone-900/15 active:scale-[0.98]">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-300"></i>
+            <span>إضافة إلى السلة</span>
+          </button>
+          <button id="modalShareWaBtn" type="button" class="flex-1 py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-md shadow-emerald-700/15 active:scale-[0.98]">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>طلب عبر واتساب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Product Picker Modal for Chat -->
+  <div id="chatProductModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between p-4 border-b border-stone-200">
+        <h3 class="text-sm font-extrabold text-stone-900">اختر منتجاً لإرساله في الرسالة</h3>
+        <button id="closeChatProductModalBtn" type="button" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="chatProductPickerList" class="p-4 space-y-2 overflow-y-auto">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div id="floatingAiWrap" class="floating-ai-wrap">
+    <button id="aiPromptBubble" type="button" onclick="window.triggerAiBubblePrompt && window.triggerAiBubblePrompt()" class="ai-prompt-bubble">التخفيضات 🏷️</button>
+    <button id="openAiAssistBtn" type="button" onclick="window.openAiAssistModal && window.openAiAssistModal()" class="floating-ai-btn" aria-label="فتح مساعد التسوق" title="مساعد التسوق">
+      <img class="ai-assist-logo" src="img/ai-logo.png?v=5" alt="" width="44" height="44" decoding="async" />
+    </button>
+  </div>
+
+  <!-- Smart Shopping Assistant Modal (Souq AZ / Amazon Rufus Style) -->
+  <div id="aiAssistModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.6); align-items:flex-end; justify-content:center;">
+    <div style="height:82vh; max-height:82vh; display:flex; flex-direction:column;" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+      <div id="aiModalHeaderBar" class="bg-white border-b border-stone-200 text-stone-900 px-4 py-3 flex items-center justify-between" style="min-height:58px;">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=5" alt="" width="40" height="40" decoding="async" /></span>
+          <div class="min-w-0">
+            <div id="aiModalBrandTitle" class="text-sm font-black tracking-tight flex items-center gap-1.5 truncate">
+              <span style="color:#0f766e;">مساعد التسوق</span>
+              <span class="text-stone-300">•</span>
+              <span class="text-stone-800">تريند أَب</span>
+            </div>
+            <div class="text-[10.5px] text-stone-500 font-semibold flex items-center gap-1">
+              <span id="tdAiStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span id="tdAiStatusText">متصل الآن • اسأل عن أي منتج</span>
+            </div>
+          </div>
+        </div>
+        <button id="closeAiAssistBtn" type="button" onclick="window.closeAiAssistModal && window.closeAiAssistModal()" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 font-bold flex items-center justify-center shrink-0 border border-stone-200" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="px-3 py-2 bg-stone-50 border-b border-stone-200 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="askAiAssistant('التخفيضات 🏷️')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">التخفيضات 🏷️</button>
+        <button type="button" onclick="askAiAssistant('شو بتقترح علي اشتري؟')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">شو بتقترح علي؟ ✨</button>
+                <button type="button" onclick="askAiAssistant('كيف الدفع؟')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">كيف الدفع؟ 💳</button>
+        <button type="button" onclick="askAiAssistant('مدة التوصيل 🚚')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[11px] font-bold whitespace-nowrap">مدة التوصيل 🚚</button>
+      </div>
+      <div id="aiChatBox" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-stone-50/60"></div>
+      <form id="aiChatForm" class="p-2.5 bg-white border-t border-stone-200 flex items-center gap-2">
+        <input id="aiChatInput" type="text" placeholder="اكتب سؤالك (مثلاً: بدي بلوزة أو ساعة أو ماركة)..." class="flex-1 focus:outline-none" />
+        <button type="submit" id="aiSendBtn" aria-label="إرسال"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="transform:scaleX(-1)"><path d="M3.4 20.4l17.45-7.48a1 1 0 0 0 0-1.84L3.4 3.6a.99.99 0 0 0-1.35.99L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.05 4.53c0 .72.74 1.2 1.35.99z"/></svg></button>
+      </form>
+    </div>
+  </div>
+
+  <a id="floatingWaBtn" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" class="floating-wa-btn" title="للطلب أو المساعدة" aria-label="للطلب أو المساعدة">
+    <span class="wa-label">للطلب أو المساعدة</span>
+    <svg viewBox="0 0 32 32" style="width:22px;height:22px;fill:#ffffff;flex-shrink:0;" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>
+  </a>
+  <!-- In-App Push Notification Banner (APK & WebView Ready) -->
+  <div id="pushNotifBanner" class="fixed top-3 inset-x-3 z-50 hidden bg-stone-900 text-white rounded-2xl p-3 shadow-2xl border border-amber-400/40 flex items-center gap-3">
+    <img id="pushNotifImg" src="" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-stone-800 hidden" />
+    <div class="min-w-0 flex-1">
+      <div id="pushNotifTitle" class="text-xs font-extrabold text-amber-300 truncate">إشعار جديد</div>
+      <div id="pushNotifBody" class="text-[11px] text-stone-100 line-clamp-2 mt-0.5"></div>
+    </div>
+    <button id="pushNotifOpenBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-stone-950 text-[11px] font-extrabold shrink-0">عرض</button>
+    <button id="pushNotifCloseBtn" type="button" class="text-stone-400 text-sm px-1">✕</button>
+  </div>
+
+  <!-- Notifications History Modal -->
+  <div id="custNotifModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 shadow-2xl max-h-[75vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-extrabold text-stone-900">🔔 إشعارات المتجر والعروض</h3>
+        <div class="flex items-center gap-1.5">
+          <button id="clearCustNotifsBtn" type="button" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">مسح الكل</button>
+          <button id="closeCustNotifModal" type="button" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 font-bold">✕</button>
+        </div>
+      </div>
+      <button id="enableNativeNotifBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">⚙️ إعدادات إشعارات التطبيق (المنشورات / العروض / الرسائل)</button>
+      <div id="custNotifList" class="overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen AliExpress-Style Categories Page -->
+  <div id="allCatsModal" style="display:none; position:fixed; inset:0; z-index:9998; background:#ffffff; align-items:stretch; justify-content:stretch;">
+    <div style="width:100%; height:100dvh; max-height:100dvh; display:flex; flex-direction:column; background:#ffffff;" class="overflow-hidden">
+      <div id="tdCatsTopBar" style="flex-shrink:0; display:flex; align-items:center; gap:8px; padding:10px 12px; background:#ffffff; border-bottom:1px solid rgba(28,25,23,0.08);">
+        <button type="button" onclick="window.closeAllCatsModal()" aria-label="رجوع" style="width:34px;height:34px;border-radius:99px;background:rgba(148,163,184,0.14);border:none;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">→</button>
+        <button type="button" onclick="window.closeAllCatsModal(); window.tdOpenFullSearch && window.tdOpenFullSearch();" style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-radius:99px;background:#f4f4f5;border:1.5px solid rgba(15,118,110,0.22);color:#78716c;font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ابحث في الأقسام والمنتجات...</span>
+          <span style="color:#0F766E;font-weight:900;">🔍</span>
+        </button>
+        <button type="button" onclick="window.closeAllCatsModal(); window.tdOpenVisualSearch && window.tdOpenVisualSearch();" aria-label="بحث بالصورة" style="width:34px;height:34px;border-radius:99px;background:rgba(15,118,110,0.1);color:#0F766E;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+      <div id="allCatsModalBody" style="flex:1; min-height:0; display:flex; overflow:hidden; background:#ffffff;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" style="z-index:99999;" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs font-bold shadow-lg"></div>
+
+  <!-- Bottom Mobile Navigation Bar -->
+  <nav class="souq-nav fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-100 px-3 py-2">
+    <div class="max-w-lg mx-auto grid grid-cols-3 gap-1">
+      <button data-tab="shop" type="button" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-stone-900 font-bold">
+        <i data-lucide="store" class="w-5 h-5"></i>
+        <span class="text-[11px] mt-0.5">المتجر</span>
+      </button>
+      <button data-tab="cart" type="button" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-semibold">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span id="cartBadge" class="hidden absolute min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center" style="top:2px;left:50%;transform:translateX(8px);">0</span>
+        <span class="text-[11px] mt-0.5">السلة</span>
+      </button>
+      <button data-tab="messages" type="button" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-semibold">
+        <i data-lucide="message-square" class="w-5 h-5"></i>
+        <span id="msgBadge" class="hidden absolute min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center" style="top:2px;left:50%;transform:translateX(8px);">0</span>
+        <span class="text-[11px] mt-0.5">الرسائل</span>
+      </button>
+
+    </div>
+  </nav>
+
+  
+
+  
+
+  
+
+  <button id="scrollTopBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none;position:fixed;bottom:58px;right:10px;z-index:45;width:40px;height:40px;border-radius:9999px;background:rgba(255,255,255,0.95);color:#1c1917;border:1px solid #e7e5e4;box-shadow:0 6px 18px rgba(0,0,0,0.14);font-size:18px;font-weight:900;align-items:center;justify-content:center;" aria-label="العودة للأعلى">↑</button>
+
+  
+  
+
+
+  
+
+  <!-- Noon-style Side Menu Drawer (Model 1 Minimal Luxury) -->
+  <div id="noonMenuDrawer" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.52);" onclick="if(event.target===this)window.closeNoonMenuDrawer();">
+    <div id="noonMenuPanel" style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
+      <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;">
+        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=19" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
+        <button type="button" onclick="window.closeNoonMenuDrawer()" style="width:34px;height:34px;border-radius:9999px;background:rgba(148,163,184,0.14);border:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="noonMenuBody" style="flex:1;overflow-y:auto;padding:4px 0 8px;"></div>
+      <div style="border-top:1px solid rgba(148,163,184,0.18);padding:4px 0 14px;">
+        <button type="button" onclick="window.closeNoonMenuDrawer(); if(typeof handleQuickChip==='function'){ handleQuickChip('global'); }" style="width:100%;text-align:right;padding:12px 16px;background:transparent;border:none;border-bottom:1px solid rgba(148,163,184,0.14);display:flex;align-items:center;gap:11px;cursor:pointer;color:inherit;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.85;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span style="font-size:12.5px;font-weight:800;">تسوق عالمي وتواصي <span style="opacity:0.65;font-weight:700;">(SHEIN · AliExpress)</span></span>
+        </button>
+        <button type="button" onclick="window.closeNoonMenuDrawer(); if(typeof window.openAiAssistModal==='function') window.openAiAssistModal();" style="width:100%;text-align:right;padding:12px 16px;background:transparent;border:none;display:flex;align-items:center;gap:11px;cursor:pointer;color:inherit;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.85;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span style="font-size:13px;font-weight:800;">اسأل تريند</span>
+        </button>
+        <button id="tdDrawerAboutBtn" type="button" onclick="window.closeNoonMenuDrawer(); if(window.openAboutStoreModal) window.openAboutStoreModal();" style="width:100%;text-align:right;padding:12px 16px;background:transparent;border:none;display:flex;align-items:center;gap:11px;cursor:pointer;color:inherit;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.85;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span style="font-size:13px;font-weight:800;">حول المتجر</span>
+        </button>
+        <div style="margin:8px 16px 0;border-radius:9999px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.16);padding:8px 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;">
+          <button type="button" onclick="window.closeNoonMenuDrawer(); if(typeof switchTab==='function') switchTab('messages');" style="background:transparent;border:none;padding:2px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span style="font-size:10.5px;font-weight:700;opacity:0.85;">الدردشة</span>
+          </button>
+          <button type="button" onclick="window.open('https://wa.me/' + (typeof normalizeWhatsapp==='function'?normalizeWhatsapp((window.state&&window.state.whatsappNumber)||''):''), '_blank', 'noopener,noreferrer');" style="background:transparent;border:none;padding:2px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span style="font-size:10.5px;font-weight:700;opacity:0.85;">واتساب</span>
+          </button>
+          <button type="button" onclick="window.open((window.state&&window.state.storeConfig&&window.state.storeConfig.telegramUrl)||'https://t.me/TrendAB_Store', '_blank', 'noopener,noreferrer');" style="background:transparent;border:none;padding:2px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span style="font-size:10.5px;font-weight:700;opacity:0.85;">تيلجرام</span>
+          </button>
+          <button type="button" onclick="window.open((window.state&&window.state.facebookUrl)||'https://facebook.com', '_blank', 'noopener,noreferrer');" style="background:transparent;border:none;padding:2px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            <span style="font-size:10.5px;font-weight:700;opacity:0.85;">فيسبوك</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  
+  
+  
+
+  
+
+
+  
+  
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="myAccountModal" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)window.closeMyAccountModal();">
+  <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col border border-stone-200">
+    <div style="padding:14px 16px;border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h3 class="text-sm font-extrabold text-stone-900">👤 حسابي (اختياري)</h3>
+        <p class="text-[11px] text-stone-500 mt-0.5">يُحفظ على جهازك فقط — بدون تسجيل دخول أو كلمة مرور</p>
+      </div>
+      <button type="button" onclick="window.closeMyAccountModal()" style="width:32px;height:32px;border-radius:9999px;background:rgba(148,163,184,0.15);border:none;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <div class="p-4 space-y-4 overflow-y-auto">
+      <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-stone-900">📍 بيانات التوصيل المحفوظة</span>
+          <button type="button" onclick="window.clearMyAccountProfile()" class="text-[11px] font-bold text-rose-600">مسح</button>
+        </div>
+        <input id="myAccName" type="text" placeholder="الاسم الكامل (اختياري)" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs" />
+        <input id="myAccPhone" type="tel" placeholder="رقم الهاتف / واتساب (اختياري)" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs" />
+        <input id="myAccAddress" type="text" placeholder="المحافظة والعنوان التفصيلي (اختياري)" class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs" />
+        <button type="button" onclick="window.saveMyAccountProfile()" style="width:100%;padding:9px;border-radius:12px;background:#0f766e;color:#fff;font-size:12px;font-weight:800;border:none;cursor:pointer;">حفظ بياناتي لتسريع الطلبات القادمة</button>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-stone-900">📦 طلبياتي السابقة</span>
+          <span class="text-[10px] text-stone-500">محفوظة على جهازك</span>
+        </div>
+        <div id="myAccOrdersList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="trendabChatLightbox" onclick="this.classList.add('hidden');this.classList.remove('flex')" class="fixed inset-0 z-[9999] hidden bg-black/90 items-center justify-center p-4">
+  <button type="button" onclick="document.getElementById('trendabChatLightbox').classList.add('hidden');document.getElementById('trendabChatLightbox').classList.remove('flex')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/15 text-white text-xl font-bold flex items-center justify-center">✕</button>
+  <img id="trendabChatLightboxImg" src="" alt="" onclick="event.stopPropagation()" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl" />
+</div>
+
+
+
+
+
+
+
+<div id="aboutStoreModal" style="z-index:99999 !important;" class="fixed inset-0 z-[9999] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.closeAboutStoreModal()">
+  <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
+    <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+      <div class="flex items-center gap-3">
+        <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
+        <div>
+          <div class="text-base font-black">TrendAB | تريند أَب</div>
+          <div class="text-[11px] opacity-90">عالم من الأناقة · متجر إلكتروني متكامل</div>
+        </div>
+      </div>
+      <button type="button" onclick="window.closeAboutStoreModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold flex items-center justify-center">✕</button>
+    </div>
+    <div class="p-5 space-y-4 overflow-y-auto text-right">
+      <p class="text-xs leading-relaxed text-stone-600 font-semibold">
+        متجر <strong>TrendAB | تريند أَب</strong> وجهتك لاختيارات عصرية من الأزياء النسائية والرجالية وملابس الأطفال والإكسسوارات والساعات الذكية، مع خدمة التوصاية الخاصة من المواقع العالمية <span dir="ltr" class="inline-block font-extrabold text-stone-800">(SHEIN · AliExpress)</span>.
+      </p>
+      <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🚚 شحن سريع لجميع المحافظات السورية</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💳 خيارات دفع مرنة وآمنة</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🛡️ فحص وجودة مضمونة</div>
+        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💬 متابعة مباشرة مع الإدارة</div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-stone-800">تواصل معنا مباشرة:</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a id="aboutWaLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" style="background:#16A34A;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">واتساب المتجر</a>
+          <a id="aboutFbLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" style="background:#1877F2;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">صفحة فيسبوك</a>
+          <a id="aboutTgLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" style="display:block;background:#0EA5E9;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">قناة تيلجرام</a>
+          <button type="button" onclick="window.closeAboutStoreModal(); if(typeof switchTab==='function') switchTab('messages');" style="background:#1c1917;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center border-0 cursor-pointer shadow-sm">💬 دردشة المتجر</button>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-stone-100 text-center space-y-1.5">
+        <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-[11px] font-extrabold no-underline">🔒 trendab.web.app</a>
+        <div class="text-[11px] text-stone-500 font-semibold">صُمِّمَ بعناية بواسطة <strong class="text-stone-900">Anas Baki</strong></div>
+        <div class="text-[10px] text-stone-400">© 2026 TrendAB · جميع الحقوق محفوظة</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+<div id="tdAppUpdateModal" class="fixed inset-0 z-[9998] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.dismissAppUpdateModal()">
+  <div id="tdAppUpdateCard" style="background:#ffffff;color:#1c1917;width:100%;max-width:360px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.28);border:1px solid rgba(15,118,110,0.18);">
+    <div style="background:linear-gradient(135deg,#064E3B,#0F766E);color:#ffffff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-size:18px;">✨</div>
+        <div>
+          <div style="font-size:15px;font-weight:900;">تحديث جديد متوفر</div>
+          <div id="tdAppUpdateVerBadge" style="font-size:11px;opacity:0.88;font-weight:700;">الإصدار الجديد</div>
+        </div>
+      </div>
+      <button type="button" onclick="window.dismissAppUpdateModal()" style="width:30px;height:30px;border-radius:999px;background:rgba(255,255,255,0.18);color:#fff;border:0;font-weight:800;cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:18px 20px;text-align:right;">
+      <p style="font-size:13px;line-height:1.65;margin:0 0 16px;opacity:0.86;font-weight:600;">
+        تتوفر نسخة أحدث من تطبيق <strong>TrendAB</strong> تتضمن تحسينات في السرعة والأداء والإشعارات.
+      </p>
+      <div style="display:flex;gap:8px;">
+        <a id="tdAppUpdateDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="window.dismissAppUpdateModal()" style="flex:1;background:linear-gradient(135deg,#064E3B,#0F766E);color:#ffffff;padding:11px 14px;border-radius:14px;font-size:13px;font-weight:900;text-align:center;text-decoration:none;">⬇️ تنزيل التحديث</a>
+        <button type="button" onclick="window.dismissAppUpdateModal()" style="padding:11px 16px;border-radius:14px;font-size:12.5px;font-weight:800;border:1px solid rgba(120,113,108,0.28);background:transparent;color:inherit;cursor:pointer;">لاحقاً</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+<div id="tdLightboxModal" class="fixed inset-0 z-[9999] hidden flex flex-col items-center justify-center" style="background:rgba(0,0,0,0.95);touch-action:manipulation;" onclick="if(event.target===this)window.tdCloseLightbox()">
+  <button type="button" onclick="window.tdCloseLightbox()" aria-label="إغلاق" style="position:absolute;top:16px;right:16px;z-index:10;width:40px;height:40px;border-radius:99px;background:rgba(255,255,255,0.16);color:#fff;font-size:20px;font-weight:bold;border:1px solid rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;">✕</button>
+  <div style="position:relative;width:100%;max-width:640px;height:80vh;display:flex;align-items:center;justify-content:center;overflow:auto;padding:12px;">
+    <img id="tdLightboxImg" src="" alt="" onclick="this.classList.toggle('td-zoomed')" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;transition:transform .24s cubic-bezier(.22,1,.36,1);cursor:zoom-in;" />
+  </div>
+  <div style="color:rgba(255,255,255,0.72);font-size:12px;margin-top:6px;">اضغط على الصورة للتكبير أو التصغير</div>
+</div>
+
+<div id="tdMiniCartToast">
+  <span>✓ أضيف للسلة</span>
+  <button type="button" onclick="window.tdGoCartFromToast()" style="background:#D4AF37;color:#064E3B;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:900;border:none;">عرض السلة ←</button>
+</div>
+
+
+
+
+
+
+
+
+
+<script src="./performance.js?v=208" defer></script>
+  <script src="./app.js?v=208"></script>
+  <script src="./trendab-enhancements.js?v=208"></script>
+  <script src="./trendab-diag.js?v=208" defer></script>
+  <script src="./trendab-aipop.js?v=1" defer></script>
+
+<div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
+  <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
+    <button type="button" id="tdFullSearchBack" aria-label="رجوع" style="width:36px;height:36px;border-radius:99px;background:rgba(148,163,184,0.12);border:none;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">→</button>
+    <div id="tdFullSearchInputWrap" style="flex:1;display:flex;align-items:center;gap:6px;background:#f4f4f5;border:1.5px solid rgba(15,118,110,0.22);border-radius:99px;padding:4px 10px 4px 4px;">
+      <input id="tdFullSearchInput" type="search" placeholder="ابحث عن فستان، بيجاما، ساعة، فيتامين..." style="flex:1;background:transparent;border:none;outline:none;font-size:13px;font-weight:700;padding:5px 2px;min-width:0;" />
+      <button type="button" id="tdFsCamBtn" aria-label="بحث أو طلب بالصورة" title="ابحث أو اطلب بالصورة" style="background:transparent;border:none;padding:4px 6px;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button type="button" id="tdFullSearchGo" style="background:#0F766E;color:#fff;border:none;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">بحث</button>
+    </div>
+  </div>
+  <div id="tdFullSearchBody" style="flex:1;overflow-y:auto;padding:14px;overscroll-behavior:contain;"></div>
+</div>
+
+
+<div id="tdVisualSearchModal" style="display:none;position:fixed;inset:0;z-index:99999 !important;background:rgba(10,13,18,0.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:flex-end;justify-content:center;padding:0;" onclick="if(event.target===this)window.tdCloseVisualSearch()">
+  <div id="tdVsCard" style="width:100%;max-width:480px;background:#141820;color:#f3f4f6;border-radius:26px 26px 0 0;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,0.45);border-top:1px solid rgba(255,255,255,0.1);padding-bottom:env(safe-area-inset-bottom,12px);">
+    <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div>
+        <div style="font-size:15px;font-weight:900;color:#fff;">📷 البحث الذكي بالصورة</div>
+        <div style="font-size:11px;color:#9ca3af;margin-top:2px;">صوّر أي موديل أو اختر لقطة شاشة وسنطابقه فوراً</div>
+      </div>
+      <button type="button" onclick="window.tdCloseVisualSearch()" style="width:34px;height:34px;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;border:none;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:14px;">
+      <input id="tdVsFileInput" type="file" accept="image/*" style="display:none;" />
+
+      <!-- Clean Upload Image Button (Zero extra Android CAMERA permissions needed) -->
+      <label for="tdVsFileInput" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px 16px;border-radius:18px;border:2px dashed rgba(52,211,153,0.45);background:rgba(15,118,110,0.14);color:#fff;cursor:pointer;text-align:center;">
+        <span style="width:54px;height:54px;border-radius:99px;background:#0F766E;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 18px rgba(15,118,110,0.35);">🖼️</span>
+        <span style="font-size:13.5px;font-weight:900;color:#ecfdf5;">اضغط هنا لرفع صورة من هاتفك</span>
+        <span style="font-size:11px;color:#9ca3af;">اختر صورة الموديل أو لقطة شاشة للبحث والمطابقة فوراً</span>
+      </label>
+
+      <!-- Recent Photo Searches Strip -->
+      <div id="tdVsHistoryWrap" style="display:none;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,0.08);padding-top:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:11.5px;font-weight:800;color:#d1d5db;">اختيار سريع من السجل</span>
+          <button type="button" id="tdVsClearHistBtn" style="font-size:10.5px;font-weight:700;color:#9ca3af;background:none;border:none;cursor:pointer;">مسح</button>
+        </div>
+        <div id="tdVsHistoryRow" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tdVisualSearchPage" role="dialog" aria-label="البحث بالصورة">
+  <!-- AliExpress-style Dark Top Header with Detected Crop Thumbnails -->
+  <div id="tdVsPageTop" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#141820;color:#fff;flex-shrink:0;">
+    <button type="button" onclick="window.tdCloseVsPage && window.tdCloseVsPage()" aria-label="إغلاق" style="width:34px;height:34px;border-radius:99px;background:rgba(255,255,255,0.14);color:#fff;border:none;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">✕</button>
+    <div id="tdVsRegionsRow" style="display:flex;align-items:center;gap:8px;overflow-x:auto;flex:1;justify-content:flex-end;padding:2px 0;"></div>
+    <label for="tdVsFileInput" title="صورة أخرى" style="width:34px;height:34px;border-radius:99px;background:#0F766E;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </label>
+  </div>
+
+  <!-- AliExpress-style Sort & Filter Strip -->
+  <div id="tdVsSortBar" style="display:flex;align-items:center;justify-content:space-around;padding:8px 10px;background:#fff;border-bottom:1px solid rgba(28,25,23,0.08);flex-shrink:0;">
+    <button type="button" data-vs-sort="best" class="td-vs-sort-btn on">أفضل النتائج</button>
+    <button type="button" data-vs-sort="new" class="td-vs-sort-btn">الأحدث</button>
+    <button type="button" data-vs-sort="price_asc" class="td-vs-sort-btn">السعر ↑</button>
+    <button type="button" data-vs-sort="price_desc" class="td-vs-sort-btn">السعر ↓</button>
+  </div>
+
+  <!-- Results / Scanning Container -->
+  <div id="tdVsPageBody" style="flex:1;overflow-y:auto;padding:12px;position:relative;background:#f8fafc;"></div>
+
+  <!-- Floating Request Pill (like AliExpress) -->
+  <button type="button" id="tdVsPageAskAdmin" style="position:fixed;bottom:18px;left:14px;z-index:100001;padding:9px 14px;border-radius:99px;background:rgba(20,24,32,0.9);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:900;border:1px solid rgba(255,255,255,0.16);box-shadow:0 8px 22px rgba(0,0,0,0.28);display:flex;align-items:center;gap:6px;cursor:pointer;">💬 طلب توفير الموديل</button>
+
+  <!-- Screenshot Detected Toast -->
+  <div id="tdVsScreenshotToast" style="display:none;position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:100002;background:rgba(17,24,39,0.88);color:#fff;padding:10px 18px;border-radius:14px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,0.3);">✨ تم اكتشاف لقطة الشاشة والتركيز على المنتج</div>
+</div>
+
+</body>
+</html>
