@@ -1,0 +1,36 @@
+/* TrendAB v211 — طبقة حركات ناعمة (إضافية فقط، تُحمَّل بعد styles.css)
+   القاعدة: كل حركة تُلعب مرة واحدة فقط؛ لا نبض ولا وميض متكرر. */
+
+/* 1) إلغاء إعادة تشغيل حركة الدخول القديمة عند كل إعادة رسم (كانت تسبب رمشة) */
+html body #productGrid > div, html body .pc { animation: none !important; }
+
+/* 2) ظهور البطاقات: مرة واحدة لكل منتج عند أول دخوله الشاشة */
+html body .pc.td-pre { opacity: 0 !important; transform: translateY(18px) scale(.97) !important; }
+html body #productGrid .pc.td-reveal, html body .pc.td-reveal {
+  animation: tdCardIn .55s cubic-bezier(.22,1,.36,1) both !important;
+}
+@keyframes tdCardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+html body .pc.td-reveal .pc-disc { animation: tdBadgePop .6s .22s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes tdBadgePop { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+/* 3) لمسة ضغط ناعمة */
+html body .pc-heart, html body .td-rail-item, html body #modalAddToCartBtn, html body .nav-btn { transition: transform .18s cubic-bezier(.22,1,.36,1); }
+html body .pc-heart:active, html body .td-rail-item:active { transform: scale(.9); }
+html body #modalAddToCartBtn:active { transform: scale(.975); }
+
+/* 4) قلب المفضلة: نبضة عند الضغط */
+.td-pop { animation: tdHeartPop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes tdHeartPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* 5) عدّاد السلة: قفزة صغيرة عند تغيّر الرقم (خاصية scale كي لا تتعارض مع translate الأصلي) */
+.td-bump { animation: tdBump .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes tdBump { 0% { scale: 1; } 40% { scale: 1.45; } 100% { scale: 1; } }
+
+/* 6) موجة ضغط على زر الإضافة للسلة */
+.td-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.35); transform: scale(0); animation: tdRipple .6s ease-out forwards; }
+@keyframes tdRipple { to { transform: scale(1); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .pc.td-pre { opacity: 1 !important; transform: none !important; }
+  html body .pc.td-reveal, html body .pc.td-reveal .pc-disc, .td-pop, .td-bump, .td-ripple { animation: none !important; }
+}
