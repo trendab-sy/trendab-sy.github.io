@@ -8,20 +8,31 @@
 
   function bindShimmerImg(img) {
     if (!img || img.dataset.tdShim) return;
-    var host = img.closest('.pc-img, .pc-media, .modal-img-wrap, .gallery-slide') || img.parentElement;
-    if (!host || (host.clientWidth < 50 && !img.closest('.pc, #modalGalleryTrack'))) return;
+    if (/logo|icon/i.test((img.alt || '') + ' ' + (img.className || ''))) return;
+    var host = img.parentElement;
+    if (!host) return;
     img.dataset.tdShim = '1';
+    if (img.complete && img.naturalWidth > 0) return;
+    img.classList.add('td-wait-img');
     host.classList.add('td-shimmer-host');
     var done = function () { host.classList.add('td-img-ready'); };
-    if (img.complete && img.naturalWidth > 0) { done(); return; }
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', done, { once: true });
-    setTimeout(done, 8000);
+    setTimeout(done, 4000);
   }
 
   function scanImages(root) {
-    var list = (root || document).querySelectorAll('.pc img, #modalGalleryTrack img, [data-cat-grid] img');
-    for (var i = 0; i < list.length; i++) bindShimmerImg(list[i]);
+    var list = (root || document).querySelectorAll('main img, .pc img, #modalGalleryTrack img, #productModal img, #tdVisualSearchModal img, #tdVsPageBody img');
+    for (var i = 0; i < list.length; i++) {
+      var im = list[i];
+      if (!im.getAttribute('decoding')) im.setAttribute('decoding', 'async');
+      if (i < 4) {
+        if (!im.getAttribute('fetchpriority')) im.setAttribute('fetchpriority', 'high');
+      } else if (!im.getAttribute('loading')) {
+        im.setAttribute('loading', 'lazy');
+      }
+      bindShimmerImg(im);
+    }
   }
 
   function stepRange(which, dir) {
@@ -62,45 +73,9 @@
     sec.appendChild(row);
   }
 
-  function enhanceVsPieceTabs() {
-    var body = document.getElementById('tdVsPageBody');
-    if (!body || body.querySelector('.td-piece-tabs')) return;
-    var chips = body.querySelectorAll('button');
-    var pieces = [];
-    for (var i = 0; i < chips.length; i++) {
-      var t = (chips[i].textContent || '').trim();
-      if (t.indexOf('🔍 ') === 0) pieces.push(t.slice(2).trim());
-    }
-    if (pieces.length < 2) return;
-    var bar = document.createElement('div');
-    bar.className = 'td-piece-tabs';
-    var mk = function (label, key, active) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'td-piece-tab' + (active ? ' on' : '');
-      b.textContent = label;
-      b.onclick = function () {
-        bar.querySelectorAll('.td-piece-tab').forEach(function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
-        var cards = body.querySelectorAll('[data-vs-card], .pc, a[data-pid]');
-        var kw = key.split(/\s+/)[0] || '';
-        cards.forEach(function (c) {
-          if (!kw) { c.style.display = ''; return; }
-          var txt = (c.textContent || '');
-          c.style.display = txt.indexOf(kw) >= 0 ? '' : 'none';
-        });
-      };
-      return b;
-    };
-    bar.appendChild(mk('الكل', '', true));
-    pieces.forEach(function (pc) { bar.appendChild(mk(pc, pc, false)); });
-    body.insertBefore(bar, body.firstChild);
-  }
-
   var mo = new MutationObserver(function () {
     scanImages(document);
     injectPriceSteppers();
-    enhanceVsPieceTabs();
   });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {

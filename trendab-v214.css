@@ -1,39 +1,50 @@
-/* TrendAB v214 — وميض TrendAB أثناء تحميل الصور + أزرار ضبط السعر */
+/* TrendAB v223 — وميض TrendAB واضح أثناء التحميل + أزرار السعر */
 .td-shimmer-host {
-  position: relative;
+  position: relative !important;
   overflow: hidden;
-  background: linear-gradient(110deg, #f3f4f6 25%, #e7eceb 45%, #f3f4f6 65%);
+  background: linear-gradient(110deg, #f3f4f6 25%, #e5ecea 45%, #f3f4f6 65%);
   background-size: 220% 100%;
-  animation: tdShimmerBg 1.35s linear infinite;
+  animation: tdShimmerBg 1.25s linear infinite;
 }
 .td-shimmer-host::after {
   content: "TrendAB";
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 900;
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.14em;
-  color: rgba(15, 118, 110, 0.34);
+  color: rgba(15, 118, 110, 0.48);
   pointer-events: none;
-  animation: tdWordPulse 1.35s ease-in-out infinite;
+  animation: tdWordPulse 1.25s ease-in-out infinite;
+}
+.td-shimmer-host img.td-wait-img {
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 .td-shimmer-host.td-img-ready {
   animation: none;
-  background: #f5f5f4;
+  background: transparent;
 }
 .td-shimmer-host.td-img-ready::after {
   display: none;
+}
+.td-shimmer-host.td-img-ready img.td-wait-img {
+  opacity: 1;
+}
+#tdVisualSearchModal > div {
+  padding-bottom: 84px !important;
 }
 @keyframes tdShimmerBg {
   0% { background-position: 200% 0; }
   100% { background-position: -20% 0; }
 }
 @keyframes tdWordPulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.98); }
-  50% { opacity: 0.85; transform: scale(1.02); }
+  0%, 100% { opacity: 0.4; transform: scale(0.98); }
+  50% { opacity: 0.92; transform: scale(1.03); }
 }
 
 .td-price-steppers {
