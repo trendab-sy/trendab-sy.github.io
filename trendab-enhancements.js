@@ -78,7 +78,7 @@ function _renderAliResults() {
     ((st.summary ? '<div style="font-size:11.5px;font-weight:700;color:' + titleCol + ';background:' + boxBg + ';border:1px solid ' + cardBorder + ';border-radius:12px;padding:8px 10px;margin-bottom:8px;line-height:1.45;">' + esc(st.summary) + (st.stylistNote ? '<div style="color:#0f766e;margin-top:3px;">✨ ' + esc(st.stylistNote) + '</div>' : '') + '</div>' : '') +
     (cards ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">' + cards + '</div>' : '<div style="text-align:center;padding:18px 8px;font-size:12.5px;font-weight:800;color:#64748b;">لم نجد مطابقة جاهزة لهذا الجزء حالياً — نؤمّنها لك عبر التواصي الخاصة!</div>') +
     '<div style="margin-top:12px;padding:10px;border-radius:14px;background:' + boxBg + ';border:1px solid ' + cardBorder + ';display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">' +
-    '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window._tdAskTrendFromVisual(\'' + esc(st.summary || '').replace(/'/g, "\\'") + '\')" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>' +
+    (!st.failed && st.summary ? '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window._tdAskTrendFromVisual(\'' + esc(st.summary || '').replace(/'/g, "\\'") + '\')" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>' : '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window.openAiAssistModal&&window.openAiAssistModal()" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>') +
     (waUrl ? '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="padding:7px 12px;border-radius:999px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;text-decoration:none;">🟢 واتساب</a>' : '') +
     '<button type="button" onclick="window.tdOpenVisualSearch()" style="padding:7px 12px;border-radius:999px;background:#334155;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">🖼️ صورة أخرى</button></div>');
 
@@ -157,6 +157,7 @@ function showVisualResultsModal(previewUrl, summary, stylistNote, detectedItems,
   _aliVsState.sort = 'best';
   _aliVsState.tier = 'all';
   _aliVsState.busy = false;
+  if (previewUrl) _aliVsState.failed = false;
   if (origImg) _aliVsState.origImg = origImg;
   if (Array.isArray(regions) && regions.length) {
     _aliVsState.regions = regions.map(function (rg) {
@@ -172,12 +173,12 @@ function showVisualResultsModal(previewUrl, summary, stylistNote, detectedItems,
 }
 function startOrderWatcher(){setInterval((async function(){try{var raw=localStorage.getItem("td_my_orders_v1");if(!raw)return;var orders=JSON.parse(raw);if(!Array.isArray(orders)||!orders.length)return;for(var changed=!1,i=0;i<Math.min(orders.length,5);i++){var o=orders[i];if(o&&o.id){var r=await fetch(DB_URL+"/orders/"+encodeURIComponent(o.id)+"/status.json");if(r.ok){var st=await r.json();if(st&&"string"==typeof st&&st!==o.status&&(o.status=st,changed=!0,"function"==typeof window.showToast)){var lbl="confirmed"===st?"تم تأكيد طلبك ✅":"shipped"===st?"طلبك بالطريق إليك 🚚":"تحديث على طلبك: "+st;window.showToast(lbl)}}}}changed&&localStorage.setItem("td_my_orders_v1",JSON.stringify(orders))}catch(_){}}),6e4)}function setupCheckoutAutofill(){var KEY="td_last_customer_v1";d.addEventListener("submit",(function(){try{var name=(d.getElementById("custName")||{}).value||"",phone=(d.getElementById("custPhone")||{}).value||"",gov=(d.getElementById("custGov")||{}).value||"",addr=(d.getElementById("custAddress")||{}).value||"";name&&phone&&localStorage.setItem(KEY,JSON.stringify({name:name,phone:phone,gov:gov,addr:addr}))}catch(_){}}),!0);var fill=function(){try{var c=JSON.parse(localStorage.getItem(KEY)||"null");if(!c)return;var n=d.getElementById("custName"),p=d.getElementById("custPhone"),g=d.getElementById("custGov"),a=d.getElementById("custAddress");n&&!n.value&&c.name&&(n.value=c.name),p&&!p.value&&c.phone&&(p.value=c.phone),g&&!g.value&&c.gov&&(g.value=c.gov),a&&!a.value&&c.addr&&(a.value=c.addr)}catch(_){}};"loading"===d.readyState?d.addEventListener("DOMContentLoaded",fill):setTimeout(fill,800)}window._tdAskTrendFromVisual=function(text){var m=d.getElementById("tdVisualSearchModal");m&&(m.style.display="none"),"function"==typeof window.openAiAssistModal&&window.openAiAssistModal(),setTimeout((function(){"function"==typeof window.askAiAssistant&&window.askAiAssistant("ابحث لي أو اقترح عليّ خيارات وتنسيقات لـ: "+text)}),220)},window._runAliVisualQuery = async function (b64, mime) {
   var st = window.state || {}, prods = Array.isArray(st.products) ? st.products : [];
-  var catList = prods.filter(function (p) { return p && !1 !== p.inStock; }).slice(0, 100).map(function (p) {
-    return { id: p.id, name: p.name, category: p.category, sub: p.subCategory || '', colors: Array.isArray(p.colors) ? p.colors.join(',') : (p.colors || '') };
+  var catList = prods.filter(function (p) { return p && !1 !== p.inStock; }).slice(0, 250).map(function (p) {
+    return { id: p.id, n: p.name, c: p.category, s: p.subCategory || '', col: Array.isArray(p.colors) ? p.colors.join(',') : (p.colors || '') };
   });
   var res = await (async function () {
     for (var a = 0; a < 2; a++) {
-      var ac = 'undefined' != typeof AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 24000) : null;
+      var ac = 'undefined' != typeof AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 35000) : null;
       try {
         var r = await fetch('https://trendab-ai.trendab-store.workers.dev', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -185,8 +186,8 @@ function startOrderWatcher(){setInterval((async function(){try{var raw=localStor
           signal: ac ? ac.signal : void 0
         });
         if (r.status < 500 || 1 === a) return r;
-      } catch (e) { if (1 === a) throw e; } finally { tm && clearTimeout(tm); }
-      await new Promise(function (ok) { setTimeout(ok, 700); });
+      } catch (e) { throw e; } finally { tm && clearTimeout(tm); }
+      await new Promise(function (ok) { setTimeout(ok, 600); });
     }
   })();
   var data = await res.json().catch(function () { return {}; }), matchedItems = [];
@@ -255,7 +256,7 @@ window.tdOpenVisualSearch = function () {
         var resData = await window._runAliVisualQuery(resized.b64, resized.mime);
         showVisualResultsModal(resized.preview, resData.summary, resData.stylistNote, resData.detectedItems, resData.tags, resData.matchedItems, resData.regions, resized.img);
       } catch (e) {
-        showVisualResultsModal('', 'تعذّر تحليل الصورة الآن — تأكد من اتصال الإنترنت وحاول مرة أخرى.', '', [], [], [], [], null);
+        _aliVsState.failed = true; showVisualResultsModal('', 'تعذّر تحليل الصورة الآن — تأكد من اتصال الإنترنت وحاول مرة أخرى.', '', [], [], [], [], null);
       }
     };
   }

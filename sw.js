@@ -1,16 +1,16 @@
-const SHELL_CACHE = 'trendab-shell-v227';
+const SHELL_CACHE = 'trendab-shell-v228';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './performance.js?v=208',
   './app.js?v=208',
-  './trendab-enhancements.js?v=210',
+  './trendab-enhancements.js?v=228',
   './trendab-diag.js?v=208',
   './trendab-aipop.js?v=2',
   './trendab-v211.js?v=1',
   './trendab-v212.js?v=1',
   './trendab-v214.js',
-  './styles.css?v=208',
+  './styles.css?v=228',
   './trendab-v210.css?v=1',
   './trendab-v211.css?v=1',
   './trendab-v212.css?v=1',
