@@ -44,3 +44,13 @@ html[data-theme="dark"] .td-v203-rec-card b{color:#f1f5f9 !important}
 html[data-theme="dark"] .td-v203-rec-card span{color:#2dd4bf !important}
 .td-ali-box{pointer-events:auto !important;touch-action:none !important;cursor:move !important}
 .td-ali-c{pointer-events:auto !important;width:24px !important;height:24px !important}
+/* v230: تحكم حر وسلس بإطار القص دون تأخير + مقبض لمس مريح للزوايا */
+.td-ali-host{position:relative;display:inline-flex;max-width:100%;max-height:calc(38vh - 64px);overflow:hidden;border-radius:10px;touch-action:none;-webkit-user-select:none;user-select:none}
+.td-ali-box{transition:top .18s ease,left .18s ease,width .18s ease,height .18s ease}
+.td-ali-box.dragging{transition:none !important;border-color:#14b8a6 !important;box-shadow:0 0 0 9999px rgba(0,0,0,.56) !important}
+.td-ali-c{width:36px !important;height:36px !important;border:0 !important;background:transparent !important;display:block;touch-action:none !important}
+.td-ali-c::before{content:'';position:absolute;width:18px;height:18px;border-color:#fff;border-style:solid;pointer-events:none}
+.td-ali-tl{top:-10px !important;left:-10px !important}.td-ali-tl::before{top:8px;left:8px;border-width:3.5px 0 0 3.5px;border-radius:8px 0 0 0}
+.td-ali-tr{top:-10px !important;right:-10px !important}.td-ali-tr::before{top:8px;right:8px;border-width:3.5px 3.5px 0 0;border-radius:0 8px 0 0}
+.td-ali-bl{bottom:-10px !important;left:-10px !important}.td-ali-bl::before{bottom:8px;left:8px;border-width:0 0 3.5px 3.5px;border-radius:0 0 0 8px}
+.td-ali-br{bottom:-10px !important;right:-10px !important}.td-ali-br::before{bottom:8px;right:8px;border-width:0 3.5px 3.5px 0;border-radius:0 0 8px 0}

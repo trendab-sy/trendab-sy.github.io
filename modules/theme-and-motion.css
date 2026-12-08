@@ -1,0 +1,264 @@
+/* === PRODUCT GALLERY SLIDES (from trendab-v210.css) === */
+/* TrendAB v210 — إصلاحات CSS إضافية (تُحمَّل بعد styles.css ولا تعدّل أي ملف قديم)
+   1) معرض صور المنتج: كل صورة = شاشة كاملة بالضبط (كانت الصور تنضغط فتظهر 2-3 صور معاً) */
+#modalGalleryTrack{display:flex !important;flex-wrap:nowrap !important;width:100% !important}
+#modalGalleryTrack > img{
+  flex:0 0 100% !important;
+  width:100% !important;
+  min-width:100% !important;
+  max-width:none !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+}
+
+/* === SMOOTH ANIMATIONS & MOTION (from trendab-v211.css) === */
+/* TrendAB v211 — طبقة حركات ناعمة (إضافية فقط، تُحمَّل بعد styles.css)
+   القاعدة: كل حركة تُلعب مرة واحدة فقط؛ لا نبض ولا وميض متكرر. */
+
+/* 1) إلغاء إعادة تشغيل حركة الدخول القديمة عند كل إعادة رسم (كانت تسبب رمشة) */
+html body #productGrid > div, html body .pc { animation: none !important; }
+
+/* 2) ظهور البطاقات: مرة واحدة لكل منتج عند أول دخوله الشاشة */
+html body .pc.td-pre { opacity: 0 !important; transform: translateY(18px) scale(.97) !important; }
+html body #productGrid .pc.td-reveal, html body .pc.td-reveal {
+  animation: tdCardIn .55s cubic-bezier(.22,1,.36,1) both !important;
+}
+@keyframes tdCardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+html body .pc.td-reveal .pc-disc { animation: tdBadgePop .6s .22s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes tdBadgePop { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+/* 3) لمسة ضغط ناعمة */
+html body .pc-heart, html body .td-rail-item, html body #modalAddToCartBtn, html body .nav-btn { transition: transform .18s cubic-bezier(.22,1,.36,1); }
+html body .pc-heart:active, html body .td-rail-item:active { transform: scale(.9); }
+html body #modalAddToCartBtn:active { transform: scale(.975); }
+
+/* 4) قلب المفضلة: نبضة عند الضغط */
+.td-pop { animation: tdHeartPop .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes tdHeartPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* 5) عدّاد السلة: قفزة صغيرة عند تغيّر الرقم (خاصية scale كي لا تتعارض مع translate الأصلي) */
+.td-bump { animation: tdBump .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes tdBump { 0% { scale: 1; } 40% { scale: 1.45; } 100% { scale: 1; } }
+
+/* 6) موجة ضغط على زر الإضافة للسلة */
+.td-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.35); transform: scale(0); animation: tdRipple .6s ease-out forwards; }
+@keyframes tdRipple { to { transform: scale(1); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .pc.td-pre { opacity: 1 !important; transform: none !important; }
+  html body .pc.td-reveal, html body .pc.td-reveal .pc-disc, .td-pop, .td-bump, .td-ripple { animation: none !important; }
+}
+
+/* === TRENDAB PULSE PLACEHOLDERS (from trendab-v212.css) === */
+/* TrendAB v212 — إضافي فقط (يُحمَّل بعد v211): 1) هيكل تحميل TrendAB رمادي نابض  2) إيقاف وميض متكرر ثقيل  3) سلاسة اللمس */
+
+/* 1) قبل تحميل الصورة: اسم TrendAB بالرمادي ينبض (opacity+transform فقط = على كرت الشاشة، بلا إعادة رسم) */
+html body .pc-img, html body [data-cat-pid] > div:first-child {
+  position: relative; isolation: isolate; background: #f3f4f6 !important; animation: none !important;
+}
+html body .pc-img::before, html body [data-cat-pid] > div:first-child::before {
+  content: 'TrendAB'; position: absolute; inset: 0; z-index: -1; display: flex; align-items: center; justify-content: center;
+  direction: ltr; font: 900 17px/1 'Cairo','Tajawal',system-ui,sans-serif; letter-spacing: .06em; color: #9ca3af;
+  pointer-events: none; animation: tdPhPulse 1.4s ease-in-out infinite;
+}
+html body .pc-img-wrap, html body #modalGalleryWrap { isolation: isolate; background-color: #f3f4f6; }
+html body .pc-img-wrap::before, html body #modalGalleryWrap::before {
+  content: 'TrendAB' !important; color: #9ca3af !important; letter-spacing: .06em !important; direction: ltr;
+  animation: tdPhPulse 1.4s ease-in-out infinite !important;
+}
+@keyframes tdPhPulse { 0%, 100% { opacity: .35; transform: scale(.95); } 50% { opacity: .95; transform: scale(1.05); } }
+/* بعد التحميل: أوقف النبض نهائياً (توفير بطارية ومعالج) */
+html body .td-ld::before { animation: none !important; opacity: 0 !important; }
+html[data-theme="dark"] body .pc-img, html[data-theme="dark"] body [data-cat-pid] > div:first-child,
+html[data-theme="dark"] body .pc-img-wrap, html[data-theme="dark"] body #modalGalleryWrap { background-color: #141820 !important; }
+html[data-theme="dark"] body .pc-img::before, html[data-theme="dark"] body [data-cat-pid] > div:first-child::before,
+html[data-theme="dark"] body .pc-img-wrap::before, html[data-theme="dark"] body #modalGalleryWrap::before { color: #64748b !important; }
+
+/* 2) سلاسة اللمس: بدون تأخير نقرة، ولمسة ضغط موحّدة على الأزرار */
+html body button, html body a, html body .pc, html body [onclick], html body .tp-chip, html body .nav-btn { touch-action: manipulation; }
+html body .tp-chip, html body .souq-nav .nav-btn, html body #heroSlidesDots i { transition-property: transform, background-color, color, opacity, box-shadow !important; }
+html body .tp-chip:active, html body .souq-nav .nav-btn:active { transform: scale(.94); }
+html body .pc-heart svg { transition: fill .2s ease, color .2s ease; }
+html body .pc-heart { transition: transform .18s cubic-bezier(.22,1,.36,1), color .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .pc-img::before, html body [data-cat-pid] > div:first-child::before, html body .pc-img-wrap::before, html body #modalGalleryWrap::before { animation: none !important; opacity: .6; }
+}
+
+/* تبديل التبويبات: ظهور ناعم (opacity فقط كي لا نكسر العناصر الثابتة) */
+html body .tab-panel.active { animation: tdTabIn .2s ease-out; }
+@keyframes tdTabIn { from { opacity: 0; } to { opacity: 1; } }
+/* عارض الصور: خلفية تتغير بسلاسة عند السحب للإغلاق */
+html body #tdLightboxModal { overscroll-behavior: contain; }
+html body #tdLightboxImg { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { html body .tab-panel.active { animation: none; } }
+
+/* === SCROLL & TOUCH PERFORMANCE (from trendab-v213.css) === */
+/* TrendAB v213 — إضافي فقط (بعد v212): أداء التمرير والصور بلا تغيير في التصميم */
+
+/* 1) البطاقات: عزل الرسم + تخطي رسم ما هو خارج الشاشة (تمرير أخف على الأجهزة الضعيفة) */
+html body .pc { contain: layout style; }
+html body .pc, html body .pc * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* 2) تقليب أنعم: لا تمرير مطاطي يعلق، وتمرير أفقي بالقوة نفسها */
+html body #modalGalleryTrack { overscroll-behavior-x: contain; will-change: scroll-position; }
+html body img { -webkit-user-drag: none; }
+
+/* === SHIMMER LOADER & STEPPERS (from trendab-v214.css) === */
+/* TrendAB v223 — وميض TrendAB واضح أثناء التحميل + أزرار السعر */
+.td-shimmer-host {
+  position: relative !important;
+  overflow: hidden;
+  background: linear-gradient(110deg, #f3f4f6 25%, #e5ecea 45%, #f3f4f6 65%);
+  background-size: 220% 100%;
+  animation: tdShimmerBg 1.25s linear infinite;
+}
+.td-shimmer-host::after {
+  content: "TrendAB";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  color: rgba(15, 118, 110, 0.48);
+  pointer-events: none;
+  animation: tdWordPulse 1.25s ease-in-out infinite;
+}
+.td-shimmer-host img.td-wait-img {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.td-shimmer-host.td-img-ready {
+  animation: none;
+  background: transparent;
+}
+.td-shimmer-host.td-img-ready::after {
+  display: none;
+}
+.td-shimmer-host.td-img-ready img.td-wait-img {
+  opacity: 1;
+}
+#tdVisualSearchModal > div {
+  padding-bottom: 84px !important;
+}
+@keyframes tdShimmerBg {
+  0% { background-position: 200% 0; }
+  100% { background-position: -20% 0; }
+}
+@keyframes tdWordPulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.98); }
+  50% { opacity: 0.92; transform: scale(1.03); }
+}
+
+.td-price-steppers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.td-step-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+}
+.td-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid #0f766e;
+  background: #ffffff;
+  color: #0f766e;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.td-step-btn:active {
+  background: #0f766e;
+  color: #ffffff;
+}
+.td-piece-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.td-piece-tab {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.td-piece-tab.on {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+.td-slide-wrap {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: start;
+}
+.td-slide-wrap > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.td-crop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.td-crop-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.38);
+  background: rgba(15, 118, 110, 0.14);
+  color: #99f6e4;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.td-crop-btn.on {
+  background: #0f766e;
+  border-color: #2dd4bf;
+  color: #fff;
+}
+
+/* === V231 CLEAN BRAND & CROP BOX RULES === */
+.td-drawer-hero { background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%) !important; }
+.td-ali-host { position: relative; display: inline-flex; max-width: 100%; max-height: calc(38vh - 64px); overflow: hidden; border-radius: 10px; touch-action: none; -webkit-user-select: none; user-select: none; }
+.td-ali-box { transition: top .18s ease, left .18s ease, width .18s ease, height .18s ease; }
+.td-ali-box.dragging { transition: none !important; border-color: #14b8a6 !important; box-shadow: 0 0 0 9999px rgba(0,0,0,.56) !important; }
+.td-ali-c { width: 36px !important; height: 36px !important; border: 0 !important; background: transparent !important; display: block; touch-action: none !important; }
+.td-ali-c::before { content: ''; position: absolute; width: 18px; height: 18px; border-color: #fff; border-style: solid; pointer-events: none; }
+.td-ali-tl { top: -10px !important; left: -10px !important; } .td-ali-tl::before { top: 8px; left: 8px; border-width: 3.5px 0 0 3.5px; border-radius: 8px 0 0 0; }
+.td-ali-tr { top: -10px !important; right: -10px !important; } .td-ali-tr::before { top: 8px; right: 8px; border-width: 3.5px 3.5px 0 0; border-radius: 0 8px 0 0; }
+.td-ali-bl { bottom: -10px !important; left: -10px !important; } .td-ali-bl::before { bottom: 8px; left: 8px; border-width: 0 0 3.5px 3.5px; border-radius: 0 0 0 8px; }
+.td-ali-br { bottom: -10px !important; right: -10px !important; } .td-ali-br::before { bottom: 8px; right: 8px; border-width: 0 3.5px 3.5px 0; border-radius: 0 0 8px 0; }
+

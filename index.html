@@ -129,7 +129,7 @@
         var c = JSON.parse(localStorage.getItem('bushra_cfg_cache_v1') || 'null');
         if (c && typeof c === 'object') {
           var r = document.documentElement.style;
-          if (c.primaryColor) r.setProperty('--brand-primary', c.primaryColor);
+          if (c.primaryColor && !/^#(1c1917|292524|0c0a09|18181b|111827|0f172a|1f2937|000000|000|111111|111)$/i.test(String(c.primaryColor).trim())) r.setProperty('--brand-primary', c.primaryColor);
           if (c.accentColor) r.setProperty('--brand-accent', c.accentColor);
           if (c.bgColor) r.setProperty('--brand-bg', c.bgColor);
           if (c.surfaceColor) r.setProperty('--brand-surface', c.surfaceColor);
@@ -305,14 +305,10 @@
 
   
 
-  <link rel="stylesheet" href="./styles.css?v=229" />
-<link rel="stylesheet" href="./trendab-v210.css?v=1" />
-<link rel="stylesheet" href="./trendab-v211.css?v=1" />
-<link rel="stylesheet" href="./trendab-v212.css?v=1" />
-<link rel="stylesheet" href="./trendab-v213.css?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=232" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=232" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
-<link rel="stylesheet" href="./trendab-v214.css" />
 </head>
 <body class="min-h-screen pb-28">
 
@@ -1166,13 +1162,12 @@
 
 
 
-<script src="./performance.js?v=208" defer></script>
-  <script src="./app.js?v=208" defer></script>
-  <script src="./trendab-enhancements.js?v=229" defer></script>
-  <script src="./trendab-diag.js?v=208" defer></script>
-  <script src="./trendab-aipop.js?v=2" defer></script>
-  <script src="./trendab-v211.js?v=1" defer></script>
-  <script src="./trendab-v212.js?v=1" defer></script>
+<script src="./performance.js?v=232" defer></script>
+  <script src="./app.js?v=232" defer></script>
+  <script src="./trendab-enhancements.js?v=232" defer></script>
+  <script src="./modules/visual-search.js?v=232" defer></script>
+  <script src="./modules/ui-polish.js?v=232" defer></script>
+  <script src="./trendab-aipop.js?v=232" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1247,6 +1242,5 @@
   <div id="tdVsScreenshotToast" style="display:none;position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:100002;background:rgba(17,24,39,0.88);color:#fff;padding:10px 18px;border-radius:14px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,0.3);">✨ تم اكتشاف لقطة الشاشة والتركيز على المنتج</div>
 </div>
 
-<script src="./trendab-v214.js" defer></script>
 </body>
 </html>
