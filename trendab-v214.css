@@ -1,0 +1,95 @@
+/* TrendAB v214 — وميض TrendAB أثناء تحميل الصور + أزرار ضبط السعر */
+.td-shimmer-host {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, #f3f4f6 25%, #e7eceb 45%, #f3f4f6 65%);
+  background-size: 220% 100%;
+  animation: tdShimmerBg 1.35s linear infinite;
+}
+.td-shimmer-host::after {
+  content: "TrendAB";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  color: rgba(15, 118, 110, 0.34);
+  pointer-events: none;
+  animation: tdWordPulse 1.35s ease-in-out infinite;
+}
+.td-shimmer-host.td-img-ready {
+  animation: none;
+  background: #f5f5f4;
+}
+.td-shimmer-host.td-img-ready::after {
+  display: none;
+}
+@keyframes tdShimmerBg {
+  0% { background-position: 200% 0; }
+  100% { background-position: -20% 0; }
+}
+@keyframes tdWordPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.98); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+.td-price-steppers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.td-step-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+}
+.td-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid #0f766e;
+  background: #ffffff;
+  color: #0f766e;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.td-step-btn:active {
+  background: #0f766e;
+  color: #ffffff;
+}
+.td-piece-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.td-piece-tab {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.td-piece-tab.on {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
