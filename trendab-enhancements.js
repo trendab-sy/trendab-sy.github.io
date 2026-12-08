@@ -95,10 +95,26 @@
         if (tot > 0) for (var k=0;k<24;k++) hst[k] /= tot;
         return hst;
       }
-      var qH = histOf(qData);
+      // استخراج 3 بصمات (الكامل + المنتصف + النصف الداخلي) لالتقاط القطعة حتى داخل لقطات الشاشة والكولاج
+      var qH1 = histOf(qData);
+      var c2 = document.createElement('canvas'); c2.width = 36; c2.height = 36;
+      c2.getContext('2d').drawImage(img, sx + sw * 0.22, sy + sh * 0.18, sw * 0.56, sh * 0.64, 0, 0, 36, 36);
+      var qH2 = histOf(c2.getContext('2d').getImageData(0, 0, 36, 36).data);
+      var c3 = document.createElement('canvas'); c3.width = 36; c3.height = 36;
+      c3.getContext('2d').drawImage(img, sx + sw * 0.05, sy + sh * 0.22, sw * 0.44, sh * 0.56, 0, 0, 36, 36);
+      var qH3 = histOf(c3.getContext('2d').getImageData(0, 0, 36, 36).data);
+      function minDist(h2) {
+        var d1 = 0, d2 = 0, d3 = 0;
+        for (var k = 0; k < 24; k++) {
+          d1 += Math.abs(qH1[k] - h2[k]);
+          d2 += Math.abs(qH2[k] - h2[k]);
+          d3 += Math.abs(qH3[k] - h2[k]);
+        }
+        return Math.min(d1, d2, d3);
+      }
       var cache = window.__tdV217HistCache = window.__tdV217HistCache || {};
       var urlsToCheck = [];
-      prods.filter(function(p){ return p && p.inStock !== false; }).slice(0, 60).forEach(function(p){
+      prods.filter(function(p){ return p && p.inStock !== false; }).slice(0, 120).forEach(function(p){
         var imgs = [];
         if (p.image) imgs.push(p.image);
         if (Array.isArray(p.images)) p.images.forEach(function(u){ if (u && imgs.indexOf(u) === -1) imgs.push(u); });
@@ -115,7 +131,7 @@
               active++;
               var item = urlsToCheck[i], u = item.url;
               if (cache[u]) {
-                var dist = 0; for (var k=0;k<24;k++) dist += Math.abs(qH[k] - cache[u][k]);
+                var dist = minDist(cache[u]);
                 results[i] = { p: item.p, url: u, dist: dist };
                 active--; next(); return;
               }
@@ -128,7 +144,7 @@
                   cv.getContext('2d').drawImage(im, 0, 0, 36, 36);
                   var h2 = histOf(cv.getContext('2d').getImageData(0,0,36,36).data);
                   cache[u] = h2;
-                  var dist = 0; for (var k=0;k<24;k++) dist += Math.abs(qH[k] - h2[k]);
+                  var dist = minDist(h2);
                   results[i] = { p: item.p, url: u, dist: dist };
                 } catch(_) { results[i] = { p: item.p, url: u, dist: 9 }; }
                 active--; next();
@@ -145,7 +161,7 @@
         var id = String(r.p.id);
         if (!bestByProd[id] || r.dist < bestByProd[id].dist) bestByProd[id] = r;
       });
-      return Object.values(bestByProd).sort(function(a,b){ return a.dist - b.dist; }).slice(0, 6).map(function(r){
+      return Object.values(bestByProd).sort(function(a,b){ return a.dist - b.dist; }).slice(0, 10).map(function(r){
         return { id: r.p.id, name: r.p.name, imageUrl: r.url };
       });
     } catch(_) { return []; }
