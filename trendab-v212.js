@@ -117,7 +117,7 @@
   'use strict';
   var d = document, warmed = {};
   var CL = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?![^/]*(?:w_|c_|f_auto|q_auto))(.+)$/;
-  function sized(u, w) { try { var m = CL.exec(u || ''); return m ? m[1] + 'f_auto,q_auto:good,w_' + w + ',c_limit/' + m[2] : u; } catch (_) { return u; } }
+  function sized(u, w) { try { var m = CL.exec(u || ''); return m ? m[1] + 'f_auto,q_auto:eco,w_' + w + ',c_limit/' + m[2] : u; } catch (_) { return u; } }
   function pidOf(el) {
     var a = el.getAttribute('data-pid') || el.getAttribute('data-cat-pid') || el.getAttribute('data-sim-pid'); if (a) return a;
     var m = /openProductModal\('([^']+)'\)/.exec(el.getAttribute('onclick') || ''); return m ? m[1] : '';
@@ -149,7 +149,7 @@
   /* الزوم يحتاج دقة أعلى: نرفع المقاس عند فتح العارض فقط */
   function hookLb() {
     var o = window.tdOpenLightbox; if (typeof o !== 'function' || o.__tdq) return;
-    var f = function (src) { var a = Array.prototype.slice.call(arguments); a[0] = sized(String(src || '').replace(/\/image\/upload\/f_auto,q_auto:good,w_1200,c_limit\//, '/image/upload/'), 2200); return o.apply(this, a); };
+    var f = function (src) { var a = Array.prototype.slice.call(arguments); a[0] = sized(String(src || '').replace(/\/image\/upload\/f_auto,q_auto:eco,w_720,c_limit\//, '/image/upload/'), 1080); return o.apply(this, a); };
     f.__tdq = 1; window.tdOpenLightbox = f;
   }
   function start() { tuneTrack(); setTimeout(hookLb, 0); }
