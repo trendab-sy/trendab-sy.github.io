@@ -28,3 +28,19 @@ html[data-theme="dark"] .pc-img-wrap::before,html[data-theme="dark"] #modalGalle
 .td-ali-reg{position:relative;width:46px;height:46px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.25);flex-shrink:0;cursor:pointer;background:#1e293b;padding:0;transition:transform .15s ease,border-color .15s ease}
 .td-ali-reg.on{border-color:#14b8a6;transform:scale(1.06);box-shadow:0 0 0 2px rgba(20,184,166,.35)}
 .td-ali-reg img{width:100%;height:100%;object-fit:cover;display:block}
+
+
+/* v229: إزالة TrendAB من المصغّرات الصغيرة وإظهاره بوضوح على كل الصور الكبيرة وسلايدات المنتج */
+#modalThumbsRow > button::before,#modalThumbsRow > div::before,.td-sim-card::before,.td-rv-card::before,.td-v203-rec-card::before,.td-allcat-imgwrap::before{content:none !important;display:none !important}
+.td-slide-wrap{position:relative !important;flex:0 0 100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9}
+.td-slide-wrap::before,#modalGalleryWrap::before,.pc-img-wrap::before,#tdCatPageGrid article > div:first-child::before,.tsr-img-wrap::before,.td-fs-card > div:first-child::before{content:'TrendAB' !important;position:absolute !important;inset:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;font-family:Arial,Helvetica,sans-serif !important;font-weight:900 !important;letter-spacing:.14em !important;color:rgba(15,118,110,.32) !important;pointer-events:none !important;z-index:0 !important;animation:tdTrendabPulseMove 1.4s ease-in-out infinite !important}
+.td-slide-wrap::before,#modalGalleryWrap::before{font-size:28px !important}
+.td-slide-wrap img{position:relative !important;z-index:1 !important;background:transparent !important}
+html[data-theme="dark"] .td-slide-wrap,html[data-theme="dark"] #modalGalleryWrap{background:#141820 !important}
+html[data-theme="dark"] .td-slide-wrap::before,html[data-theme="dark"] #modalGalleryWrap::before{color:rgba(94,234,212,.30) !important}
+/* v229: إصلاح الوضع الداكن في بطاقات مقترح لك حسب مشاهداتك (103586.jpg) */
+html[data-theme="dark"] .td-v203-rec-card{background:#18222d !important;border-color:rgba(255,255,255,.12) !important}
+html[data-theme="dark"] .td-v203-rec-card b{color:#f1f5f9 !important}
+html[data-theme="dark"] .td-v203-rec-card span{color:#2dd4bf !important}
+.td-ali-box{pointer-events:auto !important;touch-action:none !important;cursor:move !important}
+.td-ali-c{pointer-events:auto !important;width:24px !important;height:24px !important}

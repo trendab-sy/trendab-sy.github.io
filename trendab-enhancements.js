@@ -90,7 +90,7 @@ function _renderAliResults() {
     '<div style="position:relative;flex:0 0 38vh;background:#0b0f14;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;">' +
       '<div style="position:relative;display:inline-flex;max-width:100%;max-height:calc(38vh - 64px);overflow:hidden;border-radius:10px;">' +
         '<img src="' + st.previewUrl + '" alt="" style="max-width:100%;max-height:calc(38vh - 64px);object-fit:contain;display:block;" />' +
-        '<div class="td-ali-box" style="top:' + topPct + ';left:' + leftPct + ';width:' + wPct + ';height:' + hPct + ';"><span class="td-ali-c td-ali-tl"></span><span class="td-ali-c td-ali-tr"></span><span class="td-ali-c td-ali-bl"></span><span class="td-ali-c td-ali-br"></span></div>' +
+        '<div id="tdAliCropBox" class="td-ali-box" style="top:' + topPct + ';left:' + leftPct + ';width:' + wPct + ';height:' + hPct + ';"><span data-corner="tl" class="td-ali-c td-ali-tl"></span><span data-corner="tr" class="td-ali-c td-ali-tr"></span><span data-corner="bl" class="td-ali-c td-ali-bl"></span><span data-corner="br" class="td-ali-c td-ali-br"></span></div>' +
       '</div>' +
       '<div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 2px;">' +
         '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\'" aria-label="إغلاق" style="width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0;">✕</button>' +
@@ -123,6 +123,63 @@ function _renderAliResults() {
   m.querySelectorAll('[data-ali-tier]').forEach(function (b) {
     b.onclick = function () { _aliVsState.tier = b.getAttribute('data-ali-tier'); _renderAliResults(); };
   });
+  var cropBox = d.getElementById('tdAliCropBox');
+  if (cropBox && cropBox.parentElement) {
+    var host = cropBox.parentElement;
+    var drag = null;
+    var getPt = function (e) { var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e; return { x: t.clientX, y: t.clientY }; };
+    var onStart = function (e) {
+      if (_aliVsState.busy) return;
+      e.preventDefault();
+      var pt = getPt(e), hr = host.getBoundingClientRect();
+      var cur = ((_aliVsState.regions[_aliVsState.activeReg] || {}).box_2d || [60, 60, 940, 940]).slice();
+      var corner = e.target && e.target.getAttribute ? e.target.getAttribute('data-corner') : '';
+      drag = { sx: pt.x, sy: pt.y, hr: hr, startBox: cur, curBox: cur.slice(), corner: corner };
+    };
+    var onMove = function (e) {
+      if (!drag) return;
+      e.preventDefault();
+      var pt = getPt(e), dx = ((pt.x - drag.sx) / Math.max(1, drag.hr.width)) * 1000, dy = ((pt.y - drag.sy) / Math.max(1, drag.hr.height)) * 1000;
+      var b = drag.startBox.slice(), bh = b[2] - b[0], bw = b[3] - b[1];
+      if (!drag.corner) {
+        b[0] = Math.max(0, Math.min(1000 - bh, b[0] + dy)); b[2] = b[0] + bh;
+        b[1] = Math.max(0, Math.min(1000 - bw, b[1] + dx)); b[3] = b[1] + bw;
+      } else {
+        if (drag.corner.indexOf('t') >= 0) b[0] = Math.max(0, Math.min(b[2] - 120, b[0] + dy));
+        if (drag.corner.indexOf('b') >= 0) b[2] = Math.min(1000, Math.max(b[0] + 120, b[2] + dy));
+        if (drag.corner.indexOf('l') >= 0) b[1] = Math.max(0, Math.min(b[3] - 120, b[1] + dx));
+        if (drag.corner.indexOf('r') >= 0) b[3] = Math.min(1000, Math.max(b[1] + 120, b[3] + dx));
+      }
+      drag.curBox = b.map(Math.round);
+      cropBox.style.top = (drag.curBox[0] / 10).toFixed(2) + '%';
+      cropBox.style.left = (drag.curBox[1] / 10).toFixed(2) + '%';
+      cropBox.style.height = ((drag.curBox[2] - drag.curBox[0]) / 10).toFixed(2) + '%';
+      cropBox.style.width = ((drag.curBox[3] - drag.curBox[1]) / 10).toFixed(2) + '%';
+    };
+    var onEnd = async function () {
+      if (!drag) return;
+      var finalBox = drag.curBox;
+      drag = null;
+      if (!_aliVsState.regions[_aliVsState.activeReg]) _aliVsState.regions[0] = { label: 'مخصص', box_2d: finalBox };
+      _aliVsState.regions[_aliVsState.activeReg].box_2d = finalBox;
+      if (_aliVsState.origImg) _aliVsState.regions[_aliVsState.activeReg].thumbUrl = _aliCropDataUrl(_aliVsState.origImg, finalBox).url;
+      _aliVsState.busy = true; _renderAliResults();
+      try {
+        var cropped = _aliVsState.origImg ? _aliCropDataUrl(_aliVsState.origImg, finalBox) : { b64: '' };
+        if (cropped.b64 && window._runAliVisualQuery) {
+          var resData = await window._runAliVisualQuery(cropped.b64, 'image/jpeg');
+          _aliVsState.allMatches = resData.matchedItems; _aliVsState.summary = resData.summary; _aliVsState.stylistNote = resData.stylistNote; _aliVsState.tier = 'all';
+        }
+      } catch (_) {}
+      _aliVsState.busy = false; _renderAliResults();
+    };
+    cropBox.addEventListener('touchstart', onStart, { passive: false });
+    cropBox.addEventListener('touchmove', onMove, { passive: false });
+    cropBox.addEventListener('touchend', onEnd);
+    cropBox.addEventListener('mousedown', onStart);
+    d.addEventListener('mousemove', onMove);
+    d.addEventListener('mouseup', onEnd);
+  }
   m.querySelectorAll('[data-ali-reg]').forEach(function (b) {
     b.onclick = async function () {
       var idx = parseInt(b.getAttribute('data-ali-reg'), 10);
