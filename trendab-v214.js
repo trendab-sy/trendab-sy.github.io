@@ -53,11 +53,11 @@
       var sy = region === 'bottom' ? Math.round(h * 0.42) : 0;
       var sh = region === 'top' ? Math.round(h * 0.58) : (region === 'bottom' ? (h - sy) : h);
       var c = document.createElement('canvas');
-      var sc = Math.min(1, 768 / Math.max(w, sh));
+      var sc = Math.min(1, 384 / Math.max(w, sh));
       c.width = Math.max(1, Math.round(w * sc));
       c.height = Math.max(1, Math.round(sh * sc));
       c.getContext('2d').drawImage(im, 0, sy, w, sh, 0, 0, c.width, c.height);
-      var b64 = c.toDataURL('image/jpeg', 0.80).split(',')[1];
+      var b64 = c.toDataURL('image/jpeg', 0.68).split(',')[1];
       var st = window.state || {}, prods = Array.isArray(st.products) ? st.products : [];
       var cat = prods.filter(function (p) { return p && p.inStock !== false; }).slice(0, 100).map(function (p) {
         return { id: p.id, name: p.name, category: p.category, sub: p.subCategory || '', colors: Array.isArray(p.colors) ? p.colors.join(',') : (p.colors || '') };
