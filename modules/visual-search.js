@@ -154,8 +154,18 @@
       var card = e.target.closest('[data-vs-pid]');
       if (!card) return;
       var pid = card.getAttribute('data-vs-pid');
+      var mUrl = card.getAttribute('data-vs-url') || '';
       closeSheet();
-      if (typeof global.openProductModal === 'function') global.openProductModal(pid);
+      if (typeof global.openProductModal === 'function') {
+        global.openProductModal(pid);
+        if (mUrl && typeof global._modalSetImg === 'function' && global.state && Array.isArray(global.state.products)) {
+          var prod = global.state.products.find(function (x) { return String(x.id) === String(pid); });
+          if (prod && Array.isArray(prod.images)) {
+            var idx = prod.images.indexOf(mUrl);
+            if (idx > 0) setTimeout(function () { global._modalSetImg(idx); }, 60);
+          }
+        }
+      }
     });
 
     d.getElementById('tdAliAskAdminBtn').onclick = function () {
@@ -312,12 +322,12 @@
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">' +
       picks.map(function (item, i) {
         var p = item.prod;
-        var img = p.image || (Array.isArray(p.images) && p.images[0]) || '';
-        var isTop = vsState.sort === 'best' && item.hasSig && (i === 0 || item.dist <= bestDist + 0.04) && item.dist < 0.30;
+        var img = item.matchedUrl || p.image || (Array.isArray(p.images) && p.images[0]) || '';
+        var isTop = vsState.sort === 'best' && item.hasSig && (i === 0 || item.dist <= bestDist + 0.025) && item.dist < 0.26;
         var badge = isTop
           ? '<span style="position:absolute;top:7px;right:7px;background:#0f766e;color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;z-index:2;">الأقرب لصورتك</span>'
           : '';
-        return '<button type="button" data-vs-pid="' + esc(p.id) + '" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;text-align:right;cursor:pointer;display:flex;flex-direction:column;padding:0;box-shadow:0 2px 8px rgba(0,0,0,0.04);">' +
+        return '<button type="button" data-vs-pid="' + esc(p.id) + '" data-vs-url="' + esc(img) + '" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;text-align:right;cursor:pointer;display:flex;flex-direction:column;padding:0;box-shadow:0 2px 8px rgba(0,0,0,0.04);">' +
           '<div style="position:relative;width:100%;height:170px;background:#f1f5f9;">' +
             badge +
             '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" />' +
@@ -358,11 +368,25 @@
 
     if (statusEl) statusEl.textContent = isRefine ? 'جارٍ مطابقة الجزء المحدّد...' : 'جارٍ فحص اللون والشكل...';
 
-    global.TDVM.rankProducts(querySig, prods, { concurrency: 8 }).then(function (ranked) {
+    global.TDVM.rankProducts(querySig, prods, {
+      concurrency: 10,
+      maxWaitMs: 3600,
+      onProgress: function (partialRanked, info) {
+        if (token !== vsState.searchToken) return;
+        if (partialRanked && partialRanked.length) {
+          vsState.ranked = partialRanked;
+          renderResults();
+          if (info && info.final && statusEl) {
+            var secF = ((Date.now() - t0) / 1000).toFixed(1);
+            statusEl.textContent = '✓ اكتمل فحص كل الألوان (' + secF + ' ث)';
+          }
+        }
+      }
+    }).then(function (ranked) {
       if (token !== vsState.searchToken) return;
       vsState.ranked = ranked;
       var sec = ((Date.now() - t0) / 1000).toFixed(1);
-      if (statusEl) statusEl.textContent = '✓ اكتملت المطابقة خلال ' + sec + ' ث';
+      if (statusEl) statusEl.textContent = '✓ النتائج جاهزة خلال ' + sec + ' ث';
       renderResults();
     });
   }
