@@ -18,6 +18,17 @@
   var _vsReqSeq = 0;
   var _aliDocDragBound = false;
   var _aliActiveDrag = null;
+  var _vsDebounceTimer = null;
+  var _lastSearchedBox = [50, 50, 950, 950];
+  function _boxDelta(a, b) {
+    if (!a || !b) return 999;
+    return Math.max(
+      Math.abs((a[0] || 0) - (b[0] || 0)),
+      Math.abs((a[1] || 0) - (b[1] || 0)),
+      Math.abs((a[2] || 0) - (b[2] || 0)),
+      Math.abs((a[3] || 0) - (b[3] || 0))
+    );
+  }
 
   function _aliCropDataUrl(img, box, maxPx, qual) {
     try {
@@ -69,22 +80,49 @@
     } catch (_) { return []; }
   }
 
-  function _aliLocalFallbackMatches(hintText, colorWords) {
+  function _detectVisualHints(canvas) {
+    var hints = [];
+    try {
+      if (!canvas) return hints;
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width, h = canvas.height;
+      var d0 = ctx.getImageData(0, 0, w, h).data;
+      var darkPx = 0, brightPx = 0, metalPx = 0, total = 0;
+      for (var i = 0; i < d0.length; i += 24) {
+        var r = d0[i], g = d0[i + 1], b = d0[i + 2];
+        var lum = (r + g + b) / 3, df = Math.max(r, g, b) - Math.min(r, g, b);
+        total++;
+        if (lum < 55) darkPx++;
+        else if (lum > 225 && df < 18) brightPx++;
+        else if (df < 18 && lum >= 90 && lum <= 190) metalPx++;
+      }
+      if (total > 0 && brightPx / total > 0.35 && (darkPx / total > 0.10 || metalPx / total > 0.12)) {
+        hints.push('ساعة', 'ذكية', 'الكترونيات', 'سماعة');
+      }
+    } catch (_) {}
+    return hints;
+  }
+
+  function _aliLocalFallbackMatches(hintText, colorWords, extraHints) {
     var prods = (window.state && Array.isArray(window.state.products)) ? window.state.products : [];
     var st = _aliVsState;
-    var raw = [hintText || '', st.summary || ''].concat(colorWords || [], st.detectedItems || [], st.tags || [], st.keywords || []).join(' ');
+    var raw = [hintText || '', st.summary || ''].concat(colorWords || [], extraHints || [], st.detectedItems || [], st.tags || [], st.keywords || []).join(' ');
     var normFn = 'function' == typeof window.tdNormAr ? window.tdNormAr : function (s) { return String(s || '').toLowerCase(); };
     var tokens = normFn(raw).split(/\s+/).filter(function (w) { return w.length >= 2; });
     var inStock = prods.filter(function (p) { return p && !1 !== p.inStock; });
     if (!tokens.length) return inStock.slice(0, 8).map(function (p) { return { p: p, tier: 'close' }; });
     var scored = inStock.map(function (p) {
-      var hay = normFn([p.name, p.category, p.subCategory, p.desc, Array.isArray(p.colors) ? p.colors.join(' ') : p.colors].join(' '));
+      var titleHay = normFn([p.name, p.brand, p.category, p.subCategory].join(' '));
+      var hay = titleHay + ' ' + normFn([p.desc, p.specs, Array.isArray(p.colors) ? p.colors.join(' ') : p.colors].join(' '));
       var sc = 0;
-      tokens.forEach(function (tk) { if (hay.indexOf(tk) !== -1) sc += 1; });
+      tokens.forEach(function (tk) {
+        if (titleHay.indexOf(tk) !== -1) sc += 2;
+        else if (hay.indexOf(tk) !== -1) sc += 1;
+      });
       return { p: p, sc: sc };
     }).filter(function (x) { return x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8);
     if (!scored.length) return inStock.slice(0, 6).map(function (p) { return { p: p, tier: 'close' }; });
-    return scored.map(function (x, i) { return { p: x.p, tier: i === 0 && x.sc >= 3 ? 'style' : (x.sc >= 2 ? 'color' : 'close') }; });
+    return scored.map(function (x, i) { return { p: x.p, tier: i === 0 && x.sc >= 4 ? 'style' : (x.sc >= 2 ? 'color' : 'close') }; });
   }
 
   function showScanningModal(previewUrl, stepText) {
@@ -270,8 +308,10 @@
       var getPt = function (e) { var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e; return { x: t.clientX, y: t.clientY }; };
       var startDrag = function (e) {
         if (e.cancelable) e.preventDefault();
+        if (_vsDebounceTimer) { clearTimeout(_vsDebounceTimer); _vsDebounceTimer = null; }
         var pt = getPt(e), hr = cropHost.getBoundingClientRect();
         var cur = ((_aliVsState.regions[_aliVsState.activeReg] || {}).box_2d || [60, 60, 940, 940]).slice();
+        var origCur = cur.slice();
         var cornerEl = e.target && e.target.closest ? e.target.closest('[data-corner]') : null;
         var corner = cornerEl ? cornerEl.getAttribute('data-corner') : '';
         var inBox = e.target === cropBox || !!cornerEl;
@@ -283,16 +323,20 @@
           cur[2] = cur[0] + bh;
           cur[1] = Math.round(Math.max(0, Math.min(1000 - bw, rx - bw / 2)));
           cur[3] = cur[1] + bw;
+          cropBox.style.top = (cur[0] / 10).toFixed(2) + '%';
+          cropBox.style.left = (cur[1] / 10).toFixed(2) + '%';
+          cropBox.style.height = (bh / 10).toFixed(2) + '%';
+          cropBox.style.width = (bw / 10).toFixed(2) + '%';
         }
         cropBox.classList.add('dragging');
-        _aliActiveDrag = { sx: pt.x, sy: pt.y, hr: hr, startBox: cur, curBox: cur.slice(), corner: corner, boxEl: cropBox, moved: !inBox };
+        _aliActiveDrag = { sx: pt.x, sy: pt.y, hr: hr, startBox: cur, origBox: origCur, curBox: cur.slice(), corner: corner, boxEl: cropBox, moved: false };
       };
       var moveDrag = function (e) {
         var dr = _aliActiveDrag;
         if (!dr) return;
         if (e.cancelable) e.preventDefault();
         var pt = getPt(e), dx = ((pt.x - dr.sx) / Math.max(1, dr.hr.width)) * 1000, dy = ((pt.y - dr.sy) / Math.max(1, dr.hr.height)) * 1000;
-        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dr.moved = true;
+        if (Math.abs(dx) > 25 || Math.abs(dy) > 25) dr.moved = true;
         var b = dr.startBox.slice(), bh = b[2] - b[0], bw = b[3] - b[1];
         if (!dr.corner) {
           b[0] = Math.max(0, Math.min(1000 - bh, b[0] + dy)); b[2] = b[0] + bh;
@@ -314,13 +358,20 @@
         if (!dr) return;
         _aliActiveDrag = null;
         if (dr.boxEl) dr.boxEl.classList.remove('dragging');
-        if (!dr.moved) return;
         var finalBox = dr.curBox;
+        var deltaFromLast = _boxDelta(finalBox, _lastSearchedBox);
+        if (!dr.moved && deltaFromLast <= 25) return;
+        if (deltaFromLast <= 25) return;
         if (!_aliVsState.regions[_aliVsState.activeReg]) _aliVsState.regions[0] = { label: 'مخصص', box_2d: finalBox };
         _aliVsState.regions[_aliVsState.activeReg].box_2d = finalBox;
         var cropped = _aliVsState.origImg ? _aliCropDataUrl(_aliVsState.origImg, finalBox, 224, 0.55) : { b64: '', url: '', canvas: null };
         if (cropped.url) _aliVsState.regions[_aliVsState.activeReg].thumbUrl = cropped.url;
-        if (cropped.b64) runRefine(cropped, finalBox, 'تحديد مخصص');
+        if (_vsDebounceTimer) clearTimeout(_vsDebounceTimer);
+        _vsDebounceTimer = setTimeout(function () {
+          _vsDebounceTimer = null;
+          _lastSearchedBox = finalBox.slice();
+          if (cropped.b64) runRefine(cropped, finalBox, 'تحديد مخصص');
+        }, 350);
       };
       cropHost.addEventListener('touchstart', startDrag, { passive: false });
       cropHost.addEventListener('touchmove', moveDrag, { passive: false });
@@ -415,7 +466,7 @@
     if (_activeVsAbort) { try { _activeVsAbort.abort(); } catch (_) {} _activeVsAbort = null; }
     var ac = 'undefined' != typeof AbortController ? new AbortController() : null;
     _activeVsAbort = ac;
-    var tm = ac ? setTimeout(function () { ac.abort(); }, isRefine ? 18000 : 22000) : null;
+    var tm = ac ? setTimeout(function () { ac.abort(); }, isRefine ? 10000 : 12000) : null;
     var res = null;
     try {
       res = await fetch('https://trendab-ai.trendab-store.workers.dev', {
@@ -494,19 +545,47 @@
           });
           _aliVsState.regions = [];
           _aliVsState.imgSig = resized.sig;
-          showScanningModal(resized.preview, 'جاري البحث في كتالوج TrendAB الآن...');
-          var resData = await window._runAliVisualQuery(resized.b64, resized.mime, false);
-          if (resData && !resData.error) {
-            _aliVsState.keywords = resData.keywords || [];
-            showVisualResultsModal(resized.preview, resData.summary, resData.stylistNote, resData.detectedItems, resData.tags, resData.matchedItems, resData.regions, resized.img);
-          } else {
-            // Instant smart local fallback on slow network / rate limit instead of blank error
-            var colWords = _detectCanvasColorWords(resized.canvas);
-            var fbMatches = _aliLocalFallbackMatches('', colWords);
-            var fbSum = colWords.length ? ('أقرب القطع المتوفرة بلون قريب (' + colWords.join(' / ') + ') — الشبكة بطيئة حالياً') : 'أقرب القطع المتوفرة حالياً في TrendAB';
+          _lastSearchedBox = [50, 50, 950, 950];
+          if (_vsDebounceTimer) { clearTimeout(_vsDebounceTimer); _vsDebounceTimer = null; }
+          var initSeq = ++_vsReqSeq;
+          var colWords = _detectCanvasColorWords(resized.canvas);
+          var visHints = _detectVisualHints(resized.canvas);
+          var fbMatches = _aliLocalFallbackMatches('', colWords, visHints);
+          var instantSum = colWords.length ? ('مطابقة فورية مبدئية (' + colWords.join(' / ') + ') — جاري تحسين النتائج...') : 'مطابقة فورية مبدئية — جاري تحسين النتائج بالذكاء الاصطناعي...';
+          showVisualResultsModal(resized.preview, instantSum, '', [], colWords, fbMatches, [], resized.img);
+          _aliVsState.refining = true;
+          _renderAliResults();
+
+          window._runAliVisualQuery(resized.b64, resized.mime, false).then(function (resData) {
+            if (initSeq !== _vsReqSeq || _aliActiveDrag) return;
+            _aliVsState.refining = false;
+            if (resData && !resData.error) {
+              _aliVsState.keywords = resData.keywords || [];
+              if (resData.matchedItems && resData.matchedItems.length) _aliVsState.allMatches = resData.matchedItems;
+              if (resData.summary) _aliVsState.summary = resData.summary;
+              _aliVsState.stylistNote = resData.stylistNote || '';
+              _aliVsState.detectedItems = resData.detectedItems || [];
+              _aliVsState.tags = resData.tags || colWords;
+              _aliVsState.failed = false;
+              if (Array.isArray(resData.regions) && resData.regions.length) {
+                _aliVsState.regions = resData.regions.map(function (rg) {
+                  var cr = resized.img ? _aliCropDataUrl(resized.img, rg.box_2d, 140, 0.52) : { url: resized.preview };
+                  return { label: rg.label || 'قطعة', box_2d: rg.box_2d, thumbUrl: cr.url || resized.preview };
+                });
+                _aliVsState.activeReg = 0;
+                _lastSearchedBox = _aliVsState.regions[0].box_2d.slice();
+              }
+            } else {
+              _aliVsState.failed = true;
+              _aliVsState.summary = colWords.length ? ('أقرب القطع المتوفرة بلون قريب (' + colWords.join(' / ') + ')') : 'أقرب القطع المتوفرة حالياً في TrendAB';
+            }
+            _renderAliResults();
+          }).catch(function () {
+            if (initSeq !== _vsReqSeq) return;
+            _aliVsState.refining = false;
             _aliVsState.failed = true;
-            showVisualResultsModal(resized.preview, fbSum, '', [], colWords, fbMatches, [], resized.img);
-          }
+            _renderAliResults();
+          });
         } catch (e) {
           _aliVsState.failed = true;
           showVisualResultsModal('', 'تعذّر قراءة الصورة — جرّب صورة أخرى.', '', [], [], _aliLocalFallbackMatches('', []), [], null);

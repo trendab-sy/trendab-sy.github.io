@@ -261,7 +261,8 @@
 
   function bindShimmerImg(img) {
     if (!img || img.dataset.tdShim) return;
-    if (/logo|icon/i.test((img.alt || '') + ' ' + (img.className || ''))) return;
+    if (/logo|icon|td-rail-img/i.test((img.alt || '') + ' ' + (img.className || ''))) return;
+    if (img.closest && img.closest('#tdCatRail, #circularStoryRow, #tdAllCatsPage, #categoriesGridSection, .td-rail-ico, .td-allcat-imgwrap')) return;
     var host = img.parentElement;
     if (!host) return;
     img.dataset.tdShim = '1';
@@ -422,3 +423,166 @@
     mo.observe(document.body, { childList: true, subtree: true });
   }
 })();;
+
+
+// === v234: Product Detail Pro Layout & Offline Empty Card ===
+;(function () {
+  'use strict';
+  var d = document;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function buildSpecRows(p) {
+    var rows = [], seen = {};
+    function addRow(k, v) {
+      k = String(k || '').trim();
+      v = String(v || '').trim();
+      if (!k || !v || seen[k]) return;
+      seen[k] = 1;
+      rows.push([k, v]);
+    }
+    var rawSpecs = String(p.specs || '').split(/\n|\|/).map(function (s) { return s.trim(); }).filter(Boolean);
+    rawSpecs.forEach(function (line) {
+      var idx = line.search(/[:：]/);
+      if (idx > 0 && idx <= 32) addRow(line.slice(0, idx), line.slice(idx + 1));
+      else addRow('ميزة', line);
+    });
+    var descLines = String(p.desc || '').split(/\n|\|/).map(function (s) { return s.trim(); }).filter(Boolean);
+    descLines.forEach(function (line) {
+      var idx = line.search(/[:：]/);
+      if (idx > 0 && idx <= 26) addRow(line.slice(0, idx), line.slice(idx + 1));
+    });
+    if (p.brand) addRow('الماركة', p.brand);
+    if (p.category) addRow('الفئة', p.subCategory && p.subCategory !== p.category ? (p.category + ' — ' + p.subCategory) : p.category);
+    var code = '';
+    try { code = typeof window.getProductCode === 'function' ? window.getProductCode(p) : (p.code || p.id || ''); } catch (_) { code = p.code || p.id || ''; }
+    if (code) addRow('الرمز', code);
+    addRow('الأصل', p.origin === 'global' ? 'عالمي مستورد' : 'محلي جاهز للشحن');
+    if (Array.isArray(p.colors) && p.colors.length) addRow('الألوان', p.colors.join('، '));
+    else if (typeof p.colors === 'string' && p.colors.trim()) addRow('الألوان', p.colors.trim());
+    if (Array.isArray(p.sizes) && p.sizes.length) addRow('المقاسات', p.sizes.join('، '));
+    return rows;
+  }
+
+  window.__tdBuildSpecRows = buildSpecRows;
+
+  function enhanceModalForProduct(p) {
+    if (!p) return;
+    // 1) Stock Badge
+    var priceWrap = d.getElementById('modalPricePrimary');
+    if (priceWrap && priceWrap.parentElement) {
+      var badge = d.getElementById('tdModalStockBadge');
+      if (!badge) {
+        badge = d.createElement('div');
+        badge.id = 'tdModalStockBadge';
+        priceWrap.parentElement.appendChild(badge);
+      }
+      var inStock = p.inStock !== false;
+      badge.className = 'td-stock-badge ' + (inStock ? 'in' : 'out');
+      badge.innerHTML = inStock ? '✓ متوفر' : '✕ غير متوفر';
+    }
+
+    // 2) Breadcrumbs
+    var descEl = d.getElementById('modalDesc');
+    var trustEl = d.getElementById('modalTrustStrip');
+    if (trustEl && trustEl.parentElement) {
+      var crumbs = d.getElementById('tdModalBreadcrumbs');
+      if (!crumbs) {
+        crumbs = d.createElement('div');
+        crumbs.id = 'tdModalBreadcrumbs';
+        crumbs.className = 'td-breadcrumbs';
+        trustEl.parentElement.insertBefore(crumbs, trustEl);
+      }
+      var parts = ['الرئيسية'];
+      if (p.category) parts.push(p.category);
+      if (p.subCategory && p.subCategory !== p.category) parts.push(p.subCategory);
+      crumbs.innerHTML = parts.map(function (pt, idx) {
+        var last = idx === parts.length - 1;
+        return '<span class="td-crumb-pill' + (last ? ' active' : '') + '">' + esc(pt) + '</span>' + (last ? '' : '<span class="td-crumb-sep">›</span>');
+      }).join('');
+
+      // 3) Buy Perks Card
+      var perks = d.getElementById('tdModalBuyPerks');
+      if (!perks) {
+        perks = d.createElement('div');
+        perks.id = 'tdModalBuyPerks';
+        perks.className = 'td-buy-perks';
+        perks.innerHTML =
+          '<div class="td-buy-perks-title">مميزات الشراء</div>' +
+          '<div class="td-buy-perks-list">' +
+            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#fff7ed;color:#ea580c;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span>توصيل سريع لجميع المحافظات (3–4 أيام)</span></div>' +
+            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#ecfdf5;color:#059669;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>الدفع عند الاستلام متاح بكل أمان</span></div>' +
+            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#eff6ff;color:#2563eb;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>فحص ومطابقة المنتج قبل التسليم</span></div>' +
+            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#fefce8;color:#ca8a04;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>مختار ومضمون من متجر TrendAB</span></div>' +
+          '</div>';
+        if (descEl && descEl.parentElement) descEl.parentElement.insertBefore(perks, descEl);
+      }
+    }
+
+    // 4) Striped Specs Table
+    var specsBox = d.getElementById('modalSpecsBox');
+    var specsList = d.getElementById('modalSpecsList');
+    if (specsBox && specsList) {
+      var rows = buildSpecRows(p);
+      if (rows.length) {
+        specsBox.classList.remove('hidden');
+        specsList.innerHTML = '<li style="list-style:none;padding:0;margin:0;"><table class="td-specs-table"><tbody>' +
+          rows.map(function (r) {
+            return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+          }).join('') +
+          '</tbody></table></li>';
+      }
+    }
+  }
+
+  function hookProductModal() {
+    if (typeof window.openProductModal !== 'function' || window.__tdV234ModalHook) return;
+    window.__tdV234ModalHook = 1;
+    var orig = window.openProductModal;
+    window.openProductModal = function (id) {
+      var res = orig.apply(this, arguments);
+      try {
+        var prods = window.state && Array.isArray(window.state.products) ? window.state.products : [];
+        var p = prods.find(function (x) { return String(x.id) === String(id); });
+        if (p) enhanceModalForProduct(p);
+      } catch (_) {}
+      return res;
+    };
+  }
+  hookProductModal();
+  setTimeout(hookProductModal, 600);
+  setTimeout(hookProductModal, 1800);
+
+  // 5) Offline Empty State on #productGrid
+  function syncEmptyOfflineState() {
+    var grid = d.getElementById('productGrid');
+    if (!grid) return;
+    var prods = window.state && Array.isArray(window.state.products) ? window.state.products : [];
+    var existing = d.getElementById('tdOfflineEmptyCard');
+    var isOfflineEmpty = (navigator.onLine === false) && !prods.length;
+    if (isOfflineEmpty) {
+      if (!existing) {
+        var card = d.createElement('div');
+        card.id = 'tdOfflineEmptyCard';
+        card.innerHTML =
+          '<div class="td-off-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>' +
+          '<h4>لا يوجد اتصال بالإنترنت</h4>' +
+          '<p>تحقق من اتصال الشبكة ثم اضغط إعادة المحاولة</p>' +
+          '<button type="button" id="tdOfflineRetryBtn">إعادة المحاولة</button>';
+        grid.innerHTML = '';
+        grid.appendChild(card);
+        var rb = d.getElementById('tdOfflineRetryBtn');
+        if (rb) rb.onclick = function () { location.reload(); };
+      }
+    } else if (existing && prods.length) {
+      existing.remove();
+    }
+  }
+  window.addEventListener('offline', syncEmptyOfflineState);
+  window.addEventListener('online', syncEmptyOfflineState);
+  setTimeout(syncEmptyOfflineState, 1600);
+  setInterval(syncEmptyOfflineState, 3500);
+})();

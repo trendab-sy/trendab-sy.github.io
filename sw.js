@@ -1,26 +1,36 @@
-const SHELL_CACHE = 'trendab-shell-v233';
+const SHELL_CACHE = 'trendab-shell-v234';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './performance.js?v=208',
-  './app.js?v=208',
-  './trendab-enhancements.js?v=229',
-  './trendab-diag.js?v=208',
-  './trendab-aipop.js?v=2',
-  './trendab-v211.js?v=1',
-  './trendab-v212.js?v=1',
-  './trendab-v214.js',
-  './styles.css?v=229',
-  './trendab-v210.css?v=1',
-  './trendab-v211.css?v=1',
-  './trendab-v212.css?v=1',
-  './trendab-v213.css?v=1',
-  './trendab-v214.css'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './styles.css?v=234',
+  './modules/theme-and-motion.css?v=234',
+  './performance.js?v=234',
+  './app.js?v=234',
+  './trendab-enhancements.js?v=234',
+  './modules/visual-search.js?v=234',
+  './modules/ui-polish.js?v=234',
+  './trendab-aipop.js?v=234',
+  './img/cat-all.webp',
+  './img/cat-deals.webp',
+  './img/cat-newest.webp',
+  './img/cat-local.webp',
+  './img/cat-women.webp',
+  './img/cat-men.webp',
+  './img/cat-kids.webp',
+  './img/cat-watches.webp',
+  './img/cat-acc.webp'
 ];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL_ASSETS)).catch(() => {}));
+  e.waitUntil(
+    caches.open(SHELL_CACHE).then((c) =>
+      Promise.all(SHELL_ASSETS.map((u) => c.add(u).catch(() => {})))
+    ).catch(() => {})
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -38,14 +48,22 @@ self.addEventListener('fetch', (e) => {
   if (u.origin !== location.origin) return;
   e.respondWith(
     caches.match(req).then((cached) => {
-      const net = fetch(req).then((res) => {
+      if (cached) {
+        fetch(req).then((res) => {
+          if (res && res.ok) caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
+        }).catch(() => {});
+        return cached;
+      }
+      return fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => cached);
-      return cached || net;
+      }).catch(() => {
+        if (req.mode === 'navigate') return caches.match('./index.html');
+        return caches.match(req, { ignoreSearch: true });
+      });
     })
   );
 });

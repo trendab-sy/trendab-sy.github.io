@@ -275,3 +275,250 @@ html[data-theme="dark"] .trendab-search-dd { background: #141922 !important; bor
 html[data-theme="dark"] .ts-title { color: #f1f5f9 !important; }
 html[data-theme="dark"] .ts-chip { background: #1e293b !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,.10) !important; }
 html[data-theme="dark"] .ts-item:hover { background: #1e293b !important; }
+
+
+/* === v234: Category Icons Instant Display (No TrendAB Watermark) === */
+#tdCatRail .td-shimmer-host::after,
+#circularStoryRow .td-shimmer-host::after,
+#tdAllCatsPage .td-shimmer-host::after,
+#categoriesGridSection .td-shimmer-host::after,
+.td-rail-ico.td-shimmer-host::after,
+.td-allcat-imgwrap.td-shimmer-host::after {
+  content: none !important;
+  display: none !important;
+}
+#tdCatRail .td-shimmer-host,
+#circularStoryRow .td-shimmer-host,
+#tdAllCatsPage .td-shimmer-host,
+.td-rail-ico,
+.td-allcat-imgwrap {
+  animation: none !important;
+}
+#tdCatRail img,
+#circularStoryRow img,
+#tdAllCatsPage img,
+.td-rail-img,
+.td-rail-ico img,
+.td-allcat-imgwrap img {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+
+/* === v234: Product Detail Pro Layout (Stock Badge, Breadcrumbs, Buy Perks, Specs Table) === */
+.td-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+.td-stock-badge.in {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.td-stock-badge.out {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+html[data-theme="dark"] .td-stock-badge.in {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+html[data-theme="dark"] .td-stock-badge.out {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.td-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.td-crumb-pill {
+  background: #f3f4f6;
+  color: #374151;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+.td-crumb-pill.active {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+.td-crumb-sep {
+  color: #9ca3af;
+  font-size: 12px;
+}
+html[data-theme="dark"] .td-crumb-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme="dark"] .td-crumb-pill.active {
+  background: rgba(249, 115, 22, 0.16);
+  color: #fdba74;
+  border-color: rgba(249, 115, 22, 0.3);
+}
+
+.td-buy-perks {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.td-buy-perks-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+.td-buy-perks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.td-perk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+}
+.td-perk-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .td-buy-perks {
+  background: #111827;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="dark"] .td-buy-perks-title {
+  color: #f8fafc;
+}
+html[data-theme="dark"] .td-perk-row {
+  color: #cbd5e1;
+}
+
+.td-specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+.td-specs-table tr:nth-child(odd) {
+  background: rgba(241, 245, 249, 0.65);
+}
+.td-specs-table tr:nth-child(even) {
+  background: #ffffff;
+}
+.td-specs-table th,
+.td-specs-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  vertical-align: middle;
+}
+.td-specs-table th {
+  width: 38%;
+  text-align: right;
+  font-weight: 700;
+  color: #64748b;
+}
+.td-specs-table td {
+  text-align: left;
+  font-weight: 800;
+  color: #0f172a;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+html[data-theme="dark"] .td-specs-table tr:nth-child(odd) {
+  background: rgba(30, 41, 59, 0.72);
+}
+html[data-theme="dark"] .td-specs-table tr:nth-child(even) {
+  background: rgba(15, 23, 42, 0.55);
+}
+html[data-theme="dark"] .td-specs-table th,
+html[data-theme="dark"] .td-specs-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+html[data-theme="dark"] .td-specs-table th {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .td-specs-table td {
+  color: #f1f5f9;
+}
+
+/* === v234: Clean Offline Empty Card === */
+#tdOfflineEmptyCard {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 44px 20px;
+  margin: 12px auto;
+  max-width: 360px;
+}
+#tdOfflineEmptyCard .td-off-ico {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+#tdOfflineEmptyCard h4 {
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0 0 6px;
+}
+#tdOfflineEmptyCard p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 18px;
+}
+#tdOfflineEmptyCard button {
+  width: 100%;
+  max-width: 240px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 0;
+  background: #f97316;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+html[data-theme="dark"] #tdOfflineEmptyCard .td-off-ico {
+  background: #1e293b;
+  color: #94a3b8;
+}
+html[data-theme="dark"] #tdOfflineEmptyCard h4 {
+  color: #f8fafc;
+}
+html[data-theme="dark"] #tdOfflineEmptyCard p {
+  color: #94a3b8;
+}
