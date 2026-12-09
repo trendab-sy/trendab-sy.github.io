@@ -1,19 +1,19 @@
-const SHELL_CACHE = 'trendab-shell-v252';
+const SHELL_CACHE = 'trendab-shell-v253';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=248',
-  './modules/theme-and-motion.css?v=248',
-  './performance.js?v=248',
-  './app.js?v=248',
-  './trendab-enhancements.js?v=248',
-  './modules/visual-search.js?v=248',
-  './modules/visual-match.js?v=248',
-  './modules/ui-polish.js?v=248',
-  './trendab-aipop.js?v=248'
+  './styles.css?v=253',
+  './modules/theme-and-motion.css?v=253',
+  './performance.js?v=253',
+  './app.js?v=253',
+  './trendab-enhancements.js?v=253',
+  './modules/visual-search.js?v=253',
+  './modules/visual-match.js?v=253',
+  './modules/ui-polish.js?v=253',
+  './trendab-aipop.js?v=253'
 ];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +31,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// JS/CSS: شبكة أولاً حتى يظهر التحديث فوراً بدون مسح كاش يدوي
+// JS/CSS: شبكة أولاً، والصور لا تتكدس في كاش الـ Service Worker لتقليل استهلاك المساحة
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -44,8 +44,10 @@ self.addEventListener('fetch', (e) => {
   if (isCode || path.endsWith('/index.html') || path === '/' || path.endsWith('/')) {
     e.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
+        }
         return res;
       }).catch(function () {
         return caches.match(req).then((c) => c || caches.match('./index.html'));
@@ -54,11 +56,16 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  e.respondWith(
-    caches.match(req).then((c) => c || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(function () {});
-      return res;
-    }).catch(function () { return c; }))
-  );
+  // ملفات الأيقونات والـ manifest فقط من الكاش، بدون تكديس صور ضخمة
+  if (/\.(?:png|jpg|jpeg|webp|svg|json)$/i.test(path) && !path.includes('/img/')) {
+    e.respondWith(
+      caches.match(req).then((c) => c || fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(function () {});
+        }
+        return res;
+      }).catch(function () { return c; }))
+    );
+  }
 });
