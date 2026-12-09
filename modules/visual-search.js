@@ -203,7 +203,7 @@
 
     var sheetBody = refineBanner +
       (st.summary ? '<div style="font-size:11.5px;font-weight:700;color:' + titleCol + ';background:' + boxBg + ';border:1px solid ' + cardBorder + ';border-radius:12px;padding:8px 10px;margin-bottom:8px;line-height:1.45;">' + esc(st.summary) + (st.stylistNote ? '<div style="color:#0f766e;margin-top:3px;">✨ ' + esc(st.stylistNote) + '</div>' : '') + '</div>' : '') +
-      (cards ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">' + cards + '</div>' : '<div style="text-align:center;padding:18px 8px;font-size:12.5px;font-weight:800;color:#64748b;">لم نجد مطابقة جاهزة لهذا الجزء حالياً — نؤمّنها لك عبر التواصي الخاصة!</div>') +
+      (cards ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">' + cards + '</div>' : (st.refining ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"><div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line" style="width:75%"></div><div class="td-skel-line" style="width:45%"></div></div><div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line" style="width:75%"></div><div class="td-skel-line" style="width:45%"></div></div></div>' : '<div style="text-align:center;padding:24px 10px;font-size:13px;font-weight:800;color:#64748b;">لم نجد منتجات مطابقة لهذه الصورة في المتجر حالياً — يمكنك طلب توفيرها عبر واتساب أو تجربة صورة أخرى.</div>')) +
       '<div style="margin-top:12px;padding:10px;border-radius:14px;background:' + boxBg + ';border:1px solid ' + cardBorder + ';display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">' +
       (!st.failed && st.summary ? '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window._tdAskTrendFromVisual(\'' + esc(st.summary || '').replace(/'/g, "\\'") + '\')" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>' : '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window.openAiAssistModal&&window.openAiAssistModal()" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>') +
       (waUrl ? '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="padding:7px 12px;border-radius:999px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;text-decoration:none;">🟢 واتساب</a>' : '') +
@@ -499,16 +499,16 @@
       });
     }
     var summary = String(data.summary || data.reply || 'تم تحليل الصورة.'), stylistNote = String(data.stylistNote || ''), detectedItems = Array.isArray(data.detectedItems) ? data.detectedItems : [], tags = Array.isArray(data.tags) ? data.tags : [], kws = Array.isArray(data.searchKeywords) ? data.searchKeywords : [], regions = Array.isArray(data.regions) ? data.regions : [];
-    if (matchedItems.length < 4) {
-      var seenIds = {};
-      matchedItems.forEach(function (x) { seenIds[String(x.p.id)] = 1; });
-      var tokens = [].concat(kws, detectedItems, tags).map(function (t) { return 'function' == typeof window.tdNormAr ? window.tdNormAr(t) : String(t || '').toLowerCase(); }).join(' ').split(/\s+/).filter(function (w) { return w.length >= 2; });
+    if (matchedItems.length === 0) {
+      var stopWords = { 'نسائي':1, 'نسائيه':1, 'رجالي':1, 'اطفال':1, 'ملابس':1, 'قطن':1, 'طقم':1, 'موديل':1, 'جديد':1, 'اسود':1, 'ابيض':1, 'رمادي':1, 'بيج':1, 'بني':1, 'كحلي':1, 'ازرق':1, 'احمر':1 };
+      var normFn2 = 'function' == typeof window.tdNormAr ? window.tdNormAr : function (s) { return String(s || '').toLowerCase(); };
+      var tokens = [].concat(kws, detectedItems, tags).map(normFn2).join(' ').split(/\s+/).filter(function (w) { return w.length >= 3 && !stopWords[w]; });
       if (tokens.length) {
-        var scored2 = prods.filter(function (p) { return p && !1 !== p.inStock && !seenIds[String(p.id)]; }).map(function (p) {
-          var hay = 'function' == typeof window.tdNormAr ? window.tdNormAr([p.name, p.category, p.subCategory, p.desc, p.colors].join(' ')) : [p.name, p.category, p.subCategory, p.desc, p.colors].join(' ').toLowerCase(), sc = 0;
-          tokens.forEach(function (tk) { -1 !== hay.indexOf(tk) && (sc += 1); });
+        var scored2 = prods.filter(function (p) { return p && !1 !== p.inStock; }).map(function (p) {
+          var nameHay = normFn2([p.name, p.subCategory, p.brand].join(' ')), sc = 0;
+          tokens.forEach(function (tk) { if (nameHay.indexOf(tk) !== -1) sc += 1; });
           return { p: p, sc: sc };
-        }).filter(function (x) { return x.sc >= (matchedItems.length ? 2 : 1); }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8 - matchedItems.length);
+        }).filter(function (x) { return x.sc >= 2; }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 6);
         scored2.forEach(function (x) { matchedItems.push({ p: x.p, tier: 'close' }); });
       }
     }
@@ -580,7 +580,7 @@
             }
           } else {
             _aliVsState.failed = true;
-            _aliVsState.allMatches = fbMatches;
+            _aliVsState.allMatches = [];
             _aliVsState.summary = fbMatches.length
               ? ('أقرب القطع المتوفرة (' + colWords.join(' / ') + ') — تعذّر الوصول للذكاء الاصطناعي')
               : 'تعذّر الاتصال بخادم البحث الذكي حالياً — جرّب مرة أخرى أو اطلب توفير الموديل';

@@ -1,18 +1,18 @@
-const SHELL_CACHE = 'trendab-shell-v236';
+const SHELL_CACHE = 'trendab-shell-v237';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=236',
-  './modules/theme-and-motion.css?v=236',
-  './performance.js?v=236',
-  './app.js?v=236',
-  './trendab-enhancements.js?v=236',
-  './modules/visual-search.js?v=236',
-  './modules/ui-polish.js?v=236',
-  './trendab-aipop.js?v=236',
+  './styles.css?v=237',
+  './modules/theme-and-motion.css?v=237',
+  './performance.js?v=237',
+  './app.js?v=237',
+  './trendab-enhancements.js?v=237',
+  './modules/visual-search.js?v=237',
+  './modules/ui-polish.js?v=237',
+  './trendab-aipop.js?v=237',
   './img/cat-all.webp',
   './img/cat-deals.webp',
   './img/cat-newest.webp',
@@ -46,24 +46,26 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin !== location.origin) return;
-  e.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) {
-        fetch(req).then((res) => {
-          if (res && res.ok) caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
-        }).catch(() => {});
-        return cached;
-      }
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        }
+
+  const isStaticImg = /\.(webp|png|jpg|jpeg|svg|ico)$/i.test(u.pathname);
+  if (isStaticImg) {
+    e.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+        if (res && res.ok) caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
         return res;
-      }).catch(() => {
-        if (req.mode === 'navigate') return caches.match('./index.html');
-        return caches.match(req, { ignoreSearch: true });
-      });
+      }).catch(() => cached))
+    );
+    return;
+  }
+
+  // Network-First for HTML/JS/CSS so updates take effect immediately when online
+  e.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.ok) caches.open(SHELL_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
+      return res;
+    }).catch(() => {
+      if (req.mode === 'navigate') return caches.match('./index.html');
+      return caches.match(req).then((c) => c || caches.match(req, { ignoreSearch: true }));
     })
   );
 });
