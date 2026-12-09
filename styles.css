@@ -70,3 +70,185 @@ html[data-theme="dark"] #trendabFilterDrawer .tfd-old-syp,
 html[data-theme="dark"] #trendabFilterDrawer .tfd-range-bounds { color:#9ca3af !important; }
 html[data-theme="dark"] #trendabFilterDrawer .tfd-track-bg { background:#2d3442 !important; }
 #modalQtyWrap, #productModal .td-qty-row { margin-bottom:12px !important; }
+/* === v252 Dark Mode & Floating Overlap Fixes === */
+body.td-tab-cart .floating-ai-wrap,
+body.td-tab-cart #floatingAiWrap,
+body.td-tab-cart .floating-wa-btn,
+body.td-tab-cart #floatingWaBtn,
+body.td-tab-cart #scrollTopBtn,
+body.td-tab-messages .floating-ai-wrap,
+body.td-tab-messages #floatingAiWrap,
+body.td-tab-messages .floating-wa-btn,
+body.td-tab-messages #floatingWaBtn,
+body.td-tab-messages #scrollTopBtn,
+body.td-tab-orders .floating-ai-wrap,
+body.td-tab-orders #floatingAiWrap,
+body.td-tab-orders .floating-wa-btn,
+body.td-tab-orders #floatingWaBtn,
+body.td-tab-orders #scrollTopBtn {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Filter Drawer Dark Mode */
+html[data-theme="dark"] #trendabFilterDrawer .tfd-sheet {
+  background: #141922 !important;
+  color: #f3f4f6 !important;
+  border-top: 1px solid rgba(255,255,255,0.10) !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-hdr {
+  background: #1a2029 !important;
+  border-bottom-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-title,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-sec-title {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-close {
+  background: #252b36 !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-body {
+  background: #141922 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-old-syp,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-range-bounds {
+  color: #9ca3af !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-price-main {
+  color: #34d399 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-track-bg {
+  background: #2d3544 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-range::-webkit-slider-thumb {
+  background: #141922 !important;
+  border-color: #14b8a6 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-range::-moz-range-thumb {
+  background: #141922 !important;
+  border-color: #14b8a6 !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-chip {
+  background: #1e2430 !important;
+  border-color: rgba(255,255,255,0.10) !important;
+  color: #e5e7eb !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-chip.active {
+  background: #0f766e !important;
+  border-color: #14b8a6 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-footer {
+  background: #1a2029 !important;
+  border-top-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-reset-btn {
+  background: #252b36 !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  color: #e5e7eb !important;
+}
+
+/* Cart Dark Mode (Select-all bar, Cart Recs, Upsell Toast) */
+html[data-theme="dark"] #tdCartSelBar,
+html[data-theme="dark"] .td-cart-selbar {
+  background: #141922 !important;
+  border-color: rgba(255,255,255,0.10) !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #tdCartSelectAll {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] .td-cart-chk:not(.on) {
+  background: #1e2430 !important;
+  border-color: #4b5563 !important;
+}
+html[data-theme="dark"] #tdCartRecsSection .td-fs-card {
+  background: #141922 !important;
+  border-color: rgba(255,255,255,0.09) !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #tdCartRecsSection .text-emerald-700,
+html[data-theme="dark"] .td-fs-card .text-emerald-700 {
+  color: #34d399 !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell,
+html[data-theme="dark"] .trendab-upsell-toast {
+  background: rgba(20,25,34,0.98) !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-ok {
+  color: #34d399 !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-name,
+html[data-theme="dark"] #trendabAddedUpsell .tut-sim-name {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-close {
+  background: #252b36 !important;
+  color: #e5e7eb !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-sim-wrap {
+  border-top-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-sim-title {
+  color: #9ca3af !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-sim-card {
+  background: #1e2430 !important;
+  border-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] #trendabAddedUpsell .tut-sim-price {
+  color: #fbbf24 !important;
+}
+
+/* Empty State Dark Mode (Global tab / Filtered empty) */
+html[data-theme="dark"] #emptyProducts {
+  background: #141922 !important;
+  border-color: rgba(255,255,255,0.09) !important;
+  color: #f3f4f6 !important;
+  color-scheme: dark !important;
+}
+html[data-theme="dark"] #emptyProducts .text-stone-800 {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #emptyProducts .text-stone-500,
+html[data-theme="dark"] #emptyProducts .text-stone-600 {
+  color: #9ca3af !important;
+}
+html[data-theme="dark"] #emptyProducts button.bg-stone-900 {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] #emptySuggestionsWrap {
+  border-top-color: rgba(255,255,255,0.09) !important;
+}
+
+/* Chat (#tab-messages) Guest/Ticket Header Dark Mode */
+html[data-theme="dark"] #trendabChatIdBar {
+  background: #142623 !important;
+  border-bottom-color: rgba(45,212,191,0.22) !important;
+  color: #a7f3d0 !important;
+}
+html[data-theme="dark"] #trendabChatIdBar span {
+  color: #5eead4 !important;
+}
+html[data-theme="dark"] #trendabChatIdBar input {
+  background: #1e2430 !important;
+  border-color: rgba(45,212,191,0.28) !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #trendabChatIdBar input::placeholder {
+  color: #9ca3af !important;
+}
+html[data-theme="dark"] #tab-messages #attachProductBtn {
+  background: rgba(245,158,11,0.16) !important;
+  color: #fbbf24 !important;
+}
+html[data-theme="dark"] #tab-messages label[for="chatImageInput"] {
+  background: #1e2430 !important;
+  color: #e5e7eb !important;
+}
