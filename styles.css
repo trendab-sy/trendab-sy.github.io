@@ -54,3 +54,22 @@ html[data-theme="dark"] .td-v203-rec-card span{color:#2dd4bf !important}
 .td-ali-tr{top:-10px !important;right:-10px !important}.td-ali-tr::before{top:8px;right:8px;border-width:3.5px 3.5px 0 0;border-radius:0 8px 0 0}
 .td-ali-bl{bottom:-10px !important;left:-10px !important}.td-ali-bl::before{bottom:8px;left:8px;border-width:0 0 3.5px 3.5px;border-radius:0 0 0 8px}
 .td-ali-br{bottom:-10px !important;right:-10px !important}.td-ali-br::before{bottom:8px;right:8px;border-width:0 3.5px 3.5px 0;border-radius:0 0 8px 0}
+
+/* v250 fixes: filter dark mode, card image fit, modal qty spacing, cart recs aspect */
+html[data-theme="dark"] #trendabFilterDrawer .tfd-sheet,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-hdr,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-body,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-footer { background:#141922 !important; color:#f3f4f6 !important; border-color:rgba(255,255,255,0.09) !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-title,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-sec-title { color:#f3f4f6 !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-close,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-reset-btn,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-chip:not(.active) { background:#1e2430 !important; color:#e5e7eb !important; border-color:rgba(255,255,255,0.12) !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-price-main { color:#34d399 !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-old-syp,
+html[data-theme="dark"] #trendabFilterDrawer .tfd-range-bounds { color:#9ca3af !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-track-bg { background:#2d3442 !important; }
+.pc-img-wrap { overflow:hidden; }
+.pc-img-wrap img, .pc-img img { width:100% !important; height:100% !important; object-fit:cover !important; object-position:center 15% !important; }
+#tdCartRecsSection .pc-img-wrap { aspect-ratio:4/5 !important; height:auto !important; }
+#modalQtyWrap, #productModal .td-qty-row { margin-bottom:12px !important; }
