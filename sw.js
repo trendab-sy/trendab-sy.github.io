@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v241';
+const SHELL_CACHE = 'trendab-shell-v242';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const SHELL_ASSETS = [
   './app.js?v=241',
   './trendab-enhancements.js?v=241',
   './modules/visual-search.js?v=241',
+  './modules/visual-match.js?v=242',
   './modules/ui-polish.js?v=241',
   './trendab-aipop.js?v=241',
   './img/cat-all.webp',
