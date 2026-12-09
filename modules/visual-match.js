@@ -103,7 +103,7 @@
   function thumbUrl(u) { u = String(u || ''); return u.indexOf('/image/upload/') > -1 && u.indexOf('/image/upload/w_') < 0 ? u.replace('/image/upload/', '/image/upload/w_160,q_auto:low,f_jpg/') : u; }
   function loadImg(u) { return new Promise(function (res) { var im = new Image(); im.crossOrigin = 'anonymous'; var t = setTimeout(function () { res(null); }, 7000); im.onload = function () { clearTimeout(t); res(im); }; im.onerror = function () { clearTimeout(t); res(null); }; im.src = u; }); }
   var memIndex = {}, building = null, dbp = null;
-  function prodImage(p) { return (p && (p.image || (Array.isArray(p.images) && p.images.filter(Boolean)[0]))) || ''; }
+  function prodImage(p) { if (!p) return ''; var u = p.image || p.img || p.thumb || p.photo || (Array.isArray(p.images) && p.images.filter(Boolean)[0]) || (Array.isArray(p.imgs) && p.imgs.filter(Boolean)[0]) || ''; if (Array.isArray(u)) u = u[0] || ''; return String(u || ''); }
   async function ensureIndex(prods, onProgress) {
     if (building) return building;
     building = (async function () {
@@ -138,7 +138,7 @@
   }
   function imgFromB64(b64, mime) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = 'data:' + (mime || 'image/jpeg') + ';base64,' + b64; }); }
 
-  var T_EXACT = 0.18, T_CLOSE = 0.25, MAXN = 12;
+  var T_EXACT = 0.22, T_CLOSE = 0.34, MAXN = 16;
   async function run(b64, mime) {
     var st = window.state || {}, prods = (Array.isArray(st.products) ? st.products : []).filter(function (p) { return p && p.inStock !== false; });
     var q = describe(await imgFromB64(b64, mime));
@@ -155,7 +155,47 @@
     return { summary: summary, stylistNote: '', detectedItems: [], tags: cols, keywords: [], matchedItems: out, regions: [], local: true };
   }
   window.TDVM = { describe: describe, dist: dist, rank: rank, ensureIndex: ensureIndex, run: run, _W: W, _T: function (e, c) { if (e != null) T_EXACT = e; if (c != null) T_CLOSE = c; return [T_EXACT, T_CLOSE]; } };
-  window._runAliVisualQuery = function (b64, mime) { return run(b64, mime).catch(function () { return { error: true, matchedItems: [], summary: '', stylistNote: '', detectedItems: [], tags: [], keywords: [], regions: [] }; }); };
+  /* مطابقة محلية أولاً، وإن ضعفت النتائج نكمّل بـ Gemini عبر نفس مسار البحث */
+  var _tdPrevAliQuery = window._runAliVisualQuery;
+  window._runAliVisualQuery = async function (b64, mime, isRefine) {
+    var localRes = null;
+    try {
+      localRes = await run(b64, mime || 'image/jpeg');
+      if (localRes && Array.isArray(localRes.matchedItems) && localRes.matchedItems.length) {
+        localRes.error = false;
+        localRes.local = true;
+        return localRes;
+      }
+    } catch (_e) { localRes = null; }
+
+    if (typeof _tdPrevAliQuery === 'function') {
+      try {
+        var aiRes = await _tdPrevAliQuery(b64, mime, isRefine);
+        if (aiRes && Array.isArray(aiRes.matchedItems) && aiRes.matchedItems.length) {
+          aiRes.error = false;
+          return aiRes;
+        }
+        if (aiRes && !aiRes.error && localRes) {
+          localRes.error = false;
+          localRes.local = true;
+          return localRes;
+        }
+        if (aiRes) { aiRes.error = false; return aiRes; }
+      } catch (_e2) {}
+    }
+
+    return {
+      error: false,
+      local: true,
+      matchedItems: (localRes && localRes.matchedItems) || [],
+      summary: (localRes && localRes.summary) || 'لم نجد منتجاً مشابهاً بما يكفي — جرّب صورة أوضح أو اطلب توفير الموديل',
+      stylistNote: '',
+      detectedItems: [],
+      tags: (localRes && localRes.tags) || [],
+      keywords: [],
+      regions: []
+    };
+  };
   /* تسخين الفهرس بصمت بعد التحميل (وقت الخمول) حتى يكون أول بحث فورياً */
   var warm = function () { try { var st = window.state || {}; if (Array.isArray(st.products) && st.products.length) ensureIndex(st.products.filter(function (p) { return p && p.inStock !== false; })); } catch (_) {} };
   if ('requestIdleCallback' in window) setTimeout(function () { requestIdleCallback(warm, { timeout: 6000 }); }, 4000); else setTimeout(warm, 6000);

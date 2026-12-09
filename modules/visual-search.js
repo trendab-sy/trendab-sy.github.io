@@ -450,6 +450,21 @@
   };
 
   window._runAliVisualQuery = async function (b64, mime, isRefine) {
+    /* 1) مطابقة محلية فورية عبر TDVM إن وُجدت */
+    try {
+      if (window.TDVM && typeof window.TDVM.run === 'function') {
+        var localRes = await window.TDVM.run(b64, mime || 'image/jpeg');
+        if (localRes && Array.isArray(localRes.matchedItems) && localRes.matchedItems.length) {
+          localRes.local = true;
+          localRes.error = false;
+          return localRes;
+        }
+        /* حتى لو فارغة نحتفظ بها كاحتياطي بعد فشل الشبكة */
+        var localEmpty = localRes || null;
+      }
+    } catch (_eLoc) { var localEmpty = null; }
+
+    /* 2) محاولة Gemini عبر الـ Worker (تحسين دلالي) */
     var st = window.state || {}, prods = Array.isArray(st.products) ? st.products : [];
     var inStock = prods.filter(function (p) { return p && !1 !== p.inStock; });
     var pool = inStock.slice(0, 250);
@@ -457,68 +472,92 @@
       return {
         id: p.id,
         n: String(p.name || '').slice(0, 56),
-        c: String(p.category || '').slice(0, 20),
-        s: String(p.subCategory || '').slice(0, 18),
-        col: (Array.isArray(p.colors) ? p.colors.join(',') : String(p.colors || '')).slice(0, 18)
+        c: String(p.category || '').slice(0, 24),
+        s: String(p.subCategory || p.sub || '').slice(0, 24),
+        col: (Array.isArray(p.colors) ? p.colors.join(',') : String(p.colors || '')).slice(0, 24)
       };
     });
 
     if (_activeVsAbort) { try { _activeVsAbort.abort(); } catch (_) {} _activeVsAbort = null; }
     var ac = 'undefined' != typeof AbortController ? new AbortController() : null;
     _activeVsAbort = ac;
-    var tm = ac ? setTimeout(function () { ac.abort(); }, 12000) : null;
+    var tm = ac ? setTimeout(function () { try { ac.abort(); } catch (_) {} }, 14000) : null;
     var res = null;
     try {
       res = await fetch('https://trendab-ai.trendab-store.workers.dev', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ visualSearch: !0, skipRegions: !!isRefine, imageBase64: b64, imageMime: mime || 'image/jpeg', catalog: catList }),
+        body: JSON.stringify({
+          visualSearch: true,
+          skipRegions: !!isRefine,
+          imageBase64: b64,
+          imageMime: mime || 'image/jpeg',
+          catalog: catList
+        }),
         signal: ac ? ac.signal : void 0
       });
     } catch (e) {
-      return { error: true, aborted: e && e.name === 'AbortError', matchedItems: [], summary: '', stylistNote: '', detectedItems: [], tags: [], keywords: [], regions: [] };
+      res = null;
     } finally {
       if (tm) clearTimeout(tm);
       if (_activeVsAbort === ac) _activeVsAbort = null;
     }
 
-    if (!res || !res.ok) return { error: true, matchedItems: [], summary: '', stylistNote: '', detectedItems: [], tags: [], keywords: [], regions: [] };
-    var data = await res.json().catch(function () { return {}; }), matchedItems = [];
-    if (Array.isArray(data.matches)) {
-      data.matches.forEach(function (m) {
-        var p = prods.find(function (x) { return String(x.id) === String(m.id); });
-        if (p) matchedItems.push({ p: p, tier: ['exact', 'color', 'style', 'close'].indexOf(m.tier) >= 0 ? m.tier : 'close' });
-      });
-    } else if (Array.isArray(data.productIds)) {
-      data.productIds.forEach(function (id) {
-        var p = prods.find(function (x) { return String(x.id) === String(id); });
-        if (p) matchedItems.push({ p: p, tier: 'close' });
-      });
+    if (res && res.ok) {
+      try {
+        var data = await res.json();
+        var matchedItems = [];
+        var seen = {};
+        function pushP(id, tier) {
+          id = String(id || '');
+          if (!id || seen[id]) return;
+          var p = null;
+          for (var i = 0; i < prods.length; i++) { if (String(prods[i].id) === id) { p = prods[i]; break; } }
+          if (p) { seen[id] = 1; matchedItems.push({ p: p, tier: tier || 'close' }); }
+        }
+        if (Array.isArray(data.matches)) {
+          data.matches.forEach(function (m) {
+            if (!m) return;
+            pushP(m.id || m.productId, ['exact', 'color', 'style', 'close'].indexOf(m.tier) >= 0 ? m.tier : 'close');
+          });
+        }
+        if (Array.isArray(data.productIds)) {
+          data.productIds.forEach(function (id) { pushP(id, 'close'); });
+        }
+        if (matchedItems.length) {
+          return {
+            summary: data.summary || ('وجدنا ' + matchedItems.length + ' منتجات قريبة من صورتك'),
+            stylistNote: data.stylistNote || '',
+            detectedItems: data.detectedItems || [],
+            tags: data.tags || [],
+            keywords: data.keywords || [],
+            matchedItems: matchedItems,
+            regions: data.regions || [],
+            local: false,
+            error: false
+          };
+        }
+      } catch (_parse) {}
     }
-    var summary = String(data.summary || data.reply || 'تم تحليل الصورة.'), stylistNote = String(data.stylistNote || ''), detectedItems = Array.isArray(data.detectedItems) ? data.detectedItems : [], tags = Array.isArray(data.tags) ? data.tags : [], kws = Array.isArray(data.searchKeywords) ? data.searchKeywords : [], regions = Array.isArray(data.regions) ? data.regions : [];
-    if (matchedItems.length === 0) {
-      var stopWords = {
-        'نسائي':1, 'نسائيه':1, 'رجالي':1, 'اطفال':1, 'بناتي':1, 'ولادي':1, 'ملابس':1, 'قطن':1,
-        'طقم':1, 'موديل':1, 'جديد':1, 'شتوي':1, 'صيفي':1, 'طويل':1, 'قصير':1, 'كلاسيك':1, 'انيق':1,
-        'اسود':1, 'ابيض':1, 'رمادي':1, 'رصاصي':1, 'بيج':1, 'سكري':1, 'بني':1, 'كحلي':1, 'ازرق':1, 'احمر':1, 'اخضر':1, 'وردي':1, 'خمري':1
-      };
-      var normFn2 = 'function' == typeof window.tdNormAr ? window.tdNormAr : function (s) { return String(s || '').toLowerCase(); };
-      var seenTok = {};
-      var tokens = [].concat(kws, detectedItems, tags).map(normFn2).join(' ').split(/\s+/).filter(function (w) {
-        if (w.length < 3 || stopWords[w] || seenTok[w]) return false;
-        seenTok[w] = 1;
-        return true;
-      });
-      if (tokens.length >= 2) {
-        var scored2 = prods.filter(function (p) { return p && !1 !== p.inStock; }).map(function (p) {
-          var nameHay = normFn2([p.name, p.subCategory, p.brand].join(' ')), sc = 0;
-          tokens.forEach(function (tk) { if (nameHay.indexOf(tk) !== -1) sc += 1; });
-          return { p: p, sc: sc };
-        }).filter(function (x) { return x.sc >= 2; }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 6);
-        scored2.forEach(function (x) { matchedItems.push({ p: x.p, tier: 'close' }); });
-      }
+
+    /* 3) رجوع للنتيجة المحلية أو فارغ واضح بدون رسالة خادم */
+    if (localEmpty && Array.isArray(localEmpty.matchedItems)) {
+      localEmpty.local = true;
+      localEmpty.error = false;
+      return localEmpty;
     }
-    return { summary: summary, stylistNote: stylistNote, detectedItems: detectedItems, tags: tags, keywords: kws, matchedItems: matchedItems, regions: regions };
-  };
+    return {
+      error: false,
+      local: true,
+      matchedItems: [],
+      summary: 'لم نجد منتجاً مشابهاً بما يكفي في الكتالوج — جرّب صورة أوضح للقطعة أو اطلب توفيرها',
+      stylistNote: '',
+      detectedItems: [],
+      tags: [],
+      keywords: [],
+      regions: []
+    };
+  }
+;
 
   function _ensureFileInp() {
     var inp = d.getElementById('tdVisualFileInp');
@@ -591,18 +630,28 @@
               _lastSearchedBox = _aliVsState.regions[0].box_2d.slice();
             }
           } else {
-            _aliVsState.failed = true;
-            _aliVsState.allMatches = [];
-            _aliVsState.summary = fbMatches.length
-              ? ('أقرب القطع المتوفرة (' + colWords.join(' / ') + ') — تعذّر الوصول للذكاء الاصطناعي')
-              : 'تعذّر الاتصال بخادم البحث الذكي حالياً — جرّب مرة أخرى أو اطلب توفير الموديل';
+            /* فشل الخادم أو المحرك: اعرض المطابقة المحلية إن وُجدت بدل إفراغ النتائج */
+            _aliVsState.failed = !(fbMatches && fbMatches.length);
+            _aliVsState.allMatches = (fbMatches && fbMatches.length) ? fbMatches : [];
+            if (resData && resData.local && Array.isArray(resData.matchedItems) && resData.matchedItems.length) {
+              _aliVsState.allMatches = resData.matchedItems;
+              _aliVsState.failed = false;
+              _aliVsState.summary = resData.summary || ('وجدنا ' + resData.matchedItems.length + ' منتجات قريبة');
+            } else if (_aliVsState.allMatches.length) {
+              _aliVsState.summary = 'أقرب القطع المتوفرة في TrendAB' + (colWords.length ? (' — ' + colWords.join(' / ')) : '');
+            } else {
+              _aliVsState.summary = (resData && resData.summary) || 'لم نجد منتجات مطابقة لهذه الصورة حالياً — يمكنك طلب توفيرها عبر واتساب أو تجربة صورة أوضح.';
+            }
           }
           _renderAliResults();
         }).catch(function () {
           if (initSeq !== _vsReqSeq) return;
           _aliVsState.refining = false;
-          _aliVsState.failed = true;
-          _aliVsState.allMatches = []; _aliVsState.summary = "تعذّر الاتصال بخادم البحث الذكي حالياً — جرّب مرة أخرى أو اطلب توفير الموديل";
+          _aliVsState.failed = !(fbMatches && fbMatches.length);
+          _aliVsState.allMatches = (fbMatches && fbMatches.length) ? fbMatches : [];
+          _aliVsState.summary = _aliVsState.allMatches.length
+            ? ('أقرب القطع المتوفرة في TrendAB' + (colWords.length ? (' — ' + colWords.join(' / ')) : ''))
+            : 'لم نجد منتجات مطابقة لهذه الصورة حالياً — جرّب صورة أوضح أو اطلب توفير الموديل.';
           _renderAliResults();
         });
       } catch (e) {
