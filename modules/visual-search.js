@@ -75,8 +75,13 @@
         black: 'اسود', white: 'ابيض', gray: 'رمادي', red: 'احمر', burgundy: 'خمري عنابي',
         pink: 'وردي زهري', brown: 'بني', beige: 'بيج سكري', blue: 'ازرق', navy: 'كحلي', green: 'اخضر زيتي', yellow: 'اصفر خردلي'
       };
-      var best = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 2);
-      return best.filter(function (k) { return counts[k] > 0; }).map(function (k) { return mapAr[k]; });
+      var totalPx = Object.keys(counts).reduce(function (s, k) { return s + counts[k]; }, 0) || 1;
+      var best = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).filter(function (k) {
+        var ratio = counts[k] / totalPx;
+        if (k === 'black' || k === 'white') return ratio >= 0.42;
+        return ratio >= 0.16;
+      }).slice(0, 2);
+      return best.map(function (k) { return mapAr[k]; });
     } catch (_) { return []; }
   }
 
@@ -120,9 +125,8 @@
         else if (hay.indexOf(tk) !== -1) sc += 1;
       });
       return { p: p, sc: sc };
-    }).filter(function (x) { return x.sc > 0; }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8);
-    if (!scored.length) return inStock.slice(0, 6).map(function (p) { return { p: p, tier: 'close' }; });
-    return scored.map(function (x, i) { return { p: x.p, tier: i === 0 && x.sc >= 4 ? 'style' : (x.sc >= 2 ? 'color' : 'close') }; });
+    }).filter(function (x) { return x.sc >= 2; }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 8);
+    return scored.map(function (x, i) { return { p: x.p, tier: i === 0 && x.sc >= 4 ? 'style' : 'color' }; });
   }
 
   function showScanningModal(previewUrl, stepText) {
@@ -452,21 +456,21 @@
       }).sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
       pool = scored.slice(0, 70).map(function (x) { return x.p; });
     } else {
-      pool = inStock.slice(0, 160);
+      pool = inStock.slice(0, 80);
     }
     var catList = pool.map(function (p) {
       return {
         id: p.id,
-        n: String(p.name || '').slice(0, 50),
-        c: String(p.category || '').slice(0, 22),
-        col: (Array.isArray(p.colors) ? p.colors.join(',') : String(p.colors || '')).slice(0, 22)
+        n: String(p.name || '').slice(0, 36),
+        c: String(p.category || '').slice(0, 18),
+        col: (Array.isArray(p.colors) ? p.colors.join(',') : String(p.colors || '')).slice(0, 14)
       };
     });
 
     if (_activeVsAbort) { try { _activeVsAbort.abort(); } catch (_) {} _activeVsAbort = null; }
     var ac = 'undefined' != typeof AbortController ? new AbortController() : null;
     _activeVsAbort = ac;
-    var tm = ac ? setTimeout(function () { ac.abort(); }, isRefine ? 10000 : 12000) : null;
+    var tm = ac ? setTimeout(function () { ac.abort(); }, isRefine ? 9000 : 10000) : null;
     var res = null;
     try {
       res = await fetch('https://trendab-ai.trendab-store.workers.dev', {
@@ -511,87 +515,96 @@
     return { summary: summary, stylistNote: stylistNote, detectedItems: detectedItems, tags: tags, keywords: kws, matchedItems: matchedItems, regions: regions };
   };
 
-  window.tdOpenVisualSearch = function () {
+  function _ensureFileInp() {
     var inp = d.getElementById('tdVisualFileInp');
-    if (!inp) {
-      inp = d.createElement('input');
-      inp.id = 'tdVisualFileInp';
-      inp.type = 'file';
-      inp.accept = 'image/*';
-      inp.style.display = 'none';
-      d.body.appendChild(inp);
-      inp.onchange = async function () {
-        var f = inp.files && inp.files[0];
-        inp.value = '';
-        if (!f) return;
-        try {
-          var resized = await new Promise(function (resolve, reject) {
-            var fr = new FileReader();
-            fr.onerror = reject;
-            fr.onload = function () {
-              var img = new Image();
-              img.onerror = reject;
-              img.onload = function () {
-                var w = img.width, h = img.height, sc = Math.min(1, 300 / Math.max(w, h));
-                var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
-                var c = d.createElement('canvas'); c.width = cw; c.height = ch;
-                c.getContext('2d').drawImage(img, 0, 0, cw, ch);
-                var dataUrl = c.toDataURL('image/jpeg', 0.58);
-                resolve({ b64: dataUrl.split(',')[1] || '', mime: 'image/jpeg', preview: dataUrl, img: img, canvas: c, sig: (f.size || 0) + '_' + w + 'x' + h });
-              };
-              img.src = fr.result;
+    if (inp) return inp;
+    inp = d.createElement('input');
+    inp.id = 'tdVisualFileInp';
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
+    (d.body || d.documentElement).appendChild(inp);
+    inp.onchange = async function () {
+      var f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) return;
+      try {
+        var resized = await new Promise(function (resolve, reject) {
+          var fr = new FileReader();
+          fr.onerror = reject;
+          fr.onload = function () {
+            var img = new Image();
+            img.onerror = reject;
+            img.onload = function () {
+              var w = img.width, h = img.height, sc = Math.min(1, 224 / Math.max(w, h));
+              var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+              var c = d.createElement('canvas'); c.width = cw; c.height = ch;
+              c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+              var dataUrl = c.toDataURL('image/jpeg', 0.48);
+              resolve({ b64: dataUrl.split(',')[1] || '', mime: 'image/jpeg', preview: dataUrl, img: img, canvas: c, sig: (f.size || 0) + '_' + w + 'x' + h });
             };
-            fr.readAsDataURL(f);
-          });
-          _aliVsState.regions = [];
-          _aliVsState.imgSig = resized.sig;
-          _lastSearchedBox = [50, 50, 950, 950];
-          if (_vsDebounceTimer) { clearTimeout(_vsDebounceTimer); _vsDebounceTimer = null; }
-          var initSeq = ++_vsReqSeq;
-          var colWords = _detectCanvasColorWords(resized.canvas);
-          var visHints = _detectVisualHints(resized.canvas);
-          var fbMatches = _aliLocalFallbackMatches('', colWords, visHints);
-          var instantSum = colWords.length ? ('مطابقة فورية مبدئية (' + colWords.join(' / ') + ') — جاري تحسين النتائج...') : 'مطابقة فورية مبدئية — جاري تحسين النتائج بالذكاء الاصطناعي...';
-          showVisualResultsModal(resized.preview, instantSum, '', [], colWords, fbMatches, [], resized.img);
-          _aliVsState.refining = true;
-          _renderAliResults();
+            img.src = fr.result;
+          };
+          fr.readAsDataURL(f);
+        });
+        _aliVsState.regions = [];
+        _aliVsState.imgSig = resized.sig;
+        _lastSearchedBox = [50, 50, 950, 950];
+        if (_vsDebounceTimer) { clearTimeout(_vsDebounceTimer); _vsDebounceTimer = null; }
+        var initSeq = ++_vsReqSeq;
+        var colWords = _detectCanvasColorWords(resized.canvas);
+        var visHints = _detectVisualHints(resized.canvas);
+        var fbMatches = _aliLocalFallbackMatches('', colWords, visHints);
+        showVisualResultsModal(resized.preview, 'جاري تحليل الصورة ومطابقتها في كتالوج TrendAB...', '', [], colWords, [], [], resized.img);
+        _aliVsState.refining = true;
+        _renderAliResults();
 
-          window._runAliVisualQuery(resized.b64, resized.mime, false).then(function (resData) {
-            if (initSeq !== _vsReqSeq || _aliActiveDrag) return;
-            _aliVsState.refining = false;
-            if (resData && !resData.error) {
-              _aliVsState.keywords = resData.keywords || [];
-              if (resData.matchedItems && resData.matchedItems.length) _aliVsState.allMatches = resData.matchedItems;
-              if (resData.summary) _aliVsState.summary = resData.summary;
-              _aliVsState.stylistNote = resData.stylistNote || '';
-              _aliVsState.detectedItems = resData.detectedItems || [];
-              _aliVsState.tags = resData.tags || colWords;
-              _aliVsState.failed = false;
-              if (Array.isArray(resData.regions) && resData.regions.length) {
-                _aliVsState.regions = resData.regions.map(function (rg) {
-                  var cr = resized.img ? _aliCropDataUrl(resized.img, rg.box_2d, 140, 0.52) : { url: resized.preview };
-                  return { label: rg.label || 'قطعة', box_2d: rg.box_2d, thumbUrl: cr.url || resized.preview };
-                });
-                _aliVsState.activeReg = 0;
-                _lastSearchedBox = _aliVsState.regions[0].box_2d.slice();
-              }
-            } else {
-              _aliVsState.failed = true;
-              _aliVsState.summary = colWords.length ? ('أقرب القطع المتوفرة بلون قريب (' + colWords.join(' / ') + ')') : 'أقرب القطع المتوفرة حالياً في TrendAB';
+        window._runAliVisualQuery(resized.b64, resized.mime, false).then(function (resData) {
+          if (initSeq !== _vsReqSeq || _aliActiveDrag) return;
+          _aliVsState.refining = false;
+          if (resData && !resData.error) {
+            _aliVsState.keywords = resData.keywords || [];
+            _aliVsState.allMatches = Array.isArray(resData.matchedItems) ? resData.matchedItems : [];
+            if (resData.summary) _aliVsState.summary = resData.summary;
+            _aliVsState.stylistNote = resData.stylistNote || '';
+            _aliVsState.detectedItems = resData.detectedItems || [];
+            _aliVsState.tags = resData.tags || colWords;
+            _aliVsState.failed = false;
+            if (Array.isArray(resData.regions) && resData.regions.length) {
+              _aliVsState.regions = resData.regions.map(function (rg) {
+                var cr = resized.img ? _aliCropDataUrl(resized.img, rg.box_2d, 140, 0.52) : { url: resized.preview };
+                return { label: rg.label || 'قطعة', box_2d: rg.box_2d, thumbUrl: cr.url || resized.preview };
+              });
+              _aliVsState.activeReg = 0;
+              _lastSearchedBox = _aliVsState.regions[0].box_2d.slice();
             }
-            _renderAliResults();
-          }).catch(function () {
-            if (initSeq !== _vsReqSeq) return;
-            _aliVsState.refining = false;
+          } else {
             _aliVsState.failed = true;
-            _renderAliResults();
-          });
-        } catch (e) {
+            _aliVsState.allMatches = fbMatches;
+            _aliVsState.summary = fbMatches.length
+              ? ('أقرب القطع المتوفرة (' + colWords.join(' / ') + ') — تعذّر الوصول للذكاء الاصطناعي')
+              : 'تعذّر الاتصال بخادم البحث الذكي حالياً — جرّب مرة أخرى أو اطلب توفير الموديل';
+          }
+          _renderAliResults();
+        }).catch(function () {
+          if (initSeq !== _vsReqSeq) return;
+          _aliVsState.refining = false;
           _aliVsState.failed = true;
-          showVisualResultsModal('', 'تعذّر قراءة الصورة — جرّب صورة أخرى.', '', [], [], _aliLocalFallbackMatches('', []), [], null);
-        }
-      };
-    }
-    inp.click();
+          _aliVsState.allMatches = fbMatches;
+          _renderAliResults();
+        });
+      } catch (e) {
+        _aliVsState.failed = true;
+        showVisualResultsModal('', 'تعذّر قراءة الصورة — جرّب صورة أخرى.', '', [], [], [], [], null);
+      }
+    };
+    return inp;
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', _ensureFileInp, { once: true });
+  else _ensureFileInp();
+
+  window.tdOpenVisualSearch = function () {
+    var inp = _ensureFileInp();
+    try { inp.click(); } catch (_) {}
   };
 })();
