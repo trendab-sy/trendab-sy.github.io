@@ -522,7 +522,7 @@
     inp.id = 'tdVisualFileInp';
     inp.type = 'file';
     inp.accept = 'image/*';
-    inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
+    inp.style.display = 'none';
     (d.body || d.documentElement).appendChild(inp);
     inp.onchange = async function () {
       var f = inp.files && inp.files[0];
