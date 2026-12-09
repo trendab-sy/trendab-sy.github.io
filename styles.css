@@ -252,3 +252,128 @@ html[data-theme="dark"] #tab-messages label[for="chatImageInput"] {
   background: #1e2430 !important;
   color: #e5e7eb !important;
 }
+
+
+/* === TrendAB v254 Luxury, 3:4 Grid, Header Clearance & Cart Dark-Mode Polish === */
+html{scroll-padding-top:78px}
+html,body{font-family:'Tajawal','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+
+/* 1. Uniform 3:4 Product Card Aspect Ratio across Storefront, Search & Category Grids */
+#productGrid .pc-img-wrap,
+#productGrid .pc > div:first-child,
+#tdCatPageGrid article > div:first-child,
+.tsr-img-wrap,
+.td-fs-card .pc-img-wrap,
+.td-fs-card > div:first-child,
+.td-v203-rec-img-wrap{
+  aspect-ratio:3 / 4 !important;
+  height:auto !important;
+  width:100% !important;
+  overflow:hidden !important;
+  position:relative !important;
+}
+.td-sim-card img{
+  aspect-ratio:3 / 4 !important;
+  height:auto !important;
+  width:100% !important;
+  object-fit:cover !important;
+  object-position:center 20% !important;
+}
+#productGrid .pc-img-wrap img,
+#tdCatPageGrid article > div:first-child img,
+.tsr-img-wrap img,
+.td-fs-card img,
+.td-v203-rec-img-wrap img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  object-position:center 20% !important;
+  transition:opacity .24s ease,transform .36s cubic-bezier(.22,1,.36,1) !important;
+}
+@media(hover:hover){
+  #productGrid .pc:hover .pc-img-wrap img,
+  .tsr-card:hover .tsr-img-wrap img,
+  .td-fs-card:hover img{
+    transform:scale(1.03);
+  }
+}
+
+/* Luxury card polish */
+#productGrid .pc,
+.tsr-card,
+.td-fs-card{
+  border-radius:16px !important;
+  transition:transform .16s ease,box-shadow .2s ease !important;
+}
+.td-v200-compare-trigger{
+  bottom:8px !important;
+  left:8px !important;
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+
+/* 2. Sticky Header Clearance over #circularStoryRow & #quickFilterChips */
+main.souq-main,
+#tab-shop{
+  padding-top:8px !important;
+}
+#circularStoryRow{
+  margin-top:4px !important;
+  padding:10px 2px 8px !important;
+}
+#quickFilterChips{
+  top:60px !important;
+}
+
+/* 3. Cart Coupon Bottom Clearance above #tdCartStickyBar & Dark-Mode Polish */
+#tab-cart{
+  padding-bottom:calc(152px + env(safe-area-inset-bottom,0px)) !important;
+}
+#checkoutCard{
+  margin-bottom:18px !important;
+}
+html[data-theme="dark"] #tdCartCouponWrap{
+  border-bottom-color:rgba(255,255,255,0.08) !important;
+}
+html[data-theme="dark"] #tdCartCouponInput{
+  background:#11161f !important;
+  border-color:rgba(255,255,255,0.12) !important;
+  color:#f3f4f6 !important;
+}
+html[data-theme="dark"] #tdCartCouponApplyBtn{
+  background:#0f766e !important;
+  color:#ffffff !important;
+}
+html[data-theme="dark"] #tab-cart .bg-white,
+html[data-theme="dark"] #checkoutCard{
+  background:#151b24 !important;
+  border-color:rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] #tab-cart svg,
+html[data-theme="dark"] #tab-cart .rounded-full:not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-rose-600){
+  border-color:rgba(255,255,255,0.12);
+}
+
+
+/* === TrendAB v255 Specs Table, 4-Step Order Tracker & Clean Image Load === */
+.td-img-loaded::before{content:none !important;animation:none !important;display:none !important}
+.td-spec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:12px}
+.td-spec-k{color:#78716c;font-weight:600}
+.td-spec-v{color:#1c1917;font-weight:800;text-align:left}
+html[data-theme="dark"] #modalSpecsBox{background:#141922 !important;border-color:rgba(255,255,255,0.09) !important}
+html[data-theme="dark"] .td-spec-row{border-bottom-color:rgba(255,255,255,0.08) !important}
+html[data-theme="dark"] .td-spec-k{color:#9ca3af !important}
+html[data-theme="dark"] .td-spec-v{color:#f3f4f6 !important}
+
+.td-order-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 0 2px}
+.td-order-step{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;opacity:.45}
+.td-order-step.is-done{opacity:1}
+.td-step-dot{width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;background:#e7e5e4;color:#57534e}
+.td-order-step.is-done .td-step-dot{background:#0f766e;color:#fff}
+.td-step-lbl{font-size:10px;font-weight:800;line-height:1.2;color:#44403c}
+.td-order-step.is-done .td-step-lbl{color:#0f766e}
+html[data-theme="dark"] .td-order-track-card{background:#151b24 !important;border-color:rgba(255,255,255,0.09) !important}
+html[data-theme="dark"] .td-step-dot{background:#263040;color:#9ca3af}
+html[data-theme="dark"] .td-order-step.is-done .td-step-dot{background:#10b981;color:#052e2b}
+html[data-theme="dark"] .td-step-lbl{color:#9ca3af}
+html[data-theme="dark"] .td-order-step.is-done .td-step-lbl{color:#34d399}
