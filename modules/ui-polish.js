@@ -443,36 +443,64 @@
         return '<span class="td-crumb-pill' + (last ? ' active' : '') + '">' + esc(pt) + '</span>' + (last ? '' : '<span class="td-crumb-sep">›</span>');
       }).join('');
 
-      // 3) Buy Perks Card
+      // 3) Buy Perks Card — Electronics / Smartwatches ONLY
+      var isElec = (function (prod) {
+        var cat = String((prod.category || '') + ' ' + (prod.subCategory || '')).toLowerCase();
+        var nm = String(prod.name || '').toLowerCase();
+        var techCat = /إلكترون|الكترون|ساعات|ساعة|سماعات|أجهزة|اجهزة|موبايل|تقنية|electronics|tech|gadgets|smartwatch/.test(cat);
+        var techName = /ساعة ذكية|سماعة|ايربودز|شاحن|باور بانك|سبيكر|smartwatch|smart watch|earbuds|airpods|btalk|tws|power\s*bank|bluetooth/.test(nm);
+        var fashionCat = /نسائي|رجالي|أطفال|اطفال|بيجاما|فستان|عباية|جاكيت|بنطلون|بلوز|طقم|حذاء|أحذية|حقيبة|شنطة/.test(cat);
+        return techCat || (!fashionCat && techName);
+      })(p);
+
       var perks = d.getElementById('tdModalBuyPerks');
-      if (!perks) {
-        perks = d.createElement('div');
-        perks.id = 'tdModalBuyPerks';
-        perks.className = 'td-buy-perks';
-        perks.innerHTML =
-          '<div class="td-buy-perks-title">مميزات الشراء</div>' +
-          '<div class="td-buy-perks-list">' +
-            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#fff7ed;color:#ea580c;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span>توصيل سريع لجميع المحافظات (3–4 أيام)</span></div>' +
-            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#ecfdf5;color:#059669;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>الدفع عند الاستلام متاح بكل أمان</span></div>' +
-            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#eff6ff;color:#2563eb;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>فحص ومطابقة المنتج قبل التسليم</span></div>' +
-            '<div class="td-perk-row"><span class="td-perk-ico" style="background:#fefce8;color:#ca8a04;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>مختار ومضمون من متجر TrendAB</span></div>' +
-          '</div>';
-        if (descEl && descEl.parentElement) descEl.parentElement.insertBefore(perks, descEl);
+      if (isElec) {
+        if (!perks) {
+          perks = d.createElement('div');
+          perks.id = 'tdModalBuyPerks';
+          perks.className = 'td-buy-perks';
+          perks.innerHTML =
+            '<div class="td-buy-perks-title">مميزات الشراء</div>' +
+            '<div class="td-buy-perks-list">' +
+              '<div class="td-perk-row"><span class="td-perk-ico" style="background:#fff7ed;color:#ea580c;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span>توصيل سريع لجميع المحافظات (3–4 أيام)</span></div>' +
+              '<div class="td-perk-row"><span class="td-perk-ico" style="background:#ecfdf5;color:#059669;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>الدفع عند الاستلام متاح بكل أمان</span></div>' +
+              '<div class="td-perk-row"><span class="td-perk-ico" style="background:#eff6ff;color:#2563eb;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>فحص ومطابقة المنتج قبل التسليم</span></div>' +
+              '<div class="td-perk-row"><span class="td-perk-ico" style="background:#fefce8;color:#ca8a04;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>مختار ومضمون من متجر TrendAB</span></div>' +
+            '</div>';
+          if (descEl && descEl.parentElement) descEl.parentElement.insertBefore(perks, descEl);
+        }
+        perks.style.display = '';
+      } else if (perks) {
+        perks.style.display = 'none';
       }
     }
 
-    // 4) Striped Specs Table
+    // 4) Striped Specs Table — Electronics / Smartwatches ONLY
     var specsBox = d.getElementById('modalSpecsBox');
     var specsList = d.getElementById('modalSpecsList');
     if (specsBox && specsList) {
-      var rows = buildSpecRows(p);
-      if (rows.length) {
-        specsBox.classList.remove('hidden');
-        specsList.innerHTML = '<li style="list-style:none;padding:0;margin:0;"><table class="td-specs-table"><tbody>' +
-          rows.map(function (r) {
-            return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
-          }).join('') +
-          '</tbody></table></li>';
+      var isElecSpecs = (function (prod) {
+        var cat = String((prod.category || '') + ' ' + (prod.subCategory || '')).toLowerCase();
+        var nm = String(prod.name || '').toLowerCase();
+        var techCat = /إلكترون|الكترون|ساعات|ساعة|سماعات|أجهزة|اجهزة|موبايل|تقنية|electronics|tech|gadgets|smartwatch/.test(cat);
+        var techName = /ساعة ذكية|سماعة|ايربودز|شاحن|باور بانك|سبيكر|smartwatch|smart watch|earbuds|airpods|btalk|tws|power\s*bank|bluetooth/.test(nm);
+        var fashionCat = /نسائي|رجالي|أطفال|اطفال|بيجاما|فستان|عباية|جاكيت|بنطلون|بلوز|طقم|حذاء|أحذية|حقيبة|شنطة/.test(cat);
+        return techCat || (!fashionCat && techName);
+      })(p);
+      if (isElecSpecs) {
+        var rows = buildSpecRows(p);
+        if (rows.length) {
+          specsBox.classList.remove('hidden');
+          specsBox.style.display = '';
+          specsList.innerHTML = '<li style="list-style:none;padding:0;margin:0;"><table class="td-specs-table"><tbody>' +
+            rows.map(function (r) {
+              return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('') +
+            '</tbody></table></li>';
+        }
+      } else {
+        specsBox.classList.add('hidden');
+        specsBox.style.display = 'none';
       }
     }
   }
@@ -573,9 +601,6 @@
         '<div class="td-mini-title">' + esc(p.name) + '</div>' +
         '<div class="td-mini-foot">' +
           priceHtml(p) +
-          '<button type="button" class="td-mini-bag" data-mini-add="' + esc(p.id) + '" aria-label="إضافة للسلة">' +
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' +
-          '</button>' +
         '</div>' +
       '</div>' +
     '</article>';
@@ -630,10 +655,12 @@
     _lastRailSig = sig;
 
     var deals = inStock.filter(function (p) { return Number(p.discount || 0) > 0; }).slice(0, 10);
-    var newest = inStock.slice(0, 10);
     var sections = [];
-    if (deals.length >= 3) sections.push({ title: '🔥 عروض وتخفيضات اليوم', go: 'deals', items: deals });
-    if (newest.length >= 3) sections.push({ title: '✨ وصل حديثاً', go: 'newest', items: newest });
+    if (deals.length >= 2) {
+      sections.push({ title: '🔥 عروض وتخفيضات اليوم', go: 'deals', items: deals });
+      var noonSec = d.getElementById('noonDealsSection');
+      if (noonSec) noonSec.classList.add('hidden');
+    }
 
     wrap.innerHTML = sections.map(function (sec) {
       return '<section class="td-rail-sec">' +
