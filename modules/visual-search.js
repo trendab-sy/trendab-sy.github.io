@@ -207,7 +207,7 @@
       '<div style="margin-top:12px;padding:10px;border-radius:14px;background:' + boxBg + ';border:1px solid ' + cardBorder + ';display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">' +
       (!st.failed && st.summary ? '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window._tdAskTrendFromVisual(\'' + esc(st.summary || '').replace(/'/g, "\\'") + '\')" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>' : '<button type="button" onclick="document.getElementById(\'tdAliVsModal\').style.display=\'none\';window.openAiAssistModal&&window.openAiAssistModal()" style="padding:7px 12px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">✨ اسأل تريند</button>') +
       (waUrl ? '<a href="' + waUrl + '" target="_blank" rel="noopener noreferrer" style="padding:7px 12px;border-radius:999px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;text-decoration:none;">🟢 واتساب</a>' : '') +
-      '<button type="button" onclick="window.tdOpenVisualSearch()" style="padding:7px 12px;border-radius:999px;background:#334155;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;">🖼️ صورة أخرى</button></div>';
+      '<label for="tdVisualFileInp" style="padding:7px 12px;border-radius:999px;background:#334155;color:#fff;font-size:11px;font-weight:900;border:0;cursor:pointer;display:inline-flex;align-items:center;">🖼️ صورة أخرى</label></div>';
 
     var pill = function (id, lbl, active) {
       return '<button type="button" data-ali-tier="' + id + '" style="flex-shrink:0;padding:4px 10px;border-radius:999px;border:1px solid ' + (active ? '#0f766e' : cardBorder) + ';background:' + (active ? '#0f766e' : boxBg) + ';color:' + (active ? '#fff' : titleCol) + ';font-size:11px;font-weight:800;cursor:pointer;">' + lbl + '</button>';
@@ -522,13 +522,16 @@
 
   function _ensureFileInp() {
     var inp = d.getElementById('tdVisualFileInp');
-    if (inp) return inp;
-    inp = d.createElement('input');
-    inp.id = 'tdVisualFileInp';
-    inp.type = 'file';
-    inp.accept = 'image/*';
-    inp.style.display = 'none';
-    (d.body || d.documentElement).appendChild(inp);
+    if (!inp) {
+      inp = d.createElement('input');
+      inp.id = 'tdVisualFileInp';
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.style.cssText = 'position:fixed;top:-100px;left:-100px;width:1px;height:1px;opacity:0;';
+      (d.body || d.documentElement).appendChild(inp);
+    }
+    if (inp.dataset && inp.dataset.tdVsChangeBound === '1') return inp;
+    if (inp.dataset) inp.dataset.tdVsChangeBound = '1';
     inp.onchange = async function () {
       var f = inp.files && inp.files[0];
       if (!f) return;
@@ -622,17 +625,5 @@
   } catch (_) {
     window.tdOpenVisualSearch = _openVsFn;
   }
-  function _bindCamButtons() {
-    var fsCam = d.getElementById('tdFsCamBtn');
-    if (fsCam) {
-      fsCam.onclick = function (ev) {
-        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-        if (typeof window.tdCloseFullSearch === 'function') window.tdCloseFullSearch();
-        _openVsFn();
-      };
-    }
-  }
-  _bindCamButtons();
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', _bindCamButtons, { once: true });
-  setTimeout(_bindCamButtons, 800);
+
 })();
