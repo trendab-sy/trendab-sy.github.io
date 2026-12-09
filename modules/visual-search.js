@@ -36,12 +36,12 @@
       var y1 = Math.max(0, Math.min(0.95, (box[0] || 0) / 1000)), x1 = Math.max(0, Math.min(0.95, (box[1] || 0) / 1000));
       var y2 = Math.max(y1 + 0.05, Math.min(1, (box[2] || 1000) / 1000)), x2 = Math.max(x1 + 0.05, Math.min(1, (box[3] || 1000) / 1000));
       var sx = Math.round(x1 * w), sy = Math.round(y1 * h), sw = Math.max(10, Math.round((x2 - x1) * w)), sh = Math.max(10, Math.round((y2 - y1) * h));
-      var dim = maxPx || 224, sc = Math.min(1, dim / Math.max(sw, sh));
+      var dim = maxPx || 320, sc = Math.min(1, dim / Math.max(sw, sh));
       var c = d.createElement('canvas');
       c.width = Math.max(1, Math.round(sw * sc));
       c.height = Math.max(1, Math.round(sh * sc));
       c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-      var url = c.toDataURL('image/jpeg', qual || 0.55);
+      var url = c.toDataURL('image/jpeg', qual || 0.72);
       return { url: url, b64: url.split(',')[1] || '', canvas: c };
     } catch (_) { return { url: _aliVsState.previewUrl, b64: '', canvas: null }; }
   }
@@ -610,7 +610,9 @@
         _aliVsState.refining = true;
         _renderAliResults();
 
-        window._runAliVisualQuery(resized.b64, resized.mime, false).then(function (resData) {
+        var _qb64 = (resized.b64 && resized.b64.length > 100) ? resized.b64 : (resized.preview && resized.preview.split(',')[1]) || '';
+        if (!_qb64) { _aliVsState.refining=false; _aliVsState.summary='تعذّر قراءة الصورة'; _aliVsState.allMatches=[]; _renderAliResults(); return; }
+        window._runAliVisualQuery(_qb64, resized.mime || 'image/jpeg', false).then(function (resData) {
           if (initSeq !== _vsReqSeq || _aliActiveDrag) return;
           _aliVsState.refining = false;
           if (resData && !resData.error) {
