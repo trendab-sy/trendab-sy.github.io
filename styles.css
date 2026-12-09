@@ -409,3 +409,6 @@ html[data-theme="dark"] #tdShamCashNumVal{color:#5eead4 !important}
 #storeFooter .td-footer-brand{
   display:none !important;
 }
+
+html[data-theme="dark"] #tdShamCashSheet{background:#121720 !important;border-color:rgba(255,255,255,0.1) !important;color:#f3f4f6 !important}
+html[data-theme="dark"] #tdShamCashCustSummary,html[data-theme="dark"] #tdOpenShamCashPageBtn{background:#18202c !important;border-color:rgba(255,255,255,0.1) !important;color:#f3f4f6 !important}
