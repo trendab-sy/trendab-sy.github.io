@@ -27,9 +27,15 @@
   function describeRaw(src, noCrop) {   /* src: canvas أو img */
     var sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, sc = N / Math.max(sw, sh);
     var w = Math.max(8, Math.round(sw * sc)), h = Math.max(8, Math.round(sh * sc));
+    if (!sw || !sh || !isFinite(sw) || !isFinite(sh)) throw new Error('bad_img_size');
     var c = document.createElement('canvas'); c.width = w; c.height = h;
-    var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
-    var px = x.getImageData(0, 0, w, h).data, n = w * h;
+    var x = c.getContext('2d', { willReadFrequently: true }) || c.getContext('2d');
+    if (!x) throw new Error('no_ctx');
+    try { x.imageSmoothingQuality = 'high'; } catch (_s) {}
+    x.drawImage(src, 0, 0, w, h);
+    var px;
+    try { px = x.getImageData(0, 0, w, h).data; } catch (_g) { throw new Error('pixel_blocked'); }
+    var n = w * h;
     /* خلفية من الإطار الخارجي */
     var br = [], bg = [], bb = [], ring = Math.max(2, Math.round(Math.min(w, h) * 0.07));
     for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) if (xx < ring || yy < ring || xx >= w - ring || yy >= h - ring) { var p0 = (yy * w + xx) * 4; br.push(px[p0]); bg.push(px[p0 + 1]); bb.push(px[p0 + 2]); }
@@ -81,7 +87,12 @@
     }
     return out;
   }
-  function describe(src) { return describeRaw(src, false); }
+  function describe(src) {
+    try { return describeRaw(src, false); }
+    catch (_e1) {
+      try { return describeRaw(src, true); } catch (_e2) { return null; }
+    }
+  }
 
   /* ---------- المسافة ---------- */
   function dist(a, b) {
@@ -93,7 +104,8 @@
     return W.hist * hd + W.layout * ld + W.hog * gd + W.sil * sd;
   }
   function rank(q, items) {
-    return items.map(function (it) { return { it: it, d: dist(q, it.desc) }; }).sort(function (a, b) { return a.d - b.d; });
+    if (!q) return [];
+    return items.filter(function (it) { return it && it.desc; }).map(function (it) { return { it: it, d: dist(q, it.desc) }; }).sort(function (a, b) { return a.d - b.d; });
   }
 
   /* ---------- فهرس المنتجات (IndexedDB) ---------- */
@@ -187,6 +199,7 @@
           if (im) {
             try {
               var d = describe(im);
+              if (!d) continue;
               memIndex[t.key] = { id: t.key, pid: t.pid, p: t.p, desc: d, u: t.u, ix: t.ix };
               if (db) idbPut(db, t.key, { u: t.u, d: d, pid: t.pid, ix: t.ix });
             } catch (_) {}
@@ -233,13 +246,35 @@
     if (!prods.length) {
       return { summary: 'الكتالوج لم يُحمَّل بعد — أعد المحاولة خلال ثانية', stylistNote: '', detectedItems: [], tags: [], keywords: [], matchedItems: [], regions: [], local: true, error: false };
     }
-    var q = describe(await imgFromB64(b64, mime));
-    await ensureIndex(prods);
+    var qImg;
+    try { qImg = await imgFromB64(b64, mime); } catch (_i) { qImg = null; }
+    if (!qImg) {
+      return { summary: 'تعذّر قراءة صورة البحث — اختر صورة من المعرض', stylistNote: '', detectedItems: [], tags: [], keywords: [], matchedItems: [], regions: [], local: true, error: false };
+    }
+    var q = describe(qImg);
+    if (!q) {
+      return { summary: 'تعذّر تحليل صورة البحث — جرّب صورة بخلفية أوضح', stylistNote: '', detectedItems: [], tags: [], keywords: [], matchedItems: [], regions: [], local: true, error: false };
+    }
+    try { await ensureIndex(prods); } catch (_ix) {}
     var items = [];
     Object.keys(memIndex).forEach(function (k) {
       var it = memIndex[k];
       if (it && it.desc && it.p) items.push(it);
     });
+    if (!items.length) {
+      /* فهرس فاضي: ابنِ بسرعة من الصور الرئيسية فقط */
+      for (var pi = 0; pi < prods.length && pi < 80; pi++) {
+        var pp = prods[pi];
+        var uu = (pp.image || pp.img || (pp.images && pp.images[0]) || '');
+        if (!uu) continue;
+        try {
+          var im = await loadImg(thumbUrl(uu));
+          if (!im) continue;
+          var dd = describe(im);
+          if (dd) items.push({ id: String(pp.id) + '#0', pid: String(pp.id), p: pp, desc: dd, u: uu, ix: 0 });
+        } catch (_p) {}
+      }
+    }
     var ranked = rank(q, items);
 
     /* أفضل مسافة لكل منتج (قد تطابق صورة ثانوية/لون) */
