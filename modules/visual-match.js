@@ -6,8 +6,8 @@
 (function () {
   'use strict';
   var N = 96;                                   /* دقة التحليل */
-  var DB_NAME = 'td-vm-v1', STORE = 'd';
-  var W = { hist: 0.34, layout: 0.22, hog: 0.28, sil: 0.16 };
+  var DB_NAME = 'td-vm-v2', STORE = 'd';
+  var W = { hist: 0.28, layout: 0.20, hog: 0.32, sil: 0.20 };
 
   /* ---------- مساعدات لون ---------- */
   function rgb2hsv(r, g, b) {
@@ -100,102 +100,216 @@
   function idb() { return new Promise(function (res, rej) { try { var r = indexedDB.open(DB_NAME, 1); r.onupgradeneeded = function () { r.result.createObjectStore(STORE); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); }
   function idbGetAll(db) { return new Promise(function (res) { var o = {}, tx = db.transaction(STORE, 'readonly'), c = tx.objectStore(STORE).openCursor(); c.onsuccess = function () { var cur = c.result; if (cur) { o[cur.key] = cur.value; cur.continue(); } else res(o); }; c.onerror = function () { res(o); }; }); }
   function idbPut(db, k, v) { try { db.transaction(STORE, 'readwrite').objectStore(STORE).put(v, k); } catch (_) {} }
-  function thumbUrl(u) { u = String(u || ''); return u.indexOf('/image/upload/') > -1 && u.indexOf('/image/upload/w_') < 0 ? u.replace('/image/upload/', '/image/upload/w_160,q_auto:low,f_jpg/') : u; }
-  function loadImg(u) { return new Promise(function (res) { var im = new Image(); im.crossOrigin = 'anonymous'; var t = setTimeout(function () { res(null); }, 7000); im.onload = function () { clearTimeout(t); res(im); }; im.onerror = function () { clearTimeout(t); res(null); }; im.src = u; }); }
-  var memIndex = {}, building = null, dbp = null;
-  function prodImage(p) { if (!p) return ''; var u = p.image || p.img || p.thumb || p.photo || (Array.isArray(p.images) && p.images.filter(Boolean)[0]) || (Array.isArray(p.imgs) && p.imgs.filter(Boolean)[0]) || ''; if (Array.isArray(u)) u = u[0] || ''; return String(u || ''); }
+  function thumbUrl(u) {
+    u = String(u || '');
+    if (u.indexOf('/image/upload/') > -1 && u.indexOf('/image/upload/w_') < 0) {
+      return u.replace('/image/upload/', '/image/upload/w_240,h_240,c_fill,q_auto,f_auto/');
+    }
+    return u;
+  }
+  function loadImg(u) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.crossOrigin = 'anonymous';
+      var t = setTimeout(function () { res(null); }, 8000);
+      im.onload = function () { clearTimeout(t); res(im); };
+      im.onerror = function () {
+        /* إعادة بلا CORS إن فشل السيرفر */
+        clearTimeout(t);
+        var im2 = new Image();
+        var t2 = setTimeout(function () { res(null); }, 6000);
+        im2.onload = function () { clearTimeout(t2); res(im2); };
+        im2.onerror = function () { clearTimeout(t2); res(null); };
+        im2.src = u;
+      };
+      im.src = u;
+    });
+  }
+
+  /** كل صور المنتج: الرئيسية + المعرض + صور الألوان إن وُجدت */
+  function allProdImages(p) {
+    if (!p) return [];
+    var out = [], seen = {};
+    function add(u) {
+      if (Array.isArray(u)) { u.forEach(add); return; }
+      u = String(u || '').trim();
+      if (!u || seen[u]) return;
+      if (u.indexOf('data:') === 0 && u.length < 40) return;
+      seen[u] = 1;
+      out.push(u);
+    }
+    add(p.image); add(p.img); add(p.thumb); add(p.photo); add(p.cover);
+    add(p.images); add(p.imgs); add(p.gallery); add(p.photos);
+    if (p.colors && typeof p.colors === 'object' && !Array.isArray(p.colors)) {
+      Object.keys(p.colors).forEach(function (k) {
+        var c = p.colors[k];
+        if (c && typeof c === 'object') { add(c.image); add(c.img); add(c.images); }
+        else add(c);
+      });
+    }
+    if (Array.isArray(p.colorImages)) p.colorImages.forEach(add);
+    if (Array.isArray(p.variants)) {
+      p.variants.forEach(function (v) {
+        if (!v) return;
+        add(v.image); add(v.img); add(v.images);
+      });
+    }
+    return out.slice(0, 12); /* حد معقول لكل منتج */
+  }
+
   async function ensureIndex(prods, onProgress) {
     if (building) return building;
     building = (async function () {
-      var db = null, saved = {}; try { dbp = dbp || idb(); db = await dbp; saved = await idbGetAll(db); } catch (_) {}
+      var db = null, saved = {};
+      try { dbp = dbp || idb(); db = await dbp; saved = await idbGetAll(db); } catch (_) {}
       var todo = [];
       prods.forEach(function (p) {
-        var u = prodImage(p); if (!u) return; var key = String(p.id), s = saved[key];
-        if (s && s.u === u && s.d) memIndex[key] = { id: key, p: p, desc: s.d }; else if (memIndex[key] && memIndex[key].u === u) memIndex[key].p = p; else todo.push({ p: p, u: u, key: key });
+        if (!p || p.inStock === false) return;
+        var urls = allProdImages(p);
+        if (!urls.length) return;
+        urls.forEach(function (u, ix) {
+          var key = String(p.id) + '#' + ix;
+          var s = saved[key];
+          if (s && s.u === u && s.d) {
+            memIndex[key] = { id: key, pid: String(p.id), p: p, desc: s.d, u: u, ix: ix };
+          } else if (memIndex[key] && memIndex[key].u === u) {
+            memIndex[key].p = p;
+          } else {
+            todo.push({ p: p, u: u, key: key, pid: String(p.id), ix: ix });
+          }
+        });
       });
       var done = 0, i = 0;
       async function worker() {
         while (i < todo.length) {
-          var t = todo[i++], im = await loadImg(thumbUrl(t.u));
-          if (im) { try { var d = describe(im); memIndex[t.key] = { id: t.key, p: t.p, desc: d, u: t.u }; if (db) idbPut(db, t.key, { u: t.u, d: d }); } catch (_) {} }
-          done++; if (onProgress) onProgress(done, todo.length);
+          var t = todo[i++];
+          var im = await loadImg(thumbUrl(t.u));
+          if (im) {
+            try {
+              var d = describe(im);
+              memIndex[t.key] = { id: t.key, pid: t.pid, p: t.p, desc: d, u: t.u, ix: t.ix };
+              if (db) idbPut(db, t.key, { u: t.u, d: d, pid: t.pid, ix: t.ix });
+            } catch (_) {}
+          }
+          done++;
+          if (onProgress) onProgress(done, todo.length);
         }
       }
-      await Promise.all([worker(), worker(), worker(), worker()]);
+      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
       return memIndex;
     })();
     try { return await building; } finally { building = null; }
   }
 
-  /* ---------- النتيجة بنفس شكل _runAliVisualQuery ---------- */
   var COLOR_AR = ['أسود', 'أبيض', 'رمادي فاتح', 'رمادي غامق'];
   var HUE_AR = ['أحمر', 'برتقالي', 'أصفر', 'أصفر مخضر', 'أخضر', 'أخضر مزرق', 'سماوي', 'أزرق', 'نيلي', 'بنفسجي', 'وردي', 'وردي أحمر'];
   function colorSummary(h) {
-    var idx = []; for (var i = 0; i < h.length; i++) idx.push(i); idx.sort(function (a, b) { return h[b] - h[a]; });
+    var idx = []; for (var i = 0; i < h.length; i++) idx.push(i);
+    idx.sort(function (a, b) { return h[b] - h[a]; });
     var out = [];
-    idx.slice(0, 3).forEach(function (i) { if (h[i] < 0.14) return; var nm = i < 4 ? COLOR_AR[i] : HUE_AR[Math.floor((i - 4) / 4)]; if (i >= 4) { var t = (i - 4) % 4; nm = (t & 1 ? '' : 'غامق ') + nm; } if (out.indexOf(nm) < 0) out.push(nm); });
+    idx.slice(0, 3).forEach(function (i) {
+      if (h[i] < 0.14) return;
+      var nm = i < 4 ? COLOR_AR[i] : HUE_AR[Math.floor((i - 4) / 4)];
+      if (i >= 4) { var t = (i - 4) % 4; nm = (t & 1 ? '' : 'غامق ') + nm; }
+      if (out.indexOf(nm) < 0) out.push(nm);
+    });
     return out;
   }
-  function imgFromB64(b64, mime) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = 'data:' + (mime || 'image/jpeg') + ';base64,' + b64; }); }
+  function imgFromB64(b64, mime) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = rej;
+      im.src = 'data:' + (mime || 'image/jpeg') + ';base64,' + b64;
+    });
+  }
 
-  var T_EXACT = 0.22, T_CLOSE = 0.34, MAXN = 16;
+  /* عتبات أوسع قليلاً بعد فهرسة كل الصور — الأفضلية لأول نتيجة حسب المسافة */
+  var T_EXACT = 0.20, T_CLOSE = 0.38, MAXN = 18;
+
   async function run(b64, mime) {
-    var st = window.state || {}, prods = (Array.isArray(st.products) ? st.products : []).filter(function (p) { return p && p.inStock !== false; });
+    var st = window.state || {};
+    var prods = (Array.isArray(st.products) ? st.products : []).filter(function (p) { return p && p.inStock !== false; });
+    if (!prods.length) {
+      return { summary: 'الكتالوج لم يُحمَّل بعد — أعد المحاولة خلال ثانية', stylistNote: '', detectedItems: [], tags: [], keywords: [], matchedItems: [], regions: [], local: true, error: false };
+    }
     var q = describe(await imgFromB64(b64, mime));
     await ensureIndex(prods);
-    var items = prods.map(function (p) { return memIndex[String(p.id)]; }).filter(Boolean);
-    var ranked = rank(q, items), out = [];
-    ranked.forEach(function (r, i) {
-      if (out.length >= MAXN) return;
-      if (r.d <= T_EXACT) out.push({ p: r.it.p, tier: 'exact', score: r.d });
-      else if (r.d <= T_CLOSE) out.push({ p: r.it.p, tier: i < 3 ? 'style' : 'close', score: r.d });
+    var items = [];
+    Object.keys(memIndex).forEach(function (k) {
+      var it = memIndex[k];
+      if (it && it.desc && it.p) items.push(it);
     });
-    var cols = (q.pb && Math.max.apply(null, q.h) >= 0.3) ? colorSummary(q.h) : [];   /* لا نذكر ألواناً إلا عند ثقة عالية (خلفية سادة) كي لا نعرض معلومة خاطئة */
-    var summary = out.length ? ('أقرب ' + out.length + ' منتجات من كتالوج TrendAB' + (cols.length ? ' — الألوان الغالبة: ' + cols.join(' / ') : '')) : ('لم نجد منتجاً مشابهاً بما يكفي' + (cols.length ? ' (الألوان الغالبة: ' + cols.join(' / ') + ')' : '') + ' — جرّب صورة أوضح للقطعة أو اطلب توفيرها');
-    return { summary: summary, stylistNote: '', detectedItems: [], tags: cols, keywords: [], matchedItems: out, regions: [], local: true };
-  }
-  window.TDVM = { describe: describe, dist: dist, rank: rank, ensureIndex: ensureIndex, run: run, _W: W, _T: function (e, c) { if (e != null) T_EXACT = e; if (c != null) T_CLOSE = c; return [T_EXACT, T_CLOSE]; } };
-  /* مطابقة محلية أولاً، وإن ضعفت النتائج نكمّل بـ Gemini عبر نفس مسار البحث */
-  var _tdPrevAliQuery = window._runAliVisualQuery;
-  window._runAliVisualQuery = async function (b64, mime, isRefine) {
-    var localRes = null;
-    try {
-      localRes = await run(b64, mime || 'image/jpeg');
-      if (localRes && Array.isArray(localRes.matchedItems) && localRes.matchedItems.length) {
-        localRes.error = false;
-        localRes.local = true;
-        return localRes;
-      }
-    } catch (_e) { localRes = null; }
+    var ranked = rank(q, items);
 
-    if (typeof _tdPrevAliQuery === 'function') {
-      try {
-        var aiRes = await _tdPrevAliQuery(b64, mime, isRefine);
-        if (aiRes && Array.isArray(aiRes.matchedItems) && aiRes.matchedItems.length) {
-          aiRes.error = false;
-          return aiRes;
+    /* أفضل مسافة لكل منتج (قد تطابق صورة ثانوية/لون) */
+    var bestByPid = {};
+    ranked.forEach(function (r) {
+      var pid = r.it.pid || String(r.it.p.id);
+      if (!bestByPid[pid] || r.d < bestByPid[pid].d) {
+        bestByPid[pid] = { d: r.d, p: r.it.p, ix: r.it.ix, u: r.it.u };
+      }
+    });
+    var uniq = Object.keys(bestByPid).map(function (pid) { return bestByPid[pid]; });
+    uniq.sort(function (a, b) { return a.d - b.d; });
+
+    var out = [];
+    uniq.forEach(function (r, i) {
+      if (out.length >= MAXN) return;
+      if (r.d <= T_EXACT) out.push({ p: r.p, tier: 'exact', score: r.d, matchImage: r.u, matchIndex: r.ix });
+      else if (r.d <= T_CLOSE) out.push({ p: r.p, tier: i < 2 ? 'style' : 'close', score: r.d, matchImage: r.u, matchIndex: r.ix });
+    });
+
+    /* إن كانت أفضل مسافة قريبة جداً من العتبة، أظهر أقرب 3 حتى لا تطلع صفر على منتج موجود */
+    if (!out.length && uniq.length) {
+      uniq.slice(0, 3).forEach(function (r, i) {
+        if (r.d <= T_CLOSE + 0.08) {
+          out.push({ p: r.p, tier: i === 0 ? 'close' : 'close', score: r.d, matchImage: r.u, matchIndex: r.ix });
         }
-        if (aiRes && !aiRes.error && localRes) {
-          localRes.error = false;
-          localRes.local = true;
-          return localRes;
-        }
-        if (aiRes) { aiRes.error = false; return aiRes; }
-      } catch (_e2) {}
+      });
     }
 
+    var cols = (q.pb && Math.max.apply(null, q.h) >= 0.3) ? colorSummary(q.h) : [];
+    var summary = out.length
+      ? ('وجدنا ' + out.length + ' منتج' + (out.length > 1 ? 'ات' : '') + ' مشابه' + (out.length > 1 ? 'ة' : '') + ' في TrendAB')
+      : ('لم نجد منتجاً مشابهاً بما يكفي — جرّب صورة أوضح للقطعة أو اطلب توفيرها');
     return {
-      error: false,
-      local: true,
-      matchedItems: (localRes && localRes.matchedItems) || [],
-      summary: (localRes && localRes.summary) || 'لم نجد منتجاً مشابهاً بما يكفي — جرّب صورة أوضح أو اطلب توفير الموديل',
+      summary: summary,
       stylistNote: '',
       detectedItems: [],
-      tags: (localRes && localRes.tags) || [],
+      tags: cols,
       keywords: [],
-      regions: []
+      matchedItems: out,
+      regions: [],
+      local: true,
+      error: false
     };
+  }
+
+  window.TDVM = {
+    describe: describe, dist: dist, rank: rank, ensureIndex: ensureIndex, run: run,
+    allProdImages: allProdImages,
+    _W: W,
+    _T: function (e, c) { if (e != null) T_EXACT = e; if (c != null) T_CLOSE = c; return [T_EXACT, T_CLOSE]; }
   };
+
+  /* محلي فقط — بدون مسار ذكاء اصطناعي (حسب طلب المتجر) */
+  window._runAliVisualQuery = async function (b64, mime) {
+    try {
+      var r = await run(b64, mime || 'image/jpeg');
+      r.error = false;
+      r.local = true;
+      if (!Array.isArray(r.matchedItems)) r.matchedItems = [];
+      return r;
+    } catch (e) {
+      return {
+        error: false, local: true, matchedItems: [],
+        summary: 'تعذّر تحليل الصورة — جرّب صورة أوضح',
+        stylistNote: '', detectedItems: [], tags: [], keywords: [], regions: []
+      };
+    }
+  };
+
   /* تسخين الفهرس بصمت بعد التحميل (وقت الخمول) حتى يكون أول بحث فورياً */
   var warm = function () { try { var st = window.state || {}; if (Array.isArray(st.products) && st.products.length) ensureIndex(st.products.filter(function (p) { return p && p.inStock !== false; })); } catch (_) {} };
   if ('requestIdleCallback' in window) setTimeout(function () { requestIdleCallback(warm, { timeout: 6000 }); }, 4000); else setTimeout(warm, 6000);
