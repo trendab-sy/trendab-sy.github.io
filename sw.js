@@ -1,19 +1,19 @@
-const SHELL_CACHE = 'trendab-shell-v263';
+const SHELL_CACHE = 'trendab-shell-v264';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=263',
-  './modules/theme-and-motion.css?v=263',
-  './performance.js?v=263',
-  './app.js?v=263',
-  './trendab-enhancements.js?v=263',
-  './modules/visual-search.js?v=263',
-  './modules/visual-match.js?v=263',
-  './modules/ui-polish.js?v=263',
-  './trendab-aipop.js?v=263'
+  './styles.css?v=264',
+  './modules/theme-and-motion.css?v=264',
+  './performance.js?v=264',
+  './app.js?v=264',
+  './trendab-enhancements.js?v=264',
+  './modules/visual-search.js?v=264',
+  './modules/visual-match.js?v=264',
+  './modules/ui-polish.js?v=264',
+  './trendab-aipop.js?v=264'
 ];
 
 self.addEventListener('install', (e) => {
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (e) => {
 
   if (isCode || path.endsWith('/index.html') || path === '/' || path.endsWith('/')) {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (e) => {
   // ملفات الأيقونات والـ manifest فقط من الكاش، بدون تكديس صور ضخمة
   if (/\.(?:png|jpg|jpeg|webp|svg|json)$/i.test(path) && !path.includes('/img/')) {
     e.respondWith(
-      caches.match(req).then((c) => c || fetch(req).then((res) => {
+      caches.match(req).then((c) => c || fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(function () {});

@@ -412,3 +412,12 @@ html[data-theme="dark"] #tdShamCashNumVal{color:#5eead4 !important}
 
 html[data-theme="dark"] #tdShamCashSheet{background:#121720 !important;border-color:rgba(255,255,255,0.1) !important;color:#f3f4f6 !important}
 html[data-theme="dark"] #tdShamCashCustSummary,html[data-theme="dark"] #tdOpenShamCashPageBtn{background:#18202c !important;border-color:rgba(255,255,255,0.1) !important;color:#f3f4f6 !important}
+
+/* === v265: Hide footerBrandCard, Lock Modal Background Scroll, Solid Full-Screen ShamCash Page === */
+#footerBrandCard{display:none !important;}
+html.td-modal-lock,html.td-modal-lock body{overflow:hidden !important;overscroll-behavior:none !important;height:100% !important;}
+html.td-shamcash-open nav.souq-nav,html.td-shamcash-open #tdCartStickyBar,html.td-shamcash-open .floating-wa,html.td-shamcash-open #tdAiFloatBtn,html.td-shamcash-open #quickFilterChips{display:none !important;}
+#tdShamCashModal:not(.hidden){display:flex !important;position:fixed !important;inset:0 !important;z-index:99999 !important;width:100vw !important;height:100dvh !important;background:#ffffff !important;padding:0 !important;align-items:stretch !important;justify-content:center !important;overflow:hidden !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+#tdShamCashSheet{width:100% !important;max-width:560px !important;margin:0 auto !important;height:100% !important;max-height:100dvh !important;border-radius:0 !important;border:none !important;box-shadow:none !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px calc(32px + env(safe-area-inset-bottom,0px)) !important;background:#ffffff !important;}
+#tdShamCashSheet > div:first-child{position:sticky !important;top:-14px !important;z-index:10 !important;background:inherit !important;padding-top:10px !important;margin-top:-10px !important;}
+html[data-theme="dark"] #tdShamCashModal:not(.hidden),html[data-theme="dark"] #tdShamCashSheet{background:#0f141d !important;color:#f3f4f6 !important;}
