@@ -377,3 +377,35 @@ html[data-theme="dark"] .td-step-dot{background:#263040;color:#9ca3af}
 html[data-theme="dark"] .td-order-step.is-done .td-step-dot{background:#10b981;color:#052e2b}
 html[data-theme="dark"] .td-step-lbl{color:#9ca3af}
 html[data-theme="dark"] .td-order-step.is-done .td-step-lbl{color:#34d399}
+
+html[data-theme="dark"] #tdCartPayNotice{background:rgba(16,185,129,0.12) !important;border-color:rgba(16,185,129,0.28) !important;color:#a7f3d0 !important}
+
+html[data-theme="dark"] #tdToggleShamCashBtn{background:#18202c !important;border-color:rgba(255,255,255,0.12) !important;color:#f3f4f6 !important}
+html[data-theme="dark"] #tdShamCashBox{background:rgba(15,118,110,0.12) !important;border-color:rgba(45,212,191,0.28) !important}
+html[data-theme="dark"] #tdShamCashAccountCard,html[data-theme="dark"] #tdShamCashTxId{background:#11161f !important;border-color:rgba(255,255,255,0.12) !important;color:#f3f4f6 !important}
+html[data-theme="dark"] #tdShamCashNumVal{color:#5eead4 !important}
+
+
+/* === TrendAB v259 Image Fill, Watermark Cleanup & Footer Polish === */
+#productGrid .pc img,
+#productGrid .pc .pc-img-wrap img,
+#productGrid .pc > div:first-child img{
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  object-fit:cover !important;
+  object-position:center 20% !important;
+  display:block !important;
+}
+#modalGalleryWrap::after,
+#modalGalleryTrack > *::before,
+#modalGalleryTrack > *::after,
+#modalThumbsRow > *::before,
+#modalThumbsRow > *::after{
+  content:none !important;
+  animation:none !important;
+}
+#footerBrand,
+#storeFooter .td-footer-brand{
+  display:none !important;
+}
