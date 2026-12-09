@@ -292,67 +292,8 @@
     }
   }
 
-  async function cropAndReSearch(region, btn) {
-    var modal = document.getElementById('tdVisualSearchModal');
-    if (!modal) return;
-    var preview = modal.querySelector('img');
-    if (!preview || !preview.src) return;
-    modal.querySelectorAll('.td-crop-btn').forEach(function (x) { x.classList.remove('on'); });
-    if (btn) btn.classList.add('on');
-    try {
-      var im = new Image();
-      if (!/^data:/.test(preview.src)) im.crossOrigin = 'anonymous';
-      await new Promise(function (res, rej) { im.onload = res; im.onerror = rej; im.src = preview.src; });
-      var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
-      var sy = region === 'bottom' ? Math.round(h * 0.42) : 0;
-      var sh = region === 'top' ? Math.round(h * 0.58) : (region === 'bottom' ? (h - sy) : h);
-      var c = document.createElement('canvas');
-      var sc = Math.min(1, 384 / Math.max(w, sh));
-      c.width = Math.max(1, Math.round(w * sc));
-      c.height = Math.max(1, Math.round(sh * sc));
-      c.getContext('2d').drawImage(im, 0, sy, w, sh, 0, 0, c.width, c.height);
-      var b64 = c.toDataURL('image/jpeg', 0.68).split(',')[1];
-      var st = window.state || {}, prods = Array.isArray(st.products) ? st.products : [];
-      var cat = prods.filter(function (p) { return p && p.inStock !== false; }).slice(0, 100).map(function (p) {
-        return { id: p.id, name: p.name, category: p.category, sub: p.subCategory || '', colors: Array.isArray(p.colors) ? p.colors.join(',') : (p.colors || '') };
-      });
-      var r = await fetch('https://trendab-ai.trendab-store.workers.dev', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ visualSearch: true, imageBase64: b64, imageMime: 'image/jpeg', catalog: cat })
-      });
-      var data = await r.json().catch(function () { return {}; });
-      var ids = new Set((Array.isArray(data.matches) ? data.matches.map(function (m) { return String(m.id); }) : (data.productIds || []).map(String)));
-      var cards = modal.querySelectorAll('[data-pid], .pc');
-      if (ids.size) {
-        cards.forEach(function (card) {
-          var pid = String(card.getAttribute('data-pid') || '');
-          if (pid) card.style.display = ids.has(pid) ? '' : 'none';
-        });
-      }
-    } catch (_) {}
-  }
-
-  function injectVsCropBar() {
-    var modal = document.getElementById('tdVisualSearchModal');
-    if (!modal || modal.querySelector('.td-crop-bar')) return;
-    var anchor = modal.querySelector('img');
-    if (!anchor || !anchor.parentElement || !anchor.parentElement.parentElement) return;
-    var bar = document.createElement('div');
-    bar.className = 'td-crop-bar';
-    [['full', 'كامل الصورة', true], ['top', 'الجزء العلوي', false], ['bottom', 'الجزء السفلي', false]].forEach(function (it) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'td-crop-btn' + (it[2] ? ' on' : '');
-      b.textContent = it[1];
-      b.onclick = function () { cropAndReSearch(it[0], b); };
-      bar.appendChild(b);
-    });
-    anchor.parentElement.parentElement.appendChild(bar);
-  }
-
   function scanImages(root) {
-    var list = (root || document).querySelectorAll('main img, .pc img, #modalGalleryTrack img, #productModal img, #tdVisualSearchModal img, #tdVsPageBody img');
+    var list = (root || document).querySelectorAll('main img, .pc img, #modalGalleryTrack img, #productModal img');
     for (var i = 0; i < list.length; i++) {
       var im = list[i];
       if (!im.getAttribute('decoding')) im.setAttribute('decoding', 'async');
@@ -407,7 +348,6 @@
     wrapModalSlides();
     scanImages(document);
     injectPriceSteppers();
-    injectVsCropBar();
   });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
@@ -419,7 +359,6 @@
     wrapModalSlides();
     scanImages(document);
     injectPriceSteppers();
-    injectVsCropBar();
     mo.observe(document.body, { childList: true, subtree: true });
   }
 })();;
@@ -585,4 +524,131 @@
   window.addEventListener('online', syncEmptyOfflineState);
   setTimeout(syncEmptyOfflineState, 1600);
   setInterval(syncEmptyOfflineState, 3500);
+})();
+
+
+// === v239: DiGiShi-Inspired Curated Horizontal Rails & Crisp Trust Strip ===
+;(function () {
+  'use strict';
+  var d = document;
+  function esc(s) {
+    return 'function' == typeof window.__esc ? window.__esc(s) : String(null == s ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function upgradeTrustBar() {
+    var tb = d.getElementById('temuTrustBar');
+    if (!tb || tb.dataset.tdV239 === '1') return;
+    tb.dataset.tdV239 = '1';
+    tb.innerHTML =
+      '<div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>جودة مكفولة</span></div>' +
+      '<div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>توصيل 3–4 أيام</span></div>' +
+      '<div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span>دفع عند الاستلام</span></div>';
+  }
+
+  function priceHtml(p) {
+    var disc = Number(p.discount || 0);
+    var base = Number(null != p.priceUsd ? p.priceUsd : (p.price || 0));
+    var fin = disc > 0 ? base * (1 - disc / 100) : base;
+    try {
+      if ('function' == typeof window.getDisplayPrice) {
+        var dp = window.getDisplayPrice(fin);
+        var oldDp = disc > 0 ? window.getDisplayPrice(base) : null;
+        return '<div class="td-mini-price">' + esc(dp.primary) + (oldDp ? '<span class="td-mini-old">' + esc(oldDp.primary) + '</span>' : '') + '</div>';
+      }
+    } catch (_) {}
+    return '<div class="td-mini-price">$' + fin.toFixed(2) + '</div>';
+  }
+
+  function cardHtml(p) {
+    var img = 'function' == typeof window.tdThumbUrl ? window.tdThumbUrl(p.image || '') : (p.image || '');
+    var disc = Number(p.discount || 0);
+    return '<article class="td-mini-card" data-mini-pid="' + esc(p.id) + '">' +
+      '<div class="td-mini-img">' +
+        '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" />' +
+        (disc > 0 ? '<span class="td-mini-disc">-' + Math.round(disc) + '%</span>' : '') +
+      '</div>' +
+      '<div class="td-mini-body">' +
+        '<div class="td-mini-title">' + esc(p.name) + '</div>' +
+        '<div class="td-mini-foot">' +
+          priceHtml(p) +
+          '<button type="button" class="td-mini-bag" data-mini-add="' + esc(p.id) + '" aria-label="إضافة للسلة">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  var _lastRailSig = '';
+  function buildCuratedRails() {
+    var st = window.state;
+    if (!st || !Array.isArray(st.products) || !st.products.length) return;
+    var isHome = (!window.activeCategory || window.activeCategory === 'الكل') && !window.searchQuery && !window.wishlistFilterActive;
+    var wrap = d.getElementById('tdCuratedRails');
+    if (!isHome) {
+      if (wrap) wrap.style.display = 'none';
+      return;
+    }
+    var anchor = d.getElementById('temuTrustBar');
+    if (!anchor || !anchor.parentNode) return;
+    if (!wrap) {
+      wrap = d.createElement('div');
+      wrap.id = 'tdCuratedRails';
+      wrap.className = 'td-curated-rails';
+      anchor.insertAdjacentElement('afterend', wrap);
+      wrap.addEventListener('click', function (e) {
+        var addBtn = e.target.closest && e.target.closest('[data-mini-add]');
+        if (addBtn) {
+          e.stopPropagation();
+          var pid = addBtn.getAttribute('data-mini-add');
+          var prod = (window.state.products || []).find(function (x) { return String(x.id) === String(pid); });
+          if (prod && typeof window.addToCart === 'function') window.addToCart(prod);
+          return;
+        }
+        var card = e.target.closest && e.target.closest('[data-mini-pid]');
+        if (card && typeof window.openProductModal === 'function') {
+          window.openProductModal(card.getAttribute('data-mini-pid'));
+          return;
+        }
+        var allBtn = e.target.closest && e.target.closest('[data-rail-go]');
+        if (allBtn) {
+          var go = allBtn.getAttribute('data-rail-go');
+          if (go === 'deals' || go === 'newest') {
+            if (typeof window._applyQuickChip === 'function') window._applyQuickChip(go);
+          } else if (typeof window._applySheinCatTab === 'function') {
+            window._applySheinCatTab(go);
+          }
+        }
+      });
+    }
+    wrap.style.display = 'flex';
+    var inStock = st.products.filter(function (p) { return p && p.inStock !== false; });
+    var sig = inStock.length + ':' + (st.currency || 'SYP');
+    if (sig === _lastRailSig) return;
+    _lastRailSig = sig;
+
+    var deals = inStock.filter(function (p) { return Number(p.discount || 0) > 0; }).slice(0, 10);
+    var newest = inStock.slice(0, 10);
+    var sections = [];
+    if (deals.length >= 3) sections.push({ title: '🔥 عروض وتخفيضات اليوم', go: 'deals', items: deals });
+    if (newest.length >= 3) sections.push({ title: '✨ وصل حديثاً', go: 'newest', items: newest });
+
+    wrap.innerHTML = sections.map(function (sec) {
+      return '<section class="td-rail-sec">' +
+        '<div class="td-rail-hdr"><h3>' + sec.title + '</h3><button type="button" class="td-rail-all" data-rail-go="' + esc(sec.go) + '">عرض الكل ‹</button></div>' +
+        '<div class="td-rail-track">' + sec.items.map(cardHtml).join('') + '</div>' +
+      '</section>';
+    }).join('');
+  }
+
+  function tick() {
+    try { upgradeTrustBar(); } catch (_) {}
+    try { buildCuratedRails(); } catch (_) {}
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', tick, { once: true });
+  else tick();
+  setTimeout(tick, 900);
+  setInterval(tick, 2200);
 })();
