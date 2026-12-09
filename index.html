@@ -314,8 +314,8 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-  <link rel="stylesheet" href="./styles.css?v=248" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=248" />
+  <link rel="stylesheet" href="./styles.css?v=249" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=249" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 </head>
@@ -1075,49 +1075,100 @@
 
 <div id="aboutStoreModal" style="z-index:99999 !important;" class="fixed inset-0 z-[9999] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.closeAboutStoreModal()">
   <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
-    <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
       <div class="flex items-center gap-3">
         <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
         <div>
           <div class="text-base font-black">TrendAB | تريند أَب</div>
-          <div class="text-[11px] opacity-90">عالم من الأناقة · متجر إلكتروني متكامل</div>
+          <div class="text-[11px] opacity-90">سوريا — حلب · أناقة وتسوق عالمي</div>
         </div>
       </div>
       <button type="button" onclick="window.closeAboutStoreModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold flex items-center justify-center">✕</button>
     </div>
-    <div class="p-5 space-y-4 overflow-y-auto text-right">
-      <p class="text-xs leading-relaxed text-stone-600 font-semibold">
-        متجر <strong>TrendAB | تريند أَب</strong> وجهتك لاختيارات عصرية من الأزياء النسائية والرجالية وملابس الأطفال والإكسسوارات والساعات الذكية، مع خدمة التوصاية الخاصة من المواقع العالمية <span dir="ltr" class="inline-block font-extrabold text-stone-800">(SHEIN · AliExpress)</span>.
-      </p>
-      <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
-        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🚚 شحن سريع لجميع المحافظات السورية</div>
-        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💳 خيارات دفع مرنة وآمنة</div>
-        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🛡️ فحص وجودة مضمونة</div>
-        <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💬 متابعة مباشرة مع الإدارة</div>
-      </div>
-      <div class="space-y-2">
-        <div class="text-xs font-extrabold text-stone-800">تواصل معنا مباشرة:</div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <a id="aboutWaLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" style="background:#16A34A;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">واتساب المتجر</a>
-          <a id="aboutFbLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" style="background:#1877F2;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">صفحة فيسبوك</a>
-          <a id="aboutTgLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" style="display:block;background:#0EA5E9;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">قناة تيلجرام</a>
-          <button type="button" onclick="window.closeAboutStoreModal(); if(typeof switchTab==='function') switchTab('messages');" style="background:#1c1917;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center border-0 cursor-pointer shadow-sm">💬 دردشة المتجر</button>
+
+    <div id="aboutStoreTabs" class="grid grid-cols-4 gap-1.5 px-3 pt-3 pb-2 border-b border-stone-200 bg-stone-50" style="flex-shrink:0;">
+      <button type="button" data-about-tab="about" onclick="window.switchAboutTab('about')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition text-center bg-stone-900 text-white">لمحة عنا</button>
+      <button type="button" data-about-tab="terms" onclick="window.switchAboutTab('terms')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition text-center bg-white text-stone-700 border border-stone-200">الشروط</button>
+      <button type="button" data-about-tab="privacy" onclick="window.switchAboutTab('privacy')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition text-center bg-white text-stone-700 border border-stone-200">الخصوصية</button>
+      <button type="button" data-about-tab="contact" onclick="window.switchAboutTab('contact')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold transition text-center bg-white text-stone-700 border border-stone-200">اتصل بنا</button>
+    </div>
+
+    <div class="p-4 sm:p-5 space-y-3 overflow-y-auto text-right flex-1">
+      <div data-about-panel="about" class="space-y-3">
+        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+          <div class="text-xs font-black text-stone-800">لمحة عن TrendAB | تريند أَب</div>
+          <p class="text-xs leading-relaxed text-stone-600 font-semibold">
+            انطلق متجر <strong>TrendAB | تريند أَب</strong> من <strong>حلب، سوريا</strong> ليكون وجهتك العصرية للتسوق الإلكتروني الموثوق، حيث يجمع بين المنتجات المحلية الجاهزة للشحن السريع لجميع المحافظات السورية، وخدمة <strong>الشحن والتواصي العالمية</strong>.
+          </p>
+          <p class="text-xs leading-relaxed text-stone-600 font-semibold">
+            نوفر عبر قسم التواصي العالمية منتجات مختارة من مختلف المواقع العالمية وعلى رأسها <span dir="ltr" class="inline-block font-extrabold text-stone-800">SHEIN · AliExpress</span>، مع صور واضحة لمختلف الألوان والموديلات والمقاسات ومحرك بحث ذكي بالصور والنصوص للوصول السريع إلى طلبك.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🚚 شحن سريع للمحافظات السورية</div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🌍 تواصي SHEIN و AliExpress</div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💵 تسعير واضح بالدولار للتواصي</div>
+          <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">💬 متابعة مباشرة مع الإدارة</div>
         </div>
       </div>
-      <div class="pt-3 border-t border-stone-100 text-center space-y-1.5">
-        <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-[11px] font-extrabold no-underline">🔒 trendab.web.app</a>
+
+      <div data-about-panel="terms" class="hidden space-y-2.5">
+        <div class="text-xs font-black text-stone-800">الشروط والأحكام</div>
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-600 font-semibold space-y-2">
+          <div>• <strong>تثبيت الطلب:</strong> يُعتمد الطلب بشكل رسمي بعد التواصل المباشر مع الإدارة لتأكيد الموديل واللون والمقاس والعنوان.</div>
+          <div>• <strong>العملة والتسعير:</strong> تُعرض المنتجات المحلية بالليرة السورية أو الدولار حسب اختيارك، بينما تُعرض وتُحسب منتجات <strong>الشحن العالمي والتواصي حصراً بالدولار الأمريكي ($)</strong>.</div>
+          <div>• <strong>التزام التوصيل:</strong> يلتزم المتجر بتسليم القطعة المطابقة تماماً للموديل واللون والمقاس الذي تم تثبيته معك عند التأكيد.</div>
+          <div>• <strong>مدة التجهيز:</strong> تخضع طلبات الشحن العالمي والتواصي للمدة الزمنية المتفق عليها مع الزبون عند تثبيت الطلب.</div>
+          <div>• <strong>نهائية الطلب:</strong> الطلب المثبّت نهائي بعد اعتماده من الإدارة، ولا يمكن التراجع عنه بعد التثبيت، خصوصاً في منتجات الشحن العالمي والتواصي.</div>
+        </div>
+      </div>
+
+      <div data-about-panel="privacy" class="hidden space-y-2.5">
+        <div class="text-xs font-black text-stone-800">سياسة الخصوصية</div>
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs leading-relaxed text-stone-600 font-semibold space-y-2">
+          <div>• تُستخدم بياناتك (الاسم، رقم الهاتف، العنوان) حصراً لتجهيز الطلب والتواصل معك وتأكيد التوصيل.</div>
+          <div>• لا تتم مشاركة بياناتك مع أي جهة خارجية باستثناء شركة أو مندوب التوصيل لإتمام تسليم الطلب.</div>
+          <div>• يمكنك التواصل معنا في أي وقت عبر الدردشة أو واتساب لطلب تعديل بياناتك أو حذفها.</div>
+        </div>
+      </div>
+
+      <div data-about-panel="contact" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-700 font-bold space-y-1.5">
+          <div>📍 <strong>الموقع:</strong> سوريا — حلب</div>
+          <div>🌐 <strong>الموقع الرسمي:</strong> <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-block underline font-extrabold text-stone-900">trendab.web.app</a></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-stone-800">قنوات التواصل المباشر:</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a id="aboutWaLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" style="background:#16A34A;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">واتساب المتجر</a>
+            <button type="button" onclick="window.closeAboutStoreModal(); if(typeof switchTab==='function') switchTab('messages');" style="background:#1c1917;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center border-0 cursor-pointer shadow-sm">💬 دردشة المتجر</button>
+            <a id="aboutTgLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" style="display:block;background:#0EA5E9;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">قناة تيلجرام</a>
+            <a id="aboutFbLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" style="background:#1877F2;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">صفحة فيسبوك</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-stone-100 text-center space-y-1">
         <div class="text-[11px] text-stone-500 font-semibold">صُمِّمَ بعناية بواسطة <strong class="text-stone-900">Anas Baki</strong></div>
         <div class="text-[10px] text-stone-400">© 2026 TrendAB · جميع الحقوق محفوظة</div>
       </div>
     </div>
   </div>
 </div>
-
-
-
-
-
-
+<script>
+window.switchAboutTab = function(tab) {
+  var t = tab || 'about';
+  document.querySelectorAll('#aboutStoreTabs [data-about-tab]').forEach(function(b) {
+    var active = b.getAttribute('data-about-tab') === t;
+    b.className = active
+      ? 'py-2 px-1 rounded-xl text-[11px] font-extrabold transition text-center bg-stone-900 text-white'
+      : 'py-2 px-1 rounded-xl text-[11px] font-extrabold transition text-center bg-white text-stone-700 border border-stone-200';
+  });
+  document.querySelectorAll('#aboutStoreModal [data-about-panel]').forEach(function(p) {
+    p.classList.toggle('hidden', p.getAttribute('data-about-panel') !== t);
+  });
+};
+</script>
 
 <div id="tdAppUpdateModal" class="fixed inset-0 z-[9998] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.dismissAppUpdateModal()">
   <div id="tdAppUpdateCard" style="background:#ffffff;color:#1c1917;width:100%;max-width:360px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.28);border:1px solid rgba(15,118,110,0.18);">
@@ -1171,13 +1222,13 @@
 
 
 
-<script src="./performance.js?v=248" defer></script>
-  <script src="./app.js?v=248" defer></script>
-  <script src="./trendab-enhancements.js?v=248" defer></script>
-  <script src="./modules/visual-match.js?v=248" defer></script>
-  <script src="./modules/visual-search.js?v=248" defer></script>
-  <script src="./modules/ui-polish.js?v=248" defer></script>
-  <script src="./trendab-aipop.js?v=248" defer></script>
+<script src="./performance.js?v=249" defer></script>
+  <script src="./app.js?v=249" defer></script>
+  <script src="./trendab-enhancements.js?v=249" defer></script>
+  <script src="./modules/visual-match.js?v=249" defer></script>
+  <script src="./modules/visual-search.js?v=249" defer></script>
+  <script src="./modules/ui-polish.js?v=249" defer></script>
+  <script src="./trendab-aipop.js?v=249" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1193,7 +1244,7 @@
 
 
 <script>
-/* فرض تحديث الكاش فوراً — v248 */
+/* فرض تحديث الكاش فوراً — v249 */
 (function(){
   if(!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.getRegistrations().then(function(rs){

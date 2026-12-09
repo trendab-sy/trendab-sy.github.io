@@ -24,8 +24,8 @@
     var disc = Number(p.discount || 0);
     var usd = Number(p.priceUsd || 0) * (1 - disc / 100);
     try {
-      if (typeof global.getDisplayPrice === 'function') return global.getDisplayPrice(usd).primary;
-      if (typeof global.formatPrice === 'function') return global.formatPrice(usd);
+      if (typeof global.getDisplayPrice === 'function') return global.getDisplayPrice(usd, p).primary;
+      if (typeof global.formatPrice === 'function') return global.formatPrice(usd, p);
     } catch (_) {}
     return '$' + usd.toFixed(0);
   }

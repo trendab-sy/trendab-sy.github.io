@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v248';
+const SHELL_CACHE = 'trendab-shell-v249';
 const SHELL_ASSETS = [
   './',
   './index.html',
