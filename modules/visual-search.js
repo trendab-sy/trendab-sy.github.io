@@ -135,7 +135,7 @@
       m = d.createElement('div');
       m.id = 'tdAliVsModal';
       m.setAttribute('dir', 'rtl');
-      m.style.cssText = 'position:fixed;inset:0;z-index:10025;background:#0b0f14;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;';
+      m.style.cssText = 'position:fixed;inset:0;z-index:100010 !important;background:#0b0f14;color:#f8fafc;display:flex;flex-direction:column;overflow:hidden;';
       d.body.appendChild(m);
     }
     m.style.display = 'flex';
@@ -531,8 +531,10 @@
     (d.body || d.documentElement).appendChild(inp);
     inp.onchange = async function () {
       var f = inp.files && inp.files[0];
-      inp.value = '';
       if (!f) return;
+      var quickUrl = '';
+      try { if (window.URL && URL.createObjectURL) quickUrl = URL.createObjectURL(f); } catch (_) {}
+      showScanningModal(quickUrl, 'جاري قراءة الصورة والبحث في TrendAB...');
       try {
         var resized = await new Promise(function (resolve, reject) {
           var fr = new FileReader();
@@ -552,6 +554,8 @@
           };
           fr.readAsDataURL(f);
         });
+        try { inp.value = ''; } catch (_) {}
+        if (quickUrl) { try { URL.revokeObjectURL(quickUrl); } catch (_) {} }
         _aliVsState.regions = [];
         _aliVsState.imgSig = resized.sig;
         _lastSearchedBox = [50, 50, 950, 950];
@@ -599,6 +603,7 @@
           _renderAliResults();
         });
       } catch (e) {
+        try { inp.value = ''; } catch (_) {}
         _aliVsState.failed = true;
         showVisualResultsModal('', 'تعذّر قراءة الصورة — جرّب صورة أخرى.', '', [], [], [], [], null);
       }
@@ -617,15 +622,17 @@
   } catch (_) {
     window.tdOpenVisualSearch = _openVsFn;
   }
-  ['tdHomeCamBtn', 'tdFsCamBtn'].forEach(function (bid) {
-    var btn = d.getElementById(bid);
-    if (btn && !btn.dataset.tdVsBound) {
-      btn.dataset.tdVsBound = '1';
-      btn.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
+  function _bindCamButtons() {
+    var fsCam = d.getElementById('tdFsCamBtn');
+    if (fsCam) {
+      fsCam.onclick = function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        if (typeof window.tdCloseFullSearch === 'function') window.tdCloseFullSearch();
         _openVsFn();
-      });
+      };
     }
-  });
+  }
+  _bindCamButtons();
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', _bindCamButtons, { once: true });
+  setTimeout(_bindCamButtons, 800);
 })();
