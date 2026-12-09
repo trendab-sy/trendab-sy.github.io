@@ -261,4 +261,17 @@ html body img { -webkit-user-drag: none; }
 .td-ali-tr { top: -10px !important; right: -10px !important; } .td-ali-tr::before { top: 8px; right: 8px; border-width: 3.5px 3.5px 0 0; border-radius: 0 8px 0 0; }
 .td-ali-bl { bottom: -10px !important; left: -10px !important; } .td-ali-bl::before { bottom: 8px; left: 8px; border-width: 0 0 3.5px 3.5px; border-radius: 0 0 0 8px; }
 .td-ali-br { bottom: -10px !important; right: -10px !important; } .td-ali-br::before { bottom: 8px; right: 8px; border-width: 0 3.5px 3.5px 0; border-radius: 0 0 8px 0; }
-
+/* === V233 DARK MODE FIX FOR SEARCH MODAL & DROPDOWN === */
+html[data-theme="dark"] .tsr-sheet { background: #0b0f14 !important; color: #f3f4f6 !important; }
+html[data-theme="dark"] .tsr-header, html[data-theme="dark"] .tsr-meta-bar { background: #141922 !important; border-bottom-color: rgba(255,255,255,.08) !important; }
+html[data-theme="dark"] .tsr-back-btn { background: #1e293b !important; border-color: rgba(255,255,255,.12) !important; color: #f3f4f6 !important; }
+html[data-theme="dark"] .tsr-input { background: #1e293b !important; border-color: rgba(255,255,255,.12) !important; color: #f3f4f6 !important; }
+html[data-theme="dark"] .tsr-count { color: #cbd5e1 !important; }
+html[data-theme="dark"] .tsr-pill { background: #1e293b !important; border-color: rgba(255,255,255,.10) !important; color: #cbd5e1 !important; }
+html[data-theme="dark"] .tsr-pill.active { background: #0f766e !important; color: #ffffff !important; border-color: #0f766e !important; }
+html[data-theme="dark"] .tsr-card, html[data-theme="dark"] .tsr-card-body { background: #141c24 !important; border-color: rgba(255,255,255,.08) !important; }
+html[data-theme="dark"] .tsr-name, html[data-theme="dark"] .tsr-empty-title { color: #f1f5f9 !important; }
+html[data-theme="dark"] .trendab-search-dd { background: #141922 !important; border-color: rgba(255,255,255,.12) !important; color: #f3f4f6 !important; }
+html[data-theme="dark"] .ts-title { color: #f1f5f9 !important; }
+html[data-theme="dark"] .ts-chip { background: #1e293b !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,.10) !important; }
+html[data-theme="dark"] .ts-item:hover { background: #1e293b !important; }
