@@ -69,7 +69,4 @@ html[data-theme="dark"] #trendabFilterDrawer .tfd-price-main { color:#34d399 !im
 html[data-theme="dark"] #trendabFilterDrawer .tfd-old-syp,
 html[data-theme="dark"] #trendabFilterDrawer .tfd-range-bounds { color:#9ca3af !important; }
 html[data-theme="dark"] #trendabFilterDrawer .tfd-track-bg { background:#2d3442 !important; }
-.pc-img-wrap { overflow:hidden; }
-.pc-img-wrap img, .pc-img img { width:100% !important; height:100% !important; object-fit:cover !important; object-position:center 15% !important; }
-#tdCartRecsSection .pc-img-wrap { aspect-ratio:4/5 !important; height:auto !important; }
 #modalQtyWrap, #productModal .td-qty-row { margin-bottom:12px !important; }
