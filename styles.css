@@ -431,7 +431,7 @@ html[data-theme="dark"] #cartItemsContainer .text-emerald-800,
 html[data-theme="dark"] #cartItemsContainer .text-emerald-700{color:#34d399 !important;}
 html[data-theme="dark"] #tab-cart button[onclick*="switchTab('shop')"]{background:#1e293b !important;color:#f8fafc !important;border:1px solid rgba(255,255,255,0.18) !important;}
 
-/* === v271: Weak-Network Dark Mode Placeholders, Modal Watermark & Toast === */
+/* === v272: Weak-Network Dark Mode Placeholders, Modal Watermark & Toast === */
 html[data-theme="dark"] #tdCartRecsSection .td-fs-card,
 html[data-theme="dark"] #tdCartRecsSection .td-fs-card > div:first-child,
 html[data-theme="dark"] #modalThumbsRow > button,
@@ -445,7 +445,7 @@ html[data-theme="dark"] #modalGalleryWrap::before{color:rgba(94,234,212,0.32) !i
 #modalGalleryWrap.td-img-loaded::before{content:none !important;display:none !important;}
 #modalGalleryTrack,#modalGalleryTrack img{background:transparent !important;}
 
-/* === v271: Full Dynamic Theme-Linked Modal Category Pill & Trust Strip === */
+/* === v272: Full Dynamic Theme-Linked Modal Category Pill & Trust Strip === */
 .td-modal-cat-pill,#modalCategory{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.3;background:var(--brand-primary-soft,rgba(15,118,110,0.10));color:var(--brand-primary,#0f766e);border:1px solid var(--brand-primary-border,rgba(15,118,110,0.22));letter-spacing:0}
 .td-modal-cat-pill svg,#modalCategory svg{flex-shrink:0;opacity:0.92}
 .td-modal-cat-pill .td-cat-dot,#modalCategory .td-cat-dot{opacity:0.45;font-weight:900}
@@ -457,3 +457,7 @@ html[data-theme="dark"] #modalCategory[data-origin="global"]{background:rgba(56,
 html[data-theme="dark"] #modalTrustStrip{background:#171e29 !important;border-color:var(--brand-primary-border-dark,rgba(52,211,153,0.18)) !important}
 html[data-theme="dark"] #modalTrustStrip .td-trust-ico{color:var(--brand-primary-light,#34d399) !important}
 html[data-theme="dark"] #modalTrustStrip #modalOriginBadge{color:var(--brand-primary-light,#34d399) !important}
+
+/* === v272: Layout Stability for Slow Networks === */
+#singleHeroBannerBox{min-height:140px}
+#modalGalleryWrap{min-height:260px}

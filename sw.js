@@ -1,19 +1,19 @@
-const SHELL_CACHE = 'trendab-shell-v271';
+const SHELL_CACHE = 'trendab-shell-v272';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=269',
-  './modules/theme-and-motion.css?v=269',
-  './performance.js?v=269',
-  './app.js?v=269',
-  './trendab-enhancements.js?v=269',
-  './modules/visual-search.js?v=269',
-  './modules/visual-match.js?v=269',
-  './modules/ui-polish.js?v=269',
-  './trendab-aipop.js?v=269'
+  './styles.css?v=272',
+  './modules/theme-and-motion.css?v=272',
+  './performance.js?v=272',
+  './app.js?v=272',
+  './trendab-enhancements.js?v=272',
+  './modules/visual-search.js?v=272',
+  './modules/visual-match.js?v=272',
+  './modules/ui-polish.js?v=272',
+  './trendab-aipop.js?v=272'
 ];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +31,19 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// JS/CSS: شبكة أولاً، والصور لا تتكدس في كاش الـ Service Worker لتقليل استهلاك المساحة
+function fetchWithTimeout(req, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+      clearTimeout(timer);
+      resolve(res);
+    }, (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -43,7 +55,7 @@ self.addEventListener('fetch', (e) => {
 
   if (isCode || path.endsWith('/index.html') || path === '/' || path.endsWith('/')) {
     e.respondWith(
-      fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+      fetchWithTimeout(req, 2500).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
@@ -56,7 +68,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // ملفات الأيقونات والـ manifest فقط من الكاش، بدون تكديس صور ضخمة
   if (/\.(?:png|jpg|jpeg|webp|svg|json)$/i.test(path) && !path.includes('/img/')) {
     e.respondWith(
       caches.match(req).then((c) => c || fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
