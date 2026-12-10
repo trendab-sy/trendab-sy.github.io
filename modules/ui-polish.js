@@ -253,7 +253,7 @@
   'use strict';
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TrendABAndroid) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=289', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=292', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 
@@ -422,24 +422,21 @@
       badge.innerHTML = inStock ? '✓ متوفر' : '✕ غير متوفر';
     }
 
-    // 2) Breadcrumbs
-    var descEl = d.getElementById('modalDesc');
+    // 2) Clean 3-row TrendAB Trust & Delivery Rows (no breadcrumbs)
+    var oldCrumbs = d.getElementById('tdModalBreadcrumbs');
+    if (oldCrumbs) oldCrumbs.remove();
     var trustEl = d.getElementById('modalTrustStrip');
     if (trustEl && trustEl.parentElement) {
-      var crumbs = d.getElementById('tdModalBreadcrumbs');
-      if (!crumbs) {
-        crumbs = d.createElement('div');
-        crumbs.id = 'tdModalBreadcrumbs';
-        crumbs.className = 'td-breadcrumbs';
-        trustEl.parentElement.insertBefore(crumbs, trustEl);
-      }
-      var parts = ['الرئيسية'];
-      if (p.category) parts.push(p.category);
-      if (p.subCategory && p.subCategory !== p.category) parts.push(p.subCategory);
-      crumbs.innerHTML = parts.map(function (pt, idx) {
-        var last = idx === parts.length - 1;
-        return '<span class="td-crumb-pill' + (last ? ' active' : '') + '">' + esc(pt) + '</span>' + (last ? '' : '<span class="td-crumb-sep">›</span>');
-      }).join('');
+      var govEl = d.getElementById('govSelect');
+      var govName = govEl && govEl.value ? govEl.value : 'محافظتك';
+      var etaTxt = (typeof window.tdGetLiveDeliveryEta === 'function' ? window.tdGetLiveDeliveryEta() : '3–5 أيام');
+      var isGlobal = (p.origin || 'local') === 'global';
+      trustEl.className = 'td-trust-rows';
+      trustEl.removeAttribute('style');
+      trustEl.innerHTML =
+        '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>التوصيل إلى ' + esc(govName) + ':</b> ' + (isGlobal ? 'طلب عالمي مستورد' : esc(etaTxt) + ' حسب شركة الشحن') + '</span></div>' +
+        '<div class="td-trust-row"><span class="td-tr-ico">🛡️</span><span>فحص وجودة مضمونة مع متابعة مباشرة مع الإدارة</span></div>' +
+        '<div class="td-trust-row"><span class="td-tr-ico">💳</span><span>دفع آمن ومرن بالليرة السورية أو الدولار</span></div>';
 
       // 3) Buy Perks Card — Electronics / Smartwatches ONLY
       var isElec = (function (prod) {
@@ -675,4 +672,25 @@
   else tick();
   setTimeout(tick, 900);
   setInterval(tick, 2200);
+})();
+
+;(function () {
+  var peekTimer = 0, rafPending = false;
+  function setPeek(on) {
+    var els = document.querySelectorAll('#floatingAiWrap, .floating-wa-btn, #floatingWaBtn');
+    for (var i = 0; i < els.length; i++) {
+      els[i].classList.toggle('td-scroll-peek', !!on);
+    }
+  }
+  window.addEventListener('scroll', function () {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(function () {
+        rafPending = false;
+        setPeek(true);
+      });
+    }
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(function () { setPeek(false); }, 650);
+  }, { passive: true });
 })();

@@ -535,3 +535,143 @@ html[data-theme="dark"] .td-cat-sort-pill.td-cat-filter-btn {
 
 /* v289: Soft hero slide placeholder in dark mode */
 html[data-theme="dark"] #heroSlidesBar.hero16x7 .hs{background:#1e293b !important;}
+
+/* === v291: SHEIN-smooth floating peek, 3-row trust policy & clear savings pill === */
+#floatingAiWrap, .floating-wa-btn, #floatingWaBtn {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
+  will-change: transform, opacity;
+}
+#floatingAiWrap.td-scroll-peek, .floating-wa-btn.td-scroll-peek, #floatingWaBtn.td-scroll-peek {
+  transform: translate3d(-46%, 0, 0) scale(0.92) !important;
+  opacity: 0.68 !important;
+}
+.td-trust-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+.td-trust-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.45;
+}
+.td-trust-row .td-tr-ico {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+html[data-theme="dark"] .td-trust-rows {
+  background: #18202c !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="dark"] .td-trust-row {
+  color: #e2e8f0 !important;
+}
+.td-disc-pill {
+  background: #e11d48;
+  color: #fff;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-weight: 900;
+}
+.td-save-pill {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid rgba(4, 120, 87, 0.2);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-weight: 800;
+}
+html[data-theme="dark"] .td-save-pill {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+@media (prefers-reduced-motion: reduce) {
+  #floatingAiWrap, .floating-wa-btn, #floatingWaBtn { transition: none !important; }
+  #floatingAiWrap.td-scroll-peek, .floating-wa-btn.td-scroll-peek, #floatingWaBtn.td-scroll-peek {
+    transform: none !important; opacity: 1 !important;
+  }
+}
+
+/* === v292: SHEIN-style Waterfall Masonry Grid (natural image proportions, zero cropping/gaps) === */
+#productGrid, #tdCatPageGrid {
+  display: block !important;
+  column-count: 2 !important;
+  column-gap: 10px !important;
+  width: 100% !important;
+}
+@media (min-width: 640px) {
+  #productGrid, #tdCatPageGrid {
+    column-count: 3 !important;
+    column-gap: 14px !important;
+  }
+}
+@media (min-width: 1024px) {
+  #productGrid, #tdCatPageGrid {
+    column-count: 4 !important;
+    column-gap: 16px !important;
+  }
+}
+@media (min-width: 1280px) {
+  #productGrid {
+    column-count: 5 !important;
+  }
+}
+#productGrid > .pc,
+#productGrid > article,
+#tdCatPageGrid > .pc,
+#tdCatPageGrid > article {
+  display: inline-block !important;
+  width: 100% !important;
+  margin: 0 0 10px 0 !important;
+  break-inside: avoid !important;
+  -webkit-column-break-inside: avoid !important;
+  page-break-inside: avoid !important;
+  vertical-align: top !important;
+  content-visibility: visible !important;
+  contain: layout style !important;
+}
+@media (min-width: 640px) {
+  #productGrid > .pc,
+  #productGrid > article,
+  #tdCatPageGrid > .pc,
+  #tdCatPageGrid > article {
+    margin-bottom: 14px !important;
+  }
+}
+#productGrid > :not(.pc):not(article):not(#tdBootSkeleton),
+#tdCatPageGrid > :not(.pc):not(article) {
+  column-span: all !important;
+}
+#productGrid .pc-img-wrap,
+#productGrid .pc > div:first-child,
+#tdCatPageGrid article > div:first-child,
+#tdCatPageGrid .pc-img-wrap {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: 110px !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+#productGrid .pc img,
+#productGrid .pc .pc-img-wrap img,
+#productGrid .pc > div:first-child img,
+#tdCatPageGrid article > div:first-child img,
+#tdCatPageGrid .pc img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 360px !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block !important;
+}
