@@ -314,7 +314,7 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-  <link rel="stylesheet" href="./styles.css?v=267" />
+  <link rel="stylesheet" href="./styles.css?v=269" />
   <link rel="stylesheet" href="./modules/theme-and-motion.css?v=264" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
@@ -1226,7 +1226,7 @@ window.switchAboutTab = function(tab) {
 
 
 <script src="./performance.js?v=264" defer></script>
-  <script src="./app.js?v=267" defer></script>
+  <script src="./app.js?v=269" defer></script>
   <script src="./trendab-enhancements.js?v=264" defer></script>
   <script src="./modules/visual-match.js?v=264" defer></script>
   <script src="./modules/visual-search.js?v=264" defer></script>
@@ -1335,35 +1335,7 @@ window.switchAboutTab = function(tab) {
 </div>
 
 
-<script>
-(function(){
-  if(!('serviceWorker' in navigator)) return;
-  var CUR_SW_VER = 'trendab-shell-v267';
-  function checkSwNow(){
-    try{
-      navigator.serviceWorker.getRegistrations().then(function(rs){
-        rs.forEach(function(r){ try{ r.update(); }catch(_){} });
-      });
-    }catch(_){}
-    try{
-      fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(txt){
-        if(!txt) return;
-        var m = txt.match(/trendab-shell-v(\d+)/);
-        if(m && ('trendab-shell-v' + m[1]) !== CUR_SW_VER){
-          var k = 'td_sw_reloaded_v' + m[1];
-          if(!sessionStorage.getItem(k)){
-            sessionStorage.setItem(k, '1');
-            if('caches' in window){ caches.keys().then(function(ks){ return Promise.all(ks.map(function(x){ return caches.delete(x); })); }).finally(function(){ location.reload(); }); }
-            else location.reload();
-          }
-        }
-      }).catch(function(){});
-    }catch(_){}
-  }
-  window.addEventListener('pageshow', checkSwNow);
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkSwNow(); });
-})();
-</script>
+<script>(function(){if(!('serviceWorker'in navigator))return;function u(){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update();}catch(_){}});});}catch(_){}}window.addEventListener('pageshow',u);document.addEventListener('visibilitychange',function(){if(!document.hidden)u();});})();</script>
 
 </body>
 </html>

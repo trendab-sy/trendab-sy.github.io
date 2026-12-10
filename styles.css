@@ -421,3 +421,26 @@ html.td-shamcash-open nav.souq-nav,html.td-shamcash-open #tdCartStickyBar,html.t
 #tdShamCashSheet{width:100% !important;max-width:560px !important;margin:0 auto !important;height:100% !important;max-height:100dvh !important;border-radius:0 !important;border:none !important;box-shadow:none !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px calc(32px + env(safe-area-inset-bottom,0px)) !important;background:#ffffff !important;}
 #tdShamCashSheet > div:first-child{position:sticky !important;top:-14px !important;z-index:10 !important;background:inherit !important;padding-top:10px !important;margin-top:-10px !important;}
 html[data-theme="dark"] #tdShamCashModal:not(.hidden),html[data-theme="dark"] #tdShamCashSheet{background:#0f141d !important;color:#f3f4f6 !important;}
+
+/* === v268: Dark Mode Clarity (Selected Size/Color, Cart Prices, Cart Close Btn) === */
+html[data-theme="dark"] #modalSizes button.theme-primary-bg,
+html[data-theme="dark"] #modalColors button.theme-primary-bg{background:#0d9488 !important;color:#ffffff !important;border-color:#2dd4bf !important;box-shadow:0 0 0 2px rgba(45,212,191,0.35) !important;}
+html[data-theme="dark"] #modalSizes button:not(.theme-primary-bg),
+html[data-theme="dark"] #modalColors button:not(.theme-primary-bg){background:#1e2533 !important;color:#e5e7eb !important;border-color:rgba(255,255,255,0.14) !important;}
+html[data-theme="dark"] #cartItemsContainer .text-emerald-800,
+html[data-theme="dark"] #cartItemsContainer .text-emerald-700{color:#34d399 !important;}
+html[data-theme="dark"] #tab-cart button[onclick*="switchTab('shop')"]{background:#1e293b !important;color:#f8fafc !important;border:1px solid rgba(255,255,255,0.18) !important;}
+
+/* === v269: Weak-Network Dark Mode Placeholders, Modal Watermark & Toast === */
+html[data-theme="dark"] #tdCartRecsSection .td-fs-card,
+html[data-theme="dark"] #tdCartRecsSection .td-fs-card > div:first-child,
+html[data-theme="dark"] #modalThumbsRow > button,
+html[data-theme="dark"] #modalThumbsRow > div,
+html[data-theme="dark"] #modalThumbsRow img{background:#18202c !important;background-color:#18202c !important;}
+html[data-theme="dark"] #tdCartRecsSection .td-fs-card > div:first-child::before{color:rgba(94,234,212,0.34) !important;}
+html[data-theme="dark"] #tdCartRecsSection .td-fs-card .text-emerald-800{color:#34d399 !important;}
+html[data-theme="dark"] #toast,html[data-theme="dark"] #tdToast{background:#1e293b !important;color:#f8fafc !important;border:1px solid rgba(255,255,255,0.16) !important;}
+#modalGalleryWrap::before{content:'TrendAB' !important;position:absolute !important;inset:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;font-family:Arial,Helvetica,sans-serif !important;font-weight:900 !important;font-size:28px !important;letter-spacing:.16em !important;color:rgba(15,118,110,0.22) !important;pointer-events:none !important;z-index:0 !important;}
+html[data-theme="dark"] #modalGalleryWrap::before{color:rgba(94,234,212,0.32) !important;}
+#modalGalleryWrap.td-img-loaded::before{content:none !important;display:none !important;}
+#modalGalleryTrack,#modalGalleryTrack img{background:transparent !important;}
