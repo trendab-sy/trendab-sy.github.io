@@ -253,7 +253,7 @@
   'use strict';
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TrendABAndroid) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=292', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=293', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 
@@ -672,25 +672,4 @@
   else tick();
   setTimeout(tick, 900);
   setInterval(tick, 2200);
-})();
-
-;(function () {
-  var peekTimer = 0, rafPending = false;
-  function setPeek(on) {
-    var els = document.querySelectorAll('#floatingAiWrap, .floating-wa-btn, #floatingWaBtn');
-    for (var i = 0; i < els.length; i++) {
-      els[i].classList.toggle('td-scroll-peek', !!on);
-    }
-  }
-  window.addEventListener('scroll', function () {
-    if (!rafPending) {
-      rafPending = true;
-      requestAnimationFrame(function () {
-        rafPending = false;
-        setPeek(true);
-      });
-    }
-    clearTimeout(peekTimer);
-    peekTimer = setTimeout(function () { setPeek(false); }, 650);
-  }, { passive: true });
 })();

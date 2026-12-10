@@ -537,14 +537,7 @@ html[data-theme="dark"] .td-cat-sort-pill.td-cat-filter-btn {
 html[data-theme="dark"] #heroSlidesBar.hero16x7 .hs{background:#1e293b !important;}
 
 /* === v291: SHEIN-smooth floating peek, 3-row trust policy & clear savings pill === */
-#floatingAiWrap, .floating-wa-btn, #floatingWaBtn {
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
-  will-change: transform, opacity;
-}
-#floatingAiWrap.td-scroll-peek, .floating-wa-btn.td-scroll-peek, #floatingWaBtn.td-scroll-peek {
-  transform: translate3d(-46%, 0, 0) scale(0.92) !important;
-  opacity: 0.68 !important;
-}
+
 .td-trust-rows {
   display: flex;
   flex-direction: column;
@@ -596,12 +589,7 @@ html[data-theme="dark"] .td-save-pill {
   color: #6ee7b7;
   border-color: rgba(16, 185, 129, 0.28);
 }
-@media (prefers-reduced-motion: reduce) {
-  #floatingAiWrap, .floating-wa-btn, #floatingWaBtn { transition: none !important; }
-  #floatingAiWrap.td-scroll-peek, .floating-wa-btn.td-scroll-peek, #floatingWaBtn.td-scroll-peek {
-    transform: none !important; opacity: 1 !important;
-  }
-}
+
 
 /* === v292: SHEIN-style Waterfall Masonry Grid (natural image proportions, zero cropping/gaps) === */
 #productGrid, #tdCatPageGrid {
