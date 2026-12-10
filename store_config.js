@@ -4,7 +4,7 @@ const StoreConfig = {
   currencyPrimary: "ل.س",
   currencySecondary: "$",
   paymentMethod: "الدفع آمن ومرن، وتفاصيل الدفع تؤكَّد مع الإدارة.",
-  shippingSummary: "التوصيل بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء) خلال 3 إلى 4 أيام حسب المحافظة وشركة الشحن.",
+  get shippingSummary() { try { if (typeof window !== "undefined" && typeof window.tdGetLiveDeliveryEta === "function") return "التوصيل بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء): " + window.tdGetLiveDeliveryEta() + " حسب المحافظة وشركة الشحن."; } catch (_) {} return "التوصيل بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء) خلال 3 إلى 4 أيام حسب المحافظة وشركة الشحن."; },
   governorates: ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "درعا", "السويداء"],
   sizeChartAdults: [
     { size: "S", minScore: 0, maxScore: 71.9 },

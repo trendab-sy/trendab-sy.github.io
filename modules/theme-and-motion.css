@@ -346,19 +346,21 @@ html[data-theme="dark"] .td-stock-badge.out {
   font-weight: 700;
 }
 .td-crumb-pill {
-  background: #f3f4f6;
-  color: #374151;
-  padding: 4px 10px;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 4px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .td-crumb-pill.active {
-  background: #fff7ed;
-  color: #c2410c;
-  border-color: #fed7aa;
+  background: var(--brand-primary-soft, rgba(15, 118, 110, 0.10));
+  color: var(--brand-primary, #0f766e);
+  border-color: var(--brand-primary-border, rgba(15, 118, 110, 0.24));
+  font-weight: 800;
 }
 .td-crumb-sep {
-  color: #9ca3af;
+  color: #94a3b8;
   font-size: 12px;
 }
 html[data-theme="dark"] .td-crumb-pill {
@@ -367,9 +369,9 @@ html[data-theme="dark"] .td-crumb-pill {
   border-color: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="dark"] .td-crumb-pill.active {
-  background: rgba(249, 115, 22, 0.16);
-  color: #fdba74;
-  border-color: rgba(249, 115, 22, 0.3);
+  background: var(--brand-primary-soft-dark, rgba(16, 185, 129, 0.14));
+  color: var(--brand-primary-light, #34d399);
+  border-color: var(--brand-primary-border-dark, rgba(52, 211, 153, 0.28));
 }
 
 .td-buy-perks {
