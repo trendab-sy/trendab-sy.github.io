@@ -30,9 +30,7 @@
     if (card.__tdv211) return; card.__tdv211 = 1;
     var id = idOf(card);
     if (!id || seen[id] || !io) return;                 /* معروف سابقاً = يبقى ظاهراً بلا أي حركة */
-    card.classList.add('td-pre');
-    io.observe(card);
-    setTimeout(function () { if (card.classList.contains('td-pre')) reveal(card, false); }, 3000);   /* صمام أمان */
+    seen[id] = 1;   /* صمام أمان */
   }
   function scan(root) {
     try {
@@ -255,7 +253,7 @@
   'use strict';
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TrendABAndroid) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=275', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=277', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 

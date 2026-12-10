@@ -19,7 +19,7 @@
 html body #productGrid > div, html body .pc { animation: none !important; }
 
 /* 2) ظهور البطاقات: مرة واحدة لكل منتج عند أول دخوله الشاشة */
-html body .pc.td-pre { opacity: 0 !important; transform: translateY(18px) scale(.97) !important; }
+html body .pc.td-pre { opacity: 1 !important; transform: none !important; }
 html body #productGrid .pc.td-reveal, html body .pc.td-reveal {
   animation: tdCardIn .55s cubic-bezier(.22,1,.36,1) both !important;
 }
@@ -365,13 +365,13 @@ html[data-theme="dark"] .td-stock-badge.out {
 }
 html[data-theme="dark"] .td-crumb-pill {
   background: #1e293b;
-  color: #cbd5e1;
-  border-color: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 html[data-theme="dark"] .td-crumb-pill.active {
-  background: var(--brand-primary-soft-dark, rgba(16, 185, 129, 0.14));
-  color: var(--brand-primary-light, #34d399);
-  border-color: var(--brand-primary-border-dark, rgba(52, 211, 153, 0.28));
+  background: var(--brand-primary-soft-dark, rgba(20, 184, 166, 0.18));
+  color: var(--brand-primary-darktext, #5eead4);
+  border-color: var(--brand-primary-border-dark, rgba(94, 234, 212, 0.38));
 }
 
 .td-buy-perks {
