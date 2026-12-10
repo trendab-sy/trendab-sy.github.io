@@ -253,9 +253,9 @@
 // === GALLERY SLIDE WRAPPERS (from trendab-v214.js) ===
 ;(function () {
   'use strict';
-  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TrendABAndroid) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=275', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 

@@ -1,19 +1,19 @@
-const SHELL_CACHE = 'trendab-shell-v274';
+const SHELL_CACHE = 'trendab-shell-v275';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=274',
-  './modules/theme-and-motion.css?v=274',
-  './performance.js?v=274',
-  './app.js?v=274',
-  './trendab-enhancements.js?v=274',
-  './modules/visual-search.js?v=274',
-  './modules/visual-match.js?v=274',
-  './modules/ui-polish.js?v=274',
-  './trendab-aipop.js?v=274'
+  './styles.css?v=275',
+  './modules/theme-and-motion.css?v=275',
+  './performance.js?v=275',
+  './app.js?v=275',
+  './trendab-enhancements.js?v=275',
+  './modules/visual-search.js?v=275',
+  './modules/visual-match.js?v=275',
+  './modules/ui-polish.js?v=275',
+  './trendab-aipop.js?v=275'
 ];
 
 self.addEventListener('install', (e) => {
@@ -27,7 +27,15 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.map((k) => (k === SHELL_CACHE ? null : caches.delete(k))))
-    ).then(function () { return self.clients.claim(); })
+    ).then(function () {
+      return self.clients.claim();
+    }).then(function () {
+      return self.clients.matchAll({ type: 'window' }).then(function (clients) {
+        clients.forEach(function (client) {
+          try { client.postMessage({ type: 'SW_UPDATED', v: '275' }); } catch (_) {}
+        });
+      });
+    })
   );
 });
 
@@ -51,18 +59,22 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname || '';
+  const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:app|visual-|trendab-|performance|ui-polish|sw)\.js/i.test(path);
 
-  if (isCode || path.endsWith('/index.html') || path === '/' || path.endsWith('/')) {
+  if (isHtml || isCode) {
     e.respondWith(
-      fetchWithTimeout(req, 2500).then((res) => {
+      fetchWithTimeout(req, 15000).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
         }
         return res;
       }).catch(function () {
-        return caches.match(req).then((c) => c || caches.match('./index.html'));
+        if (isHtml) {
+          return caches.match(req).then((c) => c || caches.match('./index.html'));
+        }
+        return caches.match(req);
       })
     );
     return;
