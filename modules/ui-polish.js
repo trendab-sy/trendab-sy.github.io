@@ -253,7 +253,7 @@
   'use strict';
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TrendABAndroid) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=293', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=295', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 
@@ -427,16 +427,14 @@
     if (oldCrumbs) oldCrumbs.remove();
     var trustEl = d.getElementById('modalTrustStrip');
     if (trustEl && trustEl.parentElement) {
-      var govEl = d.getElementById('govSelect');
-      var govName = govEl && govEl.value ? govEl.value : 'محافظتك';
       var etaTxt = (typeof window.tdGetLiveDeliveryEta === 'function' ? window.tdGetLiveDeliveryEta() : '3–5 أيام');
-      var isGlobal = (p.origin || 'local') === 'global';
+      var isGlobal = (typeof window.tdIsGlobalProd === 'function') ? window.tdIsGlobalProd(p) : ((p.origin || 'local') === 'global' || !!p.isGlobal || !!p.imported);
       trustEl.className = 'td-trust-rows';
       trustEl.removeAttribute('style');
       trustEl.innerHTML =
-        '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>التوصيل إلى ' + esc(govName) + ':</b> ' + (isGlobal ? 'طلب عالمي مستورد' : esc(etaTxt) + ' حسب شركة الشحن') + '</span></div>' +
+        '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>شحن لجميع المحافظات السورية:</b> ' + (isGlobal ? 'طلب عالمي مستورد' : esc(etaTxt) + ' حسب شركة الشحن') + '</span></div>' +
         '<div class="td-trust-row"><span class="td-tr-ico">🛡️</span><span>فحص وجودة مضمونة مع متابعة مباشرة مع الإدارة</span></div>' +
-        '<div class="td-trust-row"><span class="td-tr-ico">💳</span><span>دفع آمن ومرن بالليرة السورية أو الدولار</span></div>';
+        '<div class="td-trust-row"><span class="td-tr-ico">💳</span><span>' + (isGlobal ? 'التسعير والدفع بالدولار الأمريكي ($)' : 'دفع آمن ومرن بالليرة السورية أو الدولار') + '</span></div>';
 
       // 3) Buy Perks Card — Electronics / Smartwatches ONLY
       var isElec = (function (prod) {
