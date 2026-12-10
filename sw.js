@@ -1,19 +1,19 @@
-const SHELL_CACHE = 'trendab-shell-v277';
+const SHELL_CACHE = 'trendab-shell-v278';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=277',
-  './modules/theme-and-motion.css?v=277',
-  './performance.js?v=277',
-  './app.js?v=277',
-  './trendab-enhancements.js?v=277',
-  './modules/visual-search.js?v=277',
-  './modules/visual-match.js?v=277',
-  './modules/ui-polish.js?v=277',
-  './trendab-aipop.js?v=277'
+  './styles.css?v=278',
+  './modules/theme-and-motion.css?v=278',
+  './performance.js?v=278',
+  './app.js?v=278',
+  './trendab-enhancements.js?v=278',
+  './modules/visual-search.js?v=278',
+  './modules/visual-match.js?v=278',
+  './modules/ui-polish.js?v=278',
+  './trendab-aipop.js?v=278'
 ];
 
 self.addEventListener('install', (e) => {
@@ -32,7 +32,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '277' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '278' }); } catch (_) {}
         });
       });
     })

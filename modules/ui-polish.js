@@ -253,7 +253,7 @@
   'use strict';
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TrendABAndroid) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=277', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=278', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 
