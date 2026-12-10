@@ -484,3 +484,48 @@ html[data-theme="dark"] #tdShamCashTotalBadge{background:var(--brand-primary,#0f
 #tdModalStickyActions { box-shadow: 0 -6px 18px rgba(0,0,0,0.06); }
 html[data-theme="dark"] #tdModalStickyActions { box-shadow: 0 -6px 18px rgba(0,0,0,0.35); }
 #checkoutCard .sm\:col-span-2, #checkoutCard #custGov { grid-column: 1 / -1 !important; width: 100% !important; }
+
+/* === v282 Filter Slider, Steppers, Category Dark Mode & Typography === */
+html[data-theme="dark"] input.tfd-range {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] #trendabFilterDrawer .tfd-track-bg { background: #2d3442 !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-track-fill { background: linear-gradient(90deg, var(--brand-primary, #0f766e), #10b981) !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-range::-webkit-slider-thumb { background: #141922 !important; border: 3px solid #34d399 !important; }
+html[data-theme="dark"] #trendabFilterDrawer .tfd-range::-moz-range-thumb { background: #141922 !important; border: 3px solid #34d399 !important; }
+
+html[data-theme="dark"] .td-step-box {
+  background: #1e2430 !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] .td-step-btn {
+  background: #283040 !important;
+  border-color: rgba(255,255,255,0.14) !important;
+  color: #f3f4f6 !important;
+}
+
+#trendabFilterDrawer .tfd-title { font-size: 15px !important; }
+#trendabFilterDrawer .tfd-sec-title { font-size: 12px !important; }
+#trendabFilterDrawer .tfd-chip { font-size: 12px !important; font-weight: 700 !important; }
+
+html[data-theme="dark"] .td-cat-empty-card {
+  background: #141922 !important;
+  border-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] .td-cat-empty-card > div:first-child { color: #f3f4f6 !important; }
+html[data-theme="dark"] .td-cat-empty-card > div:nth-child(2) { color: #9ca3af !important; }
+
+html[data-theme="dark"] .td-cat-sort-pill:not(.active) {
+  background: #1e2430 !important;
+  color: #e5e7eb !important;
+  border-color: rgba(255,255,255,0.12) !important;
+}
+html[data-theme="dark"] .td-cat-sort-pill.td-cat-filter-btn {
+  background: #162421 !important;
+  color: #34d399 !important;
+  border-color: rgba(52,211,153,0.35) !important;
+}
