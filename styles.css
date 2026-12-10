@@ -474,3 +474,13 @@ html[data-theme="dark"] .td-thumb-btn{background:#232740;border-color:#2e333f !i
 /* === v278: Weak-Network Shimmer & Loading States === */
 #modalGalleryWrap:not(.td-img-loaded){background:linear-gradient(110deg,#f1f5f9 30%,#f8fafc 50%,#f1f5f9 70%) !important;background-size:200% 100% !important;animation:trendabShimmer 1.4s ease-in-out infinite !important;}
 html[data-theme="dark"] #modalGalleryWrap:not(.td-img-loaded){background:linear-gradient(110deg,#121720 30%,#1b2330 50%,#121720 70%) !important;background-size:200% 100% !important;}
+
+/* === v279: ShamCash Emerald Button & Badge Polish === */
+#tdShamCashModal #submitInAppOrderBtn{background:var(--brand-primary,#0f766e) !important;color:#ffffff !important;border:none !important;}
+html[data-theme="dark"] #tdShamCashTotalBadge{background:var(--brand-primary,#0f766e) !important;color:#ffffff !important;}
+
+/* === v280 UI & Layout Fixes === */
+#modalQtyBar { margin-top: 8px !important; margin-bottom: 14px !important; scroll-margin-bottom: 84px !important; }
+#tdModalStickyActions { box-shadow: 0 -6px 18px rgba(0,0,0,0.06); }
+html[data-theme="dark"] #tdModalStickyActions { box-shadow: 0 -6px 18px rgba(0,0,0,0.35); }
+#checkoutCard .sm\:col-span-2, #checkoutCard #custGov { grid-column: 1 / -1 !important; width: 100% !important; }
