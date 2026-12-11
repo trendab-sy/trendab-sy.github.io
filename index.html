@@ -14,6 +14,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
   <link rel="preconnect" href="https://i.ibb.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" />
   <link rel="preconnect" href="https://wsrv.nl" crossorigin />
   <link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
   <link rel="dns-prefetch" href="https://i.ibb.co" />
@@ -23,7 +26,7 @@
     'use strict';
     try {
       var DPR = Math.min(window.devicePixelRatio || 1, 2);
-      var EDGE = /^https?:$/.test(location.protocol);
+      var EDGE = /^https?:$/.test(location.protocol) && !/\.(web\.app|firebaseapp\.com)$/i.test(location.hostname);
       var HOSTS = /^https?:\/\/(i\.ibb\.co|i\.ibb\.co\.com|res\.cloudinary\.com)\//i;
       function pick(kind) {                       // kind: thumb | card | hero | big
         var base = { thumb: 160, card: 520, hero: 1000, big: 1400 }[kind] || 520;
@@ -325,8 +328,8 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=313" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=313" />
+    <link rel="stylesheet" href="./styles.css?v=314" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=314" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 <style id="tdSpecRowThemeCss">
@@ -746,8 +749,8 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
         <button id="modalImgCounter" type="button" onclick="window._modalStepImg && window._modalStepImg(1)" class="hidden px-3 py-1 rounded-full text-white text-[11px] font-extrabold tracking-wide cursor-pointer" style="position:absolute;bottom:12px;right:12px;z-index:18;background:rgba(15,23,42,0.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.22);">صورة 1/1</button>
         <button id="modalPrevImgBtn" type="button" style="display:none !important;"></button>
         <button id="modalNextImgBtn" type="button" style="display:none !important;"></button>
-        <div id="modalImgDots" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(15,23,42,0.48);backdrop-filter:blur(6px);"></div>
       </div>
+      <div id="modalImgDots" class="hidden flex items-center justify-center gap-1.5 px-3 py-1.5 bg-white border-b border-stone-100"></div>
       <div id="modalThumbsRow" class="hidden px-4 pt-2.5 pb-1 flex items-center gap-2 overflow-x-auto bg-white border-b border-stone-100" style="flex-shrink:0;"></div>
       <div class="p-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
@@ -1250,13 +1253,13 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=313" defer></script>
-  <script src="./app.js?v=313" defer></script>
-  <script src="./trendab-enhancements.js?v=313" defer></script>
-  <script src="./modules/visual-match.js?v=313" defer></script>
-  <script src="./modules/visual-search.js?v=313" defer></script>
-  <script src="./modules/ui-polish.js?v=313" defer></script>
-  <script src="./trendab-aipop.js?v=313" defer></script>
+<script src="./performance.js?v=314" defer></script>
+  <script src="./app.js?v=314" defer></script>
+  <script src="./trendab-enhancements.js?v=314" defer></script>
+  <script src="./modules/visual-match.js?v=314" defer></script>
+  <script src="./modules/visual-search.js?v=314" defer></script>
+  <script src="./modules/ui-polish.js?v=314" defer></script>
+  <script src="./trendab-aipop.js?v=314" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">

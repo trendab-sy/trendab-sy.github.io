@@ -778,3 +778,25 @@ html[data-theme="dark"] #tdShamCashGlobalLock {
 
 /* hide card color dots */
 .td-v4-colors,.td-v203-swatches,.tcm-dots{display:none !important}
+
+/* === v314: Search card image uncrop, spec full-row, modal dots bar === */
+.tsr-img-wrap {
+  background: #ffffff !important;
+}
+.tsr-img-wrap img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #ffffff !important;
+}
+.td-spec-row.td-spec-full {
+  justify-content: flex-start !important;
+  text-align: right !important;
+}
+html[data-theme="dark"] #modalImgDots {
+  background: #141922 !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+html[data-theme="dark"] .tsr-img-wrap,
+html[data-theme="dark"] .tsr-img-wrap img {
+  background: #141922 !important;
+}
