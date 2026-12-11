@@ -737,3 +737,14 @@ html[data-theme="dark"] #tdModalStickyActions {
   object-position: center center !important;
   background: #ffffff !important;
 }
+
+/* === v307: Slightly larger readable font (no bolding) + uncropped similar images === */
+html {
+  font-size: 17px !important;
+}
+.td-sim-card img.td-img-contain,
+.td-fs-card img.td-img-contain {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #ffffff !important;
+}
