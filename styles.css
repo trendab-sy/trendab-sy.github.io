@@ -775,3 +775,6 @@ html[data-theme="dark"] #tdShamCashGlobalLock {
   border-color: rgba(245, 158, 11, 0.35) !important;
   color: #fde68a !important;
 }
+
+/* hide card color dots */
+.td-v4-colors,.td-v203-swatches,.tcm-dots{display:none !important}

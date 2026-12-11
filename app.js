@@ -1163,7 +1163,80 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
 
 
 ;(function(){
-  if(window.__tdV309QrSave) return; window.__tdV309QrSave = true;
+  if(window.__tdV311QrSave) return; window.__tdV311QrSave = true;
+
+  function openApkQrZoomModal(imgSrc){
+    var existing = document.getElementById('tdApkQrZoomOverlay');
+    if(existing) existing.remove();
+    var numEl = document.getElementById('tdShamCashNumberText');
+    var nameEl = document.getElementById('tdShamCashAccName');
+    var scNum = numEl ? String(numEl.textContent || '').trim() : '';
+    var scName = nameEl ? String(nameEl.textContent || '').trim() : 'TrendAB';
+
+    var ov = document.createElement('div');
+    ov.id = 'tdApkQrZoomOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,0.92);display:flex;align-items:center;justify-content:center;padding:18px;';
+    ov.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#ffffff;color:#0f172a;border-radius:22px;padding:18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.45);">' +
+        '<div style="font-size:15px;font-weight:900;color:#0f766e;margin-bottom:4px;">باركود شام كاش — ' + scName.replace(/</g,'&lt;') + '</div>' +
+        '<div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:12px;line-height:1.5;">التقط لقطة شاشة الآن لحفظ الباركود، أو انسخ رقم الحساب مباشرة</div>' +
+        '<div style="background:#ffffff;border:2px solid #e2e8f0;border-radius:16px;padding:10px;display:inline-block;margin-bottom:12px;">' +
+          '<img src="' + imgSrc.replace(/"/g,'&quot;') + '" alt="ShamCash QR" style="width:230px;height:230px;max-width:100%;object-fit:contain;display:block;" />' +
+        '</div>' +
+        (scNum ? '<div dir="ltr" style="font-size:13px;font-weight:900;color:#0f172a;background:#f1f5f9;border-radius:10px;padding:7px 10px;margin-bottom:12px;word-break:break-all;">' + scNum.replace(/</g,'&lt;') + '</div>' : '') +
+        '<div style="display:flex;gap:8px;">' +
+          (scNum ? '<button type="button" id="tdZoomCopyNumBtn" style="flex:1;padding:10px 12px;border-radius:12px;border:none;background:#0f766e;color:#ffffff;font-size:12.5px;font-weight:800;cursor:pointer;">📋 نسخ الرقم</button>' : '') +
+          '<button type="button" id="tdZoomCloseBtn" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12.5px;font-weight:800;cursor:pointer;">إغلاق</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(ev){ if(ev.target === ov) ov.remove(); });
+    var closeBtn = document.getElementById('tdZoomCloseBtn');
+    if(closeBtn) closeBtn.onclick = function(){ ov.remove(); };
+    var copyBtn = document.getElementById('tdZoomCopyNumBtn');
+    if(copyBtn) copyBtn.onclick = function(){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(scNum).then(function(){
+          if(typeof window.showToast === 'function') window.showToast('تم نسخ رقم شام كاش ✓');
+        }).catch(function(){});
+      }
+    };
+  }
+
+  async function toPngBlob(src){
+    try{
+      var res = await fetch(src, { mode: 'cors' });
+      if(res.ok){
+        var b = await res.blob();
+        if(b && b.size > 0) return b;
+      }
+    }catch(_){}
+    try{
+      if(/^https?:\/\//i.test(src)){
+        var proxy = 'https://wsrv.nl/?url=' + encodeURIComponent(src.replace(/^https?:\/\//i, '')) + '&output=png';
+        var pr = await fetch(proxy);
+        if(pr.ok){
+          var pb = await pr.blob();
+          if(pb && pb.size > 0) return pb;
+        }
+      }
+    }catch(_){}
+    return await new Promise(function(resolve, reject){
+      var c = document.createElement('canvas');
+      var im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = function(){
+        try{
+          c.width = im.naturalWidth || 512;
+          c.height = im.naturalHeight || 512;
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          c.toBlob(function(bl){ bl ? resolve(bl) : reject(new Error('no_blob')); }, 'image/png');
+        }catch(err){ reject(err); }
+      };
+      im.onerror = function(){ reject(new Error('img_err')); };
+      im.src = src;
+    });
+  }
 
   document.addEventListener('click', function(e){
     var btn = e.target && e.target.closest ? e.target.closest('#tdSaveShamCashQrBtn') : null;
@@ -1175,22 +1248,41 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
       if(typeof window.showToast === 'function') window.showToast('لا توجد صورة باركود لحفظها');
       return;
     }
+
+    // Inside Android WebView APK, <a download> and navigator.share are unsupported;
+    // show crisp zoomed QR overlay for 1-tap screenshot/copy instead of a misleading download toast.
+    if(window.TrendABAndroid){
+      if(typeof window.TrendABAndroid.saveImageToGallery === 'function'){
+        (async function(){
+          try{
+            var blob = await toPngBlob(img.src);
+            var dataUrl = await new Promise(function(res, rej){
+              var fr = new FileReader();
+              fr.onload = function(){ res(fr.result); };
+              fr.onerror = function(){ rej(new Error('fr_err')); };
+              fr.readAsDataURL(blob);
+            });
+            window.TrendABAndroid.saveImageToGallery(String(dataUrl || img.src), 'TrendAB-ShamCash-QR.png');
+          }catch(_){
+            try{
+              window.TrendABAndroid.saveImageToGallery(String(img.src), 'TrendAB-ShamCash-QR.png');
+            }catch(__){
+              openApkQrZoomModal(img.src);
+              if(typeof window.showToast === 'function') window.showToast('التقط لقطة شاشة للباركود المكبّر لحفظه بالمعرض');
+            }
+          }
+        })();
+        return;
+      }
+      openApkQrZoomModal(img.src);
+      if(typeof window.showToast === 'function') window.showToast('التقط لقطة شاشة للباركود المكبّر لحفظه بالمعرض');
+      return;
+    }
+
     (async function(){
       try{
-        var blob = null;
-        try{
-          var res = await fetch(img.src);
-          blob = await res.blob();
-        }catch(_){
-          // Fallback via canvas if fetch on data/image fails
-          var c = document.createElement('canvas');
-          c.width = img.naturalWidth || 512;
-          c.height = img.naturalHeight || 512;
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          blob = await new Promise(function(resolve){ c.toBlob(resolve, 'image/png'); });
-        }
-        if(!blob) throw new Error('no_blob');
-        var file = (typeof File !== 'undefined') ? new File([blob], 'TrendAB-ShamCash-QR.png', { type: 'image/png' }) : null;
+        var blob = await toPngBlob(img.src);
+        var file = (typeof File !== 'undefined') ? new File([blob], 'TrendAB-ShamCash-QR.png', { type: blob.type || 'image/png' }) : null;
         if(file && navigator.canShare && navigator.canShare({ files: [file] })){
           try{
             await navigator.share({ files: [file], title: 'باركود شام كاش — TrendAB' });
@@ -1208,9 +1300,10 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
         a.click();
         a.remove();
         setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(_){} }, 4000);
-        if(typeof window.showToast === 'function') window.showToast('تم تنزيل الباركود — افتحه من التنزيلات أو التقط لقطة شاشة');
+        if(typeof window.showToast === 'function') window.showToast('تم تنزيل صورة الباركود ✓');
       }catch(_){
-        if(typeof window.showToast === 'function') window.showToast('تعذر حفظ الصورة تلقائياً — يمكنك أخذ لقطة شاشة للباركود');
+        openApkQrZoomModal(img.src);
+        if(typeof window.showToast === 'function') window.showToast('التقط لقطة شاشة للباركود المكبّر');
       }
     })();
   }, true);
