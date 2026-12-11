@@ -800,3 +800,17 @@ html[data-theme="dark"] .tsr-img-wrap,
 html[data-theme="dark"] .tsr-img-wrap img {
   background: #141922 !important;
 }
+
+/* === v315: Ensure footer links & social buttons are always clickable === */
+#storeFooter {
+  position: relative !important;
+  z-index: 20 !important;
+  pointer-events: auto !important;
+}
+#storeFooter a,
+#storeFooter button {
+  position: relative !important;
+  z-index: 25 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
