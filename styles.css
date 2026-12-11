@@ -768,3 +768,10 @@ html[data-theme="dark"] #tdOpenShamCashPageBtn {
   object-position: center center !important;
   background: #ffffff !important;
 }
+
+/* === v309: Dark mode contrast for #tdShamCashGlobalLock === */
+html[data-theme="dark"] #tdShamCashGlobalLock {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fde68a !important;
+}
