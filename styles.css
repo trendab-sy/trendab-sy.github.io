@@ -716,3 +716,24 @@ html[data-theme="dark"] .td-save-pill {
   overflow: hidden !important;
   flex: none !important;
 }
+
+/* === v306: Fix sticky action bar covering #modalDesc + prevent cropping on square/landscape cards === */
+#tdModalStickyActions {
+  position: relative !important;
+  bottom: auto !important;
+  z-index: 1 !important;
+  margin: 12px 0 6px !important;
+  padding: 6px 0 !important;
+  border-top: 0 !important;
+  background: transparent !important;
+}
+html[data-theme="dark"] #tdModalStickyActions {
+  background: transparent !important;
+}
+#productGrid .pc img.td-img-contain,
+#tdCatPageGrid article img.td-img-contain,
+#tdCatPageGrid .pc img.td-img-contain {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #ffffff !important;
+}
