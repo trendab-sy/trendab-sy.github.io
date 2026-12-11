@@ -748,3 +748,23 @@ html {
   object-position: center center !important;
   background: #ffffff !important;
 }
+
+/* === v308: Dark mode contrast for cart payment notice & button + uncropped cart recs === */
+html[data-theme="dark"] #tdLocalWaOnlyNote {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fde68a !important;
+}
+html[data-theme="dark"] #tdLocalWaOnlyNote b {
+  color: #fef3c7 !important;
+}
+html[data-theme="dark"] #tdOpenShamCashPageBtn {
+  background: rgba(20, 184, 166, 0.16) !important;
+  border-color: rgba(45, 212, 191, 0.35) !important;
+  color: #ccfbf1 !important;
+}
+#tab-cart img.td-img-contain {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #ffffff !important;
+}
