@@ -656,44 +656,53 @@ html[data-theme="dark"] .td-save-pill {
 }
 
 
-/* === v302: True Shein-style Waterfall (Masonry) Grid + 2-item side-by-side guarantee === */
-#productGrid, #tdCatPageGrid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  grid-auto-rows: 2px !important;
-  row-gap: 0 !important;
-  column-gap: 10px !important;
-  align-items: start !important;
+/* === v303: Bulletproof Flex-Column Waterfall (Zero overlap, zero gaps, 2-item side-by-side) === */
+#productGrid.td-wf-active, #tdCatPageGrid.td-wf-active {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
   width: 100% !important;
 }
 @media (min-width: 640px) {
-  #productGrid, #tdCatPageGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    column-gap: 14px !important;
+  #productGrid.td-wf-active, #tdCatPageGrid.td-wf-active {
+    gap: 14px !important;
   }
 }
 @media (min-width: 1024px) {
-  #productGrid, #tdCatPageGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    column-gap: 16px !important;
+  #productGrid.td-wf-active, #tdCatPageGrid.td-wf-active {
+    gap: 16px !important;
   }
 }
-@media (min-width: 1280px) {
-  #productGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+#productGrid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-wf-active > .td-wf-col {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+@media (min-width: 640px) {
+  #productGrid.td-wf-active > .td-wf-col,
+  #tdCatPageGrid.td-wf-active > .td-wf-col {
+    gap: 14px !important;
   }
 }
-#productGrid > .pc,
-#productGrid > article,
-#tdCatPageGrid > .pc,
-#tdCatPageGrid > article {
+#productGrid.td-wf-active .td-wf-col > .pc,
+#productGrid.td-wf-active .td-wf-col > article,
+#tdCatPageGrid.td-wf-active .td-wf-col > .pc,
+#tdCatPageGrid.td-wf-active .td-wf-col > article {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
   height: auto !important;
   margin: 0 !important;
-  content-visibility: visible !important;
-  contain: layout style !important;
+  position: relative !important;
+}
+#productGrid.td-wf-active > :not(.td-wf-col):not(.pc):not(article) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
 }
 #productGrid .pc-img-wrap,
 #productGrid .pc > div:first-child,
