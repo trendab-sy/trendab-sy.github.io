@@ -591,65 +591,57 @@ html[data-theme="dark"] .td-save-pill {
 }
 
 
-/* === v292: SHEIN-style Waterfall Masonry Grid (natural image proportions, zero cropping/gaps) === */
+/* === v299: Responsive CSS Grid (row-by-row order, zero column-count jumping, side-by-side 2-item categories) === */
 #productGrid, #tdCatPageGrid {
-  display: block !important;
-  column-count: 2 !important;
-  column-gap: 10px !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch !important;
   width: 100% !important;
 }
 @media (min-width: 640px) {
   #productGrid, #tdCatPageGrid {
-    column-count: 3 !important;
-    column-gap: 14px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
   }
 }
 @media (min-width: 1024px) {
   #productGrid, #tdCatPageGrid {
-    column-count: 4 !important;
-    column-gap: 16px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
   }
 }
 @media (min-width: 1280px) {
   #productGrid {
-    column-count: 5 !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 }
 #productGrid > .pc,
 #productGrid > article,
 #tdCatPageGrid > .pc,
 #tdCatPageGrid > article {
-  display: inline-block !important;
+  display: flex !important;
+  flex-direction: column !important;
   width: 100% !important;
-  margin: 0 0 10px 0 !important;
-  break-inside: avoid !important;
-  -webkit-column-break-inside: avoid !important;
-  page-break-inside: avoid !important;
-  vertical-align: top !important;
+  height: 100% !important;
+  margin: 0 !important;
   content-visibility: visible !important;
   contain: layout style !important;
 }
-@media (min-width: 640px) {
-  #productGrid > .pc,
-  #productGrid > article,
-  #tdCatPageGrid > .pc,
-  #tdCatPageGrid > article {
-    margin-bottom: 14px !important;
-  }
-}
 #productGrid > :not(.pc):not(article):not(#tdBootSkeleton),
 #tdCatPageGrid > :not(.pc):not(article) {
-  column-span: all !important;
+  grid-column: 1 / -1 !important;
 }
 #productGrid .pc-img-wrap,
 #productGrid .pc > div:first-child,
 #tdCatPageGrid article > div:first-child,
 #tdCatPageGrid .pc-img-wrap {
-  aspect-ratio: auto !important;
+  aspect-ratio: 4 / 5 !important;
   height: auto !important;
-  min-height: 110px !important;
+  min-height: 150px !important;
   width: 100% !important;
   overflow: hidden !important;
+  flex: none !important;
 }
 #productGrid .pc img,
 #productGrid .pc .pc-img-wrap img,
@@ -657,9 +649,8 @@ html[data-theme="dark"] .td-save-pill {
 #tdCatPageGrid article > div:first-child img,
 #tdCatPageGrid .pc img {
   width: 100% !important;
-  height: auto !important;
-  max-height: 360px !important;
+  height: 100% !important;
   object-fit: cover !important;
-  object-position: center top !important;
+  object-position: center 20% !important;
   display: block !important;
 }

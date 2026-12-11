@@ -494,6 +494,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
       <div id="tdOrigSortFilterBar" class="flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl px-3 py-2 shadow-sm">
         <span id="productsCountLabel" class="text-xs font-bold text-stone-600">عرض المنتجات</span>
         <select id="sortSelect" style="background:#ffffff;color:#111827;border:1px solid #d6d3d1;color-scheme:light;" class="rounded-xl px-3 py-1.5 text-xs font-extrabold focus:outline-none cursor-pointer">
+          <option value="featured">الأنسب لك ✨</option>
           <option value="newest">الأحدث</option>
           <option value="deals">العروض والخصومات</option>
           <option value="price_asc">السعر: الأقل أولاً</option>
@@ -773,15 +774,6 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
           <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#0f766e;">محلي جاهز للشحن</span>
         </div>
 
-        <p id="modalDesc" style="font-size:13.5px;color:#44403c;line-height:1.75;border-right:2px solid #d6d3d1;padding-right:10px;margin:0;"></p>
-        <div id="modalSpecsBox" class="hidden" style="background:#faf9f6;border:1px solid rgba(28,25,23,0.1);border-radius:14px;padding:12px 14px;">
-          <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1c1917;letter-spacing:0.01em;padding-bottom:8px;border-bottom:1px solid rgba(28,25,23,0.08);margin-bottom:4px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <span>التفاصيل والمواصفات</span>
-          </div>
-          <ul id="modalSpecsList" style="list-style:none;margin:0;padding:0;"></ul>
-        </div>
-
         <div>
           <span id="tdModalSizeLabel" class="block text-xs font-bold text-stone-700 mb-2">اختر المقاس:</span>
           <div id="modalSizes" class="flex flex-wrap gap-2"></div>
@@ -800,6 +792,15 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
             <i data-lucide="share-2" class="w-4 h-4"></i>
             <span>طلب عبر واتساب</span>
           </button>
+        </div>
+
+        <p id="modalDesc" style="font-size:13.5px;color:#44403c;line-height:1.75;border-right:2px solid #d6d3d1;padding-right:10px;margin:0;"></p>
+        <div id="modalSpecsBox" class="hidden" style="background:#faf9f6;border:1px solid rgba(28,25,23,0.1);border-radius:14px;padding:12px 14px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1c1917;letter-spacing:0.01em;padding-bottom:8px;border-bottom:1px solid rgba(28,25,23,0.08);margin-bottom:4px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>التفاصيل والمواصفات</span>
+          </div>
+          <ul id="modalSpecsList" style="list-style:none;margin:0;padding:0;"></ul>
         </div>
       </div>
     </div>
