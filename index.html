@@ -1387,39 +1387,26 @@ window.switchAboutTab = function(tab) {
 
 <script id="trendab-google-auth-optional">
 (function(){
-  var FB_CFG = {
-    apiKey: "AIzaSyCmePUxf2uB00U1v_z6eDKaWpMVwoWtqn8",
-    authDomain: (location.hostname === "trendab.web.app" ? "trendab.web.app" : "bushra-online-4f2d7.firebaseapp.com"),
-    databaseURL: "https://bushra-online-4f2d7-default-rtdb.firebaseio.com",
-    projectId: "bushra-online-4f2d7"
-  };
-  var _sdkPromise = null;
-  function loadScript(src) {
-    return new Promise(function(resolve, reject) {
-      var s = document.createElement('script');
-      s.src = src; s.async = true;
-      s.onload = resolve; s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-  function ensureFirebaseAuth() {
-    if (window.firebase && window.firebase.auth) {
-      if (!window.firebase.apps || !window.firebase.apps.length) {
-        window.firebase.initializeApp(FB_CFG);
-      }
-      return Promise.resolve(window.firebase.auth());
+  var GOOGLE_CLIENT_ID = "880518926437-qv8mp1fjiunm1ppggnucihtg6fu9muhg.apps.googleusercontent.com";
+  var _gisPromise = null;
+  var _tokenClient = null;
+
+  function loadGis() {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      return Promise.resolve();
     }
-    if (!_sdkPromise) {
-      _sdkPromise = loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
-        .then(function(){ return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'); })
-        .then(function(){
-          if (!window.firebase.apps || !window.firebase.apps.length) {
-            window.firebase.initializeApp(FB_CFG);
-          }
-          return window.firebase.auth();
-        });
+    if (!_gisPromise) {
+      _gisPromise = new Promise(function(resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
     }
-    return _sdkPromise;
+    return _gisPromise;
   }
 
   function renderGoogleUser(u) {
@@ -1438,7 +1425,7 @@ window.switchAboutTab = function(tab) {
       if (em) em.textContent = u.email || '';
       try {
         localStorage.setItem('td_google_user', JSON.stringify({
-          uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || ''
+          uid: u.uid || '', name: u.displayName || '', email: u.email || '', photo: u.photoURL || ''
         }));
         var nameInp = document.getElementById('myAccName');
         if (nameInp && !nameInp.value.trim() && u.displayName) {
@@ -1452,7 +1439,6 @@ window.switchAboutTab = function(tab) {
     }
   }
 
-  // Restore cached visual state immediately without loading SDK on homepage
   try {
     var cached = JSON.parse(localStorage.getItem('td_google_user') || 'null');
     if (cached && cached.email) {
@@ -1468,73 +1454,71 @@ window.switchAboutTab = function(tab) {
 
   window.tdSignInWithGoogle = async function() {
     var btn = document.getElementById('tdGoogleSignInBtn');
+    if (window.TrendABNative && typeof window.TrendABNative.startNativeGoogleSignIn === 'function') {
+      try { window.TrendABNative.startNativeGoogleSignIn(); return; } catch (_) {}
+    }
     var isWebView = !!(window.TrendABNative || window.Android || /; wv\)/i.test(navigator.userAgent));
     if (isWebView) {
-      window.location.href = 'https://trendab.web.app/?glogin=1&open_web=1';
+      if (typeof showToast === 'function') showToast('حدّث التطبيق إلى النسخة 1.4.9 للتسجيل المباشر');
       return;
     }
+
     if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
     try {
-      var auth = await ensureFirebaseAuth();
-      var provider = new window.firebase.auth.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      var res = await auth.signInWithPopup(provider);
-      if (res && res.user) {
-        renderGoogleUser(res.user);
-        if (typeof showToast === 'function') showToast('أهلاً ' + (res.user.displayName || '') + '، تم تسجيل الدخول بنجاح ✅');
-        if (/[?&]glogin=1/.test(window.location.search)) {
-          var backUrl = 'trendab://auth?uid=' + encodeURIComponent(res.user.uid || '')
-            + '&name=' + encodeURIComponent(res.user.displayName || '')
-            + '&email=' + encodeURIComponent(res.user.email || '')
-            + '&photo=' + encodeURIComponent(res.user.photoURL || '');
-          setTimeout(function(){ window.location.href = backUrl; }, 350);
-        }
+      await loadGis();
+      if (!_tokenClient) {
+        _tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'openid email profile',
+          callback: async function(resp) {
+            try {
+              if (!resp || !resp.access_token) {
+                if (resp && resp.error && resp.error !== 'popup_closed' && typeof showToast === 'function') {
+                  showToast('تعذر إكمال تسجيل جوجل');
+                }
+                return;
+              }
+              var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: 'Bearer ' + resp.access_token }
+              });
+              var info = await r.json();
+              if (info && info.email) {
+                var u = {
+                  uid: info.sub || '',
+                  displayName: info.name || info.given_name || 'مستخدم TrendAB',
+                  email: info.email,
+                  photoURL: info.picture || ''
+                };
+                renderGoogleUser(u);
+                if (typeof showToast === 'function') showToast('أهلاً ' + u.displayName + '، تم تسجيل الدخول بنجاح ✅');
+              }
+            } catch (_) {
+              if (typeof showToast === 'function') showToast('تعذر جلب بيانات الحساب');
+            } finally {
+              if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+            }
+          },
+          error_callback: function() {
+            if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+          }
+        });
       }
+      _tokenClient.requestAccessToken({ prompt: 'select_account' });
     } catch (err) {
-      var code = (err && err.code) || '';
-      if (code === 'auth/popup-blocked') {
-        if (typeof showToast === 'function') showToast('اسمح بالنوافذ المنبثقة ثم اضغط الزر مرة ثانية');
-        return;
-      }
-      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-        if (typeof showToast === 'function') showToast('تعذر تسجيل الدخول بجوجل الآن — تأكد من تفعيله في Firebase');
-      }
-    } finally {
       if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+      if (typeof showToast === 'function') showToast('تعذر تحميل خدمة جوجل — تأكد من الإنترنت');
     }
   };
 
-  window.tdSignOutGoogle = async function() {
-    try {
-      localStorage.removeItem('td_google_user');
-      if (window.firebase && window.firebase.auth) {
-        await window.firebase.auth().signOut();
-      }
-    } catch (_) {}
+  window.tdSignOutGoogle = function() {
+    try { localStorage.removeItem('td_google_user'); } catch (_) {}
+    if (window.TrendABNative && typeof window.TrendABNative.signOutGoogle === 'function') {
+      try { window.TrendABNative.signOutGoogle(); } catch (_) {}
+    }
     renderGoogleUser(null);
     if (typeof showToast === 'function') showToast('تم تسجيل الخروج');
   };
-
-  // If opened from Android APK via ?glogin=1 in Chrome, open My Account modal and trigger login cleanly
-  try {
-    if (/[?&]glogin=1/.test(window.location.search) && !(/; wv\)/i.test(navigator.userAgent))) {
-      setTimeout(function(){
-        if (typeof window.openMyAccountModal === 'function') window.openMyAccountModal();
-        window.tdSignInWithGoogle && window.tdSignInWithGoogle();
-      }, 600);
-    }
-  } catch (_) {}
-
-  // Handle redirect result silently if user returned from Google redirect
-  try {
-    if (sessionStorage.getItem('td_g_redirect') || /firebaseapp\.com/i.test(document.referrer || '')) {
-      ensureFirebaseAuth().then(function(auth) {
-        auth.getRedirectResult().then(function(r){ if (r && r.user) renderGoogleUser(r.user); }).catch(function(){});
-      }).catch(function(){});
-    }
-  } catch (_) {}
 })();
 </script>
-
 </body>
 </html>
