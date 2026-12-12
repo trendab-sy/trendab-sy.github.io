@@ -1460,11 +1460,17 @@ window.switchAboutTab = function(tab) {
     }
   } catch (_) {}
 
+  window.tdCompleteGoogleFromApp = function(u) {
+    if (!u || !u.email) return;
+    renderGoogleUser({ uid: u.uid || '', displayName: u.name || '', email: u.email || '', photoURL: u.photo || '' });
+    if (typeof showToast === 'function') showToast('أهلاً ' + (u.name || '') + '، تم تسجيل الدخول بنجاح ✅');
+  };
+
   window.tdSignInWithGoogle = async function() {
     var btn = document.getElementById('tdGoogleSignInBtn');
     var isWebView = !!(window.TrendABNative || window.Android || /; wv\)/i.test(navigator.userAgent));
     if (isWebView) {
-      if (typeof showToast === 'function') showToast('لتسجيل جوجل بأمان، افتح المتجر في متصفح Chrome');
+      window.location.href = 'https://trendab.web.app/?glogin=1&open_web=1';
       return;
     }
     if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
@@ -1476,6 +1482,13 @@ window.switchAboutTab = function(tab) {
       if (res && res.user) {
         renderGoogleUser(res.user);
         if (typeof showToast === 'function') showToast('أهلاً ' + (res.user.displayName || '') + '، تم تسجيل الدخول بنجاح ✅');
+        if (/[?&]glogin=1/.test(window.location.search)) {
+          var backUrl = 'trendab://auth?uid=' + encodeURIComponent(res.user.uid || '')
+            + '&name=' + encodeURIComponent(res.user.displayName || '')
+            + '&email=' + encodeURIComponent(res.user.email || '')
+            + '&photo=' + encodeURIComponent(res.user.photoURL || '');
+          setTimeout(function(){ window.location.href = backUrl; }, 350);
+        }
       }
     } catch (err) {
       var code = (err && err.code) || '';
@@ -1505,6 +1518,16 @@ window.switchAboutTab = function(tab) {
     renderGoogleUser(null);
     if (typeof showToast === 'function') showToast('تم تسجيل الخروج');
   };
+
+  // If opened from Android APK via ?glogin=1 in Chrome, open My Account modal and trigger login cleanly
+  try {
+    if (/[?&]glogin=1/.test(window.location.search) && !(/; wv\)/i.test(navigator.userAgent))) {
+      setTimeout(function(){
+        if (typeof window.openMyAccountModal === 'function') window.openMyAccountModal();
+        window.tdSignInWithGoogle && window.tdSignInWithGoogle();
+      }, 600);
+    }
+  } catch (_) {}
 
   // Handle redirect result silently if user returned from Google redirect
   try {
