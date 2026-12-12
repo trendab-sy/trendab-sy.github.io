@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v322';
+const SHELL_CACHE = 'trendab-shell-v326';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -59,6 +59,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname || '';
+  if (path.startsWith('/__/')) return;
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:app|visual-|trendab-|performance|ui-polish|sw)\.js/i.test(path);
 

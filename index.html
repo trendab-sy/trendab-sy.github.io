@@ -1389,7 +1389,7 @@ window.switchAboutTab = function(tab) {
 (function(){
   var FB_CFG = {
     apiKey: "AIzaSyCmePUxf2uB00U1v_z6eDKaWpMVwoWtqn8",
-    authDomain: "trendab.web.app",
+    authDomain: (location.hostname === "trendab.web.app" ? "trendab.web.app" : "bushra-online-4f2d7.firebaseapp.com"),
     databaseURL: "https://bushra-online-4f2d7-default-rtdb.firebaseio.com",
     projectId: "bushra-online-4f2d7"
   };
@@ -1493,12 +1493,8 @@ window.switchAboutTab = function(tab) {
     } catch (err) {
       var code = (err && err.code) || '';
       if (code === 'auth/popup-blocked') {
-        try {
-          var auth2 = await ensureFirebaseAuth();
-          var p2 = new window.firebase.auth.GoogleAuthProvider();
-          await auth2.signInWithRedirect(p2);
-          return;
-        } catch (_) {}
+        if (typeof showToast === 'function') showToast('اسمح بالنوافذ المنبثقة ثم اضغط الزر مرة ثانية');
+        return;
       }
       if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
         if (typeof showToast === 'function') showToast('تعذر تسجيل الدخول بجوجل الآن — تأكد من تفعيله في Firebase');
