@@ -1051,6 +1051,25 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
       <button type="button" onclick="window.closeMyAccountModal()" style="width:32px;height:32px;border-radius:9999px;background:rgba(148,163,184,0.15);border:none;font-weight:900;cursor:pointer;">✕</button>
     </div>
     <div id="myAccScrollBody" class="p-4 space-y-4" style="flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
+      <div id="tdGoogleAuthCard" class="bg-white border border-stone-200 rounded-2xl p-3 space-y-2 shadow-sm">
+        <div id="tdGoogleSignedOut">
+          <button type="button" id="tdGoogleSignInBtn" onclick="window.tdSignInWithGoogle && window.tdSignInWithGoogle()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;color:#18181b;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            <span>المتابعة بحساب جوجل (اختياري)</span>
+          </button>
+          <p class="text-[11px] text-stone-500 mt-1.5 text-center">احفظ مفضلتك وبياناتك بسهولة — التصفح والطلب متاحان دائماً بدون تسجيل</p>
+        </div>
+        <div id="tdGoogleSignedIn" class="hidden" style="display:none;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <img id="tdGoogleAvatar" src="" alt="" style="width:36px;height:36px;border-radius:9999px;object-fit:cover;border:1px solid #e2e8f0;background:#f1f5f9;" />
+            <div style="min-width:0;">
+              <div id="tdGoogleName" class="text-xs font-extrabold text-stone-900 truncate"></div>
+              <div id="tdGoogleEmail" class="text-[11px] text-stone-500 truncate" dir="ltr"></div>
+            </div>
+          </div>
+          <button type="button" onclick="window.tdSignOutGoogle && window.tdSignOutGoogle()" style="flex-shrink:0;padding:6px 10px;border-radius:10px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:11px;font-weight:800;cursor:pointer;">خروج</button>
+        </div>
+      </div>
       <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold text-stone-900">📍 بيانات التوصيل المحفوظة</span>
@@ -1364,6 +1383,139 @@ window.switchAboutTab = function(tab) {
 
 
 <script>(function(){if(!('serviceWorker'in navigator))return;function u(){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update();}catch(_){}});});}catch(_){}}window.addEventListener('pageshow',u);document.addEventListener('visibilitychange',function(){if(!document.hidden)u();});})();</script>
+
+
+<script id="trendab-google-auth-optional">
+(function(){
+  var FB_CFG = {
+    apiKey: "AIzaSyCmePUxf2uB00U1v_z6eDKaWpMVwoWtqn8",
+    authDomain: "bushra-online-4f2d7.firebaseapp.com",
+    databaseURL: "https://bushra-online-4f2d7-default-rtdb.firebaseio.com",
+    projectId: "bushra-online-4f2d7"
+  };
+  var _sdkPromise = null;
+  function loadScript(src) {
+    return new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function ensureFirebaseAuth() {
+    if (window.firebase && window.firebase.auth) {
+      if (!window.firebase.apps || !window.firebase.apps.length) {
+        window.firebase.initializeApp(FB_CFG);
+      }
+      return Promise.resolve(window.firebase.auth());
+    }
+    if (!_sdkPromise) {
+      _sdkPromise = loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js')
+        .then(function(){ return loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'); })
+        .then(function(){
+          if (!window.firebase.apps || !window.firebase.apps.length) {
+            window.firebase.initializeApp(FB_CFG);
+          }
+          return window.firebase.auth();
+        });
+    }
+    return _sdkPromise;
+  }
+
+  function renderGoogleUser(u) {
+    var outBox = document.getElementById('tdGoogleSignedOut');
+    var inBox = document.getElementById('tdGoogleSignedIn');
+    if (!outBox || !inBox) return;
+    if (u && u.email) {
+      outBox.style.display = 'none';
+      inBox.classList.remove('hidden');
+      inBox.style.display = 'flex';
+      var av = document.getElementById('tdGoogleAvatar');
+      var nm = document.getElementById('tdGoogleName');
+      var em = document.getElementById('tdGoogleEmail');
+      if (av) av.src = u.photoURL || 'icon-192.png';
+      if (nm) nm.textContent = u.displayName || 'مستخدم TrendAB';
+      if (em) em.textContent = u.email || '';
+      try {
+        localStorage.setItem('td_google_user', JSON.stringify({
+          uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || ''
+        }));
+        var nameInp = document.getElementById('myAccName');
+        if (nameInp && !nameInp.value.trim() && u.displayName) {
+          nameInp.value = u.displayName;
+        }
+      } catch (_) {}
+    } else {
+      inBox.style.display = 'none';
+      inBox.classList.add('hidden');
+      outBox.style.display = 'block';
+    }
+  }
+
+  // Restore cached visual state immediately without loading SDK on homepage
+  try {
+    var cached = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+    if (cached && cached.email) {
+      renderGoogleUser({ uid: cached.uid, displayName: cached.name, email: cached.email, photoURL: cached.photo });
+    }
+  } catch (_) {}
+
+  window.tdSignInWithGoogle = async function() {
+    var btn = document.getElementById('tdGoogleSignInBtn');
+    var isWebView = !!(window.TrendABNative || window.Android || /; wv\)/i.test(navigator.userAgent));
+    if (isWebView) {
+      if (typeof showToast === 'function') showToast('لتسجيل جوجل بأمان، افتح المتجر في متصفح Chrome');
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+    try {
+      var auth = await ensureFirebaseAuth();
+      var provider = new window.firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      var res = await auth.signInWithPopup(provider);
+      if (res && res.user) {
+        renderGoogleUser(res.user);
+        if (typeof showToast === 'function') showToast('أهلاً ' + (res.user.displayName || '') + '، تم تسجيل الدخول بنجاح ✅');
+      }
+    } catch (err) {
+      var code = (err && err.code) || '';
+      if (code === 'auth/popup-blocked') {
+        try {
+          var auth2 = await ensureFirebaseAuth();
+          var p2 = new window.firebase.auth.GoogleAuthProvider();
+          await auth2.signInWithRedirect(p2);
+          return;
+        } catch (_) {}
+      }
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        if (typeof showToast === 'function') showToast('تعذر تسجيل الدخول بجوجل الآن — تأكد من تفعيله في Firebase');
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    }
+  };
+
+  window.tdSignOutGoogle = async function() {
+    try {
+      localStorage.removeItem('td_google_user');
+      if (window.firebase && window.firebase.auth) {
+        await window.firebase.auth().signOut();
+      }
+    } catch (_) {}
+    renderGoogleUser(null);
+    if (typeof showToast === 'function') showToast('تم تسجيل الخروج');
+  };
+
+  // Handle redirect result silently if user returned from Google redirect
+  try {
+    if (sessionStorage.getItem('td_g_redirect') || /firebaseapp\.com/i.test(document.referrer || '')) {
+      ensureFirebaseAuth().then(function(auth) {
+        auth.getRedirectResult().then(function(r){ if (r && r.user) renderGoogleUser(r.user); }).catch(function(){});
+      }).catch(function(){});
+    }
+  } catch (_) {}
+})();
+</script>
 
 </body>
 </html>
