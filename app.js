@@ -28,7 +28,7 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
     if(/ملغي|مرفوض|cancel/i.test(s))return -1;
     if(/تم التسليم|تسليم|سُلّم|تم التوصيل|مكتمل|delivered/i.test(s))return 3;
     if(/مندوب|شحن|طريق|shipped/i.test(s))return 2;
-    if(/تجهيز|تحضير|معالجة|preparing/i.test(s))return 1;
+    if(/تأكيد|تجهيز|تحضير|معالجة|preparing|confirm/i.test(s))return 1;
     return 0;
   }
   var seenOrdIds={};orders=orders.filter(function(o){if(!o||!o.id||seenOrdIds[o.id])return false;seenOrdIds[o.id]=1;return true;});
@@ -115,18 +115,36 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
           var base=(typeof CLOUD_DB_URL!=="undefined"&&CLOUD_DB_URL?CLOUD_DB_URL:"https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/,"");
           Promise.all(list.slice(0,15).map(function(o){
             if(!o||!o.id)return Promise.resolve(false);
-            return fetch(base+"/orderStatus/"+encodeURIComponent(o.id)+".json?t="+Date.now(),{cache:"no-store"})
-              .then(function(r){return r.ok?r.json():null;})
-              .then(function(d){
-                if(d&&d.status&&d.status!==o.status){
-                  o.status=d.status;
-                  if(window.state&&Array.isArray(window.state.orders)){
-                    var so=window.state.orders.find(function(x){return x&&x.id===o.id;});
-                    if(so)so.status=d.status;
+            var oidEnc=encodeURIComponent(o.id), tsNow=Date.now();
+            return fetch(base+"/orderStatus/"+oidEnc+".json?t="+tsNow,{cache:"no-store"})
+              .then(function(r){return r.ok?r.json().then(function(d){return{ok:true,d:d};}):{ok:false,d:null};})
+              .then(function(res1){
+                if(res1.ok&&res1.d&&res1.d.status){
+                  if(res1.d.status!==o.status){
+                    o.status=res1.d.status;
+                    if(window.state&&Array.isArray(window.state.orders)){
+                      var so=window.state.orders.find(function(x){return x&&x.id===o.id;});
+                      if(so)so.status=res1.d.status;
+                    }
+                    return true;
                   }
-                  return true;
+                  return false;
                 }
-                return false;
+                return fetch(base+"/orders/"+oidEnc+".json?t="+tsNow,{cache:"no-store"})
+                  .then(function(r2){return r2.ok?r2.json().then(function(d2){return{ok:true,d:d2};}):{ok:false,d:null};})
+                  .then(function(res2){
+                    if(!res2.ok)return false;
+                    var nextSt=(res2.d&&res2.d.status)?res2.d.status:(res2.d===null?"ملغي / محذوف ❌":"");
+                    if(nextSt&&nextSt!==o.status){
+                      o.status=nextSt;
+                      if(window.state&&Array.isArray(window.state.orders)){
+                        var so2=window.state.orders.find(function(x){return x&&x.id===o.id;});
+                        if(so2)so2.status=nextSt;
+                      }
+                      return true;
+                    }
+                    return false;
+                  });
               })
               .catch(function(){return false;});
           })).then(function(flags){
