@@ -1,20 +1,20 @@
-const SHELL_CACHE = 'trendab-shell-v351';
+const SHELL_CACHE = 'trendab-shell-v353';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=351',
-  './modules/theme-and-motion.css?v=351',
-  './performance.js?v=351',
-  './modules/security-shield.js?v=351',
-  './app.js?v=351',
-  './trendab-enhancements.js?v=351',
-  './modules/visual-search.js?v=351',
-  './modules/visual-match.js?v=351',
-  './modules/ui-polish.js?v=351',
-  './trendab-aipop.js?v=351'
+  './styles.css?v=353',
+  './modules/theme-and-motion.css?v=353',
+  './performance.js?v=353',
+  './modules/security-shield.js?v=353',
+  './app.js?v=353',
+  './trendab-enhancements.js?v=353',
+  './modules/visual-search.js?v=353',
+  './modules/visual-match.js?v=353',
+  './modules/ui-polish.js?v=353',
+  './trendab-aipop.js?v=353'
 ];
 
 self.addEventListener('install', (e) => {
@@ -33,7 +33,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '346' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '353' }); } catch (_) {}
         });
       });
     })
@@ -62,11 +62,29 @@ self.addEventListener('fetch', (e) => {
   const path = url.pathname || '';
   if (path.startsWith('/__/')) return;
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
-  const isCode = /\.(js|css)$/i.test(path) || /(?:app|visual-|trendab-|performance|ui-polish|sw)\.js/i.test(path);
+  const isCode = /\.(js|css)$/i.test(path) || /(?:app|visual-|trendab-|performance|ui-polish|security-shield|sw)\.js/i.test(path);
 
+  // Versioned JS/CSS (?v=353): Cache-First for instant 0ms boot on slow internet
+  if (isCode && url.search.indexOf('v=') !== -1) {
+    e.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
+  // HTML navigation: fast 1600ms network-first, instant cached fallback + background refresh on slow connections
   if (isHtml || isCode) {
     e.respondWith(
-      fetchWithTimeout(req, 15000).then((res) => {
+      fetchWithTimeout(req, 1600).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
@@ -74,6 +92,11 @@ self.addEventListener('fetch', (e) => {
         return res;
       }).catch(function () {
         if (isHtml) {
+          e.waitUntil(
+            fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+              if (res && res.ok) return caches.open(SHELL_CACHE).then((c) => c.put(req, res));
+            }).catch(function () {})
+          );
           return caches.match(req).then((c) => c || caches.match('./index.html'));
         }
         return caches.match(req);
