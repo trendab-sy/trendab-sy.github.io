@@ -1141,3 +1141,42 @@ html[data-theme="dark"] .td-addr-cloud{color:#5eead4}
   font-size:12px;font-weight:800;
 }
 html[data-theme="dark"] .td-acc-cancel-btn{border-color:rgba(255,255,255,0.16);color:#cbd5e1}
+
+
+/* === v329 Polish: Back btn fix, Zero-badge hide, Camera avatar, Mini Live Tracking Bar === */
+.td-acc-back.hidden,.td-ostep-cnt.hidden{display:none !important}
+.td-avatar-cam{
+  position:absolute;bottom:-2px;left:-2px;width:20px;height:20px;border-radius:9999px;
+  background:#0f766e;color:#ffffff;border:1.5px solid #ffffff;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;padding:0;
+  box-shadow:0 2px 6px rgba(0,0,0,0.28);
+}
+html[data-theme="dark"] .td-avatar-cam{border-color:#171f2b;background:#14b8a6;color:#042f2e}
+.td-addr-phone-row{
+  font-size:12px;font-weight:700;color:#475569;margin-top:3px;text-align:right;
+}
+html[data-theme="dark"] .td-addr-phone-row{color:#94a3b8}
+.td-mini-track{
+  width:100%;margin-top:12px;padding:11px 12px;border-radius:14px;text-align:right;cursor:pointer;
+  background:rgba(15,118,110,0.08);border:1px solid rgba(15,118,110,0.22);
+  display:flex;flex-direction:column;gap:9px;
+}
+html[data-theme="dark"] .td-mini-track{
+  background:rgba(45,212,191,0.08);border-color:rgba(45,212,191,0.22);
+}
+.td-mtrack-top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px}
+.td-mtrack-top span{font-weight:800;color:#334155}
+.td-mtrack-top strong{font-weight:900;color:#0f766e}
+html[data-theme="dark"] .td-mtrack-top span{color:#cbd5e1}
+html[data-theme="dark"] .td-mtrack-top strong{color:#5eead4}
+.td-mtrack-bar{display:flex;align-items:center;gap:4px}
+.td-mtrack-step{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:#64748b;flex-shrink:0}
+.td-mtrack-dot{width:9px;height:9px;border-radius:9999px;background:#cbd5e1}
+.td-mtrack-step.is-done .td-mtrack-dot{background:#10b981}
+.td-mtrack-step.is-cur .td-mtrack-dot{background:#0f766e;box-shadow:0 0 0 3px rgba(16,185,129,0.25)}
+.td-mtrack-step.is-cur{color:#0f766e;font-weight:900}
+html[data-theme="dark"] .td-mtrack-dot{background:#334155}
+html[data-theme="dark"] .td-mtrack-step.is-cur{color:#5eead4}
+html[data-theme="dark"] .td-mtrack-step.is-cur .td-mtrack-dot{background:#2dd4bf}
+.td-mtrack-line{flex:1;height:2px;background:#cbd5e1;margin-bottom:13px;border-radius:2px}
+html[data-theme="dark"] .td-mtrack-line{background:#334155}

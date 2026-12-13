@@ -1080,6 +1080,10 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
               <div class="td-avatar-wrap">
                 <img id="tdGoogleAvatar" src="" alt="" referrerpolicy="no-referrer" class="td-avatar-img hidden" />
                 <div id="tdGoogleMonogram" class="td-monogram">T</div>
+                <button type="button" id="tdAvatarEditBtn" onclick="document.getElementById('tdAvatarFileInput').click()" class="td-avatar-cam" title="تغيير الصورة الشخصية" aria-label="تغيير الصورة الشخصية">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </button>
+                <input id="tdAvatarFileInput" type="file" accept="image/*" class="hidden" onchange="window.tdHandleAvatarUpload && window.tdHandleAvatarUpload(this)" />
               </div>
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1128,6 +1132,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
               <span>مكتمل</span>
             </button>
           </div>
+          <div id="tdActiveOrderMiniBar" class="hidden" style="display:none;"></div>
         </div>
 
         <!-- Address Card (AliExpress "عنواني" Display + Edit Toggle) -->
@@ -1144,9 +1149,13 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               </span>
               <div style="min-width:0;flex:1;">
-                <div class="td-addr-name"><span id="myAccViewName"></span> <span id="myAccViewPhone" class="td-addr-phone" dir="ltr"></span></div>
+                <div id="myAccViewName" class="td-addr-name"></div>
+                <div id="myAccViewPhone" class="td-addr-phone-row hidden" dir="ltr"></div>
                 <div id="myAccViewAddr" class="td-addr-text"></div>
-                <div id="myAccCloudBadge" class="td-addr-cloud hidden">☁️ محفوظ في حسابك تلقائياً</div>
+                <div id="myAccCloudBadge" class="td-addr-cloud hidden">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                  <span>محفوظ في حسابك تلقائياً</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1496,7 +1505,10 @@ window.switchAboutTab = function(tab) {
     var titleEl = document.getElementById('myAccHeaderTitle');
     if (pPan) pPan.classList.toggle('hidden', isOrders);
     if (oPan) oPan.classList.toggle('hidden', !isOrders);
-    if (backBtn) backBtn.classList.toggle('hidden', !isOrders);
+    if (backBtn) {
+      backBtn.classList.toggle('hidden', !isOrders);
+      backBtn.style.display = isOrders ? 'inline-flex' : 'none';
+    }
     if (titleEl) titleEl.textContent = isOrders ? 'طلباتي' : 'حسابي';
     var sb = document.getElementById('myAccScrollBody');
     if (sb) sb.scrollTop = 0;
@@ -1521,12 +1533,19 @@ window.switchAboutTab = function(tab) {
     var vp = document.getElementById('myAccViewPhone');
     var va = document.getElementById('myAccViewAddr');
     if (vn) vn.textContent = pr.name || 'بدون اسم';
-    if (vp) vp.textContent = pr.phone ? ('• ' + pr.phone) : '';
+    if (vp) {
+      var ph = String(pr.phone || '').trim();
+      vp.textContent = ph;
+      vp.classList.toggle('hidden', !ph);
+    }
     if (va) va.textContent = pr.address || 'لم يُحدد عنوان تفصيلي بعد';
 
     var isSigned = false;
     try { var gu = JSON.parse(localStorage.getItem('td_google_user') || 'null'); isSigned = !!(gu && gu.email); } catch (_) {}
-    if (cloudBadge) cloudBadge.classList.toggle('hidden', !isSigned);
+    if (cloudBadge) {
+      cloudBadge.classList.toggle('hidden', !isSigned);
+      cloudBadge.style.display = isSigned ? 'inline-flex' : 'none';
+    }
 
     if (hasAny) {
       if (viewEl) viewEl.classList.remove('hidden');
@@ -1592,7 +1611,7 @@ window.switchAboutTab = function(tab) {
       var r = await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json?t=' + Date.now());
       if (r.ok) {
         var cloud = await r.json();
-        if (cloud && (cloud.name || cloud.phone || cloud.address)) {
+        if (cloud && (cloud.name || cloud.phone || cloud.address || cloud.customPhoto)) {
           if (!restored || (cloud.updatedAt || 0) >= (restored.updatedAt || 0)) {
             restored = cloud;
           }
@@ -1619,6 +1638,17 @@ window.switchAboutTab = function(tab) {
       if (n) n.value = clean.name;
       if (p) p.value = clean.phone;
       if (a) a.value = clean.address;
+      if (restored.customPhoto) {
+        try {
+          var guCur = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+          if (guCur && guCur.email) {
+            guCur.photo = restored.customPhoto;
+            localStorage.setItem('td_google_user', JSON.stringify(guCur));
+            setAvatarDisplay(restored.customPhoto, guCur.name || clean.name);
+            window.tdSyncDrawerAccountUI && window.tdSyncDrawerAccountUI();
+          }
+        } catch (_) {}
+      }
       if (typeof window.fillCheckoutFromProfile === 'function') window.fillCheckoutFromProfile();
       window.tdRenderAddressSummary();
     } else {
@@ -1641,7 +1671,7 @@ window.switchAboutTab = function(tab) {
     var initial = ((displayName || 'T').trim().charAt(0) || 'T').toUpperCase();
     if (mg) mg.textContent = initial;
     if (av && mg) {
-      if (photoUrl && /^https?:\/\//i.test(photoUrl)) {
+      if (photoUrl && (/^https?:\/\//i.test(photoUrl) || /^data:image\//i.test(photoUrl))) {
         av.onload = function() {
           av.classList.remove('hidden');
           mg.classList.add('hidden');
@@ -1765,6 +1795,45 @@ window.switchAboutTab = function(tab) {
       if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
       if (typeof showToast === 'function') showToast('تعذر تحميل خدمة جوجل — تأكد من الإنترنت');
     }
+  };
+
+  window.tdHandleAvatarUpload = function(inp) {
+    var file = inp && inp.files && inp.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var sz = 160;
+          var cv = document.createElement('canvas');
+          cv.width = sz; cv.height = sz;
+          var ctx = cv.getContext('2d');
+          var minSide = Math.min(img.width, img.height);
+          var sx = (img.width - minSide) / 2;
+          var sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+          var dataUrl = cv.toDataURL('image/jpeg', 0.8);
+          var u = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+          if (u && u.email) {
+            u.photo = dataUrl;
+            localStorage.setItem('td_google_user', JSON.stringify(u));
+            setAvatarDisplay(dataUrl, u.name || '');
+            window.tdSyncDrawerAccountUI && window.tdSyncDrawerAccountUI();
+            var k = emailKey(u.email);
+            fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '/customPhoto.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(dataUrl)
+            }).catch(function(){});
+            if (typeof showToast === 'function') showToast('تم تحديث صورتك الشخصية ✓');
+          }
+        } catch (_) {}
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    inp.value = '';
   };
 
   window.tdSignOutGoogle = function() {

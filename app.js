@@ -22,9 +22,33 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
     var allEl=document.getElementById("tdOrdCntAll"),actEl=document.getElementById("tdOrdCntActive"),donEl=document.getElementById("tdOrdCntDone");
     var a=0,d=0;
     orders.forEach(function(o){var s=String(o&&o.status||"");if(/تم التسليم|تسليم|سُلّم|تم التوصيل|مكتمل|delivered/i.test(s))d++;else if(!/ملغي|مرفوض|cancel/i.test(s))a++;});
-    if(allEl){allEl.textContent=String(orders.length);allEl.classList.toggle("hidden",!orders.length);}
-    if(actEl){actEl.textContent=String(a);actEl.classList.toggle("hidden",!a);}
-    if(donEl){donEl.textContent=String(d);donEl.classList.toggle("hidden",!d);}
+    if(allEl){allEl.textContent=String(orders.length);allEl.classList.toggle("hidden",!orders.length);allEl.style.display=orders.length?"inline-flex":"none";}
+    if(actEl){actEl.textContent=String(a);actEl.classList.toggle("hidden",!a);actEl.style.display=a?"inline-flex":"none";}
+    if(donEl){donEl.textContent=String(d);donEl.classList.toggle("hidden",!d);donEl.style.display=d?"inline-flex":"none";}
+    var miniBar=document.getElementById("tdActiveOrderMiniBar");
+    if(miniBar){
+      var activeOrd=null;
+      for(var oi=0;oi<orders.length;oi++){
+        var stStr=String(orders[oi]&&orders[oi].status||"");
+        if(!/تم التسليم|تسليم|سُلّم|تم التوصيل|مكتمل|delivered|ملغي|مرفوض|cancel/i.test(stStr)){activeOrd=orders[oi];break;}
+      }
+      if(activeOrd){
+        var stN=String(activeOrd.status||"تم الاستلام");
+        var idxS=/مندوب|شحن|طريق|shipped/i.test(stN)?2:(/تأكيد|تجهيز|تحضير|معالجة|preparing|confirm/i.test(stN)?1:0);
+        var stLabels=["استُلم","تجهيز","بالطريق","وصل"];
+        var dotsHtml=stLabels.map(function(lb,i){
+          var cls=i<idxS?"is-done":(i===idxS?"is-cur":"");
+          return '<div class="td-mtrack-step '+cls+'"><span class="td-mtrack-dot"></span><span>'+lb+'</span></div>';
+        }).join('<div class="td-mtrack-line"></div>');
+        miniBar.innerHTML='<button type="button" onclick="window.openMyOrdersWithFilter(\'active\')" class="td-mini-track"><div class="td-mtrack-top"><span>طلب نشط #'+String(activeOrd.id||"").slice(-6)+'</span><strong>'+stN+' ‹</strong></div><div class="td-mtrack-bar">'+dotsHtml+'</div></button>';
+        miniBar.classList.remove("hidden");
+        miniBar.style.display="block";
+      }else{
+        miniBar.innerHTML="";
+        miniBar.classList.add("hidden");
+        miniBar.style.display="none";
+      }
+    }
   })();
   if(!orders.length){
     box.innerHTML='<div class="td-orders-empty"><div class="td-orders-empty-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><div class="td-orders-empty-t">لا توجد طلبات مسجلة بعد</div><div class="td-orders-empty-s">ستظهر هنا جميع طلباتك لمتابعة حالتها بسهولة</div></div>';
@@ -1441,7 +1465,7 @@ const wishBtn=$("topWishlistBtn");if(wishBtn){const wrap=document.createElement(
       var fullName=(u.name||'مستخدم TrendAB').trim();
       var firstName=fullName.split(/\s+/)[0]||fullName;
       var initial=(fullName.charAt(0)||'T').toUpperCase();
-      var avHtml=(u.photo&&/^https?:\/\//i.test(u.photo))
+      var avHtml=(u.photo&&(/^https?:\/\//i.test(u.photo)||/^data:image\//i.test(u.photo)))
         ?'<img src="'+escHtml(u.photo)+'" referrerpolicy="no-referrer" alt="" class="tdh-av-img" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" /><span class="tdh-av-mono" style="display:none;">'+escHtml(initial)+'</span>'
         :'<span class="tdh-av-mono">'+escHtml(initial)+'</span>';
       btn.className='tdh-login is-signed';
