@@ -1831,3 +1831,83 @@ html body .pc .pc-heart.on svg{
   fill:#e11d48 !important;
   stroke:#e11d48 !important;
 }
+
+/* === v339: Stacked Category Modal Price & Dark Empty Card === */
+.td-cats-pold{
+  font-size:10.5px !important;
+  font-weight:700 !important;
+  color:#64748b !important;
+  line-height:1.3 !important;
+  margin-top:2px !important;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+html[data-theme="dark"] .td-cats-pold{
+  color:#94a3b8 !important;
+}
+html[data-theme="dark"] .td-cat-empty-card{
+  background:#141c24 !important;
+  border-color:rgba(255,255,255,0.08) !important;
+  color:#f8fafc !important;
+}
+html[data-theme="dark"] .td-cat-empty-card > div:first-child{
+  color:#f8fafc !important;
+}
+html[data-theme="dark"] .td-cat-empty-card > div:nth-child(2){
+  color:#94a3b8 !important;
+}
+
+/* === v340: Luxury Styled 'جميع الفئات' Circular Icon === */
+#tdCatRail .td-rail-item[data-rail="allcats"] .td-rail-ico{
+  background:linear-gradient(145deg, rgba(15,118,110,0.14), rgba(20,184,166,0.06)) !important;
+  color:#0f766e !important;
+  border:1.5px solid rgba(15,118,110,0.28) !important;
+}
+html[data-theme="dark"] #tdCatRail .td-rail-item[data-rail="allcats"] .td-rail-ico{
+  background:linear-gradient(145deg, rgba(45,212,191,0.16), rgba(15,118,110,0.10)) !important;
+  color:#2dd4bf !important;
+  border-color:rgba(45,212,191,0.32) !important;
+}
+#tdCatRail .td-rail-item[data-rail="allcats"] .td-rail-ico svg{
+  width:22px !important;
+  height:22px !important;
+  stroke:currentColor !important;
+}
+
+
+/* === v341: Waterfall layout inside #allCatsModal category products (Zero Cropping) === */
+#tdCatsProdGrid.td-cats-prod-grid{
+  display:block !important;
+  column-count:2 !important;
+  column-gap:8px !important;
+  padding-bottom:24px !important;
+}
+@media(min-width:540px){
+  #tdCatsProdGrid.td-cats-prod-grid{
+    column-count:3 !important;
+    column-gap:10px !important;
+  }
+}
+#tdCatsProdGrid .td-cats-pcard{
+  display:inline-block !important;
+  width:100% !important;
+  margin:0 0 8px 0 !important;
+  break-inside:avoid !important;
+  -webkit-column-break-inside:avoid !important;
+  vertical-align:top !important;
+}
+#tdCatsProdGrid .td-cats-pcard .pc-img-wrap{
+  aspect-ratio:auto !important;
+  max-height:none !important;
+  height:auto !important;
+  width:100% !important;
+  overflow:hidden !important;
+}
+#tdCatsProdGrid .td-cats-pcard .pc-img-wrap img{
+  width:100% !important;
+  height:auto !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  display:block !important;
+}
