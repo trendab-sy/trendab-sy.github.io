@@ -1447,12 +1447,14 @@ html.td-cats-lock,body.td-cats-lock{
 #productModal{z-index:10050 !important}
 
 /* 2. Compact, Sleek Product Card Sizing (Home, Cart Recs, Category Products) */
+/* Waterfall restored: let --td-card-ar control natural uncropped aspect ratio */
 #productGrid{gap:8px !important}
 #productGrid .pc-img-wrap,
 #productGrid .pc > div:first-child{
-  aspect-ratio:1 / 1 !important;
-  max-height:156px !important;
-  min-height:124px !important;
+  aspect-ratio:var(--td-card-ar, 3 / 4) !important;
+  height:auto !important;
+  max-height:none !important;
+  min-height:110px !important;
 }
 #productGrid .pc{border-radius:14px !important}
 #productGrid .pc h3,
@@ -1546,3 +1548,132 @@ html[data-theme="dark"] .td-cats-empty{color:#cbd5e1}
 /* 5. Slightly smaller floating helper buttons */
 .floating-wa-btn{width:42px !important;height:42px !important}
 #floatingAiWrap .td-ai-fab,#tdAiFloatBtn{width:44px !important;height:44px !important}
+
+
+/* === TrendAB v336 Luxury Polish: Waterfall Preserved, Cart Recs Stacked, Vertical Categories, Refined Rail === */
+
+/* 1. Cart Recommendations ONLY (.td-crec-card): compact image + vertical stacked price lines */
+.td-crec-card .pc-img-wrap{
+  aspect-ratio:4 / 3.8 !important;
+  max-height:126px !important;
+  width:100% !important;
+  height:auto !important;
+  overflow:hidden !important;
+}
+.td-crec-card .pc-img-wrap img{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  object-position:center 20% !important;
+}
+.td-crec-info{
+  padding:8px 9px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  text-align:right;
+}
+.td-crec-name{
+  font-size:11.5px;
+  font-weight:800;
+  color:#0f172a;
+  line-height:1.35;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+html[data-theme="dark"] .td-crec-name{color:#f1f5f9}
+.td-crec-price{
+  font-size:13px;
+  font-weight:900;
+  color:#0f766e;
+  line-height:1.25;
+}
+html[data-theme="dark"] .td-crec-price{color:#2dd4bf}
+.td-crec-old{
+  font-size:10px;
+  font-weight:700;
+  color:#64748b;
+  line-height:1.2;
+}
+html[data-theme="dark"] .td-crec-old{color:#94a3b8}
+
+/* 2. Vertical Categories List inside #allCatsModalBody */
+.td-allcat-vlist{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding-bottom:20px;
+}
+.td-allcat-vrow{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 12px;
+  border-radius:16px;
+  background:#ffffff;
+  border:1px solid rgba(15,118,110,0.11);
+  box-shadow:0 3px 12px rgba(15,23,42,0.04);
+  cursor:pointer;
+  text-align:right;
+  transition:transform .14s ease,border-color .18s ease;
+}
+.td-allcat-vrow:active{transform:scale(0.985)}
+html[data-theme="dark"] .td-allcat-vrow{
+  background:#141c24 !important;
+  border-color:rgba(255,255,255,0.08) !important;
+  box-shadow:0 4px 14px rgba(0,0,0,0.24) !important;
+}
+.td-allcat-vright{display:flex;align-items:center;gap:12px;min-width:0}
+.td-allcat-vthumb{
+  width:46px;height:46px;border-radius:13px;overflow:hidden;flex-shrink:0;
+  background:#f1f5f9;border:1px solid rgba(15,118,110,0.14);
+}
+html[data-theme="dark"] .td-allcat-vthumb{background:#1e293b;border-color:rgba(255,255,255,0.10)}
+.td-allcat-vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.td-allcat-vmeta{min-width:0}
+.td-allcat-vname{font-size:13.5px;font-weight:900;color:#0f172a;line-height:1.3}
+html[data-theme="dark"] .td-allcat-vname{color:#f8fafc}
+.td-allcat-vcnt{font-size:11px;font-weight:700;color:#0f766e;margin-top:2px}
+html[data-theme="dark"] .td-allcat-vcnt{color:#2dd4bf}
+.td-allcat-vchev{
+  width:28px;height:28px;border-radius:999px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(15,118,110,0.08);color:#0f766e;font-size:16px;font-weight:900;
+}
+html[data-theme="dark"] .td-allcat-vchev{background:rgba(45,212,191,0.12);color:#2dd4bf}
+
+/* Category products inside #allCatsModal: keep Waterfall uncropped */
+#tdCatsProdGrid.td-wf-active{display:flex !important;align-items:flex-start;gap:8px}
+#tdCatsProdGrid .td-wf-col{flex:1 1 0%;min-width:0;display:flex;flex-direction:column;gap:8px}
+.td-cats-pcard .pc-img-wrap{
+  aspect-ratio:var(--td-card-ar, 3 / 4) !important;
+  height:auto !important;
+  max-height:none !important;
+}
+
+/* 3. Luxury Refined Home Story Category Rail (#circularStoryRow & #tdCatRail) */
+#circularStoryRow{gap:8px !important;padding:4px 2px !important}
+#circularStoryRow > button{width:64px !important;gap:5px !important}
+#circularStoryRow > button img,
+#circularStoryRow > button > div:first-child{
+  width:52px !important;
+  height:52px !important;
+  border-radius:16px !important;
+  border:1.5px solid rgba(15,118,110,0.22) !important;
+  box-shadow:0 4px 12px rgba(15,23,42,0.07) !important;
+}
+html[data-theme="dark"] #circularStoryRow > button img,
+html[data-theme="dark"] #circularStoryRow > button > div:first-child{
+  border-color:rgba(255,255,255,0.14) !important;
+  box-shadow:0 4px 14px rgba(0,0,0,0.32) !important;
+}
+#circularStoryRow > button span{
+  font-size:10.5px !important;
+  font-weight:800 !important;
+  line-height:1.25 !important;
+}
+html[data-theme="dark"] #circularStoryRow > button span{color:#e2e8f0 !important}
