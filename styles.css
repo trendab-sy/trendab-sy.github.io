@@ -2149,3 +2149,70 @@ html[data-theme="dark"] #tdFullSearchBody .td-fs-chip.bg-stone-100 {
   color: #e2e8f0 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
+
+/* === v358: Clean Wrapping Micro-Chips for Modal Category/Origin/Brand === */
+#modalCategory.td-modal-cat-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.td-modal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.td-modal-chip-cat {
+  background: var(--brand-primary-soft, rgba(15, 118, 110, 0.10));
+  color: var(--brand-primary, #0f766e);
+  border: 1px solid var(--brand-primary-border, rgba(15, 118, 110, 0.22));
+}
+.td-modal-chip-origin {
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid rgba(3, 105, 161, 0.20);
+}
+#modalCategory[data-origin="local"] .td-modal-chip-origin {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: rgba(4, 120, 87, 0.20);
+}
+.td-modal-chip-brand {
+  background: #f5f5f4;
+  color: #44403c;
+  border: 1px solid #e7e5e4;
+}
+html[data-theme="dark"] #modalCategory.td-modal-cat-row {
+  background: transparent !important;
+  border: none !important;
+}
+html[data-theme="dark"] .td-modal-chip-cat {
+  background: rgba(20, 184, 166, 0.14);
+  color: #5eead4;
+  border-color: rgba(94, 234, 212, 0.30);
+}
+html[data-theme="dark"] .td-modal-chip-origin {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+html[data-theme="dark"] #modalCategory[data-origin="local"] .td-modal-chip-origin {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+html[data-theme="dark"] .td-modal-chip-brand {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e7e5e4;
+  border-color: rgba(255, 255, 255, 0.14);
+}
