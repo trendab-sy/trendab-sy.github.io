@@ -325,7 +325,7 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=334" />
+    <link rel="stylesheet" href="./styles.css?v=335" />
   <link rel="stylesheet" href="./modules/theme-and-motion.css?v=322" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
@@ -899,7 +899,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div id="allCatsModal" style="display:none; position:fixed; inset:0; z-index:9998; align-items:stretch; justify-content:stretch;">
     <div id="tdCatsSheet" style="width:100%; height:100dvh; max-height:100dvh; display:flex; flex-direction:column;" class="overflow-hidden">
       <div id="tdCatsTopBar" style="flex-shrink:0; display:flex; align-items:center; gap:8px; padding:10px 12px;">
-        <button type="button" id="tdCatsBackBtn" onclick="window.closeAllCatsModal()" aria-label="رجوع" style="width:36px;height:36px;border-radius:99px;background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.22);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">→</button>
+        <button type="button" id="tdCatsBackBtn" onclick="window.tdCatsBackAction?window.tdCatsBackAction():window.closeAllCatsModal()" aria-label="رجوع" style="width:36px;height:36px;border-radius:99px;background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.22);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">→</button>
         <button type="button" id="tdCatsSearchFakeBtn" onclick="window.closeAllCatsModal(); window.tdOpenFullSearch && window.tdOpenFullSearch();" style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;">
           <span class="td-cats-search-ph" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ابحث في الأقسام والمنتجات...</span>
           <span class="td-cats-search-ico" style="font-weight:900;">🔍</span>
@@ -1363,9 +1363,9 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=334" defer></script>
-  <script src="./app.js?v=334" defer></script>
-  <script src="./trendab-enhancements.js?v=334" defer></script>
+<script src="./performance.js?v=335" defer></script>
+  <script src="./app.js?v=335" defer></script>
+  <script src="./trendab-enhancements.js?v=335" defer></script>
   <script src="./modules/visual-match.js?v=322" defer></script>
   <script src="./modules/visual-search.js?v=322" defer></script>
   <script src="./modules/ui-polish.js?v=322" defer></script>
