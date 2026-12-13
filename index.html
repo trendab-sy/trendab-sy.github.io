@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="modules/security-shield.js?v=348"></script>
+  <script src="modules/security-shield.js?v=354"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
@@ -326,8 +326,8 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=348" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=348" />
+    <link rel="stylesheet" href="./styles.css?v=354" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=354" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 <style id="tdSpecRowThemeCss">
@@ -449,7 +449,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
         </div>
       </div>
 
-      <div id="heroSlidesBar" dir="ltr" style="height:175px; max-height:175px; overflow:hidden;" class="relative rounded-2xl overflow-hidden shadow-md border border-stone-200 bg-stone-900">
+      <div id="heroSlidesBar" dir="ltr" style="height:175px; max-height:175px; overflow:hidden;" class="hidden relative rounded-2xl overflow-hidden shadow-md border border-stone-200">
         <div id="heroSlidesTrack" style="display:flex; width:100%; height:175px; transition:transform .38s cubic-bezier(.22,1,.36,1); will-change:transform;"></div>
         <div id="heroSlidesDots" class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 z-10"></div>
       </div>
@@ -533,7 +533,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
       
       <!-- 2-Column Categories Overview (كل الأقسام) -->
-      <div id="categoriesGridSection" class="space-y-2">
+      <div id="categoriesGridSection" class="hidden space-y-2">
         <h3 class="text-sm font-extrabold text-stone-900 px-1">🛍️ تسوق حسب الفئة</h3>
         <div id="categoriesOverviewGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
@@ -1372,13 +1372,13 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=348" defer></script>
-  <script src="./app.js?v=348" defer></script>
-  <script src="./trendab-enhancements.js?v=348" defer></script>
-  <script src="./modules/visual-match.js?v=348" defer></script>
-  <script src="./modules/visual-search.js?v=348" defer></script>
-  <script src="./modules/ui-polish.js?v=348" defer></script>
-  <script src="./trendab-aipop.js?v=348" defer></script>
+<script src="./performance.js?v=354" defer></script>
+  <script src="./app.js?v=354" defer></script>
+  <script src="./trendab-enhancements.js?v=354" defer></script>
+  <script src="./modules/visual-match.js?v=354" defer></script>
+  <script src="./modules/visual-search.js?v=354" defer></script>
+  <script src="./modules/ui-polish.js?v=354" defer></script>
+  <script src="./trendab-aipop.js?v=354" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
