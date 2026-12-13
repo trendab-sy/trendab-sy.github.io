@@ -1792,3 +1792,42 @@ html[data-theme="dark"] #tdCatRail .td-rail-item.active .td-rail-ico:has(> .td-r
   line-height:1.25 !important;
   max-width:62px !important;
 }
+
+/* === v338: Unify .pc-heart (Waterfall cards) with Frosted-Glass Heart === */
+html body #productGrid .pc .pc-heart,
+html body .td-cats-pcard .pc-heart,
+html body .pc .pc-heart{
+  width:30px !important;
+  height:30px !important;
+  min-width:30px !important;
+  padding:0 !important;
+  border-radius:999px !important;
+  background:rgba(15,23,42,0.52) !important;
+  color:#ffffff !important;
+  border:1px solid rgba(255,255,255,0.24) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,0.18) !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+html body #productGrid .pc .pc-heart svg,
+html body .td-cats-pcard .pc-heart svg,
+html body .pc .pc-heart svg{
+  width:15px !important;
+  height:15px !important;
+  fill:none !important;
+  stroke:#ffffff !important;
+}
+html body #productGrid .pc .pc-heart.on,
+html body .td-cats-pcard .pc-heart.on,
+html body .pc .pc-heart.on{
+  background:rgba(255,255,255,0.94) !important;
+  color:#e11d48 !important;
+  border-color:rgba(225,29,72,0.28) !important;
+}
+html body #productGrid .pc .pc-heart.on svg,
+html body .td-cats-pcard .pc-heart.on svg,
+html body .pc .pc-heart.on svg{
+  fill:#e11d48 !important;
+  stroke:#e11d48 !important;
+}
