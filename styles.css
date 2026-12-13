@@ -1539,8 +1539,8 @@ html[data-theme="dark"] .td-cats-pcard{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 html[data-theme="dark"] .td-cats-pname{color:#f1f5f9}
-.td-cats-pprice{font-size:13px;font-weight:900;color:#0f766e;margin-top:4px}
-html[data-theme="dark"] .td-cats-pprice{color:#2dd4bf}
+.td-cats-pprice{font-size:13px;font-weight:900;color:#1c1917;margin-top:4px}
+html[data-theme="dark"] .td-cats-pprice{color:#f3f4f6}
 .td-cats-psec{font-size:10.5px;font-weight:700;color:#64748b}
 html[data-theme="dark"] .td-cats-psec{color:#94a3b8}
 .td-cats-empty{
@@ -1590,10 +1590,10 @@ html[data-theme="dark"] .td-crec-name{color:#f1f5f9}
 .td-crec-price{
   font-size:13px;
   font-weight:900;
-  color:#0f766e;
+  color:#1c1917;
   line-height:1.25;
 }
-html[data-theme="dark"] .td-crec-price{color:#2dd4bf}
+html[data-theme="dark"] .td-crec-price{color:#f3f4f6}
 .td-crec-old{
   font-size:10px;
   font-weight:700;
@@ -1985,3 +1985,236 @@ body.td-in-cat #heroSlidesDots, #heroSlidesBar.hidden + #heroSlidesDots { displa
 /* v353: Unified price color across all sections & tabs */
 .td-price-main,.td-fs-card .td-price-main{font-size:0.95rem !important;font-weight:900 !important;color:#1c1917 !important;letter-spacing:-0.02em;white-space:nowrap;}
 html[data-theme="dark"] .td-price-main,html[data-theme="dark"] .td-fs-card .td-price-main,html[data-theme="dark"] .tsr-price,html[data-theme="dark"] #noonDealsRow span[style*="color:#1c1917"]{color:#f3f4f6 !important;}
+
+/* v354: Unified Price Typography & Color + Category Meta Clarity */
+.td-price-main,
+.pc-price b,
+#modalPricePrimary,
+#tdCatPageGrid .td-price-main,
+.td-sim-card .td-price-main,
+.td-rv-card .td-price-main,
+.td-fs-card .td-price-main,
+.td-v203-rec-card span,
+.tsr-price,
+.ts-price,
+.tr-price,
+.tut-sim-price,
+#noonDealsRow span[style*="color:#1c1917"],
+#cartItemsContainer .td-price-main,
+.td-crec-price,
+.td-cats-pprice,
+.td-mini-price,
+#cartTotalPrimary,
+#tdStickyTotal {
+  font-family: 'Cairo', 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.015em !important;
+  color: #1c1917 !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+.td-sim-card .td-price-main,
+.td-rv-card .td-price-main,
+.td-v203-rec-card span {
+  font-size: 0.85rem !important;
+}
+html[data-theme="dark"] .td-price-main,
+html[data-theme="dark"] .pc-price b,
+html[data-theme="dark"] #modalPricePrimary,
+html[data-theme="dark"] #tdCatPageGrid .td-price-main,
+html[data-theme="dark"] .td-sim-card .td-price-main,
+html[data-theme="dark"] .td-rv-card .td-price-main,
+html[data-theme="dark"] .td-fs-card .td-price-main,
+html[data-theme="dark"] .td-v203-rec-card span,
+html[data-theme="dark"] .tsr-price,
+html[data-theme="dark"] .ts-price,
+html[data-theme="dark"] .tr-price,
+html[data-theme="dark"] #trendabAddedUpsell .tut-sim-price,
+html[data-theme="dark"] #noonDealsRow span[style*="color:#1c1917"],
+html[data-theme="dark"] #cartItemsContainer .td-price-main,
+html[data-theme="dark"] .td-crec-price,
+html[data-theme="dark"] .td-cats-pprice,
+html[data-theme="dark"] .td-mini-price,
+html[data-theme="dark"] #cartTotalPrimary,
+html[data-theme="dark"] #tdStickyTotal {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] .pc-price s,
+html[data-theme="dark"] #tdCatPageGrid .text-stone-400,
+html[data-theme="dark"] #tdCatPageGrid .text-stone-500 {
+  color: #a1a1aa !important;
+}
+.pc-meta {
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+.pc-meta > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-meta .or {
+  flex-shrink: 0;
+}
+
+/* v356: Compact Search Suggestions ONLY inside #tdFullSearchBody (does not touch #productGrid or #tdCatPageGrid waterfall) */
+#tdFullSearchBody > div[style*="grid-template-columns"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (min-width: 640px) {
+  #tdFullSearchBody > div[style*="grid-template-columns"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+#tdFullSearchBody .td-fs-card {
+  border-radius: 12px !important;
+}
+#tdFullSearchBody .td-fs-card .pc-img-wrap {
+  height: 100px !important;
+  aspect-ratio: 1 / 1 !important;
+}
+#tdFullSearchBody .td-fs-card > div:last-child {
+  padding: 6px !important;
+}
+#tdFullSearchBody .td-fs-card .text-xs {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+}
+#tdFullSearchBody .td-fs-card .td-price-main {
+  font-size: 12px !important;
+  white-space: normal !important;
+}
+#tdFullSearchBody .td-fs-card .td-price-main span {
+  display: block;
+  font-size: 9.5px !important;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+
+/* v357: Empty Suggestions Dark/Light + Compact Price + Search Suggestions Polish */
+.td-empty-sug-card {
+  background: #ffffff;
+  border: 1px solid #e7e5e4;
+}
+.td-empty-sug-img {
+  background: #f5f5f4;
+}
+.td-empty-sug-title {
+  color: #1c1917;
+}
+#emptySuggestionsGrid .td-empty-sug-price {
+  font-size: 11.5px !important;
+  line-height: 1.25 !important;
+}
+html[data-theme="dark"] .td-empty-sug-card {
+  background: #1a2029 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="dark"] .td-empty-sug-img {
+  background: #121720 !important;
+}
+html[data-theme="dark"] .td-empty-sug-title {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #emptySuggestionsWrap,
+html[data-theme="dark"] #emptySuggestionsWrap > div {
+  color: #e2e8f0 !important;
+}
+
+#tdFullSearchBody .td-fs-picks-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (min-width: 640px) {
+  #tdFullSearchBody .td-fs-picks-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+html[data-theme="dark"] #tdFullSearchBody .td-fs-card {
+  background: #1a2029 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="dark"] #tdFullSearchBody .td-fs-card .text-xs {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #tdFullSearchBody .td-fs-chip.bg-emerald-50 {
+  background: rgba(20, 184, 166, 0.14) !important;
+  color: #5eead4 !important;
+  border-color: rgba(94, 234, 212, 0.28) !important;
+}
+html[data-theme="dark"] #tdFullSearchBody .td-fs-chip.bg-stone-100 {
+  background: #1e2430 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* === v358: Clean Wrapping Micro-Chips for Modal Category/Origin/Brand === */
+#modalCategory.td-modal-cat-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.td-modal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.td-modal-chip-cat {
+  background: var(--brand-primary-soft, rgba(15, 118, 110, 0.10));
+  color: var(--brand-primary, #0f766e);
+  border: 1px solid var(--brand-primary-border, rgba(15, 118, 110, 0.22));
+}
+.td-modal-chip-origin {
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid rgba(3, 105, 161, 0.20);
+}
+#modalCategory[data-origin="local"] .td-modal-chip-origin {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: rgba(4, 120, 87, 0.20);
+}
+.td-modal-chip-brand {
+  background: #f5f5f4;
+  color: #44403c;
+  border: 1px solid #e7e5e4;
+}
+html[data-theme="dark"] #modalCategory.td-modal-cat-row {
+  background: transparent !important;
+  border: none !important;
+}
+html[data-theme="dark"] .td-modal-chip-cat {
+  background: rgba(20, 184, 166, 0.14);
+  color: #5eead4;
+  border-color: rgba(94, 234, 212, 0.30);
+}
+html[data-theme="dark"] .td-modal-chip-origin {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+html[data-theme="dark"] #modalCategory[data-origin="local"] .td-modal-chip-origin {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.28);
+}
+html[data-theme="dark"] .td-modal-chip-brand {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e7e5e4;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+#modalCategory.hidden, .td-modal-chip.hidden { display: none !important; }

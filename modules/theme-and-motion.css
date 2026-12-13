@@ -649,7 +649,7 @@ body.td-allcats-open .td-curated-rails {
 .td-mini-price {
   font-size: 12px;
   font-weight: 900;
-  color: #0f766e;
+  color: #1c1917;
   line-height: 1.2;
 }
 .td-mini-old {
@@ -683,7 +683,8 @@ html[data-theme="dark"] .td-mini-card {
   border-color: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="dark"] .td-mini-img { background: #1e293b; }
-html[data-theme="dark"] .td-mini-price { color: #34d399; }
+html[data-theme="dark"] .td-mini-price { color: #f3f4f6; }
+html[data-theme="dark"] .td-mini-old { color: #a1a1aa; }
 #temuTrustBar {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
