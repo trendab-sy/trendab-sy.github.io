@@ -1539,8 +1539,8 @@ html[data-theme="dark"] .td-cats-pcard{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 html[data-theme="dark"] .td-cats-pname{color:#f1f5f9}
-.td-cats-pprice{font-size:13px;font-weight:900;color:#0f766e;margin-top:4px}
-html[data-theme="dark"] .td-cats-pprice{color:#2dd4bf}
+.td-cats-pprice{font-size:13px;font-weight:900;color:#1c1917;margin-top:4px}
+html[data-theme="dark"] .td-cats-pprice{color:#f3f4f6}
 .td-cats-psec{font-size:10.5px;font-weight:700;color:#64748b}
 html[data-theme="dark"] .td-cats-psec{color:#94a3b8}
 .td-cats-empty{
@@ -2002,6 +2002,7 @@ html[data-theme="dark"] .td-price-main,html[data-theme="dark"] .td-fs-card .td-p
 #noonDealsRow span[style*="color:#1c1917"],
 #cartItemsContainer .td-price-main,
 .td-crec-price,
+.td-cats-pprice,
 .td-mini-price,
 #cartTotalPrimary,
 #tdStickyTotal {
@@ -2032,6 +2033,7 @@ html[data-theme="dark"] #trendabAddedUpsell .tut-sim-price,
 html[data-theme="dark"] #noonDealsRow span[style*="color:#1c1917"],
 html[data-theme="dark"] #cartItemsContainer .td-price-main,
 html[data-theme="dark"] .td-crec-price,
+html[data-theme="dark"] .td-cats-pprice,
 html[data-theme="dark"] .td-mini-price,
 html[data-theme="dark"] #cartTotalPrimary,
 html[data-theme="dark"] #tdStickyTotal {
@@ -2054,4 +2056,39 @@ html[data-theme="dark"] #tdCatPageGrid .text-stone-500 {
 }
 .pc-meta .or {
   flex-shrink: 0;
+}
+
+/* v356: Compact Search Suggestions ONLY inside #fullSearchBody (does not touch #productGrid or #tdCatPageGrid waterfall) */
+#fullSearchBody > div[style*="grid-template-columns"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (min-width: 640px) {
+  #fullSearchBody > div[style*="grid-template-columns"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+#fullSearchBody .td-fs-card {
+  border-radius: 12px !important;
+}
+#fullSearchBody .td-fs-card .pc-img-wrap {
+  height: 100px !important;
+  aspect-ratio: 1 / 1 !important;
+}
+#fullSearchBody .td-fs-card > div:last-child {
+  padding: 6px !important;
+}
+#fullSearchBody .td-fs-card .text-xs {
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+}
+#fullSearchBody .td-fs-card .td-price-main {
+  font-size: 12px !important;
+  white-space: normal !important;
+}
+#fullSearchBody .td-fs-card .td-price-main span {
+  display: block;
+  font-size: 9.5px !important;
+  line-height: 1.2;
+  margin-top: 1px;
 }
