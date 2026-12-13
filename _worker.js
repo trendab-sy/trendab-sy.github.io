@@ -5,12 +5,91 @@ const ALLOW = /^(i\.ibb\.co|res\.cloudinary\.com)$/i;
 const FB_STORE_URL = 'https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(n) ? n : a));
 const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/manifest.json', '/store_config.js', '/store-fixes.js', '/store-plus.js']);
+const CSP_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://generativelanguage.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
 const SEC_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()'
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Content-Security-Policy': CSP_POLICY
 };
+const _rlMap = new Map();
+function checkRateLimit(req, keyPrefix, maxReq, windowMs) {
+  const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown';
+  const k = keyPrefix + ':' + ip;
+  const now = Date.now();
+  let rec = _rlMap.get(k);
+  if (!rec || now - rec.ts > windowMs) rec = { ts: now, count: 0 };
+  rec.count++;
+  _rlMap.set(k, rec);
+  if (_rlMap.size > 2000) {
+    for (const [mk, mv] of _rlMap) { if (now - mv.ts > windowMs) _rlMap.delete(mk); }
+  }
+  return rec.count <= maxReq;
+}
+function cleanStr(v, max) {
+  return String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max || 200);
+}
+async function handleCreateOrder(req, u, ctx) {
+  if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+  if (!checkRateLimit(req, 'ord', 10, 60000)) {
+    return new Response(JSON.stringify({ ok: false, error: 'rate_limited' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+  }
+  let body;
+  try { body = await req.json(); } catch (_) { return new Response(JSON.stringify({ ok: false, error: 'bad_json' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); }
+  if (!body || !Array.isArray(body.items) || !body.items.length || body.items.length > 50) {
+    return new Response(JSON.stringify({ ok: false, error: 'invalid_items' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  }
+  const store = await fetchPublicStoreEdge(ctx, u.origin);
+  const catalog = store && Array.isArray(store.products) ? store.products : [];
+  const prodMap = new Map(catalog.map((p) => [String(p.id), p]));
+  let serverTotal = 0;
+  const verifiedItems = [];
+  for (const it of body.items) {
+    if (!it) continue;
+    const pid = String(it.productId || it.id || '');
+    const qty = clamp(parseInt(it.qty, 10) || 1, 1, 99);
+    const cat = prodMap.get(pid);
+    const unitPrice = cat ? Number(cat.priceUsd) : Number(it.priceUsd);
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+      return new Response(JSON.stringify({ ok: false, error: 'invalid_price' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+    }
+    serverTotal += unitPrice * qty;
+    verifiedItems.push(Object.assign({}, it, {
+      productId: pid,
+      name: cat ? cleanStr(cat.name, 160) : cleanStr(it.name, 160),
+      priceUsd: Number(unitPrice.toFixed(2)),
+      qty: qty
+    }));
+  }
+  serverTotal = Number(serverTotal.toFixed(2));
+  const orderId = cleanStr(body.id, 40) || ('ORD-' + String(Date.now()).slice(-6));
+  if (!/^ORD-[A-Z0-9_-]{3,}$/i.test(orderId)) {
+    return new Response(JSON.stringify({ ok: false, error: 'invalid_order_id' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  }
+  const verifiedOrder = Object.assign({}, body, {
+    id: orderId,
+    customer: cleanStr(body.customer, 120),
+    phone: cleanStr(body.phone, 40),
+    address: cleanStr(body.address, 300),
+    notes: cleanStr(body.notes, 600),
+    items: verifiedItems,
+    totalUsd: serverTotal,
+    status: 'قيد المراجعة',
+    ts: Number(body.ts) || Date.now()
+  });
+  const fbRes = await fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/orders/' + encodeURIComponent(orderId) + '.json', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(verifiedOrder)
+  });
+  if (!fbRes.ok) {
+    return new Response(JSON.stringify({ ok: false, error: 'db_write_failed' }), { status: 502, headers: { 'Content-Type': 'application/json' } });
+  }
+  return new Response(JSON.stringify({ ok: true, order: verifiedOrder }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+}
 function applySecurity(headers) { for (const k in SEC_HEADERS) headers.set(k, SEC_HEADERS[k]); return headers; }
 const jsonLd = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
 const escH = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,6 +153,7 @@ export default {
   async fetch(req, env, ctx) {
     try {
       const u = new URL(req.url);
+      if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);
       if (u.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\nSitemap: ' + u.origin + '/sitemap.xml\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });

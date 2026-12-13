@@ -45,7 +45,7 @@
     d.addEventListener('click', function (e) {
       var b = e.target && e.target.closest && e.target.closest('.pc-heart, #modalWishBtn');
       if (!b) return;
-      b.classList.remove('td-pop'); void b.offsetWidth; b.classList.add('td-pop');
+      b.classList.remove('td-pop'); requestAnimationFrame(function () { b.classList.add('td-pop'); });
       setTimeout(function () { b.classList.remove('td-pop'); }, 600);
     }, true);
   }

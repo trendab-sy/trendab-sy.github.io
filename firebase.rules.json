@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "store": {
+      ".read": true,
+      ".write": false
+    },
+    "products": {
+      ".read": true,
+      ".write": false
+    },
+    "customerProfiles": {
+      ".read": false,
+      "$emailKey": {
+        ".read": true,
+        ".write": "newData.hasChildren(['updatedAt'])",
+        ".validate": "newData.child('name').val() == null || (newData.child('name').isString() && newData.child('name').val().length <= 120)"
+      }
+    },
+    "orders": {
+      ".read": "query.orderByChild == 'userEmail' && query.equalTo != null && query.equalTo != ''",
+      ".indexOn": ["userEmail", "ts", "date"],
+      "$orderId": {
+        ".read": true,
+        ".write": "!data.exists() && newData.hasChildren(['id', 'customer', 'phone', 'items', 'totalUsd', 'ts'])",
+        ".validate": "newData.child('id').isString() && newData.child('totalUsd').isNumber() && newData.child('totalUsd').val() > 0 && newData.child('totalUsd').val() <= 50000"
+      }
+    },
+    "messages": {
+      ".read": false,
+      "$msgId": {
+        ".read": true,
+        ".write": "!data.exists() && newData.hasChildren(['id', 'sender', 'text', 'time'])"
+      }
+    }
+  }
+}

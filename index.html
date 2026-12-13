@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script src="modules/security-shield.js?v=351"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
@@ -325,8 +326,8 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=322" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=322" />
+    <link rel="stylesheet" href="./styles.css?v=351" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=351" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 <style id="tdSpecRowThemeCss">
@@ -341,6 +342,8 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 </style>
 </head>
 <body class="min-h-screen pb-28">
+
+
 
   <!-- Top Announcement Bar -->
   <div id="promoBannerBar" class="hidden theme-primary-bg text-white text-center text-xs font-bold px-4 py-1.5">
@@ -391,9 +394,6 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
           <input id="searchInput" aria-label="ابحث في منتجات متجر TrendAB" type="text" placeholder="ابحث في TrendAB" class="w-full bg-white border border-stone-200 rounded-full pr-12 pl-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"  style="min-height:44px;padding-left:46px !important;" />
           <label id="tdHomeCamBtn" for="tdVisualFileInp" ontouchstart="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" aria-label="طلب أو بحث بالصورة" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:5;width:32px;height:32px;border-radius:99px;background:rgba(15,118,110,0.10);border:none;color:#0F766E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><input id="tdVisualFileInp" type="file" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:6;margin:0;padding:0;" /></label>
         </div>
-        <button id="topWishlistBtn" type="button" onclick="window.__setStoreFilter && window.__setStoreFilter('الكل', 'الكل', { wishlist: true });" style="width:40px;height:40px;border-radius:9999px;background:#ffffff;border:1px solid #e7e5e4;box-shadow:0 2px 8px rgba(0,0,0,0.05);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;" aria-label="المفضلة" title="المفضلة">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="1.5"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        </button>
       </div>
   <div id="tdBrowserAppBanner" style="display:none;">
     <div class="td-bab-info">
@@ -897,43 +897,50 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   </div>
 
   <!-- Fullscreen AliExpress-Style Categories Page -->
-  <div id="allCatsModal" style="display:none; position:fixed; inset:0; z-index:9998; background:#ffffff; align-items:stretch; justify-content:stretch;">
-    <div style="width:100%; height:100dvh; max-height:100dvh; display:flex; flex-direction:column; background:#ffffff;" class="overflow-hidden">
-      <div id="tdCatsTopBar" style="flex-shrink:0; display:flex; align-items:center; gap:8px; padding:10px 12px; background:#ffffff; border-bottom:1px solid rgba(28,25,23,0.08);">
-        <button type="button" onclick="window.closeAllCatsModal()" aria-label="رجوع" style="width:34px;height:34px;border-radius:99px;background:rgba(148,163,184,0.14);border:none;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">→</button>
-        <button type="button" onclick="window.closeAllCatsModal(); window.tdOpenFullSearch && window.tdOpenFullSearch();" style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-radius:99px;background:#f4f4f5;border:1.5px solid rgba(15,118,110,0.22);color:#78716c;font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ابحث في الأقسام والمنتجات...</span>
-          <span style="color:#0F766E;font-weight:900;">🔍</span>
+  <div id="allCatsModal" style="display:none; position:fixed; inset:0; z-index:9998; align-items:stretch; justify-content:stretch;">
+    <div id="tdCatsSheet" style="width:100%; height:100dvh; max-height:100dvh; display:flex; flex-direction:column;" class="overflow-hidden">
+      <div id="tdCatsTopBar" style="flex-shrink:0; display:flex; align-items:center; gap:8px; padding:10px 12px;">
+        <button type="button" id="tdCatsBackBtn" onclick="window.tdCatsBackAction?window.tdCatsBackAction():window.closeAllCatsModal()" aria-label="رجوع" style="width:36px;height:36px;border-radius:99px;background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.22);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">→</button>
+        <button type="button" id="tdCatsSearchFakeBtn" onclick="window.closeAllCatsModal(); window.tdOpenFullSearch && window.tdOpenFullSearch();" style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;">
+          <span class="td-cats-search-ph" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ابحث في الأقسام والمنتجات...</span>
+          <span class="td-cats-search-ico" style="font-weight:900;">🔍</span>
         </button>
-        <button type="button" onclick="window.closeAllCatsModal(); window.tdOpenVisualSearch && window.tdOpenVisualSearch();" aria-label="بحث بالصورة" style="width:34px;height:34px;border-radius:99px;background:rgba(15,118,110,0.1);color:#0F766E;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+        <button type="button" id="tdCatsCamBtn" onclick="window.closeAllCatsModal(); window.tdOpenVisualSearch && window.tdOpenVisualSearch();" aria-label="بحث بالصورة" style="width:36px;height:36px;border-radius:99px;background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
       </div>
-      <div id="allCatsModalBody" style="flex:1; min-height:0; display:flex; overflow:hidden; background:#ffffff;"></div>
+      <div id="allCatsModalBody" style="flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;"></div>
     </div>
   </div>
 
   <!-- Toast Notification -->
   <div id="toastBanner" style="z-index:2147483000;" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs font-bold shadow-lg"></div>
 
-  <!-- Bottom Mobile Navigation Bar -->
-  <nav class="souq-nav fixed bottom-0 inset-x-0 z-40 bg-white border-t border-stone-100 px-3 py-2">
-    <div class="max-w-lg mx-auto grid grid-cols-3 gap-1">
-      <button data-tab="shop" type="button" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-stone-900 font-bold">
-        <i data-lucide="store" class="w-5 h-5"></i>
-        <span class="text-[11px] mt-0.5">المتجر</span>
+  <!-- Bottom Mobile Navigation Bar (STP 5-Tab Horizontal Fixed) -->
+  <nav class="souq-nav td-stp-nav fixed bottom-0 inset-x-0 z-40">
+    <div class="td-stp-nav-grid" style="max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;">
+      <button data-tab="shop" type="button" class="nav-btn td-stp-nav-btn is-active" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border:0;background:transparent;cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span style="font-size:10.5px;margin-top:2px;font-weight:800;">الرئيسية</span>
       </button>
-      <button data-tab="cart" type="button" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-semibold">
-        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-        <span id="cartBadge" class="hidden absolute min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center" style="top:2px;left:50%;transform:translateX(8px);">0</span>
-        <span class="text-[11px] mt-0.5">السلة</span>
+      <button type="button" onclick="if(window.openAllCatsModal){window.openAllCatsModal();}else if(window.openNoonMenuDrawer){window.openNoonMenuDrawer();}" class="td-stp-nav-btn" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border:0;background:transparent;cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span style="font-size:10.5px;margin-top:2px;font-weight:700;">الفئات</span>
       </button>
-      <button data-tab="messages" type="button" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-semibold">
-        <i data-lucide="message-square" class="w-5 h-5"></i>
-        <span id="msgBadge" class="hidden absolute min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center" style="top:2px;left:50%;transform:translateX(8px);">0</span>
-        <span class="text-[11px] mt-0.5">الرسائل</span>
+      <button type="button" onclick="if(window.__setStoreFilter){window.__setStoreFilter('الكل', 'الكل', { wishlist: true });}if(window.switchTab){window.switchTab('shop');}" class="td-stp-nav-btn" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border:0;background:transparent;cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span style="font-size:10.5px;margin-top:2px;font-weight:700;">المفضلة</span>
       </button>
-
+      <button data-tab="cart" type="button" class="nav-btn td-stp-nav-btn" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border:0;background:transparent;cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span id="cartBadge" class="hidden" style="display:none;position:absolute;top:0;left:50%;transform:translateX(6px);min-width:17px;height:17px;padding:0 4px;border-radius:9999px;background:#0f766e;color:#fff;font-size:10px;font-weight:800;align-items:center;justify-content:center;"></span>
+        <span style="font-size:10.5px;margin-top:2px;font-weight:700;">السلة</span>
+      </button>
+      <button type="button" onclick="window.openMyAccountModal && window.openMyAccountModal('profile')" class="td-stp-nav-btn" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border:0;background:transparent;cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span style="font-size:10.5px;margin-top:2px;font-weight:700;">حسابي</span>
+      </button>
+      <button data-tab="messages" type="button" class="nav-btn hidden" style="display:none !important;" aria-hidden="true"><span id="msgBadge" class="hidden">0</span></button>
     </div>
   </nav>
 
@@ -1042,7 +1049,8 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
 
 <div id="myAccountModal" class="fixed inset-0 z-50 hidden bg-stone-950/70 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)window.closeMyAccountModal();">
-  <div class="td-acc-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200" style="max-height:90dvh;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;">
+  <div class="td-acc-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200" style="max-height:84dvh;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="td-acc-grabber" aria-hidden="true"></div>
     <div id="myAccHeader" class="td-acc-topbar shrink-0">
       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
         <button type="button" id="myAccBackBtn" class="td-acc-back hidden" onclick="window.switchMyAccountTab('profile')" aria-label="رجوع">
@@ -1059,19 +1067,23 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
       <div id="myAccTabProfile" class="space-y-4">
         <!-- Auth Hero Card -->
         <div id="tdGoogleAuthCard">
-          <!-- Signed Out: Luxury Brand Card (Souq/STP style) -->
-          <div id="tdGoogleSignedOut" class="td-auth-hero">
-            <div class="td-auth-brand">
-              <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="td-auth-logo" onerror="this.style.display='none'" />
-              <div>
-                <div class="td-auth-title">أهلاً بك في TrendAB</div>
-                <div class="td-auth-sub">سجّل عبر جوجل لحفظ عنوانك وطلباتك على أي جهاز</div>
+          <!-- Signed Out: STP-Style Google-Only Login Card -->
+          <div id="tdGoogleSignedOut" class="td-stp-login-card">
+            <div class="td-stp-login-top">
+              <div class="td-stp-login-logo-wrap">
+                <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="td-stp-login-logo" onerror="this.style.display='none'" />
               </div>
+              <div class="td-stp-login-h">تسجيل الدخول</div>
+              <div class="td-stp-login-s">تسجيل الدخول إلى حسابك في TrendAB</div>
             </div>
-            <button type="button" id="tdGoogleSignInBtn" onclick="window.tdSignInWithGoogle && window.tdSignInWithGoogle()" class="td-google-btn">
-              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-              <span>المتابعة عبر Google</span>
-            </button>
+            <div class="td-stp-login-sheet">
+              <div class="td-stp-login-cap">دخول سريع وآمن عبر حساب Google فقط</div>
+              <button type="button" id="tdGoogleSignInBtn" onclick="window.tdSignInWithGoogle && window.tdSignInWithGoogle()" class="td-google-btn td-stp-gbtn">
+                <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                <span>المتابعة عبر Google</span>
+              </button>
+              <div class="td-stp-login-note">لحفظ عنوانك وطلباتك على جميع أجهزتك</div>
+            </div>
           </div>
 
           <!-- Signed In: Clean AliExpress-style User Row -->
@@ -1080,6 +1092,10 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
               <div class="td-avatar-wrap">
                 <img id="tdGoogleAvatar" src="" alt="" referrerpolicy="no-referrer" class="td-avatar-img hidden" />
                 <div id="tdGoogleMonogram" class="td-monogram">T</div>
+                <button type="button" id="tdAvatarEditBtn" onclick="document.getElementById('tdAvatarFileInput').click()" class="td-avatar-cam" title="تغيير الصورة الشخصية" aria-label="تغيير الصورة الشخصية">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </button>
+                <input id="tdAvatarFileInput" type="file" accept="image/*" class="hidden" onchange="window.tdHandleAvatarUpload && window.tdHandleAvatarUpload(this)" />
               </div>
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1128,6 +1144,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
               <span>مكتمل</span>
             </button>
           </div>
+          <div id="tdActiveOrderMiniBar" class="hidden" style="display:none;"></div>
         </div>
 
         <!-- Address Card (AliExpress "عنواني" Display + Edit Toggle) -->
@@ -1144,9 +1161,13 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               </span>
               <div style="min-width:0;flex:1;">
-                <div class="td-addr-name"><span id="myAccViewName"></span> <span id="myAccViewPhone" class="td-addr-phone" dir="ltr"></span></div>
+                <div id="myAccViewName" class="td-addr-name"></div>
+                <div id="myAccViewPhone" class="td-addr-phone-row hidden" dir="ltr"></div>
                 <div id="myAccViewAddr" class="td-addr-text"></div>
-                <div id="myAccCloudBadge" class="td-addr-cloud hidden">☁️ محفوظ في حسابك تلقائياً</div>
+                <div id="myAccCloudBadge" class="td-addr-cloud hidden">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                  <span>محفوظ في حسابك تلقائياً</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1176,6 +1197,14 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
       <!-- ORDERS VIEW -->
       <div id="myAccTabOrders" class="hidden space-y-3">
+        <div class="td-live-track-box">
+          <div class="td-live-track-title">تتبع حالة الطلب الحية</div>
+          <div class="td-live-track-row">
+            <input id="tdLiveTrackInput" type="text" inputmode="text" placeholder="أدخل رقم الطلب (مثال: ORD-12345)" class="td-live-track-inp" />
+            <button type="button" id="tdLiveTrackBtn" onclick="window.tdSyncLiveOrders && window.tdSyncLiveOrders(document.getElementById('tdLiveTrackInput')?.value || '', true)" class="td-live-track-btn">تحديث / تتبع</button>
+          </div>
+          <div id="tdLiveTrackStatus" class="td-live-track-status"></div>
+        </div>
         <div id="myAccOrdersList" class="space-y-2.5"></div>
       </div>
 
@@ -1343,13 +1372,13 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=322" defer></script>
-  <script src="./app.js?v=322" defer></script>
-  <script src="./trendab-enhancements.js?v=322" defer></script>
-  <script src="./modules/visual-match.js?v=322" defer></script>
-  <script src="./modules/visual-search.js?v=322" defer></script>
-  <script src="./modules/ui-polish.js?v=322" defer></script>
-  <script src="./trendab-aipop.js?v=322" defer></script>
+<script src="./performance.js?v=351" defer></script>
+  <script src="./app.js?v=351" defer></script>
+  <script src="./trendab-enhancements.js?v=351" defer></script>
+  <script src="./modules/visual-match.js?v=351" defer></script>
+  <script src="./modules/visual-search.js?v=351" defer></script>
+  <script src="./modules/ui-polish.js?v=351" defer></script>
+  <script src="./trendab-aipop.js?v=351" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1496,7 +1525,10 @@ window.switchAboutTab = function(tab) {
     var titleEl = document.getElementById('myAccHeaderTitle');
     if (pPan) pPan.classList.toggle('hidden', isOrders);
     if (oPan) oPan.classList.toggle('hidden', !isOrders);
-    if (backBtn) backBtn.classList.toggle('hidden', !isOrders);
+    if (backBtn) {
+      backBtn.classList.toggle('hidden', !isOrders);
+      backBtn.style.display = isOrders ? 'inline-flex' : 'none';
+    }
     if (titleEl) titleEl.textContent = isOrders ? 'طلباتي' : 'حسابي';
     var sb = document.getElementById('myAccScrollBody');
     if (sb) sb.scrollTop = 0;
@@ -1521,12 +1553,19 @@ window.switchAboutTab = function(tab) {
     var vp = document.getElementById('myAccViewPhone');
     var va = document.getElementById('myAccViewAddr');
     if (vn) vn.textContent = pr.name || 'بدون اسم';
-    if (vp) vp.textContent = pr.phone ? ('• ' + pr.phone) : '';
+    if (vp) {
+      var ph = String(pr.phone || '').trim();
+      vp.textContent = ph;
+      vp.classList.toggle('hidden', !ph);
+    }
     if (va) va.textContent = pr.address || 'لم يُحدد عنوان تفصيلي بعد';
 
     var isSigned = false;
     try { var gu = JSON.parse(localStorage.getItem('td_google_user') || 'null'); isSigned = !!(gu && gu.email); } catch (_) {}
-    if (cloudBadge) cloudBadge.classList.toggle('hidden', !isSigned);
+    if (cloudBadge) {
+      cloudBadge.classList.toggle('hidden', !isSigned);
+      cloudBadge.style.display = isSigned ? 'inline-flex' : 'none';
+    }
 
     if (hasAny) {
       if (viewEl) viewEl.classList.remove('hidden');
@@ -1571,9 +1610,22 @@ window.switchAboutTab = function(tab) {
       map[k] = payload;
       localStorage.setItem('td_profile_by_email_v1', JSON.stringify(map));
       await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json', {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
+      });
+    } catch (_) {}
+  };
+
+  window.tdSaveWishlistToCloud = async function(list) {
+    try {
+      var u = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+      if (!u || !u.email || !Array.isArray(list)) return;
+      var k = emailKey(u.email);
+      await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wishlist: list.slice(0, 200), updatedAt: Date.now() })
       });
     } catch (_) {}
   };
@@ -1592,7 +1644,7 @@ window.switchAboutTab = function(tab) {
       var r = await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json?t=' + Date.now());
       if (r.ok) {
         var cloud = await r.json();
-        if (cloud && (cloud.name || cloud.phone || cloud.address)) {
+        if (cloud && (cloud.name || cloud.phone || cloud.address || cloud.customPhoto)) {
           if (!restored || (cloud.updatedAt || 0) >= (restored.updatedAt || 0)) {
             restored = cloud;
           }
@@ -1619,6 +1671,17 @@ window.switchAboutTab = function(tab) {
       if (n) n.value = clean.name;
       if (p) p.value = clean.phone;
       if (a) a.value = clean.address;
+      if (restored.customPhoto) {
+        try {
+          var guCur = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+          if (guCur && guCur.email) {
+            guCur.photo = restored.customPhoto;
+            localStorage.setItem('td_google_user', JSON.stringify(guCur));
+            setAvatarDisplay(restored.customPhoto, guCur.name || clean.name);
+            window.tdSyncDrawerAccountUI && window.tdSyncDrawerAccountUI();
+          }
+        } catch (_) {}
+      }
       if (typeof window.fillCheckoutFromProfile === 'function') window.fillCheckoutFromProfile();
       window.tdRenderAddressSummary();
     } else {
@@ -1633,6 +1696,18 @@ window.switchAboutTab = function(tab) {
       }
       window.tdRenderAddressSummary();
     }
+    if (restored && Array.isArray(restored.wishlist) && restored.wishlist.length) {
+      try {
+        var curWl = [];
+        try { curWl = JSON.parse(localStorage.getItem('bushra_wishlist_v1') || '[]'); } catch (_) {}
+        var mergedWl = Array.from(new Set([].concat(curWl || [], restored.wishlist).map(String)));
+        localStorage.setItem('bushra_wishlist_v1', JSON.stringify(mergedWl));
+        if (window.state) window.state.wishlist = mergedWl;
+      } catch (_) {}
+    }
+    if (typeof window.tdSyncLiveOrders === 'function') {
+      try { window.tdSyncLiveOrders('__FORCE__', false); } catch (_) {}
+    }
   }
 
   function setAvatarDisplay(photoUrl, displayName) {
@@ -1641,7 +1716,7 @@ window.switchAboutTab = function(tab) {
     var initial = ((displayName || 'T').trim().charAt(0) || 'T').toUpperCase();
     if (mg) mg.textContent = initial;
     if (av && mg) {
-      if (photoUrl && /^https?:\/\//i.test(photoUrl)) {
+      if (photoUrl && (/^https?:\/\//i.test(photoUrl) || /^data:image\//i.test(photoUrl))) {
         av.onload = function() {
           av.classList.remove('hidden');
           mg.classList.add('hidden');
@@ -1767,11 +1842,54 @@ window.switchAboutTab = function(tab) {
     }
   };
 
+  window.tdHandleAvatarUpload = function(inp) {
+    var file = inp && inp.files && inp.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var sz = 160;
+          var cv = document.createElement('canvas');
+          cv.width = sz; cv.height = sz;
+          var ctx = cv.getContext('2d');
+          var minSide = Math.min(img.width, img.height);
+          var sx = (img.width - minSide) / 2;
+          var sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+          var dataUrl = cv.toDataURL('image/jpeg', 0.8);
+          var u = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+          if (u && u.email) {
+            u.photo = dataUrl;
+            localStorage.setItem('td_google_user', JSON.stringify(u));
+            setAvatarDisplay(dataUrl, u.name || '');
+            window.tdSyncDrawerAccountUI && window.tdSyncDrawerAccountUI();
+            var k = emailKey(u.email);
+            fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '/customPhoto.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(dataUrl)
+            }).catch(function(){});
+            if (typeof showToast === 'function') showToast('تم تحديث صورتك الشخصية ✓');
+          }
+        } catch (_) {}
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    inp.value = '';
+  };
+
   window.tdSignOutGoogle = function() {
     try {
       localStorage.removeItem('td_google_user');
       localStorage.removeItem('trendab_profile_v1');
+      localStorage.removeItem('trendab_my_orders_v1');
     } catch (_) {}
+    if (typeof window.renderMyAccountOrders === 'function') {
+      try { window.renderMyAccountOrders(); } catch (_) {}
+    }
     ['myAccName', 'myAccPhone', 'myAccAddress'].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.value = '';
