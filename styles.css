@@ -1276,3 +1276,12 @@ html[data-theme="dark"] #searchInput{background:#1b232f !important;border-color:
 html[data-theme="dark"] #productsGrid > div,html[data-theme="dark"] .product-card,html[data-theme="dark"] .td-prod-card{
   background:#161e29 !important;border-color:rgba(255,255,255,0.08) !important;
 }
+
+
+/* === TrendAB Hybrid Polish (v333) === */
+#cartBadge.hidden{display:none !important}
+#cartBadge:not(.hidden){display:inline-flex !important}
+#topWishlistBtn{display:none !important}
+.td-acc-topbar{padding:15px 18px !important;min-height:52px !important;flex-shrink:0 !important}
+.td-crec-card{display:flex !important;flex-direction:column !important;align-items:stretch !important;padding:0 !important}
+.td-crec-card .pc-img-wrap{aspect-ratio:1/1 !important;width:100% !important;height:auto !important}
