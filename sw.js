@@ -1,20 +1,20 @@
-const SHELL_CACHE = 'trendab-shell-v356';
+const SHELL_CACHE = 'trendab-shell-v357';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=356',
-  './modules/theme-and-motion.css?v=356',
-  './performance.js?v=356',
-  './modules/security-shield.js?v=356',
-  './app.js?v=356',
-  './trendab-enhancements.js?v=356',
-  './modules/visual-search.js?v=356',
-  './modules/visual-match.js?v=356',
-  './modules/ui-polish.js?v=356',
-  './trendab-aipop.js?v=356'
+  './styles.css?v=357',
+  './modules/theme-and-motion.css?v=357',
+  './performance.js?v=357',
+  './modules/security-shield.js?v=357',
+  './app.js?v=357',
+  './trendab-enhancements.js?v=357',
+  './modules/visual-search.js?v=357',
+  './modules/visual-match.js?v=357',
+  './modules/ui-polish.js?v=357',
+  './trendab-aipop.js?v=357'
 ];
 
 self.addEventListener('install', (e) => {
@@ -64,7 +64,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:app|visual-|trendab-|performance|ui-polish|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=356): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=357): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {
