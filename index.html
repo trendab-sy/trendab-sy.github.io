@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script src="modules/security-shield.js?v=348"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
@@ -325,8 +326,8 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=341" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=341" />
+    <link rel="stylesheet" href="./styles.css?v=348" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=348" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 <style id="tdSpecRowThemeCss">
@@ -1196,6 +1197,14 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
       <!-- ORDERS VIEW -->
       <div id="myAccTabOrders" class="hidden space-y-3">
+        <div class="td-live-track-box">
+          <div class="td-live-track-title">تتبع حالة الطلب الحية</div>
+          <div class="td-live-track-row">
+            <input id="tdLiveTrackInput" type="text" inputmode="text" placeholder="أدخل رقم الطلب (مثال: ORD-12345)" class="td-live-track-inp" />
+            <button type="button" id="tdLiveTrackBtn" onclick="window.tdSyncLiveOrders && window.tdSyncLiveOrders(document.getElementById('tdLiveTrackInput')?.value || '', true)" class="td-live-track-btn">تحديث / تتبع</button>
+          </div>
+          <div id="tdLiveTrackStatus" class="td-live-track-status"></div>
+        </div>
         <div id="myAccOrdersList" class="space-y-2.5"></div>
       </div>
 
@@ -1363,13 +1372,13 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=341" defer></script>
-  <script src="./app.js?v=341" defer></script>
-  <script src="./trendab-enhancements.js?v=341" defer></script>
-  <script src="./modules/visual-match.js?v=341" defer></script>
-  <script src="./modules/visual-search.js?v=341" defer></script>
-  <script src="./modules/ui-polish.js?v=341" defer></script>
-  <script src="./trendab-aipop.js?v=341" defer></script>
+<script src="./performance.js?v=348" defer></script>
+  <script src="./app.js?v=348" defer></script>
+  <script src="./trendab-enhancements.js?v=348" defer></script>
+  <script src="./modules/visual-match.js?v=348" defer></script>
+  <script src="./modules/visual-search.js?v=348" defer></script>
+  <script src="./modules/ui-polish.js?v=348" defer></script>
+  <script src="./trendab-aipop.js?v=348" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1601,9 +1610,22 @@ window.switchAboutTab = function(tab) {
       map[k] = payload;
       localStorage.setItem('td_profile_by_email_v1', JSON.stringify(map));
       await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json', {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
+      });
+    } catch (_) {}
+  };
+
+  window.tdSaveWishlistToCloud = async function(list) {
+    try {
+      var u = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+      if (!u || !u.email || !Array.isArray(list)) return;
+      var k = emailKey(u.email);
+      await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wishlist: list.slice(0, 200), updatedAt: Date.now() })
       });
     } catch (_) {}
   };
@@ -1673,6 +1695,18 @@ window.switchAboutTab = function(tab) {
         if (n2 && !n2.value.trim()) n2.value = u.displayName;
       }
       window.tdRenderAddressSummary();
+    }
+    if (restored && Array.isArray(restored.wishlist) && restored.wishlist.length) {
+      try {
+        var curWl = [];
+        try { curWl = JSON.parse(localStorage.getItem('bushra_wishlist_v1') || '[]'); } catch (_) {}
+        var mergedWl = Array.from(new Set([].concat(curWl || [], restored.wishlist).map(String)));
+        localStorage.setItem('bushra_wishlist_v1', JSON.stringify(mergedWl));
+        if (window.state) window.state.wishlist = mergedWl;
+      } catch (_) {}
+    }
+    if (typeof window.tdSyncLiveOrders === 'function') {
+      try { window.tdSyncLiveOrders('__FORCE__', false); } catch (_) {}
     }
   }
 
@@ -1851,7 +1885,11 @@ window.switchAboutTab = function(tab) {
     try {
       localStorage.removeItem('td_google_user');
       localStorage.removeItem('trendab_profile_v1');
+      localStorage.removeItem('trendab_my_orders_v1');
     } catch (_) {}
+    if (typeof window.renderMyAccountOrders === 'function') {
+      try { window.renderMyAccountOrders(); } catch (_) {}
+    }
     ['myAccName', 'myAccPhone', 'myAccAddress'].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.value = '';
