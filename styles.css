@@ -1590,10 +1590,10 @@ html[data-theme="dark"] .td-crec-name{color:#f1f5f9}
 .td-crec-price{
   font-size:13px;
   font-weight:900;
-  color:#0f766e;
+  color:#1c1917;
   line-height:1.25;
 }
-html[data-theme="dark"] .td-crec-price{color:#2dd4bf}
+html[data-theme="dark"] .td-crec-price{color:#f3f4f6}
 .td-crec-old{
   font-size:10px;
   font-weight:700;
@@ -2000,7 +2000,11 @@ html[data-theme="dark"] .td-price-main,html[data-theme="dark"] .td-fs-card .td-p
 .tr-price,
 .tut-sim-price,
 #noonDealsRow span[style*="color:#1c1917"],
-#cartItemsContainer .td-price-main {
+#cartItemsContainer .td-price-main,
+.td-crec-price,
+.td-mini-price,
+#cartTotalPrimary,
+#tdStickyTotal {
   font-family: 'Cairo', 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif !important;
   font-weight: 900 !important;
   font-variant-numeric: tabular-nums !important;
@@ -2026,8 +2030,17 @@ html[data-theme="dark"] .ts-price,
 html[data-theme="dark"] .tr-price,
 html[data-theme="dark"] #trendabAddedUpsell .tut-sim-price,
 html[data-theme="dark"] #noonDealsRow span[style*="color:#1c1917"],
-html[data-theme="dark"] #cartItemsContainer .td-price-main {
+html[data-theme="dark"] #cartItemsContainer .td-price-main,
+html[data-theme="dark"] .td-crec-price,
+html[data-theme="dark"] .td-mini-price,
+html[data-theme="dark"] #cartTotalPrimary,
+html[data-theme="dark"] #tdStickyTotal {
   color: #f3f4f6 !important;
+}
+html[data-theme="dark"] .pc-price s,
+html[data-theme="dark"] #tdCatPageGrid .text-stone-400,
+html[data-theme="dark"] #tdCatPageGrid .text-stone-500 {
+  color: #a1a1aa !important;
 }
 .pc-meta {
   justify-content: space-between !important;

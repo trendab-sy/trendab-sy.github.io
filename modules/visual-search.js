@@ -334,7 +334,7 @@
           '</div>' +
           '<div style="padding:8px 9px;width:100%;">' +
             '<div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.name) + '</div>' +
-            '<div style="font-size:12.5px;font-weight:900;color:#0f766e;margin-top:3px;">' + esc(fmtPrice(p)) + '</div>' +
+            '<div class="td-price-main" style="font-size:12.5px;margin-top:3px;">' + esc(fmtPrice(p)) + '</div>' +
           '</div>' +
         '</button>';
       }).join('') +

@@ -642,7 +642,7 @@
     }
     wrap.style.display = 'flex';
     var inStock = st.products.filter(function (p) { return p && p.inStock !== false; });
-    var sig = inStock.length + ':' + (st.currency || 'SYP');
+    var sig = inStock.length + ':' + (st.currency || 'SYP') + ':' + (st.exchangeRate || '');
     if (sig === _lastRailSig) return;
     _lastRailSig = sig;
 
