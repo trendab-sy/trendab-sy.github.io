@@ -1009,3 +1009,135 @@ html[data-theme="dark"] .td-orders-empty-ic{background:rgba(45,212,191,0.14);col
 html[data-theme="dark"] .td-orders-empty-t{color:#f1f5f9}
 .td-orders-empty-s{font-size:11.5px;color:#64748b;margin-top:4px}
 html[data-theme="dark"] .td-orders-empty-s{color:#94a3b8}
+
+
+/* === Luxury Hub v328 (AliExpress / Souq International Aesthetic) === */
+.td-acc-topbar{
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(148,163,184,0.16);
+  background:#ffffff;
+}
+html[data-theme="dark"] .td-acc-topbar{
+  background:#111720 !important;border-bottom-color:rgba(255,255,255,0.08) !important;
+}
+.td-acc-toptitle{font-size:16px;font-weight:900;color:#0f172a;margin:0}
+html[data-theme="dark"] .td-acc-toptitle{color:#f8fafc !important}
+.td-acc-back{
+  width:32px;height:32px;border-radius:9999px;border:0;
+  background:rgba(148,163,184,0.14);color:#0f172a;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+html[data-theme="dark"] .td-acc-back{background:rgba(255,255,255,0.08);color:#f8fafc}
+.td-acc-topbar .td-acc-close{
+  background:rgba(148,163,184,0.14);color:#0f172a;border:0;
+}
+html[data-theme="dark"] .td-acc-topbar .td-acc-close{
+  background:rgba(255,255,255,0.08);color:#f8fafc;
+}
+
+/* Signed Out Luxury Brand Card */
+.td-auth-hero{
+  border-radius:20px;padding:16px;
+  background:linear-gradient(135deg,#064e3b 0%,#0f766e 65%,#115e59 100%);
+  border:1px solid rgba(212,175,55,0.38);
+  box-shadow:0 10px 26px rgba(6,78,59,0.28);
+  display:flex;flex-direction:column;gap:14px;
+}
+.td-auth-brand{display:flex;align-items:center;gap:12px}
+.td-auth-logo{
+  width:46px;height:46px;border-radius:14px;object-fit:cover;background:#fff;
+  border:1.5px solid rgba(255,255,255,0.45);flex-shrink:0;
+}
+.td-auth-title{font-size:15px;font-weight:900;color:#ffffff}
+.td-auth-sub{font-size:11.5px;color:rgba(236,253,245,0.86);margin-top:2px;line-height:1.4}
+
+/* Signed In Profile Card */
+.td-profile-card{
+  border-radius:18px;padding:13px 14px;
+  background:#f8fafc;border:1px solid #e2e8f0;
+}
+html[data-theme="dark"] .td-profile-card{
+  background:#171f2b !important;border-color:rgba(255,255,255,0.09) !important;
+}
+.td-pill-btn{
+  flex-shrink:0;padding:6px 14px;border-radius:9999px;border:1px solid #e2e8f0;
+  background:#ffffff;color:#0f172a;font-size:11.5px;font-weight:800;cursor:pointer;
+}
+html[data-theme="dark"] .td-pill-btn{
+  background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(255,255,255,0.12);
+}
+
+/* Hub Cards (Orders Bar & Address Card) */
+.td-hub-card{
+  border-radius:18px;padding:14px;
+  background:#ffffff;border:1px solid #e2e8f0;
+  box-shadow:0 2px 10px rgba(15,23,42,0.03);
+}
+html[data-theme="dark"] .td-hub-card{
+  background:#171f2b !important;border-color:rgba(255,255,255,0.08) !important;
+  box-shadow:none;
+}
+.td-hub-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.td-hub-title{font-size:13.5px;font-weight:900;color:#0f172a}
+html[data-theme="dark"] .td-hub-title{color:#f8fafc}
+.td-hub-more{
+  border:0;background:transparent;color:#0f766e;font-size:11.5px;font-weight:800;cursor:pointer;padding:2px 4px;
+}
+html[data-theme="dark"] .td-hub-more{color:#2dd4bf}
+
+/* Horizontal 4-Step Order Bar */
+.td-order-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.td-ostep{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:8px 4px;border-radius:12px;border:0;background:transparent;
+  color:#334155;font-size:11px;font-weight:700;cursor:pointer;
+}
+html[data-theme="dark"] .td-ostep{color:#cbd5e1}
+.td-ostep:active{background:rgba(148,163,184,0.12)}
+.td-ostep-ic{
+  position:relative;width:38px;height:38px;border-radius:12px;
+  background:#f1f5f9;color:#0f766e;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+html[data-theme="dark"] .td-ostep-ic{
+  background:rgba(45,212,191,0.12);color:#2dd4bf;
+}
+.td-ostep-cnt{
+  position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:9999px;background:#0f766e;color:#ffffff;font-size:10px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #ffffff;
+}
+html[data-theme="dark"] .td-ostep-cnt{border-color:#171f2b;background:#14b8a6;color:#042f2e}
+
+/* Saved Address Summary */
+.td-addr-summary{
+  border-radius:14px;padding:12px;
+  background:#f8fafc;border:1px solid #e2e8f0;
+}
+html[data-theme="dark"] .td-addr-summary{
+  background:#111720;border-color:rgba(255,255,255,0.08);
+}
+.td-addr-row{display:flex;align-items:flex-start;gap:10px}
+.td-addr-pin{
+  width:32px;height:32px;border-radius:10px;flex-shrink:0;
+  background:rgba(15,118,110,0.12);color:#0f766e;
+  display:inline-flex;align-items:center;justify-content:center;margin-top:2px;
+}
+html[data-theme="dark"] .td-addr-pin{background:rgba(45,212,191,0.14);color:#2dd4bf}
+.td-addr-name{font-size:13px;font-weight:900;color:#0f172a}
+html[data-theme="dark"] .td-addr-name{color:#f8fafc}
+.td-addr-phone{font-size:11.5px;font-weight:700;color:#64748b;margin-inline-start:4px}
+html[data-theme="dark"] .td-addr-phone{color:#94a3b8}
+.td-addr-text{font-size:12px;color:#475569;margin-top:3px;line-height:1.45}
+html[data-theme="dark"] .td-addr-text{color:#cbd5e1}
+.td-addr-cloud{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  font-size:10.5px;font-weight:800;color:#0f766e;
+}
+html[data-theme="dark"] .td-addr-cloud{color:#5eead4}
+.td-acc-cancel-btn{
+  padding:11px 12px;border-radius:13px;cursor:pointer;
+  background:transparent;border:1px solid #cbd5e1;color:#475569;
+  font-size:12px;font-weight:800;
+}
+html[data-theme="dark"] .td-acc-cancel-btn{border-color:rgba(255,255,255,0.16);color:#cbd5e1}

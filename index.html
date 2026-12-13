@@ -1042,89 +1042,143 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
 
 <div id="myAccountModal" class="fixed inset-0 z-50 hidden bg-stone-950/70 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)window.closeMyAccountModal();">
-  <div class="td-acc-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200" style="max-height:88dvh;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;">
-    <div id="myAccHeader" class="td-acc-header shrink-0">
-      <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-        <div class="td-acc-hicon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
-        <div style="min-width:0;">
-          <h3 class="td-acc-htitle">حسابي</h3>
-          <p id="myAccHeaderSub" class="td-acc-hsub">إدارة بيانات التوصيل ومتابعة الطلبات</p>
-        </div>
+  <div class="td-acc-sheet bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200" style="max-height:90dvh;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;">
+    <div id="myAccHeader" class="td-acc-topbar shrink-0">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button type="button" id="myAccBackBtn" class="td-acc-back hidden" onclick="window.switchMyAccountTab('profile')" aria-label="رجوع">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <h3 id="myAccHeaderTitle" class="td-acc-toptitle">حسابي</h3>
       </div>
       <button type="button" onclick="window.closeMyAccountModal()" class="td-acc-close" aria-label="إغلاق">✕</button>
     </div>
 
     <div id="myAccScrollBody" class="p-4 space-y-4" style="flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;">
-      <div id="tdGoogleAuthCard" class="td-google-card">
-        <div id="tdGoogleSignedOut">
-          <button type="button" id="tdGoogleSignInBtn" onclick="window.tdSignInWithGoogle && window.tdSignInWithGoogle()" class="td-google-btn">
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-            <span>المتابعة بحساب جوجل</span>
-          </button>
-          <p class="td-google-note">تسجيل اختياري لحفظ حسابك — التسوق والطلب متاحان دائماً</p>
+
+      <!-- PROFILE / HUB VIEW -->
+      <div id="myAccTabProfile" class="space-y-4">
+        <!-- Auth Hero Card -->
+        <div id="tdGoogleAuthCard">
+          <!-- Signed Out: Luxury Brand Card (Souq/STP style) -->
+          <div id="tdGoogleSignedOut" class="td-auth-hero">
+            <div class="td-auth-brand">
+              <img src="img/a-7cc340a026.jpg?v=20" alt="TrendAB" class="td-auth-logo" onerror="this.style.display='none'" />
+              <div>
+                <div class="td-auth-title">أهلاً بك في TrendAB</div>
+                <div class="td-auth-sub">سجّل عبر جوجل لحفظ عنوانك وطلباتك على أي جهاز</div>
+              </div>
+            </div>
+            <button type="button" id="tdGoogleSignInBtn" onclick="window.tdSignInWithGoogle && window.tdSignInWithGoogle()" class="td-google-btn">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.5 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              <span>المتابعة عبر Google</span>
+            </button>
+          </div>
+
+          <!-- Signed In: Clean AliExpress-style User Row -->
+          <div id="tdGoogleSignedIn" class="td-profile-card hidden" style="display:none;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <div class="td-avatar-wrap">
+                <img id="tdGoogleAvatar" src="" alt="" referrerpolicy="no-referrer" class="td-avatar-img hidden" />
+                <div id="tdGoogleMonogram" class="td-monogram">T</div>
+              </div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span id="tdGoogleName" class="td-profile-name truncate"></span>
+                  <span class="td-verified-pill">✓ موثّق</span>
+                </div>
+                <div id="tdGoogleEmail" class="td-profile-email truncate" dir="ltr"></div>
+              </div>
+            </div>
+            <button type="button" onclick="window.tdSignOutGoogle && window.tdSignOutGoogle()" class="td-pill-btn">خروج</button>
+          </div>
         </div>
 
-        <div id="tdGoogleSignedIn" class="hidden" style="display:none;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-            <div class="td-avatar-wrap">
-              <img id="tdGoogleAvatar" src="" alt="" referrerpolicy="no-referrer" class="td-avatar-img hidden" />
-              <div id="tdGoogleMonogram" class="td-monogram">T</div>
-            </div>
-            <div style="min-width:0;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span id="tdGoogleName" class="td-profile-name truncate"></span>
-                <span class="td-verified-pill">✓ موثّق</span>
+        <!-- My Orders Horizontal Status Bar (AliExpress style) -->
+        <div class="td-hub-card">
+          <div class="td-hub-head">
+            <span class="td-hub-title">طلباتي</span>
+            <button type="button" onclick="window.openMyOrdersWithFilter('all')" class="td-hub-more">عرض الكل ‹</button>
+          </div>
+          <div class="td-order-steps">
+            <button type="button" onclick="window.openMyOrdersWithFilter('all')" class="td-ostep">
+              <span class="td-ostep-ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span id="tdOrdCntAll" class="td-ostep-cnt hidden">0</span>
+              </span>
+              <span>الكل</span>
+            </button>
+            <button type="button" onclick="window.openMyOrdersWithFilter('active')" class="td-ostep">
+              <span class="td-ostep-ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span id="tdOrdCntActive" class="td-ostep-cnt hidden">0</span>
+              </span>
+              <span>قيد التجهيز</span>
+            </button>
+            <button type="button" onclick="window.openMyOrdersWithFilter('active')" class="td-ostep">
+              <span class="td-ostep-ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </span>
+              <span>في الطريق</span>
+            </button>
+            <button type="button" onclick="window.openMyOrdersWithFilter('done')" class="td-ostep">
+              <span class="td-ostep-ic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span id="tdOrdCntDone" class="td-ostep-cnt hidden">0</span>
+              </span>
+              <span>مكتمل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Address Card (AliExpress "عنواني" Display + Edit Toggle) -->
+        <div class="td-hub-card">
+          <div class="td-hub-head">
+            <span class="td-hub-title">عنواني للتوصيل</span>
+            <button type="button" id="myAccEditAddrBtn" onclick="window.tdToggleAddressEdit(true)" class="td-pill-btn hidden">تعديل</button>
+          </div>
+
+          <!-- Saved Address Summary View -->
+          <div id="myAccAddressView" class="td-addr-summary hidden">
+            <div class="td-addr-row">
+              <span class="td-addr-pin" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div style="min-width:0;flex:1;">
+                <div class="td-addr-name"><span id="myAccViewName"></span> <span id="myAccViewPhone" class="td-addr-phone" dir="ltr"></span></div>
+                <div id="myAccViewAddr" class="td-addr-text"></div>
+                <div id="myAccCloudBadge" class="td-addr-cloud hidden">☁️ محفوظ في حسابك تلقائياً</div>
               </div>
-              <div id="tdGoogleEmail" class="td-profile-email truncate" dir="ltr"></div>
             </div>
           </div>
-          <button type="button" onclick="window.tdSignOutGoogle && window.tdSignOutGoogle()" class="td-signout-btn" title="تسجيل الخروج">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>خروج</span>
-          </button>
+
+          <!-- Address Edit Form -->
+          <div id="myAccAddressEdit" class="space-y-3">
+            <div class="td-acc-field">
+              <label for="myAccName" class="td-acc-label">الاسم الكامل</label>
+              <input id="myAccName" type="text" placeholder="أدخل اسمك الكامل" class="td-acc-input" />
+            </div>
+            <div class="td-acc-field">
+              <label for="myAccPhone" class="td-acc-label">رقم الهاتف / واتساب</label>
+              <input id="myAccPhone" type="tel" placeholder="09xxxxxxxx" dir="ltr" style="text-align:right;" class="td-acc-input" />
+            </div>
+            <div class="td-acc-field">
+              <label for="myAccAddress" class="td-acc-label">المحافظة والعنوان التفصيلي</label>
+              <input id="myAccAddress" type="text" placeholder="المدينة، الحي، أقرب نقطة علام" class="td-acc-input" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding-top:2px;">
+              <button type="button" onclick="window.saveMyAccountProfile()" class="td-acc-save-btn">حفظ العنوان</button>
+              <button type="button" id="myAccCancelEditBtn" onclick="window.tdToggleAddressEdit(false)" class="td-acc-cancel-btn hidden">إلغاء</button>
+              <button type="button" onclick="window.clearMyAccountProfile()" class="td-acc-clear-btn">مسح</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div id="myAccTabs" class="td-acc-tabs" role="tablist">
-        <button type="button" id="myAccTabBtnProfile" class="td-acc-tab is-active" onclick="window.switchMyAccountTab('profile')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>بيانات التوصيل</span>
-        </button>
-        <button type="button" id="myAccTabBtnOrders" class="td-acc-tab" onclick="window.switchMyAccountTab('orders')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <span>طلباتي</span>
-          <span id="myAccOrdCountBadge" class="td-acc-badge hidden">0</span>
-        </button>
-      </div>
-
-      <div id="myAccTabProfile" class="td-acc-panel space-y-3">
-        <div class="td-acc-field">
-          <label for="myAccName" class="td-acc-label">الاسم الكامل</label>
-          <input id="myAccName" type="text" placeholder="أدخل اسمك الكامل" class="td-acc-input" />
-        </div>
-        <div class="td-acc-field">
-          <label for="myAccPhone" class="td-acc-label">رقم الهاتف / واتساب</label>
-          <input id="myAccPhone" type="tel" placeholder="09xxxxxxxx" dir="ltr" style="text-align:right;" class="td-acc-input" />
-        </div>
-        <div class="td-acc-field">
-          <label for="myAccAddress" class="td-acc-label">المحافظة والعنوان التفصيلي</label>
-          <input id="myAccAddress" type="text" placeholder="المدينة، الحي، أقرب نقطة علام" class="td-acc-input" />
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;padding-top:4px;">
-          <button type="button" onclick="window.saveMyAccountProfile()" class="td-acc-save-btn">حفظ بيانات التوصيل</button>
-          <button type="button" onclick="window.clearMyAccountProfile()" class="td-acc-clear-btn">مسح</button>
-        </div>
-      </div>
-
-      <div id="myAccTabOrders" class="td-acc-panel hidden space-y-3">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="td-acc-sec-title">سجل الطلبات</span>
-          <span class="td-acc-sec-meta">محفوظة على جهازك</span>
-        </div>
+      <!-- ORDERS VIEW -->
+      <div id="myAccTabOrders" class="hidden space-y-3">
         <div id="myAccOrdersList" class="space-y-2.5"></div>
       </div>
+
     </div>
   </div>
 </div>
@@ -1408,8 +1462,13 @@ window.switchAboutTab = function(tab) {
 <script id="trendab-google-auth-optional">
 (function(){
   var GOOGLE_CLIENT_ID = "880518926437-qv8mp1fjiunm1ppggnucihtg6fu9muhg.apps.googleusercontent.com";
+  var RTDB_BASE = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com";
   var _gisPromise = null;
   var _tokenClient = null;
+
+  function emailKey(email) {
+    return 'g_' + String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+  }
 
   function loadGis() {
     if (window.google && window.google.accounts && window.google.accounts.oauth2) {
@@ -1430,18 +1489,151 @@ window.switchAboutTab = function(tab) {
   }
 
   window.switchMyAccountTab = function(tab) {
-    var t = (tab === 'orders') ? 'orders' : 'profile';
-    var pBtn = document.getElementById('myAccTabBtnProfile');
-    var oBtn = document.getElementById('myAccTabBtnOrders');
+    var isOrders = (tab === 'orders');
     var pPan = document.getElementById('myAccTabProfile');
     var oPan = document.getElementById('myAccTabOrders');
-    if (pBtn) pBtn.classList.toggle('is-active', t === 'profile');
-    if (oBtn) oBtn.classList.toggle('is-active', t === 'orders');
-    if (pPan) pPan.classList.toggle('hidden', t !== 'profile');
-    if (oPan) oPan.classList.toggle('hidden', t !== 'orders');
+    var backBtn = document.getElementById('myAccBackBtn');
+    var titleEl = document.getElementById('myAccHeaderTitle');
+    if (pPan) pPan.classList.toggle('hidden', isOrders);
+    if (oPan) oPan.classList.toggle('hidden', !isOrders);
+    if (backBtn) backBtn.classList.toggle('hidden', !isOrders);
+    if (titleEl) titleEl.textContent = isOrders ? 'طلباتي' : 'حسابي';
     var sb = document.getElementById('myAccScrollBody');
     if (sb) sb.scrollTop = 0;
   };
+
+  window.openMyOrdersWithFilter = function(filter) {
+    window.__tdMyOrdFilter = filter || 'all';
+    if (typeof window.renderMyAccountOrders === 'function') window.renderMyAccountOrders();
+    window.switchMyAccountTab('orders');
+  };
+
+  window.tdRenderAddressSummary = function() {
+    var pr = { name: '', phone: '', address: '' };
+    try { pr = JSON.parse(localStorage.getItem('trendab_profile_v1') || '{}') || {}; } catch (_) {}
+    var hasAny = !!(String(pr.name || '').trim() || String(pr.phone || '').trim() || String(pr.address || '').trim());
+    var viewEl = document.getElementById('myAccAddressView');
+    var editEl = document.getElementById('myAccAddressEdit');
+    var editBtn = document.getElementById('myAccEditAddrBtn');
+    var cancelBtn = document.getElementById('myAccCancelEditBtn');
+    var cloudBadge = document.getElementById('myAccCloudBadge');
+    var vn = document.getElementById('myAccViewName');
+    var vp = document.getElementById('myAccViewPhone');
+    var va = document.getElementById('myAccViewAddr');
+    if (vn) vn.textContent = pr.name || 'بدون اسم';
+    if (vp) vp.textContent = pr.phone ? ('• ' + pr.phone) : '';
+    if (va) va.textContent = pr.address || 'لم يُحدد عنوان تفصيلي بعد';
+
+    var isSigned = false;
+    try { var gu = JSON.parse(localStorage.getItem('td_google_user') || 'null'); isSigned = !!(gu && gu.email); } catch (_) {}
+    if (cloudBadge) cloudBadge.classList.toggle('hidden', !isSigned);
+
+    if (hasAny) {
+      if (viewEl) viewEl.classList.remove('hidden');
+      if (editEl) editEl.classList.add('hidden');
+      if (editBtn) editBtn.classList.remove('hidden');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+    } else {
+      if (viewEl) viewEl.classList.add('hidden');
+      if (editEl) editEl.classList.remove('hidden');
+      if (editBtn) editBtn.classList.add('hidden');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+  };
+
+  window.tdToggleAddressEdit = function(showEdit) {
+    var viewEl = document.getElementById('myAccAddressView');
+    var editEl = document.getElementById('myAccAddressEdit');
+    var editBtn = document.getElementById('myAccEditAddrBtn');
+    if (showEdit) {
+      if (viewEl) viewEl.classList.add('hidden');
+      if (editEl) editEl.classList.remove('hidden');
+      if (editBtn) editBtn.classList.add('hidden');
+    } else {
+      window.tdRenderAddressSummary();
+    }
+  };
+
+  window.tdSaveProfileToCloud = async function(profileObj) {
+    try {
+      var u = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+      if (!u || !u.email) return;
+      var k = emailKey(u.email);
+      var payload = {
+        name: String(profileObj.name || '').trim(),
+        phone: String(profileObj.phone || '').trim(),
+        address: String(profileObj.address || '').trim(),
+        email: u.email,
+        updatedAt: Date.now()
+      };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem('td_profile_by_email_v1') || '{}') || {}; } catch (_) {}
+      map[k] = payload;
+      localStorage.setItem('td_profile_by_email_v1', JSON.stringify(map));
+      await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (_) {}
+  };
+
+  async function restoreProfileForGoogleUser(u) {
+    if (!u || !u.email) return;
+    var k = emailKey(u.email);
+    var restored = null;
+    // 1. Fast local per-account cache
+    try {
+      var map = JSON.parse(localStorage.getItem('td_profile_by_email_v1') || '{}') || {};
+      if (map[k] && (map[k].name || map[k].phone || map[k].address)) restored = map[k];
+    } catch (_) {}
+    // 2. Cloud Firebase RTDB sync (cross-device & after cache clear)
+    try {
+      var r = await fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '.json?t=' + Date.now());
+      if (r.ok) {
+        var cloud = await r.json();
+        if (cloud && (cloud.name || cloud.phone || cloud.address)) {
+          if (!restored || (cloud.updatedAt || 0) >= (restored.updatedAt || 0)) {
+            restored = cloud;
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (restored) {
+      var clean = {
+        name: String(restored.name || u.displayName || '').trim(),
+        phone: String(restored.phone || '').trim(),
+        address: String(restored.address || '').trim()
+      };
+      try {
+        localStorage.setItem('trendab_profile_v1', JSON.stringify(clean));
+        var map2 = {};
+        try { map2 = JSON.parse(localStorage.getItem('td_profile_by_email_v1') || '{}') || {}; } catch (_) {}
+        map2[k] = Object.assign({}, clean, { email: u.email, updatedAt: restored.updatedAt || Date.now() });
+        localStorage.setItem('td_profile_by_email_v1', JSON.stringify(map2));
+      } catch (_) {}
+      var n = document.getElementById('myAccName');
+      var p = document.getElementById('myAccPhone');
+      var a = document.getElementById('myAccAddress');
+      if (n) n.value = clean.name;
+      if (p) p.value = clean.phone;
+      if (a) a.value = clean.address;
+      if (typeof window.fillCheckoutFromProfile === 'function') window.fillCheckoutFromProfile();
+      window.tdRenderAddressSummary();
+    } else {
+      // If user already had local guest profile, bind & upload it to cloud
+      var cur = null;
+      try { cur = JSON.parse(localStorage.getItem('trendab_profile_v1') || 'null'); } catch (_) {}
+      if (cur && (cur.name || cur.phone || cur.address)) {
+        window.tdSaveProfileToCloud(cur);
+      } else if (u.displayName) {
+        var n2 = document.getElementById('myAccName');
+        if (n2 && !n2.value.trim()) n2.value = u.displayName;
+      }
+      window.tdRenderAddressSummary();
+    }
+  }
 
   function setAvatarDisplay(photoUrl, displayName) {
     var av = document.getElementById('tdGoogleAvatar');
@@ -1467,10 +1659,9 @@ window.switchAboutTab = function(tab) {
     }
   }
 
-  function renderGoogleUser(u) {
+  function renderGoogleUser(u, shouldSyncCloud) {
     var outBox = document.getElementById('tdGoogleSignedOut');
     var inBox = document.getElementById('tdGoogleSignedIn');
-    var hdrSub = document.getElementById('myAccHeaderSub');
     if (!outBox || !inBox) return;
     if (u && u.email) {
       outBox.style.display = 'none';
@@ -1481,22 +1672,22 @@ window.switchAboutTab = function(tab) {
       var display = u.displayName || 'مستخدم TrendAB';
       if (nm) nm.textContent = display;
       if (em) em.textContent = u.email || '';
-      if (hdrSub) hdrSub.textContent = 'عضوية TrendAB • حساب موثّق';
       setAvatarDisplay(u.photoURL || '', display);
       try {
         localStorage.setItem('td_google_user', JSON.stringify({
           uid: u.uid || '', name: display, email: u.email || '', photo: u.photoURL || ''
         }));
-        var nameInp = document.getElementById('myAccName');
-        if (nameInp && !nameInp.value.trim() && u.displayName) {
-          nameInp.value = u.displayName;
-        }
       } catch (_) {}
+      if (shouldSyncCloud) {
+        restoreProfileForGoogleUser(u);
+      } else {
+        window.tdRenderAddressSummary();
+      }
     } else {
       inBox.style.display = 'none';
       inBox.classList.add('hidden');
       outBox.style.display = 'block';
-      if (hdrSub) hdrSub.textContent = 'إدارة بيانات التوصيل ومتابعة الطلبات';
+      window.tdRenderAddressSummary();
     }
     if (typeof window.tdSyncDrawerAccountUI === 'function') {
       try { window.tdSyncDrawerAccountUI(); } catch (_) {}
@@ -1506,13 +1697,15 @@ window.switchAboutTab = function(tab) {
   try {
     var cached = JSON.parse(localStorage.getItem('td_google_user') || 'null');
     if (cached && cached.email) {
-      renderGoogleUser({ uid: cached.uid, displayName: cached.name, email: cached.email, photoURL: cached.photo });
+      renderGoogleUser({ uid: cached.uid, displayName: cached.name, email: cached.email, photoURL: cached.photo }, true);
+    } else {
+      window.tdRenderAddressSummary();
     }
   } catch (_) {}
 
   window.tdCompleteGoogleFromApp = function(u) {
     if (!u || !u.email) return;
-    renderGoogleUser({ uid: u.uid || '', displayName: u.name || '', email: u.email || '', photoURL: u.photo || '' });
+    renderGoogleUser({ uid: u.uid || '', displayName: u.name || '', email: u.email || '', photoURL: u.photo || '' }, true);
     if (typeof showToast === 'function') showToast('أهلاً ' + (u.name || '') + '، تم تسجيل الدخول بنجاح ✅');
   };
 
@@ -1553,7 +1746,7 @@ window.switchAboutTab = function(tab) {
                   email: info.email,
                   photoURL: info.picture || ''
                 };
-                renderGoogleUser(u);
+                renderGoogleUser(u, true);
                 if (typeof showToast === 'function') showToast('أهلاً ' + u.displayName + '، تم تسجيل الدخول بنجاح ✅');
               }
             } catch (_) {
@@ -1575,12 +1768,19 @@ window.switchAboutTab = function(tab) {
   };
 
   window.tdSignOutGoogle = function() {
-    try { localStorage.removeItem('td_google_user'); } catch (_) {}
+    try {
+      localStorage.removeItem('td_google_user');
+      localStorage.removeItem('trendab_profile_v1');
+    } catch (_) {}
+    ['myAccName', 'myAccPhone', 'myAccAddress'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
     if (window.TrendABNative && typeof window.TrendABNative.signOutGoogle === 'function') {
       try { window.TrendABNative.signOutGoogle(); } catch (_) {}
     }
-    renderGoogleUser(null);
-    if (typeof showToast === 'function') showToast('تم تسجيل الخروج');
+    renderGoogleUser(null, false);
+    if (typeof showToast === 'function') showToast('تم تسجيل الخروج — بياناتك محفوظة بأمان عند عودتك');
   };
 })();
 </script>
