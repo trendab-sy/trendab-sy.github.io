@@ -8,7 +8,9 @@
       "_worker.js",
       "_headers",
       "_routes.json",
-      ".*"
+      ".*",
+      "src/**",
+      "build.mjs"
     ],
     "headers": [
       {
