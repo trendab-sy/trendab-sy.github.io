@@ -432,8 +432,8 @@
       trustEl.className = 'td-trust-rows';
       trustEl.removeAttribute('style');
       trustEl.innerHTML =
-        '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>شحن لجميع المحافظات السورية:</b> ' + (isGlobal ? 'طلب عالمي مستورد' : esc(etaTxt) + ' حسب شركة الشحن') + '</span></div>' +
-        '<div class="td-trust-row"><span class="td-tr-ico">🛡️</span><span>فحص وجودة مضمونة مع متابعة مباشرة مع الإدارة</span></div>' +
+        '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>' + (gov ? 'التوصيل إلى ' + esc(gov) + ':' : 'شحن لجميع المحافظات السورية:') + '</b> ' + (isGlobal ? 'طلب عالمي مستورد' : esc(etaTxt) + ' حسب شركة الشحن') + '</span></div>' +
+        '<div class="td-trust-row"><span class="td-tr-ico">🛡️</span><span>فحص دقيق للمقاس واللون قبل التثبيت (الطلب المثبّت نهائي بدون استبدال أو إرجاع)</span></div>' +
         '<div class="td-trust-row"><span class="td-tr-ico">💳</span><span>' + (isGlobal ? 'التسعير والدفع بالدولار الأمريكي ($)' : 'دفع آمن ومرن بالليرة السورية أو الدولار') + '</span></div>';
 
       // 3) Buy Perks Card — Electronics / Smartwatches ONLY

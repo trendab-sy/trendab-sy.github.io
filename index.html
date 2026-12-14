@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="modules/security-shield.js?v=376"></script>
+  <script src="modules/security-shield.js?v=383"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
@@ -131,8 +131,9 @@
         var c = _isDraftPre ? null : JSON.parse(localStorage.getItem('bushra_cfg_cache_v1') || 'null');
         if (c && typeof c === 'object' && c.isDefaultTheme !== true && c.storePaletteVersion !== 0) {
           var r = document.documentElement.style;
-          if (c.primaryColor) r.setProperty('--brand-primary', c.primaryColor);
-          if (c.accentColor) r.setProperty('--brand-accent', c.accentColor);
+          var _normEm = function(v){ return /^#(0f766e|10b981|059669|14b8a6)$/i.test(String(v||'').trim()) ? '#0c635c' : v; };
+          if (c.primaryColor) r.setProperty('--brand-primary', _normEm(c.primaryColor));
+          if (c.accentColor) r.setProperty('--brand-accent', _normEm(c.accentColor));
           if (c.bgColor) r.setProperty('--brand-bg', c.bgColor);
           if (c.surfaceColor) r.setProperty('--brand-surface', c.surfaceColor);
           if (c.textColor) r.setProperty('--brand-text', c.textColor);
@@ -327,8 +328,8 @@
   <link rel="preload" as="image" href="./img/cat-kids.webp" />
   <link rel="preload" as="image" href="./img/cat-watches.webp" />
   <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=376" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=376" />
+    <link rel="stylesheet" href="./styles.css?v=383" />
+  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=383" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 <style id="tdSpecRowThemeCss">
@@ -340,6 +341,20 @@ html.dark .td-spec-row,body.dark .td-spec-row,html[data-theme="dark"] .td-spec-r
 html.dark .td-spec-row.td-spec-alt,body.dark .td-spec-row.td-spec-alt,html[data-theme="dark"] .td-spec-row.td-spec-alt{background:rgba(30,41,59,0.85) !important;}
 html.dark .td-spec-k,body.dark .td-spec-k,html[data-theme="dark"] .td-spec-k{color:#94a3b8 !important;}
 html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{color:#f1f5f9 !important;}
+</style>
+<style id="tdAntiFoucCss">
+#circularStoryRow button > div:first-child,
+#circularStoryRow button > span:first-child { border-radius: 9999px !important; overflow: hidden !important; }
+#temuTrustBar { flex-wrap: nowrap !important; white-space: nowrap !important; }
+.td-skel-card { border-radius: 16px; overflow: hidden; border: 1px solid rgba(15,23,42,0.08); background: #fff; padding-bottom: 10px; }
+.td-skel-img { height: 170px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: tdSkel 1.2s infinite; }
+.td-skel-line { height: 10px; border-radius: 6px; margin: 10px 10px 0; background: #e2e8f0; }
+.td-skel-line.w70 { width: 72%; }
+.td-skel-line.w45 { width: 42%; height: 12px; }
+html[data-theme="dark"] .td-skel-card { background: #141b23 !important; border-color: rgba(255,255,255,0.08) !important; }
+html[data-theme="dark"] .td-skel-img { background: linear-gradient(90deg, #1e2631 25%, #263140 50%, #1e2631 75%) !important; background-size: 200% 100% !important; }
+html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
+@keyframes tdSkel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -359,7 +374,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
         <div onclick="window.tdGoHome && window.tdGoHome()" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-        <img src="img/a-7cc340a026.jpg?v=376" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
+        <img src="img/a-7cc340a026.jpg?v=383" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
         <div>
           <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
           <p id="headerBrandSub" class="text-[11px] text-stone-500 mt-0.5">عالم من الأناقة</p>
@@ -426,11 +441,11 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
             <option value="السويداء">السويداء</option>
           </select>
         </div>
-        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">3–4 أيام حسب شركة الشحن 🚚</span>
+        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">توصيل 3–5 أيام للمحافظات</span>
       </div>
 
       <div id="tdQuickChipsSlot"><div id="quickFilterChips" class="h-scroll py-1 px-0.5" style="gap:7px;"></div></div>
-      <div id="tdCategoryHero" class="hidden rounded-2xl overflow-hidden shadow-sm border border-emerald-900/10" style="background:linear-gradient(135deg,#0f766e 0%,#115e59 55%,#134e4a 100%);color:#ffffff;padding:14px 16px;">
+      <div id="tdCategoryHero" class="hidden rounded-2xl overflow-hidden shadow-sm border border-emerald-900/10" style="background:linear-gradient(135deg,#117a70 0%,#0e6b63 100%);color:#ffffff;padding:14px 16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <div id="tdCatHeroTitle" style="font-size:17px;font-weight:900;line-height:1.3;">القسم</div>
@@ -457,12 +472,12 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
       <div id="circularStoryRow" class="h-scroll py-1.5 px-0.5" style="gap:10px;"></div>
       
-            <div id="temuTrustBar" class="flex items-center justify-around gap-2 flex-wrap px-3 py-1.5 rounded-xl text-[11px] font-bold" style="background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.14);color:#0f766e;white-space:nowrap;overflow:hidden;font-size:11px;gap:6px;">
-        <span>🛡️ دفع آمن</span>
+            <div id="temuTrustBar" class="flex items-center justify-around px-2.5 py-2 rounded-xl text-[10.5px] font-bold" style="background:rgba(12,99,92,0.06);border:1px solid rgba(12,99,92,0.14);color:#0c635c;white-space:nowrap;overflow:hidden;gap:6px;flex-wrap:nowrap;">
+        <span style="display:inline-flex;align-items:center;gap:4px;">جودة مكفولة</span>
         <span style="opacity:.25;">•</span>
-        <span id="trendabDeliveryTrustSpan">🚚 توصيل سريع 3-4 أيام</span>
+        <span id="trendabDeliveryTrustSpan" style="display:inline-flex;align-items:center;gap:4px;">توصيل 3–5 أيام للمحافظات</span>
         <span style="opacity:.25;">•</span>
-        <span>✨ جودة مضمونة</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;">دفع آمن ومرن</span>
       </div>
       <div id="noonDealsSection" class="hidden space-y-2 pt-1">
         <div class="flex items-center justify-between px-0.5">
@@ -508,7 +523,10 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
       <!-- Product Grid -->
       <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-        <!-- Rendered by JS -->
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
       </div>
       <div id="emptyProducts" class="hidden py-4 px-3 bg-white border border-stone-200 rounded-2xl space-y-3">
         <div class="text-center space-y-1.5">
@@ -640,6 +658,14 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
         </div>
       </div>
 
+      <div id="tdCartStepsBar" class="td-cart-steps" aria-label="خطوات إتمام الطلب">
+        <span class="td-cs-item is-on"><i>1</i>راجع قطعك</span>
+        <span class="td-cs-sep">←</span>
+        <span class="td-cs-item"><i>2</i>أدخل بياناتك</span>
+        <span class="td-cs-sep">←</span>
+        <span class="td-cs-item"><i>3</i>ثبّت طلبك</span>
+      </div>
+
       <div id="cartItemsContainer" class="space-y-3">
         <!-- Rendered by JS -->
       </div>
@@ -764,18 +790,16 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
         </div>
 
         <!-- Luxury Trust Micro-Strip -->
-        <div id="modalTrustStrip" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;border-radius:12px;background:#f8fafc;border:1px solid rgba(15,23,42,0.08);">
-          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#1e293b;">
+        <div id="modalTrustStrip" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:9px 12px;border-radius:12px;background:#f8fafc;border:1px solid rgba(15,23,42,0.08);">
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#1e293b;white-space:nowrap;">
             <svg class="td-trust-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             <span id="tdModalDeliveryText">توصيل 3–4 أيام</span>
           </span>
-          <span class="td-trust-sep" style="color:rgba(148,163,184,0.5);">•</span>
-          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#1e293b;">
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#1e293b;white-space:nowrap;">
             <svg class="td-trust-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             دفع آمن ومرن
           </span>
-          <span class="td-trust-sep" style="color:rgba(148,163,184,0.5);">•</span>
-          <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#0f766e;">محلي جاهز للشحن</span>
+          <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#0c635c;white-space:nowrap;">محلي جاهز للشحن</span>
         </div>
 
         <div>
@@ -829,7 +853,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div id="floatingAiWrap" class="floating-ai-wrap">
     <button id="aiPromptBubble" type="button" onclick="window.triggerAiBubblePrompt && window.triggerAiBubblePrompt()" class="ai-prompt-bubble">التخفيضات 🏷️</button>
     <button id="openAiAssistBtn" type="button" onclick="window.openAiAssistModal && window.openAiAssistModal()" class="floating-ai-btn" aria-label="فتح مساعد التسوق" title="مساعد التسوق">
-      <img class="ai-assist-logo" src="img/ai-logo.png?v=376" alt="" width="44" height="44" decoding="async" />
+      <img class="ai-assist-logo" src="img/ai-logo.png?v=383" alt="" width="44" height="44" decoding="async" />
     </button>
   </div>
 
@@ -838,7 +862,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
     <div style="height:82vh; max-height:82vh; display:flex; flex-direction:column;" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
       <div id="aiModalHeaderBar" class="bg-white border-b border-stone-200 text-stone-900 px-4 py-3 flex items-center justify-between" style="min-height:58px;">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=376" alt="" width="40" height="40" decoding="async" /></span>
+          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=383" alt="" width="40" height="40" decoding="async" /></span>
           <div class="min-w-0">
             <div id="aiModalBrandTitle" class="text-sm font-black tracking-tight flex items-center gap-1.5 truncate">
               <span style="color:#0f766e;">مساعد التسوق</span>
@@ -963,7 +987,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div id="noonMenuDrawer" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.52);" onclick="if(event.target===this)window.closeNoonMenuDrawer();">
     <div id="noonMenuPanel" style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
       <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;">
-        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=376" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
+        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=383" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
         <button type="button" onclick="window.closeNoonMenuDrawer()" style="width:34px;height:34px;border-radius:9999px;background:rgba(148,163,184,0.14);border:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;" aria-label="إغلاق">✕</button>
       </div>
       <div id="noonMenuBody" style="flex:1;overflow-y:auto;padding:4px 0 8px;"></div>
@@ -1072,7 +1096,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
           <div id="tdGoogleSignedOut" class="td-stp-login-card">
             <div class="td-stp-login-top">
               <div class="td-stp-login-logo-wrap">
-                <img src="img/a-7cc340a026.jpg?v=376" alt="TrendAB" class="td-stp-login-logo" onerror="this.style.display='none'" />
+                <img src="img/a-7cc340a026.jpg?v=383" alt="TrendAB" class="td-stp-login-logo" onerror="this.style.display='none'" />
               </div>
               <div class="td-stp-login-h">تسجيل الدخول</div>
               <div class="td-stp-login-s">تسجيل الدخول إلى حسابك في TrendAB</div>
@@ -1096,6 +1120,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
                 <button type="button" id="tdAvatarEditBtn" onclick="document.getElementById('tdAvatarFileInput').click()" class="td-avatar-cam" title="تغيير الصورة الشخصية" aria-label="تغيير الصورة الشخصية">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </button>
+                <button type="button" id="tdAvatarDeleteBtn" onclick="window.tdDeleteAvatar && window.tdDeleteAvatar()" class="td-avatar-del hidden" title="حذف الصورة الشخصية" aria-label="حذف الصورة الشخصية">✕</button>
                 <input id="tdAvatarFileInput" type="file" accept="image/*" class="hidden" onchange="window.tdHandleAvatarUpload && window.tdHandleAvatarUpload(this)" />
               </div>
               <div style="min-width:0;">
@@ -1228,7 +1253,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
     <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
       <div class="flex items-center gap-3">
-        <img src="img/a-7cc340a026.jpg?v=376" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
+        <img src="img/a-7cc340a026.jpg?v=383" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
         <div>
           <div class="text-base font-black">TrendAB | تريند أَب</div>
           <div class="text-[11px] opacity-90">سوريا — حلب · أناقة وتسوق عالمي</div>
@@ -1373,13 +1398,13 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=376" defer></script>
-  <script src="./app.js?v=376" defer></script>
-  <script src="./trendab-enhancements.js?v=376" defer></script>
-  <script src="./modules/visual-match.js?v=376" defer></script>
-  <script src="./modules/visual-search.js?v=376" defer></script>
-  <script src="./modules/ui-polish.js?v=376" defer></script>
-  <script src="./trendab-aipop.js?v=376" defer></script>
+<script src="./performance.js?v=383" defer></script>
+  <script src="./app.js?v=383" defer></script>
+  <script src="./trendab-enhancements.js?v=383" defer></script>
+  <script src="./modules/visual-match.js?v=383" defer></script>
+  <script src="./modules/visual-search.js?v=383" defer></script>
+  <script src="./modules/ui-polish.js?v=383" defer></script>
+  <script src="./trendab-aipop.js?v=383" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1714,23 +1739,33 @@ window.switchAboutTab = function(tab) {
   function setAvatarDisplay(photoUrl, displayName) {
     var av = document.getElementById('tdGoogleAvatar');
     var mg = document.getElementById('tdGoogleMonogram');
+    var delBtn = document.getElementById('tdAvatarDeleteBtn');
     var initial = ((displayName || 'T').trim().charAt(0) || 'T').toUpperCase();
     if (mg) mg.textContent = initial;
     if (av && mg) {
       if (photoUrl && (/^https?:\/\//i.test(photoUrl) || /^data:image\//i.test(photoUrl))) {
         av.onload = function() {
           av.classList.remove('hidden');
+          av.style.display = 'block';
           mg.classList.add('hidden');
+          mg.style.display = 'none';
+          if (delBtn) delBtn.classList.remove('hidden');
         };
         av.onerror = function() {
           av.classList.add('hidden');
+          av.style.display = 'none';
           mg.classList.remove('hidden');
+          mg.style.display = 'flex';
+          if (delBtn) delBtn.classList.add('hidden');
         };
         av.src = photoUrl;
       } else {
         av.removeAttribute('src');
         av.classList.add('hidden');
+        av.style.display = 'none';
         mg.classList.remove('hidden');
+        mg.style.display = 'flex';
+        if (delBtn) delBtn.classList.add('hidden');
       }
     }
   }
@@ -1880,6 +1915,23 @@ window.switchAboutTab = function(tab) {
     };
     reader.readAsDataURL(file);
     inp.value = '';
+  };
+
+  window.tdDeleteAvatar = function() {
+    try {
+      var u = JSON.parse(localStorage.getItem('td_google_user') || 'null');
+      if (u && u.email) {
+        u.photo = '';
+        localStorage.setItem('td_google_user', JSON.stringify(u));
+        setAvatarDisplay('', u.name || '');
+        window.tdSyncDrawerAccountUI && window.tdSyncDrawerAccountUI();
+        var k = emailKey(u.email);
+        fetch(RTDB_BASE + '/customerProfiles/' + encodeURIComponent(k) + '/customPhoto.json', {
+          method: 'DELETE'
+        }).catch(function(){});
+        if (typeof showToast === 'function') showToast('تم حذف الصورة الشخصية ✓');
+      }
+    } catch (_) {}
   };
 
   window.tdSignOutGoogle = function() {
