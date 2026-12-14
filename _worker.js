@@ -193,7 +193,7 @@ async function fetchPublicStoreEdge(ctx, origin) {
       _ssrTs: Date.now()
     };
     const res = new Response(JSON.stringify(pub), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30' }
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=15, stale-while-revalidate=60' }
     });
     try { ctx.waitUntil(cache.put(cacheKey, res)); } catch (_) {}
     return pub;
