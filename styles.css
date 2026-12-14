@@ -2218,3 +2218,19 @@ html[data-theme="dark"] .td-modal-chip-brand {
 }
 
 #modalCategory.hidden, .td-modal-chip.hidden { display: none !important; }
+
+/* === v361: Silky-Smooth Mobile Scroll Performance (Zero Visual Change) === */
+header, .sticky, nav[aria-label], .td-bottom-nav, .floating-ai-wrap, .ai-prompt-bubble, .td-card, .pc {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+header, .td-bottom-nav, .floating-ai-wrap {
+  will-change: transform;
+  transform: translateZ(0);
+}
+#productGrid > *, #productGrid .pc, #tdCatPageGrid > * {
+  contain: layout style;
+}
+html {
+  -webkit-overflow-scrolling: touch;
+}
