@@ -16,8 +16,8 @@ const extrasSrc = fs.readFileSync('src/js/06-extras-ai-visual.js', 'utf8');
 fs.writeFileSync('trendab-extras.js', extrasSrc);
 
 try {
-  execSync('terser trendab-core.js --compress dead_code=true,drop_debugger=true --format comments=false -o trendab-core.js', { stdio: 'inherit' });
-  execSync('terser trendab-extras.js --compress dead_code=true,drop_debugger=true --format comments=false -o trendab-extras.js', { stdio: 'inherit' });
+  execSync('terser trendab-core.js --compress passes=2,dead_code=true,drop_debugger=true --mangle --format comments=false -o trendab-core.js', { stdio: 'inherit' });
+  execSync('terser trendab-extras.js --compress passes=2,dead_code=true,drop_debugger=true --mangle --format comments=false -o trendab-extras.js', { stdio: 'inherit' });
 } catch {
   console.log('Note: terser not installed; using unminified bundles.');
 }
@@ -30,4 +30,4 @@ const cssSrc = fs.readFileSync('src/css/01-core.css', 'utf8')
   .trim();
 fs.writeFileSync('trendab-core.css', cssSrc);
 
-console.log('Built trendab-core.js, trendab-extras.js, and trendab-core.css successfully!');
+console.log('Built ultra-lean trendab-core.js, trendab-extras.js, and trendab-core.css!');
