@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v384';
+const SHELL_CACHE = 'trendab-shell-v385';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '384' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '385' }); } catch (_) {}
         });
       });
     })
