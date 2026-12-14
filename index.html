@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="modules/security-shield.js?v=382"></script>
+  <script src="modules/security-shield.js?v=390"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
@@ -14,6 +14,10 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
+  <link rel="dns-prefetch" href="https://wsrv.nl" />
+  <link rel="dns-prefetch" href="https://i.ibb.co" />
+  <link rel="preload" as="script" href="./trendab-core.js?v=390" />
+  <link rel="preload" as="script" href="./trendab-extras.js?v=390" />
   <link rel="preconnect" href="https://i.ibb.co" crossorigin />
   <link rel="preconnect" href="https://wsrv.nl" crossorigin />
   <link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
@@ -319,17 +323,8 @@
 
   
 
-  <link rel="preload" as="image" href="./img/cat-all.webp" />
-  <link rel="preload" as="image" href="./img/cat-deals.webp" />
-  <link rel="preload" as="image" href="./img/cat-newest.webp" />
-  <link rel="preload" as="image" href="./img/cat-local.webp" />
-  <link rel="preload" as="image" href="./img/cat-women.webp" />
-  <link rel="preload" as="image" href="./img/cat-men.webp" />
-  <link rel="preload" as="image" href="./img/cat-kids.webp" />
-  <link rel="preload" as="image" href="./img/cat-watches.webp" />
-  <link rel="preload" as="image" href="./img/cat-acc.webp" />
-    <link rel="stylesheet" href="./styles.css?v=382" />
-  <link rel="stylesheet" href="./modules/theme-and-motion.css?v=382" />
+  <link rel="preload" as="style" href="./trendab-core.css?v=390" />
+  <link rel="stylesheet" href="./trendab-core.css?v=390" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
 <style id="tdSpecRowThemeCss">
@@ -342,12 +337,45 @@ html.dark .td-spec-row.td-spec-alt,body.dark .td-spec-row.td-spec-alt,html[data-
 html.dark .td-spec-k,body.dark .td-spec-k,html[data-theme="dark"] .td-spec-k{color:#94a3b8 !important;}
 html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{color:#f1f5f9 !important;}
 </style>
+<style id="tdAntiFoucCss">
+#circularStoryRow button > div:first-child,
+#circularStoryRow button > span:first-child { border-radius: 9999px !important; overflow: hidden !important; }
+#quickFilterChips { display: flex; align-items: stretch; gap: 20px; padding: 2px 10px 0; border-bottom: 1.5px solid rgba(28,25,23,0.07); margin-bottom: 4px; overflow-x: auto; }
+.td-shein-tab { position: relative; flex-shrink: 0; padding: 9px 2px 10px; background: transparent; border: none; font-size: 13.5px; font-weight: 700; color: #78716c; white-space: nowrap; }
+.td-shein-tab.active { color: #0c635c; font-weight: 900; }
+.td-shein-tab.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: linear-gradient(90deg, #0c635c, #14b8a6); }
+html[data-theme="dark"] #quickFilterChips { border-bottom-color: rgba(255,255,255,0.09); }
+html[data-theme="dark"] .td-shein-tab { color: #9ca3af; }
+html[data-theme="dark"] .td-shein-tab.active { color: #1ca88a; }
+#heroSlidesBar.hero16x7 { width: 100%; overflow: hidden; padding: 4px 0 6px; }
+#heroSlidesBar.hero16x7 .hs-skel { width: 92%; margin: 0 auto; aspect-ratio: 16 / 7.8; border-radius: 18px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: tdSkel 1.2s infinite; }
+html[data-theme="dark"] #heroSlidesBar.hero16x7 .hs-skel { background: linear-gradient(90deg, #141b23 25%, #1e2631 50%, #141b23 75%); background-size: 200% 100%; }
+.td-rail-skel-row { display: flex; gap: 10px; padding: 8px 4px 6px; overflow: hidden; }
+.td-rail-skel-item { flex: 0 0 70px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#circularStoryRow{position:absolute !important;visibility:hidden !important;height:0 !important;overflow:hidden !important;padding:0 !important;margin:0 !important;pointer-events:none !important;}
+body.td-rail-on #tdRailBootSkel{display:none !important;}
+.td-rail-skel-box { width: 56px; height: 56px; border-radius: 9999px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: tdSkel 1.2s infinite; }
+.td-rail-skel-lbl { width: 44px; height: 8px; border-radius: 6px; background: #e2e8f0; }
+html[data-theme="dark"] .td-rail-skel-box { background: linear-gradient(90deg, #141b23 25%, #1e2631 50%, #141b23 75%); background-size: 200% 100%; }
+html[data-theme="dark"] .td-rail-skel-lbl { background: #1e2631; }
+#temuTrustBar { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; padding: 8px 10px !important; background: #ffffff !important; border: 1px solid rgba(15,118,110,0.12) !important; border-radius: 14px !important; overflow: hidden !important; }
+#temuTrustBar .td-tb-item { display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; font-size: 10.5px !important; font-weight: 800 !important; color: #0c635c !important; white-space: nowrap !important; min-width: 0 !important; }
+html[data-theme="dark"] #temuTrustBar { background: #141b23 !important; border-color: rgba(45,212,191,0.18) !important; }
+html[data-theme="dark"] #temuTrustBar .td-tb-item { color: #5eead4 !important; }
+#productGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.td-skel-card { border-radius: 16px; overflow: hidden; border: 1px solid rgba(15,23,42,0.08); background: #fff; padding-bottom: 10px; }
+.td-skel-img { height: 170px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: tdSkel 1.2s infinite; }
+.td-skel-line { height: 10px; border-radius: 6px; margin: 10px 10px 0; background: #e2e8f0; }
+.td-skel-line.w70 { width: 72%; }
+.td-skel-line.w45 { width: 42%; height: 12px; }
+html[data-theme="dark"] .td-skel-card { background: #141b23 !important; border-color: rgba(255,255,255,0.08) !important; }
+html[data-theme="dark"] .td-skel-img { background: linear-gradient(90deg, #1e2631 25%, #263140 50%, #1e2631 75%) !important; background-size: 200% 100% !important; }
+html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
+@keyframes tdSkel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
 </head>
 <body class="min-h-screen pb-28">
-
-
-
-  <!-- Top Announcement Bar -->
+<!-- Top Announcement Bar -->
   <div id="promoBannerBar" class="hidden theme-primary-bg text-white text-center text-xs font-bold px-4 py-1.5">
     <span id="promoBannerText"></span>
   </div>
@@ -360,7 +388,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
         <div onclick="window.tdGoHome && window.tdGoHome()" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
-        <img src="img/a-7cc340a026.jpg?v=382" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
+        <img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
         <div>
           <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
           <p id="headerBrandSub" class="text-[11px] text-stone-500 mt-0.5">عالم من الأناقة</p>
@@ -427,10 +455,10 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
             <option value="السويداء">السويداء</option>
           </select>
         </div>
-        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">3–4 أيام حسب شركة الشحن 🚚</span>
+        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">توصيل 3–5 أيام للمحافظات</span>
       </div>
 
-      <div id="tdQuickChipsSlot"><div id="quickFilterChips" class="h-scroll py-1 px-0.5" style="gap:7px;"></div></div>
+      <div id="tdQuickChipsSlot"><div id="quickFilterChips" class="h-scroll py-1 px-0.5" style="gap:7px;"><button type="button" data-shein-tab="all" class="td-shein-tab active" style="display:inline-flex;align-items:center;">الكل</button><button type="button" data-shein-tab="newest" class="td-shein-tab" style="display:inline-flex;align-items:center;">وصل حديثاً</button><button type="button" data-shein-tab="local" class="td-shein-tab" style="display:inline-flex;align-items:center;">محلي سريع</button><button type="button" data-shein-tab="global" class="td-shein-tab" style="display:inline-flex;align-items:center;">عالمي مستورد</button></div></div>
       <div id="tdCategoryHero" class="hidden rounded-2xl overflow-hidden shadow-sm border border-emerald-900/10" style="background:linear-gradient(135deg,#117a70 0%,#0e6b63 100%);color:#ffffff;padding:14px 16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
@@ -451,19 +479,18 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
         </div>
       </div>
 
-      <div id="heroSlidesBar" dir="ltr" style="height:175px; max-height:175px; overflow:hidden;" class="hidden relative rounded-2xl overflow-hidden shadow-md border border-stone-200">
-        <div id="heroSlidesTrack" style="display:flex; width:100%; height:175px; transition:transform .38s cubic-bezier(.22,1,.36,1); will-change:transform;"></div>
-        <div id="heroSlidesDots" class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5 z-10"></div>
+      <div id="heroSlidesBar" dir="ltr" class="hero16x7 relative overflow-hidden">
+        <div id="heroSlidesTrack" style="display:flex; width:100%;"><div class="hs-skel"></div></div>
+        <div id="heroSlidesDots" class="hero-dots"></div>
       </div>
 
       <div id="circularStoryRow" class="h-scroll py-1.5 px-0.5" style="gap:10px;"></div>
+      <div id="tdRailBootSkel" class="td-rail-skel-row" aria-hidden="true"><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div></div>
       
-            <div id="temuTrustBar" class="flex items-center justify-around gap-2 flex-wrap px-3 py-1.5 rounded-xl text-[11px] font-bold" style="background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.14);color:#0f766e;white-space:nowrap;overflow:hidden;font-size:11px;gap:6px;">
-        <span>🛡️ دفع آمن</span>
-        <span style="opacity:.25;">•</span>
-        <span id="trendabDeliveryTrustSpan">🚚 توصيل سريع 3-4 أيام</span>
-        <span style="opacity:.25;">•</span>
-        <span>✨ جودة مضمونة</span>
+            <div id="temuTrustBar">
+        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>جودة مكفولة</span></div>
+        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span id="tdTbDeliveryText">توصيل 3–4 أيام</span></div>
+        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span>دفع آمن ومرن</span></div>
       </div>
       <div id="noonDealsSection" class="hidden space-y-2 pt-1">
         <div class="flex items-center justify-between px-0.5">
@@ -509,7 +536,10 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 
       <!-- Product Grid -->
       <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-        <!-- Rendered by JS -->
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
+        <div class="td-skel-card"><div class="td-skel-img"></div><div class="td-skel-line w70"></div><div class="td-skel-line w45"></div></div>
       </div>
       <div id="emptyProducts" class="hidden py-4 px-3 bg-white border border-stone-200 rounded-2xl space-y-3">
         <div class="text-center space-y-1.5">
@@ -836,7 +866,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div id="floatingAiWrap" class="floating-ai-wrap">
     <button id="aiPromptBubble" type="button" onclick="window.triggerAiBubblePrompt && window.triggerAiBubblePrompt()" class="ai-prompt-bubble">التخفيضات 🏷️</button>
     <button id="openAiAssistBtn" type="button" onclick="window.openAiAssistModal && window.openAiAssistModal()" class="floating-ai-btn" aria-label="فتح مساعد التسوق" title="مساعد التسوق">
-      <img class="ai-assist-logo" src="img/ai-logo.png?v=382" alt="" width="44" height="44" decoding="async" />
+      <img class="ai-assist-logo" src="img/ai-logo.png?v=390" alt="" width="44" height="44" decoding="async" />
     </button>
   </div>
 
@@ -845,7 +875,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
     <div style="height:82vh; max-height:82vh; display:flex; flex-direction:column;" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
       <div id="aiModalHeaderBar" class="bg-white border-b border-stone-200 text-stone-900 px-4 py-3 flex items-center justify-between" style="min-height:58px;">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=382" alt="" width="40" height="40" decoding="async" /></span>
+          <span class="ai-assist-avatar" aria-hidden="true"><img class="ai-assist-logo" src="img/ai-logo.png?v=390" alt="" width="40" height="40" decoding="async" /></span>
           <div class="min-w-0">
             <div id="aiModalBrandTitle" class="text-sm font-black tracking-tight flex items-center gap-1.5 truncate">
               <span style="color:#0f766e;">مساعد التسوق</span>
@@ -970,7 +1000,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div id="noonMenuDrawer" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.52);" onclick="if(event.target===this)window.closeNoonMenuDrawer();">
     <div id="noonMenuPanel" style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
       <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;">
-        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=382" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
+        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
         <button type="button" onclick="window.closeNoonMenuDrawer()" style="width:34px;height:34px;border-radius:9999px;background:rgba(148,163,184,0.14);border:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;" aria-label="إغلاق">✕</button>
       </div>
       <div id="noonMenuBody" style="flex:1;overflow-y:auto;padding:4px 0 8px;"></div>
@@ -1079,7 +1109,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
           <div id="tdGoogleSignedOut" class="td-stp-login-card">
             <div class="td-stp-login-top">
               <div class="td-stp-login-logo-wrap">
-                <img src="img/a-7cc340a026.jpg?v=382" alt="TrendAB" class="td-stp-login-logo" onerror="this.style.display='none'" />
+                <img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="td-stp-login-logo" onerror="this.style.display='none'" />
               </div>
               <div class="td-stp-login-h">تسجيل الدخول</div>
               <div class="td-stp-login-s">تسجيل الدخول إلى حسابك في TrendAB</div>
@@ -1236,7 +1266,7 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
   <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
     <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
       <div class="flex items-center gap-3">
-        <img src="img/a-7cc340a026.jpg?v=382" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
+        <img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
         <div>
           <div class="text-base font-black">TrendAB | تريند أَب</div>
           <div class="text-[11px] opacity-90">سوريا — حلب · أناقة وتسوق عالمي</div>
@@ -1381,13 +1411,8 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./performance.js?v=382" defer></script>
-  <script src="./app.js?v=382" defer></script>
-  <script src="./trendab-enhancements.js?v=382" defer></script>
-  <script src="./modules/visual-match.js?v=382" defer></script>
-  <script src="./modules/visual-search.js?v=382" defer></script>
-  <script src="./modules/ui-polish.js?v=382" defer></script>
-  <script src="./trendab-aipop.js?v=382" defer></script>
+<script src="./trendab-core.js?v=390" defer></script>
+  <script src="./trendab-extras.js?v=390" defer></script>
 
 <div id="tdFullSearchPage" role="dialog" aria-label="البحث في TrendAB">
   <div id="tdFullSearchTop" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(28,25,23,0.08);background:#fff;flex-shrink:0;">
@@ -1402,18 +1427,7 @@ window.switchAboutTab = function(tab) {
 </div>
 
 
-<script>
-/* فرض تحديث الكاش فوراً — v251 */
-(function(){
-  if(!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.getRegistrations().then(function(rs){
-    rs.forEach(function(r){ try{ r.update(); }catch(e){} });
-  });
-  if(navigator.serviceWorker.controller){
-    navigator.serviceWorker.controller.postMessage && navigator.serviceWorker.controller.postMessage({type:'SKIP_WAITING'});
-  }
-})();
-</script>
+
 
 
 <div id="tdShamCashModal" class="fixed inset-0 z-[75] hidden bg-stone-950/70 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this && window.tdCloseShamCashPage)window.tdCloseShamCashPage();">
@@ -1494,7 +1508,7 @@ window.switchAboutTab = function(tab) {
 </div>
 
 
-<script>(function(){if(!('serviceWorker'in navigator))return;function u(){try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update();}catch(_){}});});}catch(_){}}window.addEventListener('pageshow',u);document.addEventListener('visibilitychange',function(){if(!document.hidden)u();});})();</script>
+
 
 
 <script id="trendab-google-auth-optional">

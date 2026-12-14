@@ -1,20 +1,14 @@
-const SHELL_CACHE = 'trendab-shell-v382';
+const SHELL_CACHE = 'trendab-shell-v390';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './styles.css?v=382',
-  './modules/theme-and-motion.css?v=382',
-  './performance.js?v=382',
-  './modules/security-shield.js?v=382',
-  './app.js?v=382',
-  './trendab-enhancements.js?v=382',
-  './modules/visual-search.js?v=382',
-  './modules/visual-match.js?v=382',
-  './modules/ui-polish.js?v=382',
-  './trendab-aipop.js?v=382'
+  './trendab-core.css?v=390',
+  './modules/security-shield.js?v=390',
+  './trendab-core.js?v=390',
+  './trendab-extras.js?v=390'
 ];
 
 self.addEventListener('install', (e) => {
@@ -33,7 +27,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '377' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '390' }); } catch (_) {}
         });
       });
     })
@@ -62,9 +56,9 @@ self.addEventListener('fetch', (e) => {
   const path = url.pathname || '';
   if (path.startsWith('/__/')) return;
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
-  const isCode = /\.(js|css)$/i.test(path) || /(?:app|visual-|trendab-|performance|ui-polish|security-shield|sw)\.js/i.test(path);
+  const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=382): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=390): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {

@@ -1,12 +1,43 @@
 {
   "hosting": {
-    "site": "trendab",
     "public": ".",
-    "ignore": ["*.apk",
-"**/*.apk",
+    "ignore": [
       "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
+      "firebase.rules.json",
+      "README-AR.md",
+      "_worker.js",
+      "_headers",
+      "_routes.json",
+      ".*"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/img/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "@(/|/index.html|/sw.js|/manifest.json|/store_config.js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      }
     ]
   }
 }

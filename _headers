@@ -23,10 +23,16 @@
   Expires: 0
 
 /*.js
-  Cache-Control: no-cache, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.css
-  Cache-Control: no-cache, must-revalidate
+  Cache-Control: public, max-age=31536000, immutable
+
+/modules/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/modules/*.css
+  Cache-Control: public, max-age=31536000, immutable
 
 /manifest.json
   Cache-Control: no-cache, no-store, must-revalidate
