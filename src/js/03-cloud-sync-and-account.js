@@ -1,6 +1,23 @@
 // 03: المزامنة السحابية مع Firebase، الحساب، والتقييمات
 const CLOUD_DB_URL = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com";
 
+// لا نسمح بوصول مفاتيح AI/أسرار من إعدادات عامة إلى المتصفح أو التخزين المحلي.
+function tdSanitizeStoreConfig(input) {
+  if (!input || "object" != typeof input || Array.isArray(input)) return {};
+  var blocked = /^(aiPublicKey|allowClientAiKey|geminiApiKey|googleApiKey|apiKey|secret|secretKey|privateKey|accessToken|refreshToken|password)$/i;
+  var out = {};
+  Object.keys(input).forEach(function (k) {
+    if (blocked.test(k)) return;
+    var v = input[k];
+    if (v && "object" == typeof v && !Array.isArray(v)) out[k] = tdSanitizeStoreConfig(v);
+    else if (Array.isArray(v)) out[k] = v.map(function (x) { return x && "object" == typeof x && !Array.isArray(x) ? tdSanitizeStoreConfig(x) : x; });
+    else out[k] = v;
+  });
+  out.allowClientAiKey = !1;
+  return out;
+}
+window.tdSanitizeStoreConfig = tdSanitizeStoreConfig;
+
 async function syncFromCloud() {
   if (!CLOUD_DB_URL) return;
   const baseUrl = CLOUD_DB_URL.replace(/\/$/, "");
@@ -32,7 +49,7 @@ async function syncFromCloud() {
         const curTs = Number(state.storeConfig?.updatedAt || 0), newTs = Number(data.storeConfig?.updatedAt || 0);
         (!curTs || newTs >= curTs) && (state.storeConfig = {
           ...state.storeConfig || {},
-          ...data.storeConfig
+          ...tdSanitizeStoreConfig(data.storeConfig)
         });
       }
       const nextSig = JSON.stringify({
@@ -61,7 +78,13 @@ async function pushOrderToCloud(orderObj) {
       },
       body: JSON.stringify(orderObj)
     });
-    if (er && er.ok) return;
+    if (er) {
+      var payload = null;
+      try { payload = await er.clone().json(); } catch (_) {}
+      if (er.ok && payload && payload.ok) return;
+      // أي رفض صريح من Worker نهائي: لا نتجاوزه بكتابة مباشرة بسعر العميل.
+      if (payload && payload.ok === !1) return;
+    }
   } catch (_) {}
   if (!CLOUD_DB_URL) return;
   const baseUrl = CLOUD_DB_URL.replace(/\/$/, "");
@@ -348,14 +371,14 @@ function renderCustomButtonsAndSections() {
   const deals = state.products.filter((p => Number(p.discount || 0) > 0 && !1 !== p.inStock)), fdSec = document.getElementById("flashDealsSection"), fdCar = document.getElementById("flashDealsCarousel");
   fdSec && fdCar && (deals.length ? (fdSec.classList.remove("hidden"), fdCar.innerHTML = deals.map((p => {
     const disc = Number(p.discount || 0), finalUsd = getDiscountedUsd(p);
-    return `\n              <div onclick="openProductModal('${p.id}')" style="width:146px; min-width:146px; max-width:146px;" class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col">\n                <div style="height:126px; width:100%; overflow:hidden;" class="relative bg-stone-100">\n                  <img loading="lazy" decoding="async" src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" />\n                  <span class="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">-${disc}%</span>\n                </div>\n                <div class="p-2 space-y-1">\n                  <div class="text-[11px] font-extrabold text-stone-900 line-clamp-1">${p.name}</div>\n                  <div class="flex items-center justify-between gap-2 mt-1"><div class="text-xs font-extrabold text-stone-900">${"USD" === state.currency || tdIsGlobalProd(p) ? formatUsd(finalUsd) : formatSyp(finalUsd)}</div></div>\n                </div>\n              </div>\n            `;
+    return `\n              <div onclick="openProductModal('${window.__safeId(p.id)}')" style="width:146px; min-width:146px; max-width:146px;" class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col">\n                <div style="height:126px; width:100%; overflow:hidden;" class="relative bg-stone-100">\n                  <img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" class="w-full h-full object-cover" />\n                  <span class="absolute top-1.5 left-1.5 bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">-${disc}%</span>\n                </div>\n                <div class="p-2 space-y-1">\n                  <div class="text-[11px] font-extrabold text-stone-900 line-clamp-1">${window.__esc(p.name)}</div>\n                  <div class="flex items-center justify-between gap-2 mt-1"><div class="text-xs font-extrabold text-stone-900">${"USD" === state.currency || tdIsGlobalProd(p) ? formatUsd(finalUsd) : formatSyp(finalUsd)}</div></div>\n                </div>\n              </div>\n            `;
   })).join("")) : fdSec.classList.add("hidden"));
   const featBox = document.getElementById("featuredProductsCarousel");
   if (featBox) {
     const items = state.products.filter((p => !1 !== p.inStock)).slice(0, 12);
     featBox.innerHTML = items.map((p => {
       const disc = Number(p.discount || 0), finalUsd = getDiscountedUsd(p);
-      return `\n            <div onclick="openProductModal('${p.id}')" style="width:146px; min-width:146px; max-width:146px;" class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col">\n              <div style="position:relative;height:126px;width:100%;overflow:hidden;background:#f5f5f4;flex:none;">\n                <img loading="lazy" decoding="async" src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" />\n                ${disc > 0 ? `<span style="position:absolute;top:6px;left:6px;background:#e11d48;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:9999px;">-${disc}%</span>` : ""}\n              </div>\n              <div class="p-2 space-y-1">\n                <div style="font-size:9.5px;font-weight:800;color:${"global" === p.origin ? "#1d4ed8" : "#047857"};">${"global" === p.origin ? "🌍 عالمي" : "🏪 محلي"}</div>\n                <div class="text-[11px] font-extrabold text-stone-900 line-clamp-1">${p.name}</div>\n                <div class="flex items-center justify-between gap-2 mt-1"><div class="text-xs font-extrabold text-stone-900">${"USD" === state.currency || tdIsGlobalProd(p) ? formatUsd(finalUsd) : formatSyp(finalUsd)}</div></div>\n              </div>\n            </div>\n          `;
+      return `\n            <div onclick="openProductModal('${window.__safeId(p.id)}')" style="width:146px; min-width:146px; max-width:146px;" class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm cursor-pointer flex flex-col">\n              <div style="position:relative;height:126px;width:100%;overflow:hidden;background:#f5f5f4;flex:none;">\n                <img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" />\n                ${disc > 0 ? `<span style="position:absolute;top:6px;left:6px;background:#e11d48;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:9999px;">-${disc}%</span>` : ""}\n              </div>\n              <div class="p-2 space-y-1">\n                <div style="font-size:9.5px;font-weight:800;color:${"global" === p.origin ? "#1d4ed8" : "#047857"};">${"global" === p.origin ? "🌍 عالمي" : "🏪 محلي"}</div>\n                <div class="text-[11px] font-extrabold text-stone-900 line-clamp-1">${window.__esc(p.name)}</div>\n                <div class="flex items-center justify-between gap-2 mt-1"><div class="text-xs font-extrabold text-stone-900">${"USD" === state.currency || tdIsGlobalProd(p) ? formatUsd(finalUsd) : formatSyp(finalUsd)}</div></div>\n              </div>\n            </div>\n          `;
     })).join("");
   }
   const catGrid = document.getElementById("categoriesOverviewGrid");
@@ -443,7 +466,7 @@ applyStoreConfig = function() {
     !grid || grid.dataset.tdGridSig === _gridSig && grid.querySelector(".pc") || (grid.dataset.tdGridSig = _gridSig, 
     grid.innerHTML = filtered.map((p => {
       const isOut = !1 === p.inStock, disc = Number(p.discount || 0), finalUsd = getDiscountedUsd(p), liked = wishlistIds.has(p.id), disp = getDisplayPrice(finalUsd, p), primaryPrice = disp.primary, secondaryPrice = disp.secondary ? `<span class="text-[10px] text-stone-400 font-bold">${disp.secondary}</span>` : "", oldPriceHtml = disc > 0 ? `<span class="text-[11px] font-bold text-stone-500 line-through whitespace-nowrap">${"USD" === state.currency || tdIsGlobalProd(p) ? formatUsd(p.priceUsd) : formatSyp(p.priceUsd)}</span>` : "";
-      return `\n              <div onclick="openProductModal('${p.id}')" class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">\n                <div class="relative aspect-[3/4] bg-stone-100 overflow-hidden" style="position:relative;width:100%;height:215px;overflow:hidden;flex:none;">\n                  <img loading="lazy" decoding="async" src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" class="w-full h-full object-cover ${isOut ? "opacity-60" : ""}" />\n                  <span class="absolute top-2 right-2 text-[10px] font-bold bg-stone-900/80 text-white px-2 py-0.5 rounded-full">${p.subCategory || p.category}</span>\n                  ${disc > 0 && !isOut ? `<span class="absolute top-2 left-2 text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full shadow">-${disc}%</span>` : ""}\n                  <button type="button" onclick="toggleWishlist('${p.id}', event)" class="pc-wishlist-btn absolute top-2 left-2 z-20 rounded-full flex items-center justify-center" aria-label="${liked ? "إزالة من المفضلة" : "إضافة للمفضلة"}" aria-pressed="${liked ? "true" : "false"}"><svg class="pc-wishlist-heart-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>\n                  <div class="absolute bottom-2 right-2">${getOriginBadgeHtml(p, !0)}</div>\n                  ${isOut ? '<div class="absolute inset-0 bg-stone-900/50 flex items-center justify-center"><span class="bg-red-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">نفذت الكمية</span></div>' : ""}\n                </div>\n                <div class="p-3 flex-1 flex flex-col justify-between space-y-2">\n                  <div>\n                    <div class="text-[10px] font-bold theme-accent-text text-amber-700">${p.brand ? p.brand : p.category || ""}</div>\n                    <h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 mt-0.5">${p.name}</h3>\n                  </div>\n                  <div>\n                    <div class="flex items-baseline flex-wrap gap-1">\n                      <span class="text-sm font-extrabold text-stone-900 whitespace-nowrap">${primaryPrice}</span>\n                      ${oldPriceHtml}\n                    </div>\n                    <div class="text-[11px] font-bold text-stone-500">${secondaryPrice}</div>\n                  </div>\n                </div>\n              </div>\n            `;
+      return `\n              <div onclick="openProductModal('${window.__safeId(p.id)}')" class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">\n                <div class="relative aspect-[3/4] bg-stone-100 overflow-hidden" style="position:relative;width:100%;height:215px;overflow:hidden;flex:none;">\n                  <img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" class="w-full h-full object-cover ${isOut ? "opacity-60" : ""}" />\n                  <span class="absolute top-2 right-2 text-[10px] font-bold bg-stone-900/80 text-white px-2 py-0.5 rounded-full">${p.subCategory || p.category}</span>\n                  ${disc > 0 && !isOut ? `<span class="absolute top-2 left-2 text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full shadow">-${disc}%</span>` : ""}\n                  <button type="button" onclick="toggleWishlist('${window.__safeId(p.id)}', event)" class="pc-wishlist-btn absolute top-2 left-2 z-20 rounded-full flex items-center justify-center" aria-label="${liked ? "إزالة من المفضلة" : "إضافة للمفضلة"}" aria-pressed="${liked ? "true" : "false"}"><svg class="pc-wishlist-heart-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>\n                  <div class="absolute bottom-2 right-2">${getOriginBadgeHtml(p, !0)}</div>\n                  ${isOut ? '<div class="absolute inset-0 bg-stone-900/50 flex items-center justify-center"><span class="bg-red-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">نفذت الكمية</span></div>' : ""}\n                </div>\n                <div class="p-3 flex-1 flex flex-col justify-between space-y-2">\n                  <div>\n                    <div class="text-[10px] font-bold theme-accent-text text-amber-700">${window.__esc(p.brand ? p.brand : p.category || "")}</div>\n                    <h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 mt-0.5">${window.__esc(p.name)}</h3>\n                  </div>\n                  <div>\n                    <div class="flex items-baseline flex-wrap gap-1">\n                      <span class="text-sm font-extrabold text-stone-900 whitespace-nowrap">${primaryPrice}</span>\n                      ${oldPriceHtml}\n                    </div>\n                    <div class="text-[11px] font-bold text-stone-500">${secondaryPrice}</div>\n                  </div>\n                </div>\n              </div>\n            `;
     })).join(""));
   } else {
     grid && (delete grid.dataset.tdGridSig, grid.innerHTML = ""), empty?.classList.remove("hidden");
@@ -453,7 +476,7 @@ applyStoreConfig = function() {
         const picks = [ ...pool ].sort((() => Math.random() - .5)).slice(0, 6);
         sg.innerHTML = picks.map((p => {
           const fUsd = "function" == typeof getDiscountedUsd ? getDiscountedUsd(p) : Number(p.priceUsd || 0), pr = "USD" === state.currency || tdIsGlobalProd(p) ? "function" == typeof formatUsd ? formatUsd(fUsd) : "$" + fUsd : "function" == typeof formatSyp ? formatSyp(fUsd) : fUsd + " ل.س";
-          return `<div role="button" tabindex="0" onclick="openProductModal('${p.id}')" class="td-empty-sug-card" style="width:108px;flex-shrink:0;border-radius:12px;padding:5px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:right;box-shadow:0 1px 4px rgba(0,0,0,0.04);">\n                <div class="td-empty-sug-img" style="height:86px;width:100%;border-radius:8px;overflow:hidden;"><img src="${p.image}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" loading="lazy"></div>\n                <div class="td-empty-sug-title" style="font-size:10.5px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${String(p.name || "").replace(/[&<>"]/g, (c => ({
+          return `<div role="button" tabindex="0" onclick="openProductModal('${window.__safeId(p.id)}')" class="td-empty-sug-card" style="width:108px;flex-shrink:0;border-radius:12px;padding:5px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:right;box-shadow:0 1px 4px rgba(0,0,0,0.04);">\n                <div class="td-empty-sug-img" style="height:86px;width:100%;border-radius:8px;overflow:hidden;"><img src="${window.__esc(window.__safeUrl(p.image))}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" loading="lazy"></div>\n                <div class="td-empty-sug-title" style="font-size:10.5px;line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${String(p.name || "").replace(/[&<>"]/g, (c => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
@@ -632,7 +655,7 @@ function applyCloudStoreData(data) {
   data.whatsappNumber && (state.whatsappNumber = data.whatsappNumber), data.facebookUrl && (state.facebookUrl = data.facebookUrl), 
   data.storeConfig && (state.storeConfig = {
     ...state.storeConfig || {},
-    ...data.storeConfig
+    ...tdSanitizeStoreConfig(data.storeConfig)
   }), saveState(), applyStoreConfig(), syncHeaderLinks(), window.__tdSafeRenderShop(renderShop), 
   "cart" === activeTab && renderCart());
 }
@@ -643,7 +666,7 @@ function applyCloudConfigData(cfg) {
   cfg.whatsappNumber && (state.whatsappNumber = cfg.whatsappNumber), cfg.facebookUrl && (state.facebookUrl = cfg.facebookUrl), 
   state.storeConfig = {
     ...state.storeConfig || {},
-    ...cfg
+    ...tdSanitizeStoreConfig(cfg)
   }, saveState(), applyStoreConfig(), syncHeaderLinks(), window.__tdSafeRenderShop(renderShop), 
   "cart" === activeTab && renderCart());
 }
@@ -732,7 +755,7 @@ let custNotifications = readLocalArraySafe005("bushra_notifs_v1"), lastNotifId =
 
 function renderNotifList() {
   const list = document.getElementById("custNotifList");
-  list && (custNotifications.length ? list.innerHTML = custNotifications.map((n => `\n        <div onclick="document.getElementById('custNotifModal').classList.add('hidden'); document.getElementById('custNotifModal').classList.remove('flex'); if('${String(n.productId || "").replace(/[^\w-]/g, "")}') openProductModal('${n.productId || ""}');" class="flex items-center gap-2.5 p-2.5 rounded-2xl border border-stone-200 bg-stone-50 cursor-pointer">\n          ${n.image ? `<img src="${__esc(n.image)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0" />` : '<div class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">🔔</div>'}\n          <div class="min-w-0 flex-1">\n            <div class="text-xs font-extrabold text-stone-900 truncate">${__esc(n.title || "إشعار المتجر")}</div>\n            <div class="text-[11px] text-stone-600 line-clamp-2">${__esc(n.body || "")}</div>\n            <div class="text-[10px] text-stone-400 mt-0.5">${__esc(n.time || "")}</div>\n          </div>\n        </div>\n      `)).join("") : list.innerHTML = '<div class="text-center text-xs text-stone-400 py-6">لا توجد إشعارات حالياً</div>');
+  list && (custNotifications.length ? list.innerHTML = custNotifications.map((n => `\n        <div onclick="document.getElementById('custNotifModal').classList.add('hidden'); document.getElementById('custNotifModal').classList.remove('flex'); if('${String(n.productId || "").replace(/[^\w-]/g, "")}') openProductModal('${window.__safeId(n.productId || "")}');" class="flex items-center gap-2.5 p-2.5 rounded-2xl border border-stone-200 bg-stone-50 cursor-pointer">\n          ${n.image ? `<img src="${__esc(window.__safeUrl(n.image))}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0" />` : '<div class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">🔔</div>'}\n          <div class="min-w-0 flex-1">\n            <div class="text-xs font-extrabold text-stone-900 truncate">${__esc(n.title || "إشعار المتجر")}</div>\n            <div class="text-[11px] text-stone-600 line-clamp-2">${__esc(n.body || "")}</div>\n            <div class="text-[10px] text-stone-400 mt-0.5">${__esc(n.time || "")}</div>\n          </div>\n        </div>\n      `)).join("") : list.innerHTML = '<div class="text-center text-xs text-stone-400 py-6">لا توجد إشعارات حالياً</div>');
 }
 
 function showInAppPushNotif(n) {
@@ -826,7 +849,7 @@ function renderAiChat() {
     if (item.isThinking) return '\n            <div class="flex justify-end">\n              <div class="rounded-2xl px-4 py-3 bg-white border border-stone-200 shadow-sm flex items-center gap-1.5">\n                <span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span>\n              </div>\n            </div>\n          ';
     const isUser = "user" === item.role, cardsHtml = (item.products || []).map((p => {
       const finalUsd = getDiscountedUsd(p);
-      return `\n            <div onclick="window.closeAiAssistModal(); openProductModal('${String(p.id).replace(/[^\w-]/g, "")}');" class="mt-2 flex items-center gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer">\n              <img src="${__esc(p.image)}" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0" />\n              <div class="min-w-0 flex-1">\n                <div class="text-xs font-extrabold text-stone-900 truncate">${__esc(p.name)}</div>\n                <div class="text-[10px] text-stone-500">${tdIsGlobalProd(p) ? "🌍 عالمي" : "🏪 محلي"} • ${tdIsGlobalProd(p) ? formatUsd(finalUsd) : `${formatSyp(finalUsd)} (${formatUsd(finalUsd)})`}</div>\n              </div>\n              <span class="text-[10px] font-extrabold text-amber-700">عرض ←</span>\n            </div>\n          `;
+      return `\n            <div onclick="window.closeAiAssistModal(); openProductModal('${String(p.id).replace(/[^\w-]/g, "")}');" class="mt-2 flex items-center gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer">\n              <img src="${__esc(window.__safeUrl(p.image))}" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0" />\n              <div class="min-w-0 flex-1">\n                <div class="text-xs font-extrabold text-stone-900 truncate">${__esc(p.name)}</div>\n                <div class="text-[10px] text-stone-500">${tdIsGlobalProd(p) ? "🌍 عالمي" : "🏪 محلي"} • ${tdIsGlobalProd(p) ? formatUsd(finalUsd) : `${formatSyp(finalUsd)} (${formatUsd(finalUsd)})`}</div>\n              </div>\n              <span class="text-[10px] font-extrabold text-amber-700">عرض ←</span>\n            </div>\n          `;
     })).join(""), actionsHtml = (item.actions || []).length ? `\n          <div class="mt-2 flex flex-wrap gap-1.5">\n            ${item.actions.map((a => `<button type="button" onclick="${a.fn}" class="px-2.5 py-1.5 rounded-xl bg-stone-900 text-amber-300 text-[11px] font-extrabold shadow-sm">${a.label}</button>`)).join("")}\n          </div>\n        ` : "";
     return `\n          <div class="flex ${isUser ? "justify-start" : "justify-end"}">\n            <div class="max-w-[88%] rounded-2xl px-3 py-2 text-xs shadow-sm ${isUser ? "theme-primary-bg bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-800"}">\n              <p class="leading-relaxed whitespace-pre-line">${__esc(item.text || "").replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "")}</p>\n              ${cardsHtml}\n              ${actionsHtml}\n            </div>\n          </div>\n        `;
   })).join(""), box.scrollTop = box.scrollHeight);
@@ -1199,17 +1222,25 @@ let BUSHRA_CLIENT_ID = window.BUSHRA_CLIENT_ID;
 
 try {
   var ckMatch = document.cookie.match(/(?:^|;\s*)trendab_cid=([^;]+)/), ckCid = ckMatch ? decodeURIComponent(ckMatch[1]) : "";
-  BUSHRA_CLIENT_ID = localStorage.getItem("bushra_client_id_v1") || ckCid || "", BUSHRA_CLIENT_ID || (BUSHRA_CLIENT_ID = "C-" + String(Math.floor(1e3 + 9e3 * Math.random()))), 
-  localStorage.setItem("bushra_client_id_v1", BUSHRA_CLIENT_ID), localStorage.getItem("trendab_chat_cid_v1") || localStorage.setItem("trendab_chat_cid_v1", 0 === BUSHRA_CLIENT_ID.indexOf("C-") ? BUSHRA_CLIENT_ID : "C-" + BUSHRA_CLIENT_ID.slice(-4)), 
-  document.cookie = "trendab_cid=" + encodeURIComponent(BUSHRA_CLIENT_ID) + "; max-age=31536000; path=/; SameSite=Lax";
+  BUSHRA_CLIENT_ID = localStorage.getItem("bushra_client_id_v1") || ckCid || "";
+  // المعرفات القديمة C-#### قابلة للتخمين؛ نستبدلها بمعرف عشوائي قوي ونحتفظ برقم العرض القصير فقط.
+  if (!/^c_[a-f0-9]{32,}$/i.test(BUSHRA_CLIENT_ID)) {
+    if (BUSHRA_CLIENT_ID) localStorage.setItem("trendab_legacy_chat_id_v1", BUSHRA_CLIENT_ID);
+    var _cidBytes = new Uint8Array(16);
+    crypto.getRandomValues(_cidBytes);
+    BUSHRA_CLIENT_ID = "c_" + Array.from(_cidBytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+  localStorage.setItem("bushra_client_id_v1", BUSHRA_CLIENT_ID), localStorage.getItem("trendab_chat_cid_v1") || localStorage.setItem("trendab_chat_cid_v1", "C-" + BUSHRA_CLIENT_ID.slice(-4).toUpperCase()),
+  document.cookie = "trendab_cid=" + encodeURIComponent(BUSHRA_CLIENT_ID) + "; max-age=31536000; path=/; SameSite=Lax; Secure";
 } catch (e) {
-  BUSHRA_CLIENT_ID = "C-1000";
+  BUSHRA_CLIENT_ID = "c_" + Date.now().toString(16) + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
 }
 
 window.BUSHRA_CLIENT_ID = BUSHRA_CLIENT_ID, pushMessageToCloud = async function(msgObj) {
   if (!CLOUD_DB_URL || !msgObj || !msgObj.id) return;
   const baseUrl = CLOUD_DB_URL.replace(/\/+$/, ""), cleanMsg = {
     ...msgObj,
+    sender: "customer",
     ts: msgObj.ts || Date.now(),
     clientId: BUSHRA_CLIENT_ID
   };
@@ -1280,7 +1311,7 @@ window.BUSHRA_CLIENT_ID = BUSHRA_CLIENT_ID, pushMessageToCloud = async function(
   } finally {
     _isSyncingMsgs = !1;
   }
-}, "serviceWorker" in navigator && location.protocol.startsWith("http") && !window.TrendABAndroid && navigator.serviceWorker.register("./sw.js?v=387", {
+}, "serviceWorker" in navigator && location.protocol.startsWith("http") && !window.TrendABAndroid && navigator.serviceWorker.register("./sw.js?v=409", {
   updateViaCache: "none"
 }).then((reg => {
   try {

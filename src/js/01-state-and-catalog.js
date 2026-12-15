@@ -1,4 +1,23 @@
 // 01: الأداء، الإعدادات، الحالة، العملات، وشبكة المنتجات
+// TrendAB v409-secure: أدوات أمان مشتركة لعرض بيانات التاجر والزبون دون حقن HTML/JS
+window.__esc = window.__esc || function (v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+};
+window.__safeId = window.__safeId || function (v) {
+  return String(v == null ? "" : v).replace(/[^\w-]/g, "");
+};
+window.__safeUrl = window.__safeUrl || function (v, fallback) {
+  var raw = String(v == null ? "" : v).trim();
+  if (!raw) return fallback || "";
+  if (/^(?:\.\/|\/|\?|#|img\/|modules\/)/.test(raw) && !/^\/\//.test(raw)) return raw;
+  if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(raw)) return raw;
+  try {
+    var u = new URL(raw, location.href);
+    return ("https:" === u.protocol || "http:" === u.protocol || "blob:" === u.protocol) ? u.href : (fallback || "");
+  } catch (_) { return fallback || ""; }
+};
 !function() {
   "use strict";
   function toThumbUrl(src) {
@@ -119,7 +138,9 @@ const STORAGE_KEY = "bushra_online_state_v3", DEFAULT_PRODUCTS = [ {
     trust3Sub: "نحن هنا لمساعدتك",
     primaryColor: "#0f766e",
     accentColor: "#0d9488",
-    bgColor: "#faf8f5"
+    bgColor: "#faf8f5",
+    firebaseApiKey: "",
+    enableAccounts: true
   }
 };
 
@@ -382,7 +403,7 @@ function renderShop() {
     "function" == typeof renderNoonDealsStrip && renderNoonDealsStrip();
   } catch (_) {}
   const chipsEl = document.getElementById("categoryChips");
-  chipsEl.innerHTML = [ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ].map((c => `<button type="button" data-cat="${c}" class="cat-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition ${c === activeCategory ? "bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"}">${c}</button>`)).join(""), 
+  chipsEl.innerHTML = [ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ].map((c => `<button type="button" data-cat="${window.__esc(c)}" class="cat-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition ${c === activeCategory ? "bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"}">${window.__esc(c)}</button>`)).join(""), 
   chipsEl.querySelectorAll(".cat-chip").forEach((btn => {
     btn.addEventListener("click", (() => {
       activeCategory = btn.dataset.cat, renderShop();
@@ -405,7 +426,7 @@ function renderShop() {
   if (!filtered.length) return void (grid.innerHTML = '<div class="col-span-full text-center py-12 text-stone-400 text-sm">لا توجد منتجات مطابقة لبحثك حالياً.</div>');
   grid.innerHTML = filtered.slice(0, shopVisibleCount).map((p => {
     const price = getDisplayPrice(p.priceUsd, p);
-    return `\n          <article class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">\n            <div class="relative cursor-pointer product-open" data-id="${p.id}">\n              <img loading="lazy" decoding="async" src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src=DEFAULT_PRODUCTS[0].image;" class="w-full aspect-square object-cover bg-stone-100 ${!1 === p.inStock ? "opacity-50" : ""}" />\n              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-stone-800 shadow-sm">${p.category}</span>\n              ${!1 === p.inStock ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold shadow-sm">نفذت الكمية</span>' : ""}\n            </div>\n            <div class="p-3 flex-1 flex flex-col justify-between gap-2">\n              <div>\n                <h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 cursor-pointer product-open" data-id="${p.id}">${p.name}</h3>\n                <div class="mt-1 flex items-end justify-between gap-2">\n                  <div class="leading-tight">\n                    <span class="td-price-main text-sm font-extrabold text-stone-900">${price.primary}</span>\n                    ${price.secondary && price.secondary !== price.oldSyp ? `<span class="block text-[10px] text-stone-500">${price.secondary}</span>` : ""}\n                    ${price.oldSyp ? `<span class="block text-[10px] text-stone-400">${price.oldSyp}</span>` : ""}\n                  </div>\n                </div>\n              </div>\n            </div>\n          </article>\n        `;
+    return `\n          <article class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">\n            <div class="relative cursor-pointer product-open" data-id="${window.__esc(p.id)}">\n              <img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" onerror="this.onerror=null;this.src=DEFAULT_PRODUCTS[0].image;" class="w-full aspect-square object-cover bg-stone-100 ${!1 === p.inStock ? "opacity-50" : ""}" />\n              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-stone-800 shadow-sm">${window.__esc(p.category)}</span>\n              ${!1 === p.inStock ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold shadow-sm">نفذت الكمية</span>' : ""}\n            </div>\n            <div class="p-3 flex-1 flex flex-col justify-between gap-2">\n              <div>\n                <h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 cursor-pointer product-open" data-id="${window.__esc(p.id)}">${window.__esc(p.name)}</h3>\n                <div class="mt-1 flex items-end justify-between gap-2">\n                  <div class="leading-tight">\n                    <span class="td-price-main text-sm font-extrabold text-stone-900">${price.primary}</span>\n                    ${price.secondary && price.secondary !== price.oldSyp ? `<span class="block text-[10px] text-stone-500">${price.secondary}</span>` : ""}\n                    ${price.oldSyp ? `<span class="block text-[10px] text-stone-400">${price.oldSyp}</span>` : ""}\n                  </div>\n                </div>\n              </div>\n            </div>\n          </article>\n        `;
   })).join(""), filtered.length > shopVisibleCount && grid.insertAdjacentHTML("beforeend", '<div id="shopLoadMoreSentinel" class="col-span-full flex justify-center py-4"><button type="button" id="shopLoadMoreBtn" class="px-6 py-3 rounded-full border border-stone-300 bg-white text-stone-700 text-xs font-extrabold shadow-sm">تحميل المزيد</button></div>'), 
   grid.querySelectorAll(".product-open").forEach((el => {
     el.addEventListener("click", (() => openProductModal(el.dataset.id)));

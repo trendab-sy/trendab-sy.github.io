@@ -5,7 +5,7 @@ const ALLOW = /^(i\.ibb\.co|res\.cloudinary\.com)$/i;
 const FB_STORE_URL = 'https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(n) ? n : a));
 const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/manifest.json', '/store_config.js', '/store-fixes.js', '/store-plus.js']);
-const CSP_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://generativelanguage.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
+const CSP_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
 const SEC_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
@@ -32,63 +32,142 @@ function checkRateLimit(req, keyPrefix, maxReq, windowMs) {
 function cleanStr(v, max) {
   return String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max || 200);
 }
-async function handleCreateOrder(req, u, ctx) {
-  if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
-  if (!checkRateLimit(req, 'ord', 10, 60000)) {
-    return new Response(JSON.stringify({ ok: false, error: 'rate_limited' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+function catalogUnitPrice(cat) {
+  if (!cat) return NaN;
+  if (Number(cat.sourceBaseUsd) > 0 && Number(cat.fixedMarginUsd) >= 0 && Number(cat.sourceDiscount) > 0) {
+    return Number((Number(cat.sourceBaseUsd) * (1 - Math.min(90, Number(cat.sourceDiscount)) / 100) + Number(cat.fixedMarginUsd)).toFixed(2));
   }
+  const base = Number(cat.priceUsd);
+  const d = Number(cat.discount || 0);
+  return Number.isFinite(base) ? Number((d > 0 && d < 95 ? base * (1 - d / 100) : base).toFixed(2)) : NaN;
+}
+function safeCatalogImage(cat, requested) {
+  const allowed = new Set();
+  const add = (v) => { if (typeof v === 'string' && v) allowed.add(v); };
+  if (cat) {
+    add(cat.image);
+    if (Array.isArray(cat.images)) cat.images.forEach(add);
+    if (cat.colorImages && typeof cat.colorImages === 'object') Object.values(cat.colorImages).forEach(add);
+    if (Array.isArray(cat.colors)) cat.colors.forEach((c) => { if (c && typeof c === 'object') add(c.image); });
+  }
+  const req = String(requested || '');
+  if (allowed.has(req)) return req;
+  return cat && typeof cat.image === 'string' ? cat.image : '';
+}
+function sanitizePublicConfig(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return undefined;
+  const blocked = /^(aiPublicKey|allowClientAiKey|geminiApiKey|googleApiKey|apiKey|secret|secretKey|privateKey|accessToken|refreshToken|password)$/i;
+  const out = {};
+  for (const [k, v] of Object.entries(input)) {
+    if (blocked.test(k)) continue;
+    if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = sanitizePublicConfig(v);
+    else if (Array.isArray(v)) out[k] = v.map((x) => x && typeof x === 'object' && !Array.isArray(x) ? sanitizePublicConfig(x) : x);
+    else out[k] = v;
+  }
+  out.allowClientAiKey = false;
+  return out;
+}
+async function handleCreateOrder(req, u, ctx) {
+  const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+  if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (!checkRateLimit(req, 'ord', 10, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
-  try { body = await req.json(); } catch (_) { return new Response(JSON.stringify({ ok: false, error: 'bad_json' }), { status: 400, headers: { 'Content-Type': 'application/json' } }); }
-  if (!body || !Array.isArray(body.items) || !body.items.length || body.items.length > 50) {
-    return new Response(JSON.stringify({ ok: false, error: 'invalid_items' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+  if (!body || typeof body !== 'object' || !Array.isArray(body.items) || !body.items.length || body.items.length > 50) {
+    return json({ ok: false, error: 'invalid_items' }, 400);
+  }
+  const customer = cleanStr(body.customer, 120);
+  const phone = cleanStr(body.phone, 40);
+  const address = cleanStr(body.address, 300);
+  if (customer.length < 2 || phone.replace(/\D/g, '').length < 8 || address.length < 3) {
+    return json({ ok: false, error: 'invalid_customer' }, 400);
   }
   const store = await fetchPublicStoreEdge(ctx, u.origin);
-  const catalog = store && Array.isArray(store.products) ? store.products : [];
-  const prodMap = new Map(catalog.map((p) => [String(p.id), p]));
+  const catalog = store && Array.isArray(store.products) ? store.products : null;
+  if (!catalog || !catalog.length) return json({ ok: false, error: 'catalog_unavailable' }, 503);
+  const prodMap = new Map(catalog.filter((p) => p && p.id != null).map((p) => [String(p.id), p]));
   let serverTotal = 0;
+  let totalQty = 0;
   const verifiedItems = [];
   for (const it of body.items) {
-    if (!it) continue;
+    if (!it || typeof it !== 'object') return json({ ok: false, error: 'invalid_item' }, 400);
     const pid = String(it.productId || it.id || '');
-    const qty = clamp(parseInt(it.qty, 10) || 1, 1, 99);
     const cat = prodMap.get(pid);
-    const unitPrice = cat ? Number(cat.priceUsd) : Number(it.priceUsd);
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-      return new Response(JSON.stringify({ ok: false, error: 'invalid_price' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
-    }
-    serverTotal += unitPrice * qty;
-    verifiedItems.push(Object.assign({}, it, {
+    // لا نقبل منتجاً خارج الكتالوج ولا سعراً/اسماً/أصلاً من العميل أبداً.
+    if (!cat) return json({ ok: false, error: 'unknown_product', productId: pid.slice(0, 80) }, 400);
+    if (cat.inStock === false || cat.soldOut === true) return json({ ok: false, error: 'out_of_stock', productId: pid.slice(0, 80) }, 400);
+    const qtyRaw = Number(it.qty == null ? 1 : it.qty);
+    if (!Number.isInteger(qtyRaw) || qtyRaw < 1 || qtyRaw > 50) return json({ ok: false, error: 'invalid_quantity' }, 400);
+    totalQty += qtyRaw;
+    if (totalQty > 200) return json({ ok: false, error: 'invalid_quantity' }, 400);
+    const unitPrice = catalogUnitPrice(cat);
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 100000) return json({ ok: false, error: 'invalid_catalog_price' }, 400);
+    serverTotal += unitPrice * qtyRaw;
+    verifiedItems.push({
       productId: pid,
-      name: cat ? cleanStr(cat.name, 160) : cleanStr(it.name, 160),
-      priceUsd: Number(unitPrice.toFixed(2)),
-      qty: qty
-    }));
+      code: cleanStr(cat.code || it.code, 40),
+      name: cleanStr(cat.name, 160),
+      size: cleanStr(it.size, 80),
+      color: cleanStr(it.color, 80),
+      priceUsd: unitPrice,
+      image: safeCatalogImage(cat, it.image),
+      qty: qtyRaw,
+      selected: true,
+      origin: cat.origin === 'global' || cat.isGlobal || cat.imported ? 'global' : 'local'
+    });
   }
   serverTotal = Number(serverTotal.toFixed(2));
-  const orderId = cleanStr(body.id, 40) || ('ORD-' + String(Date.now()).slice(-6));
-  if (!/^ORD-[A-Z0-9_-]{3,}$/i.test(orderId)) {
-    return new Response(JSON.stringify({ ok: false, error: 'invalid_order_id' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  let couponCode = '';
+  const requestedCoupon = cleanStr(body.couponCode, 60).toUpperCase();
+  if (requestedCoupon) {
+    const cfg = store.storeConfig && typeof store.storeConfig === 'object' ? store.storeConfig : {};
+    const validCode = String(cfg.promoCouponCode || '').trim().toUpperCase();
+    const pct = Number(cfg.promoCouponPercent || 0);
+    if (!validCode || requestedCoupon !== validCode || !(pct > 0)) return json({ ok: false, error: 'invalid_coupon' }, 400);
+    couponCode = validCode;
+    serverTotal = Number((serverTotal * Math.max(0, 1 - Math.min(90, pct) / 100)).toFixed(2));
   }
-  const verifiedOrder = Object.assign({}, body, {
+  let orderId = cleanStr(body.id, 40).toUpperCase();
+  if (!orderId) {
+    const rnd = new Uint8Array(4);
+    crypto.getRandomValues(rnd);
+    orderId = 'ORD-' + Date.now().toString(36).toUpperCase() + Array.from(rnd, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  if (!/^ORD-[A-Z0-9_-]{3,}$/.test(orderId)) return json({ ok: false, error: 'invalid_order_id' }, 400);
+  const verifiedOrder = {
     id: orderId,
-    customer: cleanStr(body.customer, 120),
-    phone: cleanStr(body.phone, 40),
-    address: cleanStr(body.address, 300),
-    notes: cleanStr(body.notes, 600),
+    customer,
+    phone,
+    address,
     items: verifiedItems,
     totalUsd: serverTotal,
+    couponCode,
+    notes: cleanStr(body.notes, 600),
     status: 'قيد المراجعة',
-    ts: Number(body.ts) || Date.now()
-  });
+    createdAt: cleanStr(body.createdAt, 40),
+    ts: Number.isFinite(Number(body.ts)) && Number(body.ts) > 0 ? Number(body.ts) : Date.now(),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || '')) ? String(body.date) : new Date().toISOString().slice(0, 10)
+  };
+  const userEmail = cleanStr(body.userEmail, 160).toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail)) verifiedOrder.userEmail = userEmail;
+  const userUid = cleanStr(body.userUid, 128);
+  if (/^[\w-]+$/.test(userUid)) verifiedOrder.userUid = userUid;
+  if (body.paymentMethod === 'shamcash') {
+    verifiedOrder.paymentMethod = 'shamcash';
+    verifiedOrder.shamCashCurrency = cleanStr(body.shamCashCurrency, 12) || 'USD';
+    verifiedOrder.shamCashAmountText = cleanStr(body.shamCashAmountText, 80);
+    verifiedOrder.shamCashTxId = cleanStr(body.shamCashTxId, 120);
+    verifiedOrder.shamCashAccount = cleanStr(body.shamCashAccount, 120);
+    const receipt = String(body.shamCashReceipt || '');
+    if (/^data:image\/(?:png|jpe?g|webp);base64,/i.test(receipt) && receipt.length <= 900000) verifiedOrder.shamCashReceipt = receipt;
+  }
   const fbRes = await fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/orders/' + encodeURIComponent(orderId) + '.json', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(verifiedOrder)
   });
-  if (!fbRes.ok) {
-    return new Response(JSON.stringify({ ok: false, error: 'db_write_failed' }), { status: 502, headers: { 'Content-Type': 'application/json' } });
-  }
-  return new Response(JSON.stringify({ ok: true, order: verifiedOrder }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
+  return json({ ok: true, order: verifiedOrder }, 200);
 }
 function applySecurity(headers) { for (const k in SEC_HEADERS) headers.set(k, SEC_HEADERS[k]); return headers; }
 const jsonLd = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
@@ -185,7 +264,7 @@ async function fetchPublicStoreEdge(ctx, origin) {
     // نُمرّر فقط بيانات الواجهة العامة (بدون طلبات الزبائن أو الرسائل)
     const pub = {
       products: Array.isArray(raw.products) ? raw.products : undefined,
-      storeConfig: raw.storeConfig && typeof raw.storeConfig === 'object' ? raw.storeConfig : undefined,
+      storeConfig: sanitizePublicConfig(raw.storeConfig),
       exchangeRate: raw.exchangeRate,
       whatsappNumber: raw.whatsappNumber,
       facebookUrl: raw.facebookUrl,
@@ -213,7 +292,7 @@ async function serveSsrIndex(req, env, ctx, u) {
   const ct = assetRes.headers.get('content-type') || '';
   if (!/text\/html/i.test(ct)) return assetRes;
   const html = await assetRes.text();
-  const safeJson = JSON.stringify(pubStore).replace(/<\/script/gi, '<\\/script');
+  const safeJson = JSON.stringify(pubStore).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const seo = buildSeo(pubStore, u);
   const inject = '<script id="trendab-ssr-boot">window.__TRENDAB_SSR_STORE__=' + safeJson + ';</script>' + seo.head;
   let outHtml = html.includes('</head>') ? html.replace('</head>', inject + '\n</head>') : (inject + html);

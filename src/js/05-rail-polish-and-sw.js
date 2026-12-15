@@ -2114,10 +2114,10 @@
           return "photos" === filter ? (Array.isArray(r.photos) && r.photos.length ? r.photos : r.photo ? [ r.photo ] : []).some(Boolean) : "5" !== filter || Number(r.stars) >= 5;
         }));
         return fl.length ? fl.map((function(r) {
-          var rName = String(r.name || "زبون TrendAB").trim() || "زبون TrendAB", initial = (rName.charAt(0) || "T").toUpperCase(), avUrl = r.avatarUrl && (/^https?:\/\//i.test(r.avatarUrl) || /^data:image\//i.test(r.avatarUrl)) ? r.avatarUrl : "", avHtml = avUrl ? '<img class="td-rev-av" src="' + esc(avUrl) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';"><span class="td-rev-av-mono" style="display:none;">' + esc(initial) + "</span>" : '<span class="td-rev-av-mono">' + esc(initial) + "</span>", starsStr = "★".repeat(Math.min(5, Math.max(1, Number(r.stars || 5)))) + "☆".repeat(Math.max(0, 5 - Math.min(5, Math.max(1, Number(r.stars || 5))))), dt = r.ts ? new Date(Number(r.ts)).toLocaleDateString("ar-SY") : "", photos = Array.isArray(r.photos) && r.photos.length ? r.photos : r.photo ? [ r.photo ] : [], photosHtml = (photos = photos.filter((function(u) {
+          var rName = String(r.name || "زبون TrendAB").trim() || "زبون TrendAB", initial = (rName.charAt(0) || "T").toUpperCase(), avUrl = window.__safeUrl(r.avatarUrl || ""), avHtml = avUrl ? '<img class="td-rev-av" src="' + esc(avUrl) + '" alt="" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';"><span class="td-rev-av-mono" style="display:none;">' + esc(initial) + "</span>" : '<span class="td-rev-av-mono">' + esc(initial) + "</span>", starsStr = "★".repeat(Math.min(5, Math.max(1, Number(r.stars || 5)))) + "☆".repeat(Math.max(0, 5 - Math.min(5, Math.max(1, Number(r.stars || 5))))), dt = r.ts ? new Date(Number(r.ts)).toLocaleDateString("ar-SY") : "", photos = Array.isArray(r.photos) && r.photos.length ? r.photos : r.photo ? [ r.photo ] : [], photosHtml = (photos = photos.filter((function(u) {
             return u && (/^https?:\/\//i.test(u) || /^data:image\//i.test(u));
           })).slice(0, 4)).length ? '<div class="td-rev-photos">' + photos.map((function(u) {
-            return '<img src="' + esc(u) + "\" alt=\"صورة تقييم\" onclick=\"var w=window.open('','_blank');if(w){w.document.write('<img src=\\'" + esc(u) + "\\' style=\\'max-width:100%;height:auto;display:block;margin:auto;\\'>');}\" />";
+            return '<img class="td-rev-photo" data-photo-url="' + esc(window.__safeUrl(u)) + '" src="' + esc(window.__safeUrl(u)) + '" alt="صورة تقييم" />';
           })).join("") + "</div>" : "", mine = function(r) {
             return !(!r || !(myUid && r.userUid && r.userUid === myUid || myPhone && r.phoneKey && r.phoneKey === myPhone || r.id && -1 !== myIds.indexOf(r.id)));
           }(r), actHtml = mine ? '<div class="flex items-center gap-2 mt-1"><button type="button" class="td-rev-edit-btn text-[10px] font-extrabold text-teal-700 underline" data-rid="' + esc(r.id) + '">✏️ تعديل</button><button type="button" class="td-rev-del-btn text-[10px] font-extrabold text-rose-600 underline" data-rid="' + esc(r.id) + '">🗑️ حذف</button></div>' : "";
@@ -2206,7 +2206,6 @@
               photo: selectedPhotos[0] || "",
               avatarUrl: myAvatar,
               userUid: myUid,
-              phoneKey: myPhone,
               verifiedBuyer: !0,
               ts: Date.now()
             };
@@ -3638,7 +3637,7 @@
       var wishSet = new Set([].concat(Array.isArray(_lsWish) ? _lsWish : [], window.state && Array.isArray(window.state.wishlist) ? window.state.wishlist : []).map(String)), lowMatchNote = "best" === vsActiveSort && bestDist > .33 ? '<div style="margin-bottom:10px;padding:10px 12px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;font-weight:800;">💡 لم نجد تطابقاً قريباً في المتجر حالياً — إليك أقرب الموديلات، أو اضغط «طلب توفير الموديل» وسنوفّره لك!</div>' : "";
       body.innerHTML = lowMatchNote + '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:68px;">' + picks.map((function(item, rankIdx) {
         var p = item.prod, img = p.image || Array.isArray(p.images) && p.images[0] || "", disc = Number(p.discount || 0), usd = Number(p.priceUsd || 0) * (1 - disc / 100), priceTxt = "function" == typeof formatPrice ? formatPrice(usd, p) : "$" + usd.toFixed(0), isTop = "best" === vsActiveSort && item.hasSig && (0 === rankIdx || item.dist <= bestDist + .04) && item.dist < .28, liked = wishSet.has(String(p.id)), badge = isTop ? '<span style="position:absolute;top:7px;right:7px;background:#0F766E;color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,0.2);">أفضل تطابق</span>' : "", heartBtn = '<button type="button" data-vs-wish="' + esc(p.id) + '" aria-label="المفضلة" style="position:absolute;top:7px;left:7px;width:28px;height:28px;border-radius:99px;background:rgba(15,23,42,0.45);border:none;color:' + (liked ? "#f43f5e" : "#fff") + ';display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer;font-size:14px;">' + (liked ? "♥" : "♡") + "</button>";
-        return '<div class="td-fs-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-right relative" style="box-shadow:0 2px 8px rgba(0,0,0,0.04);"><div data-vsp-pid="' + esc(p.id) + '" class="pc-img-wrap" style="height:175px;position:relative;cursor:pointer;">' + badge + heartBtn + '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;" /></div><div data-vsp-pid="' + esc(p.id) + '" style="padding:8px 9px;cursor:pointer;"><div class="text-xs font-extrabold truncate">' + esc(p.name) + '</div><div class="td-price-main mt-0.5">' + esc(priceTxt) + "</div>" + (isTop ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-top:2px;">🔥 الأقرب لصورتك</div>' : "") + "</div></div>";
+        return '<div class="td-fs-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-right relative" style="box-shadow:0 2px 8px rgba(0,0,0,0.04);"><div data-vsp-pid="' + esc(p.id) + '" class="pc-img-wrap" style="height:175px;position:relative;cursor:pointer;">' + badge + heartBtn + '<img src="' + esc(window.__safeUrl(img)) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;" /></div><div data-vsp-pid="' + esc(p.id) + '" style="padding:8px 9px;cursor:pointer;"><div class="text-xs font-extrabold truncate">' + esc(p.name) + '</div><div class="td-price-main mt-0.5">' + esc(priceTxt) + "</div>" + (isTop ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-top:2px;">🔥 الأقرب لصورتك</div>' : "") + "</div></div>";
       })).join("") + "</div>";
     } else body.innerHTML = '<div class="text-center py-12 text-xs font-bold text-stone-400">لا توجد منتجات متاحة حالياً — اضغط «طلب توفير الموديل» لإرسال الصورة للإدارة.</div>';
   }
@@ -4208,7 +4207,7 @@
                 primary: "function" == typeof formatPrice ? formatPrice(usd, p) : "$" + usd.toFixed(0),
                 secondary: ""
               }, liked = void 0 !== wishlistIds && wishlistIds.has(String(p.id)) || Array.isArray(st.wishlist) && st.wishlist.map(String).indexOf(String(p.id)) >= 0;
-              return '<article role="button" tabindex="0" data-cat-pid="' + esc(p.id) + '" class="td-cats-pcard"><div class="pc-img-wrap"><img src="' + esc(window.tdThumbUrl(img, 360)) + '" alt="' + esc(p.name) + '" loading="lazy" />' + (disc > 0 ? '<span class="td-cats-pdisc">-' + disc + "%</span>" : "") + '<button type="button" class="pc-heart ' + (liked ? "on" : "") + '" aria-label="المفضلة" onclick="toggleWishlist(\'' + esc(p.id) + '\', event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><div class="td-cats-pinfo"><div class="td-cats-pname">' + esc(p.name) + '</div><div class="td-cats-pprice">' + esc(dp.primary) + "</div>" + (dp.secondary ? '<div class="td-cats-pold">(' + esc(String(dp.secondary).replace(/^\(+|\)+$/g, "")) + ")</div>" : "") + "</div></article>";
+              return '<article role="button" tabindex="0" data-cat-pid="' + esc(p.id) + '" class="td-cats-pcard"><div class="pc-img-wrap"><img src="' + esc(window.tdThumbUrl(img, 360)) + '" alt="' + esc(p.name) + '" loading="lazy" />' + (disc > 0 ? '<span class="td-cats-pdisc">-' + disc + "%</span>" : "") + '<button type="button" class="pc-heart ' + (liked ? "on" : "") + '" aria-label="المفضلة" onclick="toggleWishlist(\'' + window.__safeId(p.id) + '\', event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><div class="td-cats-pinfo"><div class="td-cats-pname">' + esc(p.name) + '</div><div class="td-cats-pprice">' + esc(dp.primary) + "</div>" + (dp.secondary ? '<div class="td-cats-pold">(' + esc(String(dp.secondary).replace(/^\(+|\)+$/g, "")) + ")</div>" : "") + "</div></article>";
             }
           }(cid, cname, btn.getAttribute("data-cat-label") || cname || "الكل");
         };
@@ -4355,8 +4354,8 @@
     if (!prods.length) return '<div style="padding:36px 16px;text-align:center;font-size:12.5px;font-weight:800;color:#94a3b8;">لا توجد منتجات في هذا القسم حالياً</div>';
     var wishSet = new Set(window.state && Array.isArray(window.state.wishlist) ? window.state.wishlist.map(String) : []);
     return '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 0 18px;">' + prods.slice(0, 24).map((function(p) {
-      var img = p.image || Array.isArray(p.images) && p.images[0] || "", disc = Number(p.discount || 0), rawUsd = Number(p.priceUsd || 0), usd = rawUsd * (1 - disc / 100), priceTxt = "function" == typeof window.formatPrice ? window.formatPrice(usd, p) : "$" + usd.toFixed(0), oldTxt = disc > 0 ? "function" == typeof window.formatPrice ? window.formatPrice(rawUsd, p) : "$" + rawUsd.toFixed(0) : "", liked = wishSet.has(String(p.id)), discBadge = disc > 0 ? '<span class="td-lux-badge-disc">-' + Math.round(disc) + "%</span>" : "", heartBtn = '<button type="button" data-vp-wish="' + esc(p.id) + '" class="td-lux-wish-btn' + (liked ? " liked" : "") + '" aria-label="المفضلة">' + (liked ? "♥" : "♡") + "</button>", originTag = p.isGlobal || p.imported ? '<span class="td-lux-origin">مستورد</span>' : '<span class="td-lux-origin">توصيل محلي سريع</span>';
-      return '<div class="td-fs-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-right relative" style="width:100%;box-shadow:0 2px 8px rgba(0,0,0,0.04);"><div data-vp-pid="' + esc(p.id) + '" class="pc-img-wrap" style="height:176px;position:relative;cursor:pointer;">' + discBadge + heartBtn + '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" /></div><div data-vp-pid="' + esc(p.id) + '" style="padding:8px 9px;cursor:pointer;"><div class="text-[10px] font-bold text-emerald-700 truncate mb-0.5">' + esc(window.tdFormatCatSub(p) || "TrendAB") + '</div><div class="text-xs font-extrabold truncate">' + esc(p.name) + '</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:3px;flex-wrap:wrap;"><span class="td-price-main">' + esc(priceTxt) + "</span>" + (oldTxt ? '<span style="font-size:10px;color:#9ca3af;text-decoration:line-through;">' + esc(oldTxt) + "</span>" : "") + "</div>" + originTag + "</div></div>";
+      var img = p.image || Array.isArray(p.images) && p.images[0] || "", disc = Number(p.discount || 0), rawUsd = Number(p.priceUsd || 0), usd = rawUsd * (1 - disc / 100), priceTxt = "function" == typeof window.formatPrice ? window.formatPrice(usd, p) : "$" + usd.toFixed(0), oldTxt = disc > 0 ? "function" == typeof window.formatPrice ? window.formatPrice(rawUsd, p) : "$" + rawUsd.toFixed(0) : "", liked = wishSet.has(String(p.id)), discBadge = disc > 0 ? '<span class="td-lux-badge-disc">-' + Math.round(disc) + "%</span>" : "", heartBtn = '<button type="button" data-vp-wish="' + esc(p.id) + '" class="td-lux-wish-btn' + (liked ? " liked" : "") + '" aria-label="المفضلة">' + (liked ? "♥" : "♡") + "</button>", originTag = "function" == typeof tdIsGlobalProd && tdIsGlobalProd(p) || p.isGlobal || p.imported || "global" === p.origin ? '<span class="td-lux-origin">🌍 عالمي مستورد</span>' : '<span class="td-lux-origin">محلي جاهز للشحن</span>';
+      return '<div class="td-fs-card bg-white border border-stone-200 rounded-2xl overflow-hidden text-right relative" style="width:100%;box-shadow:0 2px 8px rgba(0,0,0,0.04);"><div data-vp-pid="' + esc(p.id) + '" class="pc-img-wrap" style="height:176px;position:relative;cursor:pointer;">' + discBadge + heartBtn + '<img src="' + esc(window.__safeUrl(img)) + '" alt="' + esc(p.name) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" /></div><div data-vp-pid="' + esc(p.id) + '" style="padding:8px 9px;cursor:pointer;"><div class="text-[10px] font-bold text-emerald-700 truncate mb-0.5">' + esc(window.tdFormatCatSub(p) || "TrendAB") + '</div><div class="text-xs font-extrabold truncate">' + esc(p.name) + '</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:3px;flex-wrap:wrap;"><span class="td-price-main">' + esc(priceTxt) + "</span>" + (oldTxt ? '<span style="font-size:10px;color:#9ca3af;text-decoration:line-through;">' + esc(oldTxt) + "</span>" : "") + "</div>" + originTag + "</div></div>";
     })).join("") + "</div>";
   }
   function applyTrackX(px, smooth) {
@@ -4673,7 +4672,7 @@
               img: customImg
             });
           }
-        })), (Array.isArray(cfg.dynamicCategories) ? cfg.dynamicCategories : []).forEach(addDyn), 
+        })), (Array.isArray(cfg.dynamicCategories) ? cfg.dynamicCategories : []).forEach(addDyn),
         (Array.isArray(cfg.categories) ? cfg.categories : []).forEach(addDyn), prods.forEach((function(p) {
           addDyn(p && p.category);
         })), pg.innerHTML = '<div style="background:linear-gradient(135deg,#064E3B 0%,#0F766E 65%,#115E59 100%);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:17px;font-weight:900;">جميع الفئات والأقسام</div><div style="font-size:11.5px;opacity:0.86;margin-top:2px;">اختر القسم لتصفح منتجاته في صفحة مستقلة</div></div><button type="button" onclick="window.closeAllCatsPage()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">← الرئيسية</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:24px;">' + items.map((function(it) {
@@ -4687,7 +4686,7 @@
               return -1 !== c.indexOf(it.cat) || "ساعات وإلكترونيات" === it.cat && /ساع|إلكترون|الكترون/.test(c);
             })).length;
           }(it);
-          return '<button type="button" onclick="' + (it.cat ? "window.closeAllCatsPage(true);window._applySheinCatTab('" + it.cat.replace(/'/g, "'") + "');" : "window.closeAllCatsPage(true);window._applyQuickChip('" + it.id + "');") + '" class="td-allcat-tile"><div class="td-allcat-imgwrap"><img src="' + it.img + '" alt="' + it.label + '" /></div><div class="td-allcat-name">' + it.label + '</div><div class="td-allcat-cnt">' + (cnt > 0 ? cnt + " منتج" : "تصفح القسم") + "</div></button>";
+          return '<button type="button" onclick="' + (it.cat ? "window.closeAllCatsPage(true);window._applySheinCatTab('" + String(it.cat).replace(/'/g, "\\'") + "');" : "window.closeAllCatsPage(true);window._applyQuickChip('" + String(it.id).replace(/'/g, "\\'") + "');") + '" class="td-allcat-tile"><div class="td-allcat-imgwrap"><img src="' + esc(window.__safeUrl(it.img)) + '" alt="' + esc(it.label) + '" /></div><div class="td-allcat-name">' + esc(it.label) + '</div><div class="td-allcat-cnt">' + (cnt > 0 ? cnt + " منتج" : "تصفح القسم") + "</div></button>";
         })).join("") + "</div>", pg;
       }();
       pg && (document.body.classList.add("td-allcats-open"), pg.classList.remove("hidden"), 
@@ -5039,32 +5038,7 @@
                 }
                 return !1;
               }
-              return fetch(base + "/orders/" + oidEnc + ".json?t=" + tsNow, {
-                cache: "no-store"
-              }).then((function(r2) {
-                return r2.ok ? r2.json().then((function(d2) {
-                  return {
-                    ok: !0,
-                    d: d2
-                  };
-                })) : {
-                  ok: !1,
-                  d: null
-                };
-              })).then((function(res2) {
-                if (!res2.ok) return !1;
-                var nextSt = res2.d && res2.d.status ? res2.d.status : null === res2.d ? "ملغي / محذوف ❌" : "";
-                if (nextSt && nextSt !== o.status) {
-                  if (o.status = nextSt, window.state && Array.isArray(window.state.orders)) {
-                    var so2 = window.state.orders.find((function(x) {
-                      return x && x.id === o.id;
-                    }));
-                    so2 && (so2.status = nextSt);
-                  }
-                  return !0;
-                }
-                return !1;
-              }));
+              return !1;
             })).catch((function() {
               return !1;
             }));
@@ -5996,26 +5970,27 @@ window.tdSyncShamCashAvailability = function() {
         if (localOrders.forEach((function(o) {
           o && o.id && (byId[String(o.id)] = o);
         })), isOrdId) {
-          var r1 = await fetch(baseUrl + "/orders/" + encodeURIComponent(q) + ".json?t=" + Date.now(), {
+          var r1 = await fetch(baseUrl + "/orderStatus/" + encodeURIComponent(q) + ".json?t=" + Date.now(), {
             cache: "no-store"
           });
           if (r1.ok) {
             var o1 = await r1.json();
-            o1 && o1.id && (byId[String(o1.id)] = o1, updated = !0, matchedCount++);
+            o1 && o1.status && (byId[q] = Object.assign({}, byId[q] || { id: q, ts: Date.now() }, { status: o1.status }), updated = !0, matchedCount++);
           }
         } else if (localOrders.length && await Promise.all(localOrders.slice(0, 15).map((async function(o) {
           if (o && o.id) try {
-            var r = await fetch(baseUrl + "/orders/" + encodeURIComponent(o.id) + ".json?t=" + Date.now(), {
+            var r = await fetch(baseUrl + "/orderStatus/" + encodeURIComponent(o.id) + ".json?t=" + Date.now(), {
               cache: "no-store"
             });
             if (r.ok) {
               var live = await r.json();
-              live && live.status && live.status !== o.status && (byId[String(o.id)] = Object.assign({}, o, live), 
+              live && live.status && live.status !== o.status && (byId[String(o.id)] = Object.assign({}, o, { status: live.status }),
               updated = !0);
             }
           } catch (_) {}
-        }))), authEmail) {
-          var rAuth = await fetch(baseUrl + '/orders.json?orderBy="userEmail"&equalTo=' + encodeURIComponent(JSON.stringify(authEmail)) + "&t=" + Date.now(), {
+        }))), authEmail && function () { try { var sess = JSON.parse(localStorage.getItem("trendab_auth_v1") || "null"); return sess && sess.idToken && sess.exp > Date.now() && String(sess.email || "").toLowerCase() === authEmail ? sess.idToken : ""; } catch (_) { return ""; } }()) {
+          var _authTok = ""; try { _authTok = JSON.parse(localStorage.getItem("trendab_auth_v1") || "null").idToken || ""; } catch (_) {}
+          var rAuth = await fetch(baseUrl + '/orders.json?orderBy="userEmail"&equalTo=' + encodeURIComponent(JSON.stringify(authEmail)) + "&auth=" + encodeURIComponent(_authTok) + "&t=" + Date.now(), {
             cache: "no-store"
           });
           if (rAuth.ok) {
@@ -6084,7 +6059,7 @@ window.tdSyncShamCashAvailability = function() {
     try {
       var cfg = function() {
         return window.state && window.state.storeConfig || window.__TRENDAB_SSR_STORE__ && window.__TRENDAB_SSR_STORE__.storeConfig || {};
-      }, API_KEY = "AIzaSyCmePUxf2uB00U1v_z6eDKaWpMVwoWtqn8", DB = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com", SKEY = "trendab_auth_v1";
+      }, API_KEY = String(cfg().firebaseApiKey || "").trim(), DB = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com", SKEY = "trendab_auth_v1";
       function sess() {
         try {
           return JSON.parse(ls.get(SKEY) || "null");
@@ -6117,6 +6092,7 @@ window.tdSyncShamCashAvailability = function() {
       }
       function token() {
         var s = sess();
+        if (!API_KEY) return Promise.reject(new Error("AUTH_NOT_CONFIGURED"));
         return s ? Date.now() < s.exp ? Promise.resolve(s) : post("https://securetoken.googleapis.com/v1/token?key=" + API_KEY, {
           grant_type: "refresh_token",
           refresh_token: s.refreshToken
@@ -6165,8 +6141,15 @@ window.tdSyncShamCashAvailability = function() {
         var host = $("tdpAuthBox");
         if (host) {
           var s = sess();
+          if (!API_KEY) {
+            host.innerHTML = '<div style="font-size:12px;font-weight:800;color:#18181b;margin-bottom:4px">🔐 مزامنة الحساب غير مفعّلة مؤقتاً</div><div style="font-size:11px;color:#57534e;line-height:1.7">يمكنك التسوق والطلب كضيف أو عبر واتساب كالمعتاد، وبيانات التوصيل محفوظة على هذا الجهاز.</div>' + (s ? '<button type="button" id="tdpOut" style="margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid #e7e5e4;background:#fff;font-weight:800;font-size:12px;cursor:pointer">خروج</button>' : '');
+            var outBtn = $("tdpOut");
+            outBtn && (outBtn.onclick = function() { ls.del(SKEY), paint(); });
+            return;
+          }
           host.innerHTML = s ? '<div style="font-size:12px;font-weight:800;color:#18181b">✅ مسجّل: ' + esc(s.email) + '</div><div style="font-size:11px;color:#57534e;margin:4px 0 8px">بيانات التوصيل تُزامَن تلقائياً بين أجهزتك.</div><div style="display:flex;gap:8px"><button type="button" id="tdpSync" style="flex:1;padding:8px;border-radius:10px;border:0;background:#0f766e;color:#fff;font-weight:800;font-size:12px;cursor:pointer">مزامنة الآن</button><button type="button" id="tdpOut" style="padding:8px 12px;border-radius:10px;border:1px solid #e7e5e4;background:#fff;font-weight:800;font-size:12px;cursor:pointer">خروج</button></div><div id="tdpAuthMsg" style="font-size:11px;margin-top:6px;font-weight:700"></div>' : '<div style="font-size:12px;font-weight:800;color:#18181b;margin-bottom:6px">🔐 دخول اختياري لمزامنة بياناتك</div><input id="tdpEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني" style="width:100%;border:1px solid #e7e5e4;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:6px;direction:ltr" /><input id="tdpPass" type="password" autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)" style="width:100%;border:1px solid #e7e5e4;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:8px;direction:ltr" /><div style="display:flex;gap:8px"><button type="button" id="tdpIn" style="flex:1;padding:8px;border-radius:10px;border:0;background:#18181b;color:#fff;font-weight:800;font-size:12px;cursor:pointer">دخول</button><button type="button" id="tdpUp" style="flex:1;padding:8px;border-radius:10px;border:1px solid #18181b;background:#fff;font-weight:800;font-size:12px;cursor:pointer">إنشاء حساب</button></div><div id="tdpAuthMsg" style="font-size:11px;margin-top:6px;font-weight:700"></div>';
           var go = function(mode) {
+            if (!API_KEY) return say("مزامنة الحساب غير مفعّلة مؤقتاً", !1);
             var e = ($("tdpEmail").value || "").trim(), p = $("tdpPass").value || "";
             if (!e || p.length < 6) return say("أدخل بريداً صالحاً وكلمة مرور من 6 أحرف", !1);
             say("جارٍ المعالجة…", !0), post("https://identitytoolkit.googleapis.com/v1/accounts:" + ("up" === mode ? "signUp" : "signInWithPassword") + "?key=" + API_KEY, {
@@ -6330,19 +6313,22 @@ window.tdSyncShamCashAvailability = function() {
   var modalQty = 1;
   addToCart = function(product, size, colorOpt, qtyOpt) {
     if (product && !1 !== product.inStock) {
-      var modal = $("productModal"), modalOpenForThis = modal && !modal.classList.contains("hidden") && selectedModalProduct && selectedModalProduct.id === product.id, color = void 0 !== colorOpt ? colorOpt : modalOpenForThis && selectedModalColor || "", qty = Math.max(1, Math.min(20, Number(qtyOpt || 1))), base = size || product.sizes && product.sizes[0] || "M", sizeLabel = color ? base + " • " + color : base, finalUsd = getDiscountedUsd(product), existing = state.cart.find((function(c) {
-        return c.productId === product.id && c.size === sizeLabel;
+      var modal = $("productModal"), modalOpenForThis = modal && !modal.classList.contains("hidden") && selectedModalProduct && selectedModalProduct.id === product.id, color = String(void 0 !== colorOpt && null !== colorOpt ? colorOpt : modalOpenForThis && selectedModalColor || "").trim(), qty = Math.max(1, Math.min(20, Number(qtyOpt || 1))), base = size || product.sizes && product.sizes[0] || "M", sizeLabel = color ? base + " • " + color : base, finalUsd = getDiscountedUsd(product), origin = "function" == typeof window.tdIsGlobalProd && window.tdIsGlobalProd(product) ? "global" : product.origin || (product.isGlobal || product.imported ? "global" : "local"), chosenImg = "function" == typeof window.tdResolveVariantImage ? window.tdResolveVariantImage(product, color) : product.colorImages && color && product.colorImages[color] || product.image, existing = state.cart.find((function(c) {
+        return c.productId === product.id && c.size === sizeLabel && (c.color || "") === color && (c.image || "") === (chosenImg || "");
       }));
-      existing ? existing.qty = Math.min(50, existing.qty + qty) : state.cart.push({
+      existing ? (existing.qty = Math.min(50, existing.qty + qty), existing.selected = !0, existing.origin = origin, existing.color = color, chosenImg && (existing.image = chosenImg)) : state.cart.push({
         id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         productId: product.id,
         code: getProductCode(product),
         name: product.name,
         size: sizeLabel,
+        color: color,
         priceUsd: finalUsd,
-        image: product.image,
-        qty: qty
-      }), saveState(), updateBadges(), showToast('تمت إضافة "' + product.name + '" للسلة ✓');
+        image: chosenImg,
+        qty: qty,
+        selected: !0,
+        origin: origin
+      }), saveState(), updateBadges(), "cart" === activeTab && "function" == typeof renderCart && renderCart(), showToast('تمت إضافة "' + product.name + '" للسلة ✓');
     } else showToast("عذراً، هذا المنتج غير متوفر حالياً");
   };
   var _close = closeProductModal;
@@ -6382,7 +6368,7 @@ window.tdSyncShamCashAvailability = function() {
         var nowTxt = cur ? formatUsd(fin) : formatSyp(fin), oldTxt = cur ? formatUsd(p.priceUsd) : formatSyp(p.priceUsd), savedUsd = Math.max(0, Number(p.priceUsd || 0) - fin), savedTxt = cur ? formatUsd(savedUsd) : formatSyp(savedUsd);
         mp1.innerHTML = "<span>" + esc(nowTxt) + '</span> <s style="font-size:12px;color:#78716c;font-weight:700;margin-inline:4px">' + esc(oldTxt) + '</s> <span class="td-disc-pill">-' + disc + '%</span> <span class="td-save-pill">وفّرت ' + esc(savedTxt) + "</span>";
       }
-      var isGlob = "global" === (p.origin || "local"), ob = $("modalOriginBadge");
+      var isGlob = "function" == typeof window.tdIsGlobalProd ? window.tdIsGlobalProd(p) : "global" === (p.origin || "local") || !!p.isGlobal || !!p.imported, ob = $("modalOriginBadge");
       ob && (isGlob ? (ob.textContent = "🌍 عالمي مستورد", ob.style.color = "#b45309") : (ob.textContent = "محلي جاهز للشحن", 
       ob.style.color = ""));
       var dtEl = $("tdModalDeliveryText");
@@ -6806,7 +6792,7 @@ window.tdSyncShamCashAvailability = function() {
         rail.innerHTML = list.map((function(it, i) {
           var key, label, imgSrc, pal = PAL[i % PAL.length];
           return '<button type="button" role="tab" data-rail="' + esc(it.id) + '" style="--c1:' + pal[0] + ";--c2:" + pal[1] + ';" class="td-rail-item"><span class="td-rail-ico">' + (key = it.ico, 
-          label = it.label, ((imgSrc = "all" === it.id ? "" : it.customImg || PHOTO_ICONS[key] || "") ? '<img src="' + esc(imgSrc) + '" alt="' + esc(label || "") + '" class="td-rail-img" loading="eager" decoding="sync" fetchpriority="high" />' : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round">' + ("all" === it.id && ICONS.grid ? ICONS.grid : ICONS[key] || ICONS.all) + "</svg>") + '</span><span class="td-rail-lbl">') + esc(it.label) + "</span></button>";
+          label = it.label, ((imgSrc = "all" === it.id ? "" : it.customImg || PHOTO_ICONS[key] || "") ? '<img src="' + esc(window.__safeUrl(imgSrc)) + '" alt="' + esc(label || "") + '" class="td-rail-img" loading="eager" decoding="sync" fetchpriority="high" />' : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke-linecap="round" stroke-linejoin="round">' + ("all" === it.id && ICONS.grid ? ICONS.grid : ICONS[key] || ICONS.all) + "</svg>") + '</span><span class="td-rail-lbl">') + esc(it.label) + "</span></button>";
         })).join(""), rail.onclick = function(e) {
           var b = e.target.closest && e.target.closest(".td-rail-item");
           if (b) {

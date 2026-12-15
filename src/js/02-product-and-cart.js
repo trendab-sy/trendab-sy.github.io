@@ -11,7 +11,7 @@ function openProductModal(productId) {
     }, ""), window._tdModalHistoryPushed = !0));
   } catch (_) {}
   var dEl, rawD, isNonCloth;
-  selectedModalProduct = prod, selectedModalSize = prod.sizes[0] || "M", document.getElementById("modalImg").src = prod.image, 
+  selectedModalProduct = prod, selectedModalSize = prod.sizes[0] || "M", document.getElementById("modalImg").src = window.__safeUrl ? window.__safeUrl(prod.image) : prod.image, 
   function(el) {
     if (el) {
       var br = String(prod.brand || "").trim();
@@ -33,7 +33,7 @@ function openProductModal(productId) {
 function renderModalSizes() {
   if (!selectedModalProduct) return;
   const container = document.getElementById("modalSizes");
-  container.innerHTML = selectedModalProduct.sizes.map((sz => `<button type="button" data-sz="${sz}" aria-pressed="${sz === selectedModalSize ? "true" : "false"}" class="modal-sz-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${sz === selectedModalSize ? "theme-primary-bg bg-stone-900 text-white border-stone-900" : "bg-stone-50 text-stone-700 border-stone-200"}">${sz}</button>`)).join(""), 
+  container.innerHTML = (Array.isArray(selectedModalProduct.sizes) ? selectedModalProduct.sizes : []).map((sz => `<button type="button" data-sz="${window.__esc(sz)}" aria-pressed="${sz === selectedModalSize ? "true" : "false"}" class="modal-sz-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border transition ${sz === selectedModalSize ? "theme-primary-bg bg-stone-900 text-white border-stone-900" : "bg-stone-50 text-stone-700 border-stone-200"}">${window.__esc(sz)}</button>`)).join(""), 
   container.querySelectorAll(".modal-sz-btn").forEach((b => {
     b.addEventListener("click", (() => {
       selectedModalSize = b.dataset.sz, renderModalSizes();
@@ -79,17 +79,18 @@ function addToCart(product, size) {
     }
   } catch (_) {}
   const existing = state.cart.find((item => item.productId === product.id && item.size === size && (item.color || "") === chosenColor && item.image === chosenImg));
-  existing ? existing.qty += 1 : state.cart.push({
+  existing ? (existing.qty += 1, existing.selected = !0, existing.origin = existing.origin || product.origin || (product.isGlobal || product.imported ? "global" : "local")) : state.cart.push({
     id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     productId: product.id,
     name: product.name,
-    priceUsd: product.priceUsd,
+    priceUsd: "function" == typeof getDiscountedUsd ? getDiscountedUsd(product) : product.priceUsd,
     image: chosenImg,
     color: chosenColor,
     size: size,
     qty: 1,
+    selected: !0,
     origin: product.origin || (product.isGlobal || product.imported ? "global" : "local")
-  }), saveState(), updateBadges(), showToast('تمت إضافة "' + product.name + '" للسلة');
+  }), saveState(), updateBadges(), "cart" === activeTab && "function" == typeof renderCart && renderCart(), showToast('تمت إضافة "' + product.name + '" للسلة');
 }
 
 function updateBadges() {
@@ -108,7 +109,7 @@ function renderCart() {
   void lucide.createIcons();
   container.innerHTML = state.cart.map((item => {
     const p = getDisplayPrice(item.priceUsd * item.qty, tdIsGlobalCartItem(item));
-    return `\n          <div class="bg-white border border-stone-200 rounded-2xl p-3 flex items-center gap-3 shadow-sm">\n            <img src="${"function" == typeof window.tdResolveCartItemImage ? window.tdResolveCartItemImage(item) : item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover bg-stone-100 shrink-0" />\n            <div class="flex-1 min-w-0">\n              <h4 class="text-sm font-extrabold text-stone-900 truncate">${item.name}</h4>\n              <p class="text-xs text-stone-500">المقاس: <span class="font-bold text-stone-700">${item.size}</span></p>\n              <p class="td-price-main mt-0.5">${p.primary}${p.secondary ? ' <span class="text-stone-400 font-normal text-[11px]">' + p.secondary + "</span>" : ""}</p>\n            </div>\n            <div class="flex items-center gap-1.5">\n              <button type="button" data-dec="${item.id}" class="cart-dec w-7 h-7 rounded-lg bg-stone-100 font-bold text-stone-700">-</button>\n              <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>\n              <button type="button" data-inc="${item.id}" class="cart-inc w-7 h-7 rounded-lg bg-stone-100 font-bold text-stone-700">+</button>\n            </div>\n          </div>\n        `;
+    return `\n          <div class="bg-white border border-stone-200 rounded-2xl p-3 flex items-center gap-3 shadow-sm">\n            <img src="${window.__esc(window.__safeUrl("function" == typeof window.tdResolveCartItemImage ? window.tdResolveCartItemImage(item) : item.image))}" alt="${window.__esc(item.name)}" class="w-16 h-16 rounded-xl object-cover bg-stone-100 shrink-0" />\n            <div class="flex-1 min-w-0">\n              <h4 class="text-sm font-extrabold text-stone-900 truncate">${window.__esc(item.name)}</h4>\n              <p class="text-xs text-stone-500">المقاس: <span class="font-bold text-stone-700">${window.__esc(item.size)}</span></p>\n              <p class="td-price-main mt-0.5">${p.primary}${p.secondary ? ' <span class="text-stone-400 font-normal text-[11px]">' + p.secondary + "</span>" : ""}</p>\n            </div>\n            <div class="flex items-center gap-1.5">\n              <button type="button" data-dec="${window.__esc(item.id)}" class="cart-dec w-7 h-7 rounded-lg bg-stone-100 font-bold text-stone-700">-</button>\n              <span class="text-xs font-extrabold w-5 text-center">${window.__esc(item.qty)}</span>\n              <button type="button" data-inc="${window.__esc(item.id)}" class="cart-inc w-7 h-7 rounded-lg bg-stone-100 font-bold text-stone-700">+</button>\n            </div>\n          </div>\n        `;
   })).join(""), container.querySelectorAll(".cart-inc").forEach((b => {
     b.addEventListener("click", (() => {
       const it = state.cart.find((x => x.id === b.dataset.inc));
@@ -166,7 +167,7 @@ function submitOrder(viaWhatsapp) {
       gov: document.getElementById("govSelect")?.value || ""
     }));
   } catch (e) {}
-  const rawTotalUsd = selectedCart.reduce(((s, i) => s + Number(i.priceUsd || 0) * Number(i.qty || 1)), 0), cPct = Number(window.__tdActiveCouponPct || window._tdAppliedCoupon && window._tdAppliedCoupon.pct || 0), totalUsd = cPct > 0 ? Number((rawTotalUsd * Math.max(0, 1 - cPct / 100)).toFixed(2)) : rawTotalUsd, orderId = "ORD-" + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(100 + 900 * Math.random()), itemsWithImg = selectedCart.map((i => {
+  const rawTotalUsd = selectedCart.reduce(((s, i) => s + Number(i.priceUsd || 0) * Number(i.qty || 1)), 0), cPct = Number(window.__tdActiveCouponPct || window._tdAppliedCoupon && window._tdAppliedCoupon.pct || 0), couponCode = cPct > 0 && window._tdAppliedCoupon && window._tdAppliedCoupon.code ? String(window._tdAppliedCoupon.code).trim().toUpperCase() : "", totalUsd = cPct > 0 ? Number((rawTotalUsd * Math.max(0, 1 - cPct / 100)).toFixed(2)) : rawTotalUsd, orderId = "ORD-" + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(100 + 900 * Math.random()), itemsWithImg = selectedCart.map((i => {
     const prod = state.products.find((p => p.id === i.productId)), resImg = ("function" == typeof window.tdResolveCartItemImage ? window.tdResolveCartItemImage(i) : "") || i.image || (prod ? prod.image : "");
     return {
       ...i,
@@ -187,6 +188,7 @@ function submitOrder(viaWhatsapp) {
     address: address,
     items: JSON.parse(JSON.stringify(itemsWithImg)),
     totalUsd: totalUsd,
+    couponCode: couponCode,
     notes: fullNotes,
     status: "قيد المراجعة",
     createdAt: (new Date).toLocaleTimeString("ar-SY", {
@@ -236,15 +238,15 @@ function renderMessages() {
     if (m.orderData) {
       const o = m.orderData, itemsHtml = (o.items || []).map((i => {
         const prod = state.products.find((p => p.id === i.productId)), imgSrc = i.image || (prod ? prod.image : ""), code = i.code || getProductCode(prod || i);
-        return `\n              <div class="flex items-center gap-2 p-1.5 rounded-lg ${isCustomer ? "bg-stone-800 border border-stone-700" : "bg-stone-50 border border-stone-200"}">\n                ${imgSrc ? `<img src="${__esc(imgSrc)}" alt="${__esc(i.name)}" class="w-10 h-10 rounded-md object-cover shrink-0" />` : ""}\n                <div class="min-w-0 flex-1">\n                  <div class="text-[11px] font-bold truncate">${__esc(i.name)} <span class="text-amber-300">(${__esc(code)})</span></div>\n                  <div class="text-[10px] opacity-80">مقاس ${__esc(i.size)} × ${__esc(i.qty)} — ${formatSyp(i.priceUsd * i.qty)}</div>\n                </div>\n              </div>\n            `;
+        return `\n              <div class="flex items-center gap-2 p-1.5 rounded-lg ${isCustomer ? "bg-stone-800 border border-stone-700" : "bg-stone-50 border border-stone-200"}">\n                ${imgSrc ? `<img src="${__esc(window.__safeUrl(imgSrc))}" alt="${__esc(i.name)}" class="w-10 h-10 rounded-md object-cover shrink-0" />` : ""}\n                <div class="min-w-0 flex-1">\n                  <div class="text-[11px] font-bold truncate">${__esc(i.name)} <span class="text-amber-300">(${__esc(code)})</span></div>\n                  <div class="text-[10px] opacity-80">مقاس ${__esc(i.size)} × ${__esc(i.qty)} — ${formatSyp(i.priceUsd * i.qty)}</div>\n                </div>\n              </div>\n            `;
       })).join("");
       extraHtml += `\n            <div class="mt-2 space-y-1.5">\n              <div class="text-[11px] font-extrabold text-amber-300">📌 رقم الطلب: ${__esc(o.id)}</div>\n              <div class="text-[11px] opacity-90">👤 ${__esc(o.customer)} | 📞 ${__esc(o.phone)}</div>\n              <div class="text-[11px] opacity-90">📍 ${__esc(o.address)}</div>\n              <div class="space-y-1 pt-1">${itemsHtml}</div>\n              <div class="text-xs font-extrabold pt-1 border-t border-stone-700">الإجمالي: ${formatSyp(o.totalUsd)}</div>\n            </div>\n          `;
     }
     if (m.productCard) {
       const pc = m.productCard;
-      extraHtml += `\n            <div onclick="window.openProductModal && window.openProductModal('${String(pc.id).replace(/[^\w-]/g, "")}')" class="mt-2 flex items-center gap-2 p-2 rounded-xl cursor-pointer hover:opacity-90 active:scale-[0.99] transition ${isCustomer ? "bg-stone-800 border border-stone-700" : "bg-stone-50 border border-stone-200"}">\n              ${pc.image ? `<img src="${__esc(pc.image)}" alt="${__esc(pc.name)}" class="w-12 h-12 rounded-lg object-cover shrink-0" />` : ""}\n              <div class="min-w-0 flex-1">\n                <div class="text-xs font-extrabold truncate">${__esc(pc.name)}</div>\n                <div class="text-[10px] opacity-80">${__esc(pc.code)} • ${__esc(pc.category || "")}</div>\n                <div class="text-[11px] font-bold text-amber-300">${formatUsd(pc.priceUsd)} (${formatSyp(pc.priceUsd)})</div>\n              </div>\n            </div>\n          `;
+      extraHtml += `\n            <div onclick="window.openProductModal && window.openProductModal('${String(pc.id).replace(/[^\w-]/g, "")}')" class="mt-2 flex items-center gap-2 p-2 rounded-xl cursor-pointer hover:opacity-90 active:scale-[0.99] transition ${isCustomer ? "bg-stone-800 border border-stone-700" : "bg-stone-50 border border-stone-200"}">\n              ${pc.image ? `<img src="${__esc(window.__safeUrl(pc.image))}" alt="${__esc(pc.name)}" class="w-12 h-12 rounded-lg object-cover shrink-0" />` : ""}\n              <div class="min-w-0 flex-1">\n                <div class="text-xs font-extrabold truncate">${__esc(pc.name)}</div>\n                <div class="text-[10px] opacity-80">${__esc(pc.code)} • ${__esc(pc.category || "")}</div>\n                <div class="text-[11px] font-bold text-amber-300">${formatUsd(pc.priceUsd)} (${formatSyp(pc.priceUsd)})</div>\n              </div>\n            </div>\n          `;
     }
-    return m.image && (extraHtml += `<img src="${__esc(m.image)}" onclick="window.openChatLightbox && window.openChatLightbox(this.src)" alt="صورة مرفقة" class="mt-2 rounded-xl max-h-48 object-cover border border-stone-300 cursor-zoom-in" />`), 
+    return m.image && (extraHtml += `<img src="${__esc(window.__safeUrl(m.image))}" onclick="window.openChatLightbox && window.openChatLightbox(this.src)" alt="صورة مرفقة" class="mt-2 rounded-xl max-h-48 object-cover border border-stone-300 cursor-zoom-in" />`), 
     `\n          <div class="flex ${isCustomer ? "justify-start" : "justify-end"}">\n            <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm shadow-sm ${isCustomer ? "bg-stone-900 text-white rounded-tr-sm" : "bg-white border border-stone-200 text-stone-800 rounded-tl-sm"}">\n              <div class="text-[10px] font-bold mb-0.5 ${isCustomer ? "text-amber-300" : "text-emerald-700"}">${isCustomer ? "رسالتك" : "خدمة عملاء TrendAB"}</div>\n              ${m.text ? `<p class="leading-relaxed whitespace-pre-line">${__esc(m.text)}</p>` : ""}\n              ${extraHtml}\n              <div class="text-[10px] opacity-60 mt-1 text-left">${__esc(m.time)}</div>\n            </div>\n          </div>\n        `;
   })).join(""), box.scrollTop = box.scrollHeight;
 }
@@ -484,7 +486,7 @@ function applyStoreConfig() {
 window.tdGetLiveDeliveryEta = tdGetLiveDeliveryEta, window.tdGetShortEta = tdGetShortEta, 
 window.tdSyncAllDeliveryEtas = tdSyncAllDeliveryEtas, document.getElementById("attachProductBtn")?.addEventListener("click", (() => {
   const list = document.getElementById("chatProductPickerList");
-  list.innerHTML = state.products.map((p => `\n        <button type="button" data-pick-prod="${p.id}" class="w-full flex items-center gap-3 p-2.5 rounded-xl border border-stone-200 hover:bg-stone-100 text-right transition">\n          <img loading="lazy" decoding="async" src="${p.image}" alt="${p.name}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-stone-100" />\n          <div class="min-w-0 flex-1">\n            <div class="text-xs font-extrabold text-stone-900 truncate">${p.name} <span class="text-amber-700">(${getProductCode(p)})</span></div>\n            <div class="text-[11px] text-stone-500">${p.category} • ${formatUsd(p.priceUsd)} (${formatSyp(p.priceUsd)})</div>\n          </div>\n        </button>\n      `)).join(""), 
+  list.innerHTML = state.products.map((p => `\n        <button type="button" data-pick-prod="${window.__esc(p.id)}" class="w-full flex items-center gap-3 p-2.5 rounded-xl border border-stone-200 hover:bg-stone-100 text-right transition">\n          <img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-stone-100" />\n          <div class="min-w-0 flex-1">\n            <div class="text-xs font-extrabold text-stone-900 truncate">${window.__esc(p.name)} <span class="text-amber-700">(${window.__esc(getProductCode(p))})</span></div>\n            <div class="text-[11px] text-stone-500">${window.__esc(p.category)} • ${formatUsd(p.priceUsd)} (${formatSyp(p.priceUsd)})</div>\n          </div>\n        </button>\n      `)).join(""), 
   list.querySelectorAll("[data-pick-prod]").forEach((btn => {
     btn.addEventListener("click", (() => {
       const p = state.products.find((x => x.id === btn.dataset.pickProd));

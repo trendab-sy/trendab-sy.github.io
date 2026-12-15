@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v408';
+const SHELL_CACHE = 'trendab-shell-v409';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -6,10 +6,10 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=408',
-  './modules/security-shield.js?v=408',
-  './trendab-core.js?v=408',
-  './trendab-extras.js?v=408'
+  './trendab-core.css?v=409',
+  './modules/security-shield.js?v=409',
+  './trendab-core.js?v=409',
+  './trendab-extras.js?v=409'
 ];
 
 self.addEventListener('install', (e) => {
@@ -28,7 +28,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '408' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '409' }); } catch (_) {}
         });
       });
     })
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=408): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=409): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {
