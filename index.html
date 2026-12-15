@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="modules/security-shield.js?v=395"></script>
+  <script src="modules/security-shield.js?v=400"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
   <link rel="dns-prefetch" href="https://wsrv.nl" />
   <link rel="dns-prefetch" href="https://i.ibb.co" />
-  <link rel="preload" as="script" href="./trendab-core.js?v=395" />
+  <link rel="preload" as="script" href="./trendab-core.js?v=400" />
   <link rel="preconnect" href="https://i.ibb.co" crossorigin />
   <link rel="preconnect" href="https://wsrv.nl" crossorigin />
   <link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
@@ -133,7 +133,7 @@
         var c = _isDraftPre ? null : JSON.parse(localStorage.getItem('bushra_cfg_cache_v1') || 'null');
         if (c && typeof c === 'object' && c.isDefaultTheme !== true && c.storePaletteVersion !== 0) {
           var r = document.documentElement.style;
-          var _normEm = function(v){ return /^#(0f766e|10b981|059669|14b8a6)$/i.test(String(v||'').trim()) ? '#0c635c' : v; };
+          var _normEm = function(v){ return /^#(0f766e|10b981|059669|14b8a6)$/i.test(String(v||'').trim()) ? '#0f766e' : v; };
           if (c.primaryColor) r.setProperty('--brand-primary', _normEm(c.primaryColor));
           if (c.accentColor) r.setProperty('--brand-accent', _normEm(c.accentColor));
           if (c.bgColor) r.setProperty('--brand-bg', c.bgColor);
@@ -321,8 +321,8 @@
 
   
 
-  <link rel="preload" as="style" href="./trendab-core.css?v=395" />
-  <link rel="stylesheet" href="./trendab-core.css?v=395" />
+  <link rel="preload" as="style" href="./trendab-core.css?v=400" />
+  <link rel="stylesheet" href="./trendab-core.css?v=400" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
 <style id="tdSpecRowThemeCss">
 .td-spec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:#ffffff;font-size:12px;}
@@ -339,8 +339,8 @@ html.dark .td-spec-v,body.dark .td-spec-v,html[data-theme="dark"] .td-spec-v{col
 #circularStoryRow button > span:first-child { border-radius: 9999px !important; overflow: hidden !important; }
 #quickFilterChips { display: flex; align-items: stretch; gap: 20px; padding: 2px 10px 0; border-bottom: 1.5px solid rgba(28,25,23,0.07); margin-bottom: 4px; overflow-x: auto; }
 .td-shein-tab { position: relative; flex-shrink: 0; padding: 9px 2px 10px; background: transparent; border: none; font-size: 13.5px; font-weight: 700; color: #78716c; white-space: nowrap; }
-.td-shein-tab.active { color: #0c635c; font-weight: 900; }
-.td-shein-tab.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: linear-gradient(90deg, #0c635c, #14b8a6); }
+.td-shein-tab.active { color: #0f766e; font-weight: 900; }
+.td-shein-tab.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: linear-gradient(90deg, #0f766e, #14b8a6); }
 html[data-theme="dark"] #quickFilterChips { border-bottom-color: rgba(255,255,255,0.09); }
 html[data-theme="dark"] .td-shein-tab { color: #9ca3af; }
 html[data-theme="dark"] .td-shein-tab.active { color: #1ca88a; }
@@ -356,7 +356,7 @@ body.td-rail-on #tdRailBootSkel{display:none !important;}
 html[data-theme="dark"] .td-rail-skel-box { background: linear-gradient(90deg, #141b23 25%, #1e2631 50%, #141b23 75%); background-size: 200% 100%; }
 html[data-theme="dark"] .td-rail-skel-lbl { background: #1e2631; }
 #temuTrustBar { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; padding: 8px 10px !important; background: #ffffff !important; border: 1px solid rgba(15,118,110,0.12) !important; border-radius: 14px !important; overflow: hidden !important; }
-#temuTrustBar .td-tb-item { display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; font-size: 10.5px !important; font-weight: 800 !important; color: #0c635c !important; white-space: nowrap !important; min-width: 0 !important; }
+#temuTrustBar .td-tb-item { display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; font-size: 10.5px !important; font-weight: 800 !important; color: #0f766e !important; white-space: nowrap !important; min-width: 0 !important; }
 html[data-theme="dark"] #temuTrustBar { background: #141b23 !important; border-color: rgba(45,212,191,0.18) !important; }
 html[data-theme="dark"] #temuTrustBar .td-tb-item { color: #5eead4 !important; }
 #productGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -370,6 +370,8 @@ html[data-theme="dark"] .td-skel-img { background: linear-gradient(90deg, #1e263
 html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
 @keyframes tdSkel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 </style>
+  <link rel="dns-prefetch" href="https://trendab-ai.trendab-store.workers.dev" />
+  <link rel="preconnect" href="https://trendab-ai.trendab-store.workers.dev" crossorigin />
 </head>
 <body class="min-h-screen pb-28">
 <!-- Top Announcement Bar -->
@@ -387,7 +389,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
         <div onclick="window.tdGoHome && window.tdGoHome()" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;">
         <img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" fetchpriority="high" />
         <div>
-          <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
+          <h1 id="headerBrandName" onclick="goToStoreHome()" class="text-base sm:text-lg font-extrabold tracking-tight leading-none cursor-pointer" dir="ltr" style="display:inline-flex;align-items:center;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#0d9488,#0f766e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></h1>
           <p id="headerBrandSub" class="text-[11px] text-stone-500 mt-0.5">عالم من الأناقة</p>
         </div>
         </div>
@@ -580,7 +582,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
         <!-- 3-Column Centered Trust Strip (Zero Text Truncation on Mobile!) -->
         <div class="max-w-xl mx-auto px-2 pb-5 mb-5 border-b border-stone-200/70 grid grid-cols-3 gap-2 text-center">
           <div class="flex flex-col items-center gap-1.5">
-            <span style="width:32px;height:32px;border-radius:50%;border:1px solid #e7e5e4;background:#faf8f5;color:#854d0e;display:inline-flex;align-items:center;justify-content:center;">
+            <span style="width:32px;height:32px;border-radius:50%;border:1px solid var(--brand-primary-border,#ccfbf1);background:var(--brand-primary-soft,#f0fdfa);color:var(--brand-primary,#0b5d56);display:inline-flex;align-items:center;justify-content:center;">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             </span>
             <div class="leading-tight">
@@ -590,7 +592,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
           </div>
 
           <div class="flex flex-col items-center gap-1.5">
-            <span style="width:32px;height:32px;border-radius:50%;border:1px solid #e7e5e4;background:#faf8f5;color:#854d0e;display:inline-flex;align-items:center;justify-content:center;">
+            <span style="width:32px;height:32px;border-radius:50%;border:1px solid var(--brand-primary-border,#ccfbf1);background:var(--brand-primary-soft,#f0fdfa);color:var(--brand-primary,#0b5d56);display:inline-flex;align-items:center;justify-content:center;">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             </span>
             <div class="leading-tight">
@@ -600,7 +602,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
           </div>
 
           <div onclick="switchTab('messages')" style="cursor:pointer;" class="flex flex-col items-center gap-1.5">
-            <span style="width:32px;height:32px;border-radius:50%;border:1px solid #e7e5e4;background:#faf8f5;color:#854d0e;display:inline-flex;align-items:center;justify-content:center;">
+            <span style="width:32px;height:32px;border-radius:50%;border:1px solid var(--brand-primary-border,#ccfbf1);background:var(--brand-primary-soft,#f0fdfa);color:var(--brand-primary,#0b5d56);display:inline-flex;align-items:center;justify-content:center;">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </span>
             <div class="leading-tight">
@@ -612,7 +614,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
 
         <!-- Centered Editorial Brand + Small Monochrome Social Circles + Copyright -->
         <div class="max-w-lg mx-auto px-4 text-center space-y-2.5">
-          <div id="footerBrandCard" hidden dir="ltr" style="display:flex;justify-content:flex-start;padding:2px 2px 0;text-align:left;"><div style="line-height:1.15;"><div id="footerBrandTitle" dir="ltr" style="font-size:16px;font-weight:900;letter-spacing:-0.02em;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></div><div id="footerBrandSub" dir="rtl" style="display:none;font-size:11px;font-weight:700;color:#0f766e;text-align:left;">عالم من الأناقة</div></div></div>
+          <div id="footerBrandCard" hidden dir="ltr" style="display:flex;justify-content:flex-start;padding:2px 2px 0;text-align:left;"><div style="line-height:1.15;"><div id="footerBrandTitle" dir="ltr" style="font-size:16px;font-weight:900;letter-spacing:-0.02em;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#0d9488,#0f766e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></div><div id="footerBrandSub" dir="rtl" style="display:none;font-size:11px;font-weight:700;color:#0f766e;text-align:left;">عالم من الأناقة</div></div></div>
 
           <p id="footerTagline" style="font-size:13px;font-weight:600;color:#78716c;">أناقتك تبدأ من تريند أب - اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك.</p>
 
@@ -643,9 +645,16 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
 
           <div style="padding-top:4px;">
             <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
-              <span style="color:#0f766e;">🔒</span>
+              <span style="color:var(--brand-primary,#0b5d56);">🔒</span>
               <span>trendab.web.app</span>
             </a>
+          </div>
+          <div style="padding-top:2px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;">
+            <a href="mailto:Trendab.store.help@outlook.com" dir="ltr" style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;background:var(--brand-primary-soft,#f0fdfa);border:1px solid var(--brand-primary-border,#ccfbf1);color:var(--brand-primary,#0b5d56);font-size:11px;font-weight:800;text-decoration:none;">
+              <span>✉️</span>
+              <span>Trendab.store.help@outlook.com</span>
+            </a>
+            <a href="./privacy.html" style="font-size:11px;font-weight:800;color:#52525b;text-decoration:underline;">سياسة الخصوصية</a>
           </div>
           <p style="font-size:11.5px;font-weight:700;color:#78716c;">© 2026 TrendAB · جميع الحقوق محفوظة</p>
 
@@ -809,7 +818,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
             <svg class="td-trust-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             دفع آمن ومرن
           </span>
-          <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#0c635c;white-space:nowrap;">محلي جاهز للشحن</span>
+          <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#0f766e;white-space:nowrap;">محلي جاهز للشحن</span>
         </div>
 
         <div>
@@ -997,7 +1006,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
   <div id="noonMenuDrawer" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.52);" onclick="if(event.target===this)window.closeNoonMenuDrawer();">
     <div id="noonMenuPanel" style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:absolute;top:0;right:0;bottom:0;width:82%;max-width:330px;background:#ffffff;box-shadow:-8px 0 30px rgba(0,0,0,0.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);">
       <div style="padding:16px 16px 12px;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;align-items:center;justify-content:space-between;">
-        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#14B8A6,#0F766E);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
+        <button type="button" onclick="goToStoreHome(); window.closeNoonMenuDrawer();" aria-label="العودة إلى الصفحة الرئيسية" title="الرئيسية" style="padding:0;margin:0;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;direction:rtl;min-width:0;"><img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-10 h-10 rounded-xl object-cover border border-stone-200 bg-white shrink-0 shadow-sm" loading="eager" decoding="async" style="width:40px;height:40px;object-fit:cover;border-radius:12px;flex-shrink:0;" /><span aria-label="تريند أَب" dir="rtl" style="font-size:21px;font-weight:900;direction:rtl !important;unicode-bidi:normal !important;white-space:nowrap;"><span style="color:#18181B !important;">تريند </span><span style="background:linear-gradient(135deg,#0d9488,#0f766e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent !important;color:#0F766E;">أَب</span></span></button>
         <button type="button" onclick="window.closeNoonMenuDrawer()" style="width:34px;height:34px;border-radius:9999px;background:rgba(148,163,184,0.14);border:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;" aria-label="إغلاق">✕</button>
       </div>
       <div id="noonMenuBody" style="flex:1;overflow-y:auto;padding:4px 0 8px;"></div>
@@ -1261,7 +1270,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
 
 <div id="aboutStoreModal" style="z-index:99999 !important;" class="fixed inset-0 z-[9999] hidden bg-stone-950/60 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this)window.closeAboutStoreModal()">
   <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-stone-200 flex flex-col max-h-[88vh]">
-    <div style="background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+    <div style="background:linear-gradient(135deg,var(--brand-primary,#0b5d56),var(--brand-primary-dark,#094c46));color:#fff;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
       <div class="flex items-center gap-3">
         <img src="img/a-7cc340a026.jpg?v=390" alt="TrendAB" class="w-11 h-11 rounded-2xl object-cover bg-white border border-white/30" />
         <div>
@@ -1289,6 +1298,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
           <p class="text-xs leading-relaxed text-stone-600 font-semibold">
             نوفر عبر قسم التواصي العالمية منتجات مختارة من مختلف المواقع العالمية وعلى رأسها <span dir="ltr" class="inline-block font-extrabold text-stone-800">SHEIN · AliExpress</span>، مع صور واضحة لمختلف الألوان والموديلات والمقاسات ومحرك بحث ذكي بالصور والنصوص للوصول السريع إلى طلبك.
           </p>
+                  <div class="pt-1 text-xs font-bold text-stone-700">📧 البريد الرسمي للدعم: <a href="mailto:Trendab.store.help@outlook.com" dir="ltr" class="underline font-extrabold text-teal-800">Trendab.store.help@outlook.com</a></div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
           <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-stone-800">🚚 شحن سريع للمحافظات السورية</div>
@@ -1322,6 +1332,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
         <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-700 font-bold space-y-1.5">
           <div>📍 <strong>الموقع:</strong> سوريا — حلب</div>
           <div>🌐 <strong>الموقع الرسمي:</strong> <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-block underline font-extrabold text-stone-900">trendab.web.app</a></div>
+          <div>📧 <strong>البريد الإلكتروني:</strong> <a href="mailto:Trendab.store.help@outlook.com" dir="ltr" class="inline-block underline font-extrabold text-teal-800">Trendab.store.help@outlook.com</a></div>
         </div>
         <div class="space-y-2">
           <div class="text-xs font-extrabold text-stone-800">قنوات التواصل المباشر:</div>
@@ -1330,6 +1341,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
             <button type="button" onclick="window.closeAboutStoreModal(); if(typeof switchTab==='function') switchTab('messages');" style="background:#1c1917;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center border-0 cursor-pointer shadow-sm">💬 دردشة المتجر</button>
             <a id="aboutTgLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" style="display:block;background:#0EA5E9;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">قناة تيلجرام</a>
             <a id="aboutFbLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" style="background:#1877F2;color:#ffffff;" class="py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">صفحة فيسبوك</a>
+            <a href="mailto:Trendab.store.help@outlook.com" style="background:var(--brand-primary,#0b5d56);color:#ffffff;" class="col-span-2 py-2.5 px-3 rounded-xl text-xs font-extrabold text-center no-underline shadow-sm">✉️ مراسلة البريد الرسمي</a>
           </div>
         </div>
       </div>
@@ -1408,14 +1420,14 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./trendab-core.js?v=395" defer></script>
+<script src="./trendab-core.js?v=400" defer></script>
   <script>
   (function(){
     var loaded = false;
     function loadExtras(){
       if(loaded) return; loaded = true;
       var s = document.createElement('script');
-      s.src = './trendab-extras.js?v=395';
+      s.src = './trendab-extras.js?v=400';
       s.defer = true;
       document.body.appendChild(s);
     }
