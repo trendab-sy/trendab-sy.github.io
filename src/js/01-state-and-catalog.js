@@ -139,7 +139,7 @@ const STORAGE_KEY = "bushra_online_state_v3", DEFAULT_PRODUCTS = [ {
     primaryColor: "#0f766e",
     accentColor: "#0d9488",
     bgColor: "#faf8f5",
-    firebaseApiKey: "",
+    firebaseApiKey: "AIzaSyAx_wnozJ5s8H1hfjV6VwTM7Ikhc3pJTfo",
     enableAccounts: true
   }
 };
