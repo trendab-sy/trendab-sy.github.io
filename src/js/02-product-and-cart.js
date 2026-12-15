@@ -94,7 +94,7 @@ function addToCart(product, size) {
 }
 
 function updateBadges() {
-  const totalQty = state.cart.reduce(((sum, i) => sum + i.qty), 0), badge = document.getElementById("cartBadge");
+  const totalQty = state.cart.filter((i => i && !1 !== i.selected)).reduce(((sum, i) => sum + Number(i.qty || 1)), 0), badge = document.getElementById("cartBadge");
   badge && (totalQty > 0 ? (badge.textContent = String(totalQty), badge.classList.remove("hidden"), 
   badge.style.display = "inline-flex") : (badge.textContent = "", badge.classList.add("hidden"), 
   badge.style.display = "none"));
