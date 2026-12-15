@@ -1,35 +1,352 @@
 {
   "rules": {
+    ".read": false,
+    ".write": false,
     "store": {
       ".read": true,
-      ".write": false
+      ".write": "auth != null && auth.token.admin === true"
     },
     "products": {
       ".read": true,
-      ".write": false
+      ".write": "auth != null && auth.token.admin === true"
     },
-    "customerProfiles": {
-      ".read": false,
-      "$emailKey": {
-        ".read": true,
-        ".write": "newData.hasChildren(['updatedAt'])",
-        ".validate": "newData.child('name').val() == null || (newData.child('name').isString() && newData.child('name').val().length <= 120)"
-      }
+    "storeConfig": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true"
+    },
+    "store_version": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true"
+    },
+    "notifications": {
+      ".read": true,
+      ".write": "auth != null && auth.token.admin === true"
+    },
+    "storeConfigDraft": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null && auth.token.admin === true"
     },
     "orders": {
-      ".read": "query.orderByChild == 'userEmail' && query.equalTo != null && query.equalTo != ''",
-      ".indexOn": ["userEmail", "ts", "date"],
+      ".indexOn": [
+        "userEmail",
+        "userUid",
+        "ts"
+      ],
+      ".read": "auth != null && (auth.token.admin === true || (query.orderByChild === 'userEmail' && query.equalTo != null && auth.token.email != null && query.equalTo === auth.token.email))",
+      "$orderId": {
+        ".read": "auth != null && (auth.token.admin === true || (data.child('userEmail').exists() && auth.token.email != null && data.child('userEmail').val() === auth.token.email) || (data.child('userUid').exists() && data.child('userUid').val() === auth.uid))",
+        ".write": "auth != null && auth.token.admin === true || (!data.exists() && newData.exists()) || (data.exists() && newData.exists() && newData.val() === data.val())",
+        ".validate": "auth != null && auth.token.admin === true || (newData.hasChildren(['id','customer','phone','address','items','totalUsd','status','ts']) && newData.child('id').val() === $orderId && newData.child('status').val() === 'قيد المراجعة')",
+        "id": {
+          ".validate": "newData.isString() && newData.val().matches(/^ORD-[A-Z0-9_-]{3,40}$/)"
+        },
+        "customer": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 120"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 40"
+        },
+        "address": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 300"
+        },
+        "notes": {
+          ".validate": "newData.isString() && newData.val().length <= 600"
+        },
+        "totalUsd": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000"
+        },
+        "couponCode": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "status": {
+          ".read": true,
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "createdAt": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "date": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "userEmail": {
+          ".validate": "newData.isString() && newData.val().length <= 160 && newData.val().matches(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/)"
+        },
+        "userUid": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "paymentMethod": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "shamCashCurrency": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "shamCashAmountText": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "shamCashTxId": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "shamCashAccount": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "shamCashReceipt": {
+          ".validate": "newData.isString() && newData.val().length <= 900000"
+        },
+        "items": {
+          ".validate": "newData.hasChildren()",
+          "$index": {
+            ".validate": "$index.matches(/^[0-9]+$/) && newData.hasChildren(['productId','name','priceUsd','qty'])",
+            "productId": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 128"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 160"
+            },
+            "size": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "color": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "priceUsd": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+            },
+            "image": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "qty": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50 && newData.val() % 1 === 0"
+            },
+            "selected": {
+              ".validate": "newData.isBoolean()"
+            },
+            "origin": {
+              ".validate": "newData.isString() && (newData.val() === 'local' || newData.val() === 'global')"
+            },
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "orderStatus": {
       "$orderId": {
         ".read": true,
-        ".write": "!data.exists() && newData.hasChildren(['id', 'customer', 'phone', 'items', 'totalUsd', 'ts'])",
-        ".validate": "newData.child('id').isString() && newData.child('totalUsd').isNumber() && newData.child('totalUsd').val() > 0 && newData.child('totalUsd').val() <= 50000"
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.hasChildren(['status'])",
+        "status": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "deleted": {
+          ".validate": "newData.isBoolean()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "id": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "customerProfiles": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null && auth.token.admin === true"
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.token.admin === true || auth.uid === $uid",
+        ".write": "auth != null && auth.token.admin === true || auth.uid === $uid",
+        "profile": {
+          ".validate": "newData.hasChildren(['updatedAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "address": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "$other": {
+          ".validate": "auth != null && auth.token.admin === true"
+        }
       }
     },
     "messages": {
-      ".read": false,
+      ".read": "auth != null && auth.token.admin === true",
       "$msgId": {
+        ".read": "auth != null && auth.token.admin === true",
+        ".write": "auth != null && auth.token.admin === true || (!data.exists() && newData.exists()) || (data.exists() && newData.exists() && newData.val() === data.val())",
+        ".validate": "auth != null && auth.token.admin === true || (newData.hasChildren(['id','sender','text','ts']) && newData.child('id').val() === $msgId && newData.child('sender').val() === 'customer')",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "sender": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "time": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "clientId": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "image": {
+          ".validate": "newData.isString() && newData.val().length <= 1500000"
+        },
+        "productCard": {
+          ".validate": "true"
+        },
+        "orderData": {
+          ".validate": "true"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "chats": {
+      ".read": "auth != null && auth.token.admin === true",
+      ".write": "auth != null && auth.token.admin === true",
+      "$clientId": {
+        ".read": "auth != null && auth.token.admin === true || $clientId.matches(/^c_[a-f0-9]{32,64}$/)",
+        "meta": {
+          ".write": "auth != null && auth.token.admin === true || $clientId.matches(/^c_[a-f0-9]{32,64}$/)",
+          ".validate": "auth != null && auth.token.admin === true || (newData.hasChildren(['id','name','lastText','updatedAt']) && newData.child('id').val() === $clientId)",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "lastText": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "messages": {
+          ".read": "auth != null && auth.token.admin === true || $clientId.matches(/^c_[a-f0-9]{32,64}$/)",
+          "$msgId": {
+            ".write": "auth != null && auth.token.admin === true || ($clientId.matches(/^c_[a-f0-9]{32,64}$/) && ((!data.exists() && newData.exists()) || (data.exists() && newData.exists() && newData.val() === data.val())))",
+            ".validate": "auth != null && auth.token.admin === true || (newData.hasChildren(['id','sender','text','ts','clientId']) && newData.child('id').val() === $msgId && newData.child('sender').val() === 'customer' && newData.child('clientId').val() === $clientId)",
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "sender": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "time": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "clientId": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "image": {
+              ".validate": "newData.isString() && newData.val().length <= 1500000"
+            },
+            "productCard": {
+              ".validate": "true"
+            },
+            "orderData": {
+              ".validate": "true"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "$other": {
+          ".validate": "auth != null && auth.token.admin === true"
+        }
+      }
+    },
+    "reviews": {
+      "$productId": {
         ".read": true,
-        ".write": "!data.exists() && newData.hasChildren(['id', 'sender', 'text', 'time'])"
+        "$reviewId": {
+          ".write": "auth != null && auth.token.admin === true || (!data.exists() && newData.exists()) || (auth != null && data.exists() && data.child('userUid').exists() && data.child('userUid').val() === auth.uid)",
+          ".validate": "auth != null && auth.token.admin === true || !newData.exists() || (newData.hasChildren(['id','productId','name','stars','ts']) && newData.child('id').val() === $reviewId && newData.child('productId').val() === $productId)",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "productId": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "stars": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "photo": {
+            ".validate": "newData.isString() && newData.val().length <= 900000"
+          },
+          "photos": {
+            "$photoIndex": {
+              ".validate": "$photoIndex.matches(/^[0-9]+$/) && newData.isString() && newData.val().length <= 900000"
+            }
+          },
+          "avatarUrl": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "userUid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "verifiedBuyer": {
+            ".validate": "newData.isBoolean()"
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
       }
     }
   }
