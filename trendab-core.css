@@ -13,3 +13,15 @@ html[data-theme="dark"] #noonMenuBody #tdDrawerAccountBtn.tdh-login.is-signed{
   color:#ffffff !important;
   border:1px solid rgba(255,255,255,0.28) !important;
 }
+
+/* === v402 Fix Samsung Internet Native <select>/<option> White-on-White in Light & Dark Mode === */
+select option, #govSelect option, #sortSelect option, #govSelect optgroup, #sortSelect optgroup {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+}
+html[data-theme="dark"] select option,
+html[data-theme="dark"] #govSelect option,
+html[data-theme="dark"] #sortSelect option {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+}
