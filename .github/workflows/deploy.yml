@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'trendab-site-ready-v*.zip'
+      - '**/*trendab-site-ready*.zip'
 permissions:
   contents: write
 jobs:
@@ -14,10 +14,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip site
         run: |
-          mkdir -p _tmp && LATEST=$(ls -v trendab-site-ready-v*.zip | tail -n1) && unzip -oq "$LATEST" -d _tmp
-          D=$(dirname "$(find _tmp -name index.html | head -1)")
-          cp -r "$D"/. .
-          rm -rf _tmp *.zip
+          LATEST=$(find . -maxdepth 3 -name "*trendab-site-ready*.zip" | sort -V | tail -n1)
+          if [ -n "$LATEST" ]; then
+            mkdir -p _tmp && unzip -oq "$LATEST" -d _tmp
+            D=$(dirname "$(find _tmp -name index.html | head -1)")
+            cp -r "$D"/. .
+            rm -rf _tmp
+            find . -maxdepth 3 -name "*.zip" -delete
+          fi
           touch .nojekyll
       - name: Commit
         run: |
