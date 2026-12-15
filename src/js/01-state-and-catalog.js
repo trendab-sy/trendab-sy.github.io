@@ -1,5 +1,5 @@
 // 01: الأداء، الإعدادات، الحالة، العملات، وشبكة المنتجات
-// TrendAB v410: أدوات أمان مشتركة لعرض بيانات التاجر والزبون دون حقن HTML/JS
+// TrendAB v409-secure: أدوات أمان مشتركة لعرض بيانات التاجر والزبون دون حقن HTML/JS
 window.__esc = window.__esc || function (v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -17,24 +17,6 @@ window.__safeUrl = window.__safeUrl || function (v, fallback) {
     var u = new URL(raw, location.href);
     return ("https:" === u.protocol || "http:" === u.protocol || "blob:" === u.protocol) ? u.href : (fallback || "");
   } catch (_) { return fallback || ""; }
-};
-window.tdCategoryHasProducts = window.tdCategoryHasProducts || function (cat) {
-  var c = String(cat || "").trim();
-  if (!c || "الكل" === c) return true;
-  var prods = window.state && Array.isArray(window.state.products) ? window.state.products : [];
-  // قبل وصول الكتالوج لا نعرض قسمين ثبت فراغهما؛ يظهران تلقائياً عند وصول منتجات مطابقة.
-  if (!prods.length) return "رجالي" !== c && "أطفال" !== c && "الأطفال" !== c;
-  return prods.some(function (p) {
-    if (!p) return false;
-    var pc = String(p.category || ""), sub = String(p.subCategory || "");
-    if (pc === c || pc.indexOf(c) !== -1) return true;
-    if ("إلكترونيات" === c && /إلكترون|الكترون|ساعات/.test(pc + " " + sub)) return true;
-    if (("أطفال" === c || "الأطفال" === c) && /أطفال|اطفال|طفل|بناتي|صبياني/.test(pc + " " + sub)) return true;
-    return false;
-  });
-};
-window.tdVisibleCategories = window.tdVisibleCategories || function (cats) {
-  return (Array.isArray(cats) ? cats : []).filter(function (c) { return window.tdCategoryHasProducts(c); });
 };
 !function() {
   "use strict";
@@ -149,9 +131,9 @@ const STORAGE_KEY = "bushra_online_state_v3", DEFAULT_PRODUCTS = [ {
     heroImage: "",
     footerTagline: "أناقتك تبدأ من تريند أب - اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك.",
     trust1Title: "توصيل المحافظات",
-    trust1Sub: "للمحافظات حسب شركة الشحن",
-    trust2Title: "سعر نهائي واضح",
-    trust2Sub: "والعالمي شامل الجمرك",
+    trust1Sub: "شحن سريع ومضمون",
+    trust2Title: "خامات فاخرة وموثوقة",
+    trust2Sub: "اختيارات عصرية وأنيقة",
     trust3Title: "خدمة مباشرة",
     trust3Sub: "نحن هنا لمساعدتك",
     primaryColor: "#0f766e",
@@ -421,7 +403,7 @@ function renderShop() {
     "function" == typeof renderNoonDealsStrip && renderNoonDealsStrip();
   } catch (_) {}
   const chipsEl = document.getElementById("categoryChips");
-  chipsEl.innerHTML = window.tdVisibleCategories([ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ]).map((c => `<button type="button" data-cat="${window.__esc(c)}" class="cat-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition ${c === activeCategory ? "bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"}">${window.__esc(c)}</button>`)).join(""), 
+  chipsEl.innerHTML = [ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ].map((c => `<button type="button" data-cat="${window.__esc(c)}" class="cat-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition ${c === activeCategory ? "bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"}">${window.__esc(c)}</button>`)).join(""), 
   chipsEl.querySelectorAll(".cat-chip").forEach((btn => {
     btn.addEventListener("click", (() => {
       activeCategory = btn.dataset.cat, renderShop();

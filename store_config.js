@@ -3,9 +3,9 @@ const StoreConfig = {
   storeName: "TrendAB",
   currencyPrimary: "ل.س",
   currencySecondary: "$",
-  paymentMethod: "السعر نهائي شامل. العالمي يُدفع كاملاً بالدولار عند الطلب الفوري أو بعد التواصل واتساب؛ والمحلي يُرتَّب واتساب كاملاً أو نصفاً أو عربوناً. أجور شركة الشحن المحلي تُدفع لها بالليرة عند الاستلام.",
   firebaseApiKey: "",
-  get shippingSummary() { try { if (typeof window !== "undefined" && typeof window.tdGetLiveDeliveryEta === "function") return "التوصيل بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء): " + window.tdGetLiveDeliveryEta() + " حسب المحافظة وشركة الشحن."; } catch (_) {} return "التوصيل المحلي بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء) حسب المحافظة وشركة الشحن؛ والمنتج العالمي يصل بالطلب من الخارج ويحتاج وقتاً أطول."; },
+  paymentMethod: "الدفع آمن ومرن، وتفاصيل الدفع تؤكَّد مع الإدارة.",
+  get shippingSummary() { try { if (typeof window !== "undefined" && typeof window.tdGetLiveDeliveryEta === "function") return "التوصيل بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء): " + window.tdGetLiveDeliveryEta() + " حسب المحافظة وشركة الشحن."; } catch (_) {} return "التوصيل بين المحافظات (دمشق، ريف دمشق، حلب، حمص، حماة، اللاذقية، طرطوس، إدلب، درعا، السويداء) خلال 3 إلى 4 أيام حسب المحافظة وشركة الشحن."; },
   governorates: ["دمشق", "ريف دمشق", "حلب", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "درعا", "السويداء"],
   sizeChartAdults: [
     { size: "S", minScore: 0, maxScore: 71.9 },

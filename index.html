@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="modules/security-shield.js?v=410"></script>
+  <script src="modules/security-shield.js?v=409"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
     (function(){
-      try { localStorage.setItem('td_app_ver', '410'); } catch(_) {}
+      try { localStorage.setItem('td_app_ver', '409'); } catch(_) {}
     })();
   </script>
   <meta charset="UTF-8" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
   <link rel="dns-prefetch" href="https://wsrv.nl" />
   <link rel="dns-prefetch" href="https://i.ibb.co" />
-  <link rel="preload" as="script" href="./trendab-core.js?v=410" />
+  <link rel="preload" as="script" href="./trendab-core.js?v=409" />
   <link rel="preconnect" href="https://i.ibb.co" crossorigin />
   <link rel="preconnect" href="https://wsrv.nl" crossorigin />
   <link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
@@ -185,12 +185,12 @@
   <meta name="twitter:title" content="TrendAB | تريند أب — متجر تسوق إلكتروني في سوريا" />
   <meta name="twitter:description" content="متجر TrendAB (تريند أب) للتسوق أونلاين في سوريا — أزياء، ساعات وإكسسوارات مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." />
   <meta name="twitter:image" content="https://trendab.web.app/icon-512.png" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
-  <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./icon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   
   <script>
@@ -321,8 +321,9 @@
 
   
 
-  <link rel="preload" as="style" href="./trendab-core.css?v=410" />
-  <link rel="stylesheet" href="./trendab-core.css?v=410" />
+  <link rel="preload" as="style" href="./trendab-core.css?v=409" />
+  <link rel="stylesheet" href="./trendab-core.css?v=409" />
+  <link rel="stylesheet" href="./design10.css?v=10" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
 <style id="tdSpecRowThemeCss">
 .td-spec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:#ffffff;font-size:12px;}
@@ -454,7 +455,7 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
             <option value="السويداء">السويداء</option>
           </select>
         </div>
-        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">توصيل محلي للمحافظات · والعالمي بالطلب</span>
+        <span id="govEtaLabel" class="text-[11px] font-bold theme-accent-text text-amber-700">توصيل 3–5 أيام للمحافظات</span>
       </div>
 
       <div id="tdQuickChipsSlot"><div id="quickFilterChips" class="h-scroll py-1 px-0.5" style="gap:7px;"><button type="button" data-shein-tab="all" class="td-shein-tab active" style="display:inline-flex;align-items:center;">الكل</button><button type="button" data-shein-tab="newest" class="td-shein-tab" style="display:inline-flex;align-items:center;">وصل حديثاً</button><button type="button" data-shein-tab="local" class="td-shein-tab" style="display:inline-flex;align-items:center;">محلي سريع</button><button type="button" data-shein-tab="global" class="td-shein-tab" style="display:inline-flex;align-items:center;">عالمي مستورد</button></div></div>
@@ -487,9 +488,9 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
       <div id="tdRailBootSkel" class="td-rail-skel-row" aria-hidden="true"><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div><div class="td-rail-skel-item"><div class="td-rail-skel-box"></div><div class="td-rail-skel-lbl"></div></div></div>
       
             <div id="temuTrustBar">
-        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>سعر نهائي شامل</span></div>
-        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span id="tdTbDeliveryText">محلي سريع · عالمي بالطلب</span></div>
-        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span>دفع واضح قبل التأكيد</span></div>
+        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>جودة مكفولة</span></div>
+        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span id="tdTbDeliveryText">توصيل 3–4 أيام</span></div>
+        <div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span>دفع آمن ومرن</span></div>
       </div>
       <div id="noonDealsSection" class="hidden space-y-2 pt-1">
         <div class="flex items-center justify-between px-0.5">
@@ -649,18 +650,17 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
               <span>trendab.web.app</span>
             </a>
           </div>
-          <div style="padding-top:2px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;">
-            <a href="mailto:Trendab.store.help@outlook.com" dir="ltr" style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;background:var(--brand-primary-soft,#f0fdfa);border:1px solid var(--brand-primary-border,#ccfbf1);color:var(--brand-primary,#0b5d56);font-size:11px;font-weight:800;text-decoration:none;">
-              <span>✉️</span>
+          <div class="d10-footer-contact">
+            <a class="d10-footer-email" href="mailto:Trendab.store.help@outlook.com" dir="ltr">
+              <span aria-hidden="true">✉️</span>
               <span>Trendab.store.help@outlook.com</span>
             </a>
-            <a href="./privacy.html" style="font-size:11px;font-weight:800;color:#52525b;text-decoration:underline;">سياسة الخصوصية</a>
+            <a class="d10-footer-privacy" href="./privacy.html">سياسة الخصوصية</a>
           </div>
-          <p style="font-size:11.5px;font-weight:700;color:#78716c;">© 2026 TrendAB · جميع الحقوق محفوظة</p>
-
-          <div style="padding-top:6px;line-height:1.45;">
-            <div id="footerCreditLabel" style="font-size:12px;font-weight:600;color:#78716c;">صُمِّمَ بعناية بواسطة</div>
-            <div id="footerCreditName" style="font-size:14px;font-weight:900;color:#1c1917;letter-spacing:0.4px;">Anas Baki</div>
+          <p class="d10-footer-rights">© 2026 TrendAB · جميع الحقوق محفوظة</p>
+          <div class="d10-footer-credit">
+            <span id="footerCreditLabel">صُمِّمَ بعناية بواسطة</span>
+            <strong id="footerCreditName" dir="ltr">Anas Baki</strong>
           </div>
         </div>
       </footer>
@@ -812,11 +812,11 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
         <div id="modalTrustStrip" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:9px 12px;border-radius:12px;background:#f8fafc;border:1px solid rgba(15,23,42,0.08);">
           <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#1e293b;white-space:nowrap;">
             <svg class="td-trust-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            <span id="tdModalDeliveryText">حسب نوع المنتج</span>
+            <span id="tdModalDeliveryText">توصيل 3–4 أيام</span>
           </span>
           <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#1e293b;white-space:nowrap;">
             <svg class="td-trust-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            دفع واضح قبل التأكيد
+            دفع آمن ومرن
           </span>
           <span id="modalOriginBadge" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#0f766e;white-space:nowrap;">محلي جاهز للشحن</span>
         </div>
@@ -1420,14 +1420,14 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./trendab-core.js?v=410" defer></script>
+<script src="./trendab-core.js?v=409" defer></script>
   <script>
   (function(){
     var loaded = false;
     function loadExtras(){
       if(loaded) return; loaded = true;
       var s = document.createElement('script');
-      s.src = './trendab-extras.js?v=410';
+      s.src = './trendab-extras.js?v=409';
       s.defer = true;
       document.body.appendChild(s);
     }
@@ -1976,5 +1976,6 @@ window.switchAboutTab = function(tab) {
   };
 })();
 </script>
+<script src="./design10.js?v=10" defer></script>
 </body>
 </html>

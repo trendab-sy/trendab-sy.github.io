@@ -443,7 +443,7 @@ applyStoreConfig = function() {
     void (g && (g.innerHTML = [ 1, 2, 3, 4, 5, 6 ].map((() => '<div class="trendab-skel-card"><div class="trendab-skel-img"></div><div class="trendab-skel-line" style="width:72%"></div><div class="trendab-skel-line" style="width:45%"></div></div>')).join("")));
   }
   const mainBox = document.getElementById("categoryChips");
-  mainBox && (mainBox.innerHTML = window.tdVisibleCategories([ "الكل", "نسائي", "رجالي", "أطفال", "إلكترونيات", "منوعات وإلكترونيات" ]).map((c => `\n          <button type="button" onclick="activeCategory='${c}'; activeSubCategory='الكل'; wishlistFilterActive=false; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory !== c || wishlistFilterActive ? "bg-white border border-stone-200 text-stone-700" : "theme-primary-bg bg-stone-900 text-white shadow-sm"}">${c}</button>\n        `)).join("") + `<button type="button" onclick="wishlistFilterActive=!wishlistFilterActive; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${wishlistFilterActive ? "bg-rose-600 text-white shadow-sm" : "bg-white border border-stone-200 text-stone-700"}">❤️ المفضلة (${wishlistIds.size})</button>`);
+  mainBox && (mainBox.innerHTML = [ "الكل", "نسائي", "رجالي", "أطفال", "إلكترونيات", "منوعات وإلكترونيات" ].map((c => `\n          <button type="button" onclick="activeCategory='${c}'; activeSubCategory='الكل'; wishlistFilterActive=false; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory !== c || wishlistFilterActive ? "bg-white border border-stone-200 text-stone-700" : "theme-primary-bg bg-stone-900 text-white shadow-sm"}">${c}</button>\n        `)).join("") + `<button type="button" onclick="wishlistFilterActive=!wishlistFilterActive; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${wishlistFilterActive ? "bg-rose-600 text-white shadow-sm" : "bg-white border border-stone-200 text-stone-700"}">❤️ المفضلة (${wishlistIds.size})</button>`);
   const subBox = document.getElementById("subCategoryChips");
   subBox && (subBox.innerHTML = [ "الكل", "بلوزات", "بناطيل", "بيجاما", "فساتين", "ساعات وإكسسوارات", "منوعات" ].map((s => `\n          <button type="button" onclick="activeSubCategory='${s}'; wishlistFilterActive=false; if('${s}'!=='الكل' && !state.products.some(x => (activeCategory==='الكل'||x.category===activeCategory) && x.subCategory==='${s}')) activeCategory='الكل'; renderShop();" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activeSubCategory === s ? "theme-accent-bg bg-amber-600 text-white" : "bg-white border border-stone-200 text-stone-600"}">${"الكل" === s ? "كل الأنواع" : s}</button>\n        `)).join(""));
   const grid = document.getElementById("productGrid"), empty = document.getElementById("emptyProducts"), q = (searchQuery || "").trim().toLowerCase();
@@ -1311,7 +1311,7 @@ window.BUSHRA_CLIENT_ID = BUSHRA_CLIENT_ID, pushMessageToCloud = async function(
   } finally {
     _isSyncingMsgs = !1;
   }
-}, "serviceWorker" in navigator && location.protocol.startsWith("http") && !window.TrendABAndroid && navigator.serviceWorker.register("./sw.js?v=410", {
+}, "serviceWorker" in navigator && location.protocol.startsWith("http") && !window.TrendABAndroid && navigator.serviceWorker.register("./sw.js?v=409", {
   updateViaCache: "none"
 }).then((reg => {
   try {

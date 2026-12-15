@@ -1,5 +1,5 @@
 // 01: الأداء، الإعدادات، الحالة، العملات، وشبكة المنتجات
-// TrendAB v410: أدوات أمان مشتركة لعرض بيانات التاجر والزبون دون حقن HTML/JS
+// TrendAB v409-secure: أدوات أمان مشتركة لعرض بيانات التاجر والزبون دون حقن HTML/JS
 window.__esc = window.__esc || function (v) {
   return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -17,24 +17,6 @@ window.__safeUrl = window.__safeUrl || function (v, fallback) {
     var u = new URL(raw, location.href);
     return ("https:" === u.protocol || "http:" === u.protocol || "blob:" === u.protocol) ? u.href : (fallback || "");
   } catch (_) { return fallback || ""; }
-};
-window.tdCategoryHasProducts = window.tdCategoryHasProducts || function (cat) {
-  var c = String(cat || "").trim();
-  if (!c || "الكل" === c) return true;
-  var prods = window.state && Array.isArray(window.state.products) ? window.state.products : [];
-  // قبل وصول الكتالوج لا نعرض قسمين ثبت فراغهما؛ يظهران تلقائياً عند وصول منتجات مطابقة.
-  if (!prods.length) return "رجالي" !== c && "أطفال" !== c && "الأطفال" !== c;
-  return prods.some(function (p) {
-    if (!p) return false;
-    var pc = String(p.category || ""), sub = String(p.subCategory || "");
-    if (pc === c || pc.indexOf(c) !== -1) return true;
-    if ("إلكترونيات" === c && /إلكترون|الكترون|ساعات/.test(pc + " " + sub)) return true;
-    if (("أطفال" === c || "الأطفال" === c) && /أطفال|اطفال|طفل|بناتي|صبياني/.test(pc + " " + sub)) return true;
-    return false;
-  });
-};
-window.tdVisibleCategories = window.tdVisibleCategories || function (cats) {
-  return (Array.isArray(cats) ? cats : []).filter(function (c) { return window.tdCategoryHasProducts(c); });
 };
 !function() {
   "use strict";
@@ -149,9 +131,9 @@ const STORAGE_KEY = "bushra_online_state_v3", DEFAULT_PRODUCTS = [ {
     heroImage: "",
     footerTagline: "أناقتك تبدأ من تريند أب - اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك.",
     trust1Title: "توصيل المحافظات",
-    trust1Sub: "للمحافظات حسب شركة الشحن",
-    trust2Title: "سعر نهائي واضح",
-    trust2Sub: "والعالمي شامل الجمرك",
+    trust1Sub: "شحن سريع ومضمون",
+    trust2Title: "خامات فاخرة وموثوقة",
+    trust2Sub: "اختيارات عصرية وأنيقة",
     trust3Title: "خدمة مباشرة",
     trust3Sub: "نحن هنا لمساعدتك",
     primaryColor: "#0f766e",
@@ -421,7 +403,7 @@ function renderShop() {
     "function" == typeof renderNoonDealsStrip && renderNoonDealsStrip();
   } catch (_) {}
   const chipsEl = document.getElementById("categoryChips");
-  chipsEl.innerHTML = window.tdVisibleCategories([ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ]).map((c => `<button type="button" data-cat="${window.__esc(c)}" class="cat-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition ${c === activeCategory ? "bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"}">${window.__esc(c)}</button>`)).join(""), 
+  chipsEl.innerHTML = [ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ].map((c => `<button type="button" data-cat="${window.__esc(c)}" class="cat-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition ${c === activeCategory ? "bg-stone-900 text-white" : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"}">${window.__esc(c)}</button>`)).join(""), 
   chipsEl.querySelectorAll(".cat-chip").forEach((btn => {
     btn.addEventListener("click", (() => {
       activeCategory = btn.dataset.cat, renderShop();
@@ -780,9 +762,9 @@ function escSafe(s) {
 function tdGetLiveDeliveryEta(govName) {
   try {
     const cfg = window.state && window.state.storeConfig || {}, proCfg = cfg.proCfg && "object" == typeof cfg.proCfg ? cfg.proCfg : {}, proSet = cfg.proSettings && "object" == typeof cfg.proSettings ? cfg.proSettings : {}, gov = govName || (document.getElementById("govSelect") ? document.getElementById("govSelect").value : ""), govMap = Object.assign({}, proSet.govEtas && "object" == typeof proSet.govEtas ? proSet.govEtas : {}, proCfg.govEta && "object" == typeof proCfg.govEta ? proCfg.govEta : {});
-    return gov && govMap[gov] && String(govMap[gov]).trim() ? String(govMap[gov]).trim() : String(proCfg.deliveryText || proSet.deliveryText || "").trim() || "توصيل محلي للمحافظات حسب شركة الشحن";
+    return gov && govMap[gov] && String(govMap[gov]).trim() ? String(govMap[gov]).trim() : String(proCfg.deliveryText || proSet.deliveryText || "").trim() || "توصيل 3–4 أيام للمحافظات";
   } catch (_) {
-    return "توصيل محلي للمحافظات حسب شركة الشحن";
+    return "توصيل 3–4 أيام للمحافظات";
   }
 }
 
@@ -791,7 +773,7 @@ function tdGetShortEta(govName) {
     const full = tdGetLiveDeliveryEta(govName), m = full.match(/\d+\s*[-–—إلى]+\s*\d+\s*(?:أيام|يوم|ساعات|ساعة)|\d+\s*(?:أيام|يوم|ساعات|ساعة)/);
     return m ? m[0].trim() : full.replace(/^(?:توصيل|شحن)\s+/, "").trim();
   } catch (_) {
-    return "حسب شركة الشحن";
+    return "3–4 أيام";
   }
 }
 
@@ -1509,7 +1491,7 @@ applyStoreConfig = function() {
     void (g && (g.innerHTML = [ 1, 2, 3, 4, 5, 6 ].map((() => '<div class="trendab-skel-card"><div class="trendab-skel-img"></div><div class="trendab-skel-line" style="width:72%"></div><div class="trendab-skel-line" style="width:45%"></div></div>')).join("")));
   }
   const mainBox = document.getElementById("categoryChips");
-  mainBox && (mainBox.innerHTML = window.tdVisibleCategories([ "الكل", "نسائي", "رجالي", "أطفال", "إلكترونيات", "منوعات وإلكترونيات" ]).map((c => `\n          <button type="button" onclick="activeCategory='${c}'; activeSubCategory='الكل'; wishlistFilterActive=false; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory !== c || wishlistFilterActive ? "bg-white border border-stone-200 text-stone-700" : "theme-primary-bg bg-stone-900 text-white shadow-sm"}">${c}</button>\n        `)).join("") + `<button type="button" onclick="wishlistFilterActive=!wishlistFilterActive; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${wishlistFilterActive ? "bg-rose-600 text-white shadow-sm" : "bg-white border border-stone-200 text-stone-700"}">❤️ المفضلة (${wishlistIds.size})</button>`);
+  mainBox && (mainBox.innerHTML = [ "الكل", "نسائي", "رجالي", "أطفال", "إلكترونيات", "منوعات وإلكترونيات" ].map((c => `\n          <button type="button" onclick="activeCategory='${c}'; activeSubCategory='الكل'; wishlistFilterActive=false; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory !== c || wishlistFilterActive ? "bg-white border border-stone-200 text-stone-700" : "theme-primary-bg bg-stone-900 text-white shadow-sm"}">${c}</button>\n        `)).join("") + `<button type="button" onclick="wishlistFilterActive=!wishlistFilterActive; renderShop();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${wishlistFilterActive ? "bg-rose-600 text-white shadow-sm" : "bg-white border border-stone-200 text-stone-700"}">❤️ المفضلة (${wishlistIds.size})</button>`);
   const subBox = document.getElementById("subCategoryChips");
   subBox && (subBox.innerHTML = [ "الكل", "بلوزات", "بناطيل", "بيجاما", "فساتين", "ساعات وإكسسوارات", "منوعات" ].map((s => `\n          <button type="button" onclick="activeSubCategory='${s}'; wishlistFilterActive=false; if('${s}'!=='الكل' && !state.products.some(x => (activeCategory==='الكل'||x.category===activeCategory) && x.subCategory==='${s}')) activeCategory='الكل'; renderShop();" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activeSubCategory === s ? "theme-accent-bg bg-amber-600 text-white" : "bg-white border border-stone-200 text-stone-600"}">${"الكل" === s ? "كل الأنواع" : s}</button>\n        `)).join(""));
   const grid = document.getElementById("productGrid"), empty = document.getElementById("emptyProducts"), q = (searchQuery || "").trim().toLowerCase();
@@ -2377,7 +2359,7 @@ window.BUSHRA_CLIENT_ID = BUSHRA_CLIENT_ID, pushMessageToCloud = async function(
   } finally {
     _isSyncingMsgs = !1;
   }
-}, "serviceWorker" in navigator && location.protocol.startsWith("http") && !window.TrendABAndroid && navigator.serviceWorker.register("./sw.js?v=410", {
+}, "serviceWorker" in navigator && location.protocol.startsWith("http") && !window.TrendABAndroid && navigator.serviceWorker.register("./sw.js?v=409", {
   updateViaCache: "none"
 }).then((reg => {
   try {
@@ -2588,7 +2570,7 @@ function renderCircularStoryCategories() {
     icon: "🧸",
     bg: "#ffedd5",
     fn: "handleCustomButton('cat:أطفال')"
-  } ].filter((x => window.tdCategoryHasProducts(x.label))).map((s => `\n        <button type="button" onclick="${s.fn}" style="width:68px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:${s.bg}; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; font-size:24px;">${s.icon}</div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${s.label}</span>\n        </button>\n      `)).join("") : host.innerHTML = [ 1, 2, 3, 4, 5 ].map((() => '<div class="trendab-skel-circle-wrap"><div class="trendab-skel-circle"></div><div class="trendab-skel-line" style="width:44px;margin:4px auto 0;"></div></div>')).join(""));
+  } ].map((s => `\n        <button type="button" onclick="${s.fn}" style="width:68px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:${s.bg}; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; font-size:24px;">${s.icon}</div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${s.label}</span>\n        </button>\n      `)).join("") : host.innerHTML = [ 1, 2, 3, 4, 5 ].map((() => '<div class="trendab-skel-circle-wrap"><div class="trendab-skel-circle"></div><div class="trendab-skel-line" style="width:44px;margin:4px auto 0;"></div></div>')).join(""));
 }
 
 getActiveHeroSlides = function() {
@@ -2610,7 +2592,7 @@ const ICON_3D_NEWEST = "img/a-15613d2848.jpg", ICON_3D_WOMEN = "img/a-826efbdcf5
 })), window.openAllCatsModal = function() {
   const body = document.getElementById("allCatsModalBody");
   if (body) {
-    const mainCats = window.tdVisibleCategories([ "الكل", "نسائي", "رجالي", "أطفال", "إلكترونيات" ]), subCats = [ "بلوزات", "بناطيل", "بيجاما", "فساتين", "ساعات وإكسسوارات", "منوعات" ], customBtns = Array.isArray(state.storeConfig?.customButtons) ? state.storeConfig.customButtons.filter((b => !(b.label || "").includes("عروض اليوم"))) : [], mainHtml = mainCats.map((c => {
+    const mainCats = [ "الكل", "نسائي", "رجالي", "أطفال", "إلكترونيات" ], subCats = [ "بلوزات", "بناطيل", "بيجاما", "فساتين", "ساعات وإكسسوارات", "منوعات" ], customBtns = Array.isArray(state.storeConfig?.customButtons) ? state.storeConfig.customButtons.filter((b => !(b.label || "").includes("عروض اليوم"))) : [], mainHtml = mainCats.map((c => {
       const cnt = "الكل" === c ? state.products.length : state.products.filter((p => p.category === c || "إلكترونيات" === c && (p.category || "").includes("إلكترونيات"))).length;
       return `<button type="button" onclick="activeCategory='${String(c).replace(/'/g, "\\'")}'; activeSubCategory='الكل'; wishlistFilterActive=false; window.closeAllCatsModal(); renderShop();" class="p-3 rounded-2xl border text-right transition ${activeCategory !== c || wishlistFilterActive ? "bg-stone-50 text-stone-800 border-stone-200" : "theme-primary-bg bg-stone-900 text-white border-stone-900"}"><div class="text-xs font-extrabold">${_esc(c)}</div><div class="text-[10px] opacity-75">${cnt} منتج</div></button>`;
     })).join(""), subHtml = subCats.map((s => `\n          <button type="button" onclick="activeCategory='الكل'; activeSubCategory='${String(s).replace(/'/g, "\\'")}'; wishlistFilterActive=false; window.closeAllCatsModal(); renderShop();" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${activeSubCategory === s ? "theme-accent-bg bg-amber-600 text-white border-amber-600" : "bg-white text-stone-700 border-stone-200"}">${_esc(s)}</button>\n        `)).join(""), customHtml = customBtns.length ? `\n          <div class="space-y-2">\n            <div class="text-xs font-extrabold text-stone-500">أقسام وروابط سريعة</div>\n            <div class="flex flex-wrap gap-2">\n              ${customBtns.map((b => `<button type="button" onclick="window.closeAllCatsModal(); handleCustomButton('${String(b.action || "").replace(/'/g, "\\'")}');" style="background:${/^#[0-9a-f]{3,8}$/i.test(String(b.bg || "")) ? b.bg : "#fff"}; color:${/^#[0-9a-f]{3,8}$/i.test(String(b.color || "")) ? b.color : "#1c1917"};" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold">${_esc(b.label)}</button>`)).join("")}\n            </div>\n          </div>\n        ` : "";
@@ -2640,7 +2622,7 @@ const ICON_3D_NEWEST = "img/a-15613d2848.jpg", ICON_3D_WOMEN = "img/a-826efbdcf5
     label: "ساعات وتقنية",
     img: ICON_3D_TECH,
     fn: "handleCustomButton('cat:إلكترونيات')"
-  } ].filter((x => !/cat:رجالي|cat:أطفال/.test(x.fn) || window.tdCategoryHasProducts(/رجالي/.test(x.fn) ? "رجالي" : "أطفال")));
+  } ];
   host.innerHTML = items.map((it => `\n        <button type="button" onclick="${it.fn}" style="width:72px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <img src="${_esc(window.__safeUrl(it.img))}" alt="${_esc(it.label)}" style="width:60px; height:60px; border-radius:9999px; object-fit:cover;object-position:center 20%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08);" />\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${_esc(it.label)}</span>\n        </button>\n      `)).join("") + '\n        <button type="button" onclick="window.openAllCatsModal()" style="width:72px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:#f3f4f6; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">\n            <svg width="24" height="24" viewBox="0 0 24 24" fill="#4b5563"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>\n          </div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">عرض كل الفئات</span>\n        </button>\n      ';
 })(), renderShop();
 
@@ -2697,12 +2679,12 @@ renderShop = function() {
     label: cfg.story4Label || "ساعات وإلكترونيات",
     img: cfg.story4Img || ICON_3D_TECH,
     fn: "handleCustomButton('cat:إلكترونيات')"
-  } ].filter((x => !/cat:رجالي|cat:أطفال/.test(x.fn) || window.tdCategoryHasProducts(/رجالي/.test(x.fn) ? "رجالي" : "أطفال")));
+  } ];
   host.innerHTML = items.map((it => `\n        <button type="button" onclick="${it.fn}" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <img src="${_esc(window.__safeUrl(it.img))}" alt="${_esc(it.label)}" style="width:60px; height:60px; border-radius:9999px; object-fit:cover;object-position:center 20%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08);" />\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${_esc(it.label)}</span>\n        </button>\n      `)).join("") + '\n        <button type="button" onclick="window.openAllCatsModal()" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:#f3f4f6; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">\n            <svg width="24" height="24" viewBox="0 0 24 24" fill="#4b5563"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>\n          </div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">عرض كل الفئات</span>\n        </button>\n      ';
 }, window.openAllCatsModal = function() {
   const body = document.getElementById("allCatsModalBody");
   if (body) {
-    const cfg = state.storeConfig || {}, mainCats = window.tdVisibleCategories([ "الكل", ...Array.isArray(cfg.dynamicCategories) && cfg.dynamicCategories.length ? cfg.dynamicCategories : DEFAULT_DYNAMIC_CATS ]), subCats = Array.isArray(cfg.dynamicSubCategories) && cfg.dynamicSubCategories.length ? cfg.dynamicSubCategories : DEFAULT_DYNAMIC_SUBS, customBtns = Array.isArray(cfg.customButtons) ? cfg.customButtons.filter((b => !(b.label || "").includes("عروض اليوم"))) : [], mainHtml = mainCats.map((c => {
+    const cfg = state.storeConfig || {}, mainCats = [ "الكل", ...Array.isArray(cfg.dynamicCategories) && cfg.dynamicCategories.length ? cfg.dynamicCategories : DEFAULT_DYNAMIC_CATS ], subCats = Array.isArray(cfg.dynamicSubCategories) && cfg.dynamicSubCategories.length ? cfg.dynamicSubCategories : DEFAULT_DYNAMIC_SUBS, customBtns = Array.isArray(cfg.customButtons) ? cfg.customButtons.filter((b => !(b.label || "").includes("عروض اليوم"))) : [], mainHtml = mainCats.map((c => {
       const cnt = "الكل" === c ? state.products.length : state.products.filter((p => p.category === c || "إلكترونيات" === c && (p.category || "").includes("إلكترونيات"))).length;
       return `<button type="button" onclick="activeCategory='${String(c).replace(/'/g, "\\'")}'; activeSubCategory='الكل'; wishlistFilterActive=false; window.closeAllCatsModal(); renderShop();" class="p-3 rounded-2xl border text-right transition ${activeCategory !== c || wishlistFilterActive ? "bg-stone-50 text-stone-800 border-stone-200" : "theme-primary-bg bg-stone-900 text-white border-stone-900"}"><div class="text-xs font-extrabold">${_esc(c)}</div><div class="text-[10px] opacity-75">${cnt} منتج</div></button>`;
     })).join(""), subHtml = subCats.map((s => `\n          <button type="button" onclick="activeCategory='الكل'; activeSubCategory='${String(s).replace(/'/g, "\\'")}'; wishlistFilterActive=false; window.closeAllCatsModal(); renderShop();" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${activeSubCategory === s ? "theme-accent-bg bg-amber-600 text-white border-amber-600" : "bg-white text-stone-700 border-stone-200"}">${_esc(s)}</button>\n        `)).join(""), customHtml = customBtns.length ? `\n          <div class="space-y-2">\n            <div class="text-xs font-extrabold text-stone-500">أقسام وروابط سريعة</div>\n            <div class="flex flex-wrap gap-2">\n              ${customBtns.map((b => `<button type="button" onclick="window.closeAllCatsModal(); handleCustomButton('${String(b.action || "").replace(/'/g, "\\'")}');" style="background:${/^#[0-9a-f]{3,8}$/i.test(String(b.bg || "")) ? b.bg : "#fff"}; color:${/^#[0-9a-f]{3,8}$/i.test(String(b.color || "")) ? b.color : "#1c1917"};" class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-bold">${_esc(b.label)}</button>`)).join("")}\n            </div>\n          </div>\n        ` : "";
@@ -2923,7 +2905,7 @@ window.triggerAiBubblePrompt = function() {
         text: q
       }), aiHistory.push({
         role: "bot",
-        text: "السعر المعروض نهائي شامل، وللعالمي شامل الجمرك. الطلب العالمي الفوري يُدفع كاملاً بالدولار، أو فيك تتواصل واتساب أولاً لتفهم كل التفاصيل. المحلي يُرتَّب واتساب كاملاً أو نصفاً أو عربوناً حسب القطعة. أجور شركة الشحن المحلي تُدفع لها بالليرة عند الاستلام، وغالباً حسب الوزن.",
+        text: "الدفع عنا آمن ومرن 👌 وتفاصيله بتتأكد مع الإدارة، تواصل معهم من هون.",
         matched: [],
         actions: [ {
           label: "💬 دردشة المتجر",
@@ -4394,7 +4376,7 @@ try {
       if (drawer) return drawer;
       advFilter.sliderCeilUsd = computeSliderCeil(), advFilter.active || (advFilter.maxUsd = advFilter.sliderCeilUsd), 
       (drawer = document.createElement("div")).id = "trendabFilterDrawer", drawer.className = "trendab-fd-modal hidden", 
-      drawer.setAttribute("dir", "rtl"), drawer.innerHTML = '<div class="tfd-backdrop"></div><div class="tfd-sheet"><div class="tfd-hdr"><div class="tfd-title">🎛️ التصفية والمواصفات</div><button type="button" id="tfdCloseBtn" class="tfd-close" aria-label="إغلاق">✕</button></div><div class="tfd-body"><div class="tfd-sec"><div class="tfd-sec-title">نطاق السعر</div><div id="tfdOldSypLine" class="tfd-old-syp"></div><div id="tfdPriceLine" class="tfd-price-main"></div><div class="tfd-range-wrap" dir="ltr"><div class="tfd-track-bg"></div><div id="tfdTrackFill" class="tfd-track-fill"></div><input id="tfdMinRange" type="range" min="0" max="' + advFilter.sliderCeilUsd + '" step="1" value="' + advFilter.minUsd + '" class="tfd-range" /><input id="tfdMaxRange" type="range" min="0" max="' + advFilter.sliderCeilUsd + '" step="1" value="' + advFilter.maxUsd + '" class="tfd-range" /></div><div class="tfd-range-bounds" dir="ltr"><span id="tfdBoundMin">$0</span><span id="tfdBoundMax">$' + advFilter.sliderCeilUsd + '</span></div></div><div class="tfd-sec"><div class="tfd-sec-title">القسم والفئة</div><div class="tfd-chips" id="tfdCatChips">' + window.tdVisibleCategories([ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ]).map((function(c) {
+      drawer.setAttribute("dir", "rtl"), drawer.innerHTML = '<div class="tfd-backdrop"></div><div class="tfd-sheet"><div class="tfd-hdr"><div class="tfd-title">🎛️ التصفية والمواصفات</div><button type="button" id="tfdCloseBtn" class="tfd-close" aria-label="إغلاق">✕</button></div><div class="tfd-body"><div class="tfd-sec"><div class="tfd-sec-title">نطاق السعر</div><div id="tfdOldSypLine" class="tfd-old-syp"></div><div id="tfdPriceLine" class="tfd-price-main"></div><div class="tfd-range-wrap" dir="ltr"><div class="tfd-track-bg"></div><div id="tfdTrackFill" class="tfd-track-fill"></div><input id="tfdMinRange" type="range" min="0" max="' + advFilter.sliderCeilUsd + '" step="1" value="' + advFilter.minUsd + '" class="tfd-range" /><input id="tfdMaxRange" type="range" min="0" max="' + advFilter.sliderCeilUsd + '" step="1" value="' + advFilter.maxUsd + '" class="tfd-range" /></div><div class="tfd-range-bounds" dir="ltr"><span id="tfdBoundMin">$0</span><span id="tfdBoundMax">$' + advFilter.sliderCeilUsd + '</span></div></div><div class="tfd-sec"><div class="tfd-sec-title">القسم والفئة</div><div class="tfd-chips" id="tfdCatChips">' + [ "الكل", "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ].map((function(c) {
         return '<button type="button" class="tfd-chip' + (advFilter.category === c ? " active" : "") + '" data-fcat="' + c + '">' + c + "</button>";
       })).join("") + '</div></div><div class="tfd-sec"><div class="tfd-sec-title">الماركة والمصدر والتوفّر</div><div class="tfd-chips" id="tfdSrcChips">' + [ {
         id: "all",
@@ -7956,7 +7938,7 @@ try {
           return p && !tdIsGlobalProd(p);
         })).length), it._cnt = cnt;
       }));
-      var visibleItems = items.filter((function(it) { return (it._cnt || 0) > 0; }));
+      var visibleItems = items;
       body.innerHTML = '<div class="td-cats-modal-inner"><div class="td-cats-modal-head"><div><div class="td-cats-modal-title">جميع الفئات والأقسام</div><div class="td-cats-modal-sub">اختر أي قسم لتصفح منتجاته في صفحة مستقلة</div></div><span class="td-cats-modal-badge">' + visibleItems.length + ' قسم</span></div><div class="td-allcat-vlist">' + visibleItems.map((function(it) {
         var cnt = it._cnt || 0;
         return '<button type="button" data-cat-pick="' + esc(it.id) + '" data-cat-name="' + esc(it.cat || "") + '" data-cat-label="' + esc(it.label || "") + '" class="td-allcat-vrow"><div class="td-allcat-vright"><div class="td-allcat-vthumb"><img src="' + esc(it.img) + '" alt="' + esc(it.label) + '" loading="lazy" /></div><div class="td-allcat-vmeta"><div class="td-allcat-vname">' + esc(it.label) + '</div><div class="td-allcat-vcnt">' + (cnt > 0 ? cnt + " منتج" : "تصفح القسم") + '</div></div></div><span class="td-allcat-vchev" aria-hidden="true">‹</span></button>';
@@ -8046,7 +8028,7 @@ try {
     }
     function addDyn(raw) {
       var nm = String(raw && (raw.name || raw.label || raw) || "").trim();
-      if (nm && "الكل" !== nm && !seen[nm] && !isSkipped("cat:" + nm, nm) && window.tdCategoryHasProducts(nm)) {
+      if (nm && "الكل" !== nm && !seen[nm] && !isSkipped("cat:" + nm, nm)) {
         seen[nm] = !0;
         var defImg = "نسائي" === nm ? "img/cat-women.webp" : "رجالي" === nm ? "img/cat-men.webp" : "أطفال" === nm ? "img/cat-kids.webp" : /ساع|إلكترون|الكترون/.test(nm) ? "img/cat-watches.webp" : /إكسسوار|اكسسوار/.test(nm) ? "img/cat-acc.webp" : "img/cat-all.webp", firstProd = prods.find((function(p) {
           return p && String(p.category || "").trim() === nm && (p.image || Array.isArray(p.images) && p.images[0]);
@@ -8479,7 +8461,7 @@ try {
         }
         function addDyn(raw) {
           var nm = String(raw && (raw.name || raw.label || raw) || "").trim();
-          if (nm && "الكل" !== nm && !seen[nm] && !isSkipped("cat:" + nm, nm) && window.tdCategoryHasProducts(nm)) {
+          if (nm && "الكل" !== nm && !seen[nm] && !isSkipped("cat:" + nm, nm)) {
             seen[nm] = !0;
             var defImg = "نسائي" === nm ? "img/cat-women.webp" : "رجالي" === nm ? "img/cat-men.webp" : "أطفال" === nm ? "img/cat-kids.webp" : /ساع|إلكترون|الكترون/.test(nm) ? "img/cat-watches.webp" : /إكسسوار|اكسسوار/.test(nm) ? "img/cat-acc.webp" : "img/cat-all.webp";
             items.push({
@@ -8491,7 +8473,7 @@ try {
           }
         }
         return CAT_PHOTOS.forEach((function(x) {
-          if (!isSkipped(x.id, x.cat) && (!x.cat || window.tdCategoryHasProducts(x.cat)) && ("deals" !== x.id || prods.some((function(p) { return Number(p.discount || 0) > 0; }))) && ("local" !== x.id || prods.some((function(p) { return !p.isGlobal && !p.imported && "global" !== p.origin; })))) {
+          if (!isSkipped(x.id, x.cat)) {
             var customImg = photos[x.id] || x.cat && photos["cat:" + x.cat] || x.img, customLbl = labels[x.id] || x.cat && labels["cat:" + x.cat] || x.label;
             seen[x.cat || x.id] = !0, items.push({
               id: x.id,
@@ -8500,8 +8482,8 @@ try {
               img: customImg
             });
           }
-        })), (Array.isArray(cfg.dynamicCategories) ? cfg.dynamicCategories : []).filter((function(c) { return window.tdCategoryHasProducts(c); })).forEach(addDyn),
-        (Array.isArray(cfg.categories) ? cfg.categories : []).filter((function(c) { return window.tdCategoryHasProducts(c); })).forEach(addDyn), prods.forEach((function(p) {
+        })), (Array.isArray(cfg.dynamicCategories) ? cfg.dynamicCategories : []).forEach(addDyn),
+        (Array.isArray(cfg.categories) ? cfg.categories : []).forEach(addDyn), prods.forEach((function(p) {
           addDyn(p && p.category);
         })), pg.innerHTML = '<div style="background:linear-gradient(135deg,#064E3B 0%,#0F766E 65%,#115E59 100%);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:17px;font-weight:900;">جميع الفئات والأقسام</div><div style="font-size:11.5px;opacity:0.86;margin-top:2px;">اختر القسم لتصفح منتجاته في صفحة مستقلة</div></div><button type="button" onclick="window.closeAllCatsPage()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">← الرئيسية</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:24px;">' + items.map((function(it) {
           var cnt = function(it) {
@@ -10197,11 +10179,11 @@ window.tdSyncShamCashAvailability = function() {
         mp1.innerHTML = "<span>" + esc(nowTxt) + '</span> <s style="font-size:12px;color:#78716c;font-weight:700;margin-inline:4px">' + esc(oldTxt) + '</s> <span class="td-disc-pill">-' + disc + '%</span> <span class="td-save-pill">وفّرت ' + esc(savedTxt) + "</span>";
       }
       var isGlob = "function" == typeof window.tdIsGlobalProd ? window.tdIsGlobalProd(p) : "global" === (p.origin || "local") || !!p.isGlobal || !!p.imported, ob = $("modalOriginBadge");
-      ob && (isGlob ? (ob.textContent = "🌍 عالمي مستورد — سعر نهائي شامل الجمرك", ob.style.color = "#b45309") : (ob.textContent = "محلي جاهز للشحن", 
+      ob && (isGlob ? (ob.textContent = "🌍 عالمي مستورد", ob.style.color = "#b45309") : (ob.textContent = "محلي جاهز للشحن", 
       ob.style.color = ""));
       var dtEl = $("tdModalDeliveryText");
-      if (dtEl) if (isGlob) dtEl.textContent = "طلب عالمي من الخارج — المدة تُؤكَّد قبل الدفع"; else {
-        var eta = "function" == typeof window.tdGetLiveDeliveryEta ? String(window.tdGetLiveDeliveryEta(!0) || "حسب شركة الشحن") : "حسب شركة الشحن";
+      if (dtEl) if (isGlob) dtEl.textContent = "توصيل دولي بالطلب"; else {
+        var eta = "function" == typeof window.tdGetLiveDeliveryEta ? String(window.tdGetLiveDeliveryEta(!0) || "3–5 أيام") : "3–5 أيام";
         dtEl.textContent = /^(?:توصيل|شحن)/.test(eta) ? eta : "توصيل " + eta;
       }
       var btn = $("modalAddToCartBtn");
@@ -10581,7 +10563,7 @@ window.tdSyncShamCashAvailability = function() {
           var label, t;
           (nm = String(nm || "").trim()) && "الكل" !== nm && !seen[nm] && -1 === removedArr.indexOf(nm) && -1 === hiddenArr.indexOf("cat:" + nm) && function(nm) {
             var prods = Array.isArray(st.products) ? st.products : [];
-            return !prods.length ? "رجالي" !== nm && "أطفال" !== nm && "الأطفال" !== nm : ("function" == typeof window._tdCatMatches ? prods.some((function(p) {
+            return !prods.length || ("function" == typeof window._tdCatMatches ? prods.some((function(p) {
               return window._tdCatMatches(p, nm);
             })) : prods.some((function(p) {
               if (!p) return !1;
@@ -12150,14 +12132,14 @@ window.tdSyncShamCashAvailability = function() {
               var prod, cat, nm, techCat, techName, fashionCat, trustEl = d.getElementById("modalTrustStrip");
               if (trustEl && trustEl.parentElement) {
                 var etaTxt = "function" == typeof window.tdGetLiveDeliveryEta ? window.tdGetLiveDeliveryEta() : "3–5 أيام", isGlobal = "function" == typeof window.tdIsGlobalProd ? window.tdIsGlobalProd(p) : "global" === (p.origin || "local") || !!p.isGlobal || !!p.imported;
-                trustEl.className = "td-trust-rows", trustEl.removeAttribute("style"), trustEl.innerHTML = '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>' + (gov ? "التوصيل إلى " + esc(gov) + ":" : "شحن لجميع المحافظات السورية:") + "</b> " + (isGlobal ? "طلب عالمي مستورد، والسعر شامل الجمرك؛ المدة تُؤكَّد قبل الدفع" : esc(etaTxt) + " حسب شركة الشحن") + '</span></div><div class="td-trust-row"><span class="td-tr-ico">🛡️</span><span>راجع المقاس واللون والتفاصيل بدقة قبل تثبيت الطلب</span></div><div class="td-trust-row"><span class="td-tr-ico">💳</span><span>' + (isGlobal ? "الطلب الفوري يُدفع كاملاً بالدولار الأمريكي، أو تواصل واتساب أولاً" : "الدفع يُرتَّب واتساب: كامل أو نصف أو عربون حسب القطعة") + "</span></div>";
+                trustEl.className = "td-trust-rows", trustEl.removeAttribute("style"), trustEl.innerHTML = '<div class="td-trust-row"><span class="td-tr-ico">🚚</span><span><b>' + (gov ? "التوصيل إلى " + esc(gov) + ":" : "شحن لجميع المحافظات السورية:") + "</b> " + (isGlobal ? "طلب عالمي مستورد" : esc(etaTxt) + " حسب شركة الشحن") + '</span></div><div class="td-trust-row"><span class="td-tr-ico">🛡️</span><span>فحص دقيق للمقاس واللون قبل التثبيت (الطلب المثبّت نهائي بدون استبدال أو إرجاع)</span></div><div class="td-trust-row"><span class="td-tr-ico">💳</span><span>' + (isGlobal ? "التسعير والدفع بالدولار الأمريكي ($)" : "دفع آمن ومرن بالليرة السورية أو الدولار") + "</span></div>";
                 var isElec = (prod = p, cat = String((prod.category || "") + " " + (prod.subCategory || "")).toLowerCase(), 
                 nm = String(prod.name || "").toLowerCase(), techCat = /إلكترون|الكترون|ساعات|ساعة|سماعات|أجهزة|اجهزة|موبايل|تقنية|electronics|tech|gadgets|smartwatch/.test(cat), 
                 techName = /ساعة ذكية|سماعة|ايربودز|شاحن|باور بانك|سبيكر|smartwatch|smart watch|earbuds|airpods|btalk|tws|power\s*bank|bluetooth/.test(nm), 
                 fashionCat = /نسائي|رجالي|أطفال|اطفال|بيجاما|فستان|عباية|جاكيت|بنطلون|بلوز|طقم|حذاء|أحذية|حقيبة|شنطة/.test(cat), 
                 techCat || !fashionCat && techName), perks = d.getElementById("tdModalBuyPerks");
                 isElec ? (perks || ((perks = d.createElement("div")).id = "tdModalBuyPerks", perks.className = "td-buy-perks", 
-                perks.innerHTML = '<div class="td-buy-perks-title">مميزات الشراء</div><div class="td-buy-perks-list"><div class="td-perk-row"><span class="td-perk-ico" style="background:#fff7ed;color:#ea580c;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span>المنتج المحلي يُشحن داخل سوريا، والعالمي يصل بالطلب من الخارج</span></div><div class="td-perk-row"><span class="td-perk-ico" style="background:#ecfdf5;color:#059669;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>دفع واضح قبل التأكيد حسب نوع المنتج</span></div><div class="td-perk-row"><span class="td-perk-ico" style="background:#fefce8;color:#ca8a04;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>سعر نهائي شامل، وللعالمي شامل الجمرك</span></div></div>', 
+                perks.innerHTML = '<div class="td-buy-perks-title">مميزات الشراء</div><div class="td-buy-perks-list"><div class="td-perk-row"><span class="td-perk-ico" style="background:#fff7ed;color:#ea580c;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span>توصيل سريع لجميع المحافظات (3–4 أيام)</span></div><div class="td-perk-row"><span class="td-perk-ico" style="background:#ecfdf5;color:#059669;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>دفع آمن ومرن (شام كاش أو واتساب)</span></div><div class="td-perk-row"><span class="td-perk-ico" style="background:#fefce8;color:#ca8a04;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span>مختار ومضمون من متجر TrendAB</span></div></div>', 
                 descEl && descEl.parentElement && descEl.parentElement.insertBefore(perks, descEl)), 
                 perks.style.display = "") : perks && (perks.style.display = "none");
               }
@@ -12232,7 +12214,7 @@ window.tdSyncShamCashAvailability = function() {
   function tick() {
     try {
       (tb = d.getElementById("temuTrustBar")) && "1" !== tb.dataset.tdV239 && (tb.dataset.tdV239 = "1", 
-      tb.innerHTML = '<div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>سعر نهائي شامل</span></div><div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span id="tdTbDeliveryText">' + esc("محلي سريع · عالمي بالطلب") + '</span></div><div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span>دفع واضح قبل التأكيد</span></div>');
+      tb.innerHTML = '<div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>جودة مكفولة</span></div><div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span id="tdTbDeliveryText">' + esc("function" == typeof window.tdGetLiveDeliveryEta ? window.tdGetLiveDeliveryEta() : "توصيل 3–4 أيام") + '</span></div><div class="td-tb-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span>دفع آمن ومرن</span></div>');
     } catch (_) {}
     var tb;
     try {

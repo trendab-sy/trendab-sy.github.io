@@ -11,8 +11,7 @@
       "_routes.json",
       ".*",
       "src/**",
-      "build.mjs",
-      "CHANGES-AR.md"
+      "build.mjs"
     ],
     "headers": [
       {
