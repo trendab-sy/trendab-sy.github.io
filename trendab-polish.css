@@ -1,4 +1,8 @@
-/* TrendAB Refined Polish v418 — Original Teal & Pearl Identity (Zero Image Cropping) */
+/* TrendAB Refined Polish v423 — Original Teal & Pearl Identity (Zero Image Cropping) */
+html:not([data-theme="dark"]) body{
+  background-color:#f8f9fa!important;
+  color:#1c1917!important;
+}
 #tdCatsProdGrid article,
 #productsGrid article{
   border:1px solid rgba(15,118,110,.09)!important;
@@ -16,6 +20,15 @@
 #modalImg{
   object-fit:contain!important;
 }
+/* Footer Logo Visibility Override (01-core.css had display:none !important) */
+#storeFooter #footerBrandCard{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:transparent!important;
+  border:none!important;
+}
 /* Clean Editorial Footer Card (Original Palette + Dark Mode Safe) */
 .td-ft-card{
   background:#ffffff;
@@ -23,12 +36,12 @@
   border-top:2px solid #0d9488;
   border-radius:22px;
   box-shadow:0 12px 30px -20px rgba(15,23,42,.18);
-  padding:22px 18px 18px;
+  padding:20px 16px 18px;
 }
 html[data-theme="dark"] .td-ft-card{
-  background:#16191f;
-  border-color:rgba(255,255,255,.10);
-  border-top-color:#14b8a6;
+  background:#16191f!important;
+  border-color:rgba(255,255,255,.10)!important;
+  border-top-color:#14b8a6!important;
 }
 .td-ft-pill{
   display:inline-flex;align-items:center;gap:6px;
@@ -39,7 +52,7 @@ html[data-theme="dark"] .td-ft-card{
 }
 .td-ft-pill:hover{border-color:#0d9488;transform:translateY(-1px);}
 html[data-theme="dark"] .td-ft-pill{
-  background:rgba(20,184,166,.12);border-color:rgba(20,184,166,.28);color:#5eead4;
+  background:rgba(20,184,166,.12)!important;border-color:rgba(20,184,166,.28)!important;color:#5eead4!important;
 }
 .td-ft-soc{
   width:36px;height:36px;border-radius:9999px;
@@ -49,7 +62,7 @@ html[data-theme="dark"] .td-ft-pill{
 }
 .td-ft-soc:hover{background:#0f766e;color:#ffffff;border-color:#0f766e;transform:translateY(-1px);}
 html[data-theme="dark"] .td-ft-soc{
-  background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#e4e4e7;
+  background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#e4e4e7!important;
 }
 .td-ft-sig{
   display:inline-flex;align-items:center;gap:6px;
@@ -57,6 +70,6 @@ html[data-theme="dark"] .td-ft-soc{
   background:#fafaf9;border:1px solid #e7e5e4;
 }
 html[data-theme="dark"] .td-ft-sig{
-  background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important;
 }
 html[data-theme="dark"] #footerBrandTitle .trendab-hdr-main{color:#f4f4f5!important;}

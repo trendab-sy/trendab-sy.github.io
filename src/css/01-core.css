@@ -275,7 +275,7 @@ input,textarea,select{background-color:transparent}
 .cursor-not-allowed{cursor:not-allowed}
 .bg-stone-300{background-color:#d6d3d1}
 :root{--brand-primary:#0c635c;--brand-accent:#0c635c;--brand-bg:#F8F9FA;--brand-text:#1E1E1E;--brand-card:#FFFFFF;--brand-support:#6B705C;--brand-extra:#00C2FF;--trendab-trend:#18181B;--trendab-a:#14B8A6;--trendab-b:#0c635c}
-html,body{color-scheme:light dark}
+html,body{color-scheme:light}html[data-theme="dark"],html[data-theme="dark"] body{color-scheme:dark}
 body{background-color:var(--brand-bg) !important;color:var(--brand-text)}
 .bg-stone-50,.bg-stone-50\/60,.bg-stone-50\/70{background-color:#fafaf9 !important;background-color:color-mix(in srgb,var(--brand-card) 32%,var(--brand-bg)) !important}
 .text-stone-900,.text-stone-800,.text-stone-700{color:var(--brand-text) !important}
