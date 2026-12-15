@@ -21,6 +21,8 @@ jobs:
             cp -r "$D"/. .
             rm -rf _tmp
             find . -maxdepth 3 -name "*.zip" -delete
+            rm -f app.js styles.css performance.js trendab-enhancements.js trendab-aipop.js \
+                  modules/theme-and-motion.css modules/visual-search.js modules/visual-match.js modules/ui-polish.js
           fi
           touch .nojekyll
       - name: Commit
@@ -31,10 +33,11 @@ jobs:
           git diff --cached --quiet || git commit -m "deploy site"
           git push
       - name: Deploy to Firebase Hosting
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          channelId: ${{ github.ref_name == 'main' && 'live' || 'preview' }}
-          projectId: bushra-online-4f2d7
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          trap 'rm -f /tmp/sa.json' EXIT
+          echo "$FIREBASE_SA" > /tmp/sa.json
+          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
+          npx --yes firebase-tools@13 deploy --only hosting --project bushra-online-4f2d7 --non-interactive
           
