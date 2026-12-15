@@ -115,7 +115,14 @@
       if (ev && ev.data && "SW_UPDATED" === ev.data.type) {
         var nv = String(ev.data.v || "");
         try {
-          nv && localStorage.setItem("td_sw_reloaded", nv);
+          var prev = localStorage.getItem("td_sw_reloaded") || "";
+          if (nv && prev !== nv && !sessionStorage.getItem("td_sw_did_" + nv)) {
+            localStorage.setItem("td_sw_reloaded", nv);
+            sessionStorage.setItem("td_sw_did_" + nv, "1");
+            if ((window.scrollY || 0) < 40 && !document.querySelector(".modal:not(.hidden)")) {
+              location.reload();
+            }
+          }
         } catch (_) {}
       }
     }));
@@ -3899,13 +3906,31 @@
             if (cart.length) {
               cart.forEach((function(it) {
                 "boolean" != typeof it.selected && (it.selected = !0);
+                if (it.size && /\s*•\s*شكل\s*\d+/.test(it.size)) it.size = String(it.size).replace(/\s*•\s*شكل\s*\d+/g, "").trim();
+                if (it.color && /^شكل\s*\d+$/.test(String(it.color).trim())) it.color = "";
               }));
               var selItems = cart.filter((function(it) {
                 return !1 !== it.selected;
               })), allSel = selItems.length === cart.length;
               if ("function" == typeof tdFormatCartTotals) {
                 var disp = tdFormatCartTotals(selItems, 0), pEl = document.getElementById("cartTotalPrimary"), sEl = document.getElementById("cartTotalSecondary");
-                pEl && (pEl.textContent = disp.primary), sEl && (sEl.textContent = disp.secondary);
+                pEl && (pEl.textContent = selItems.length ? disp.primary : "—"), sEl && (sEl.textContent = selItems.length ? disp.secondary : "");
+                var coCard = document.getElementById("checkoutCard");
+                if (coCard) {
+                  var zeroHint = document.getElementById("tdZeroSelHint");
+                  if (!selItems.length) {
+                    if (!zeroHint) {
+                      zeroHint = document.createElement("div");
+                      zeroHint.id = "tdZeroSelHint";
+                      zeroHint.style.cssText = "background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;text-align:center;margin-bottom:10px;";
+                      zeroHint.textContent = "يرجى تحديد منتج واحد على الأقل من السلة لإكمال الطلب";
+                      coCard.insertBefore(zeroHint, coCard.firstChild);
+                    }
+                    zeroHint.style.display = "block";
+                  } else if (zeroHint) {
+                    zeroHint.style.display = "none";
+                  }
+                }
               }
               var selBar = document.createElement("div");
               selBar.id = "tdCartSelBar", selBar.className = "td-cart-selbar", selBar.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid rgba(28,25,23,0.08);margin-bottom:8px;", 
@@ -3915,7 +3940,7 @@
                   primary: "$" + item.priceUsd,
                   secondary: ""
                 }, isOn = !1 !== item.selected;
-                return '<div class="bg-white border border-stone-200 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm" style="margin-bottom:8px;"><button type="button" data-cart-chk="' + esc(item.id) + '" class="td-cart-chk ' + (isOn ? "on" : "") + '" aria-label="تحديد">' + (isOn ? "✓" : "") + '</button><img data-cart-open="' + esc(item.productId) + '" src="' + esc("function" == typeof window.tdResolveCartItemImage ? window.tdResolveCartItemImage(item) : item.image) + '" alt="' + esc(item.name) + '" class="w-16 h-16 rounded-xl object-cover bg-stone-100 shrink-0 cursor-pointer" /><div class="flex-1 min-w-0"><h4 data-cart-open="' + esc(item.productId) + '" class="text-xs font-extrabold text-stone-900 truncate cursor-pointer">' + esc(item.name) + '</h4><p class="text-[11px] text-stone-500 mt-0.5">المقاس: <span class="font-bold text-stone-700">' + esc(item.size) + '</span></p><p class="td-price-main mt-0.5">' + esc(dispItem.primary) + '</p></div><div class="flex flex-col items-end gap-1.5"><button type="button" data-cart-del="' + esc(item.id) + '" class="text-stone-400 hover:text-red-500 text-xs px-1" aria-label="حذف">🗑️</button><div class="flex items-center gap-1 bg-stone-100 rounded-full px-1.5 py-0.5"><button type="button" data-dec="' + esc(item.id) + '" class="w-6 h-6 rounded-full font-black text-stone-700">-</button><span class="text-xs font-extrabold w-4 text-center">' + Number(item.qty || 1) + '</span><button type="button" data-inc="' + esc(item.id) + '" class="w-6 h-6 rounded-full font-black text-stone-700">+</button></div></div></div>';
+                return '<div class="bg-white border border-stone-200 rounded-2xl p-3 flex items-center gap-2.5 shadow-sm" style="margin-bottom:8px;"><button type="button" data-cart-chk="' + esc(item.id) + '" class="td-cart-chk ' + (isOn ? "on" : "") + '" aria-label="تحديد">' + (isOn ? "✓" : "") + '</button><img data-cart-open="' + esc(item.productId) + '" src="' + esc("function" == typeof window.tdResolveCartItemImage ? window.tdResolveCartItemImage(item) : item.image) + '" alt="' + esc(item.name) + '" class="w-16 h-16 rounded-xl object-cover bg-stone-100 shrink-0 cursor-pointer" /><div class="flex-1 min-w-0"><h4 data-cart-open="' + esc(item.productId) + '" class="text-xs font-extrabold text-stone-900 truncate cursor-pointer">' + esc(item.name) + '</h4><p class="text-[11px] text-stone-500 mt-0.5">المقاس: <span class="font-bold text-stone-700">' + esc(item.size) + '</span></p><p class="td-price-main mt-0.5">' + esc(dispItem.primary) + '</p></div><div class="flex flex-col items-end gap-1.5"><button type="button" data-cart-del="' + esc(item.id) + '" class="text-stone-400 hover:text-red-500 text-xs px-1" aria-label="حذف" style="width:28px;height:28px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button><div class="flex items-center gap-1 bg-stone-100 rounded-full px-1.5 py-0.5"><button type="button" data-dec="' + esc(item.id) + '" class="w-6 h-6 rounded-full font-black text-stone-700">-</button><span class="text-xs font-extrabold w-4 text-center">' + Number(item.qty || 1) + '</span><button type="button" data-inc="' + esc(item.id) + '" class="w-6 h-6 rounded-full font-black text-stone-700">+</button></div></div></div>';
               })).join("");
               container.innerHTML = "", container.appendChild(selBar);
               var listWrap = document.createElement("div");

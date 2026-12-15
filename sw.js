@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v424';
+const SHELL_CACHE = 'trendab-shell-v426';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -6,11 +6,11 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=424',
-  './trendab-polish.css?v=424',
-  './modules/security-shield.js?v=424',
-  './trendab-core.js?v=424',
-  './trendab-extras.js?v=424'
+  './trendab-core.css?v=426',
+  './trendab-polish.css?v=426',
+  './modules/security-shield.js?v=426',
+  './trendab-core.js?v=426',
+  './trendab-extras.js?v=426'
 ];
 
 self.addEventListener('install', (e) => {
@@ -29,7 +29,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '422' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '426' }); } catch (_) {}
         });
       });
     })
@@ -60,7 +60,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=424): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=426): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (e) => {
   // HTML navigation: fast 1600ms network-first, instant cached fallback + background refresh on slow connections
   if (isHtml || isCode) {
     e.respondWith(
-      fetchWithTimeout(req, 3500).then((res) => {
+      fetchWithTimeout(req, 7000).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});

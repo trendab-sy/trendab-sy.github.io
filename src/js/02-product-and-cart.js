@@ -132,7 +132,7 @@ function buildOrderSummaryText(orderId, name, phone, address, items, totalUsd) {
   return `🛍️ طلب جديد — TrendAB\n📌 رقم الطلب: ${orderId}\n👤 الاسم: ${name}\n📞 الهاتف: ${phone}\n📍 العنوان: ${address}\n──────────\n${items.map(((i, idx) => {
     const code = getProductCode(state.products.find((p => p.id === i.productId)) || i), lineUsd = i.priceUsd * i.qty, linePrice = tdIsGlobalCartItem(i) ? formatUsd(lineUsd) : formatSyp(lineUsd);
     return `${idx + 1}) ${i.name} [${code}]\n   • المقاس: ${i.size} | الكمية: ${i.qty}\n   • السعر: ${linePrice}`;
-  })).join("\n")}\n──────────\n💰 الإجمالي: ${tdFormatCartTotals(state.cart, 0).primary}`;
+  })).join("\n")}\n──────────\n💰 الإجمالي: ${tdFormatCartTotals(items, 0).primary}`;
 }
 
 function submitOrder(viaWhatsapp) {

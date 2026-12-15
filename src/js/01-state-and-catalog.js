@@ -424,21 +424,39 @@ function renderShop() {
   shopVisibleCount = 24), shopLoadObserver && (shopLoadObserver.disconnect(), shopLoadObserver = null);
   const grid = document.getElementById("productGrid");
   if (!filtered.length) return void (grid.innerHTML = '<div class="col-span-full text-center py-12 text-stone-400 text-sm">لا توجد منتجات مطابقة لبحثك حالياً.</div>');
-  grid.innerHTML = filtered.slice(0, shopVisibleCount).map((p => {
+  function buildCardHtml(p) {
     const price = getDisplayPrice(p.priceUsd, p);
-    return `\n          <article class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">\n            <div class="relative cursor-pointer product-open" data-id="${window.__esc(p.id)}">\n              <img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" onerror="this.onerror=null;this.src=DEFAULT_PRODUCTS[0].image;" class="w-full aspect-square object-cover bg-stone-100 ${!1 === p.inStock ? "opacity-50" : ""}" />\n              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-stone-800 shadow-sm">${window.__esc(p.category)}</span>\n              ${!1 === p.inStock ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold shadow-sm">نفذت الكمية</span>' : ""}\n            </div>\n            <div class="p-3 flex-1 flex flex-col justify-between gap-2">\n              <div>\n                <h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 cursor-pointer product-open" data-id="${window.__esc(p.id)}">${window.__esc(p.name)}</h3>\n                <div class="mt-1 flex items-end justify-between gap-2">\n                  <div class="leading-tight">\n                    <span class="td-price-main text-sm font-extrabold text-stone-900">${price.primary}</span>\n                    ${price.secondary && price.secondary !== price.oldSyp ? `<span class="block text-[10px] text-stone-500">${price.secondary}</span>` : ""}\n                    ${price.oldSyp ? `<span class="block text-[10px] text-stone-400">${price.oldSyp}</span>` : ""}\n                  </div>\n                </div>\n              </div>\n            </div>\n          </article>\n        `;
-  })).join(""), filtered.length > shopVisibleCount && grid.insertAdjacentHTML("beforeend", '<div id="shopLoadMoreSentinel" class="col-span-full flex justify-center py-4"><button type="button" id="shopLoadMoreBtn" class="px-6 py-3 rounded-full border border-stone-300 bg-white text-stone-700 text-xs font-extrabold shadow-sm">تحميل المزيد</button></div>'), 
-  grid.querySelectorAll(".product-open").forEach((el => {
-    el.addEventListener("click", (() => openProductModal(el.dataset.id)));
-  })), grid.querySelectorAll(".quick-add-btn").forEach((btn => {
-    btn.addEventListener("click", (() => {
-      const prod = state.products.find((x => x.id === btn.dataset.add));
-      prod && addToCart(prod, prod.sizes[0] || "M");
+    return `<article class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm transition flex flex-col"><div class="relative cursor-pointer product-open" data-id="${window.__esc(p.id)}"><img loading="lazy" decoding="async" src="${window.__esc(window.__safeUrl(p.image))}" alt="${window.__esc(p.name)}" onerror="this.onerror=null;this.src=DEFAULT_PRODUCTS[0].image;" class="w-full aspect-square object-cover bg-stone-100 ${!1 === p.inStock ? "opacity-50" : ""}" /><span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-stone-800 shadow-sm">${window.__esc(p.category)}</span>${!1 === p.inStock ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold shadow-sm">نفذت الكمية</span>' : ""}</div><div class="p-3 flex-1 flex flex-col justify-between gap-2"><div><h3 class="text-xs sm:text-sm font-extrabold text-stone-900 line-clamp-1 cursor-pointer product-open" data-id="${window.__esc(p.id)}">${window.__esc(p.name)}</h3><div class="mt-1 flex items-end justify-between gap-2"><div class="leading-tight"><span class="td-price-main text-sm font-extrabold text-stone-900">${price.primary}</span>${price.secondary && price.secondary !== price.oldSyp ? `<span class="block text-[10px] text-stone-500">${price.secondary}</span>` : ""}${price.oldSyp ? `<span class="block text-[10px] text-stone-400">${price.oldSyp}</span>` : ""}</div></div></div></div></article>`;
+  }
+  function bindCardEvents(scope) {
+    scope.querySelectorAll(".product-open:not([data-bound])").forEach((el => {
+      el.setAttribute("data-bound", "1"), el.addEventListener("click", (() => openProductModal(el.dataset.id)));
+    })), scope.querySelectorAll(".quick-add-btn:not([data-bound])").forEach((btn => {
+      btn.setAttribute("data-bound", "1"), btn.addEventListener("click", (() => {
+        const prod = state.products.find((x => x.id === btn.dataset.add));
+        prod && addToCart(prod, prod.sizes[0] || "M");
+      }));
     }));
-  }));
+  }
+  grid.innerHTML = filtered.slice(0, shopVisibleCount).map(buildCardHtml).join(""),
+  filtered.length > shopVisibleCount && grid.insertAdjacentHTML("beforeend", '<div id="shopLoadMoreSentinel" class="col-span-full flex justify-center py-4"><button type="button" id="shopLoadMoreBtn" class="px-6 py-3 rounded-full border border-stone-300 bg-white text-stone-700 text-xs font-extrabold shadow-sm">تحميل المزيد</button></div>'),
+  bindCardEvents(grid);
   const loadMore = function() {
-    shopVisibleCount >= filtered.length || (shopVisibleCount = Math.min(shopVisibleCount + 24, filtered.length), 
-    renderShop());
+    if (shopVisibleCount >= filtered.length) return;
+    const prev = shopVisibleCount;
+    shopVisibleCount = Math.min(shopVisibleCount + 24, filtered.length);
+    const sen = document.getElementById("shopLoadMoreSentinel"), htmlChunk = filtered.slice(prev, shopVisibleCount).map(buildCardHtml).join("");
+    if (sen) {
+      sen.insertAdjacentHTML("beforebegin", htmlChunk);
+      bindCardEvents(grid);
+      if (shopVisibleCount >= filtered.length) {
+        shopLoadObserver && (shopLoadObserver.disconnect(), shopLoadObserver = null);
+        sen.remove();
+      }
+    } else {
+      grid.insertAdjacentHTML("beforeend", htmlChunk);
+      bindCardEvents(grid);
+    }
   }, loadMoreBtn = document.getElementById("shopLoadMoreBtn");
   loadMoreBtn && loadMoreBtn.addEventListener("click", loadMore);
   const sentinel = document.getElementById("shopLoadMoreSentinel");
