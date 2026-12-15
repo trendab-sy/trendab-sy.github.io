@@ -46,3 +46,15 @@ function init(){var box=document.getElementById("modalColors");if(box){obs.obser
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 window.__d10={nameColor:nameColor,rgb2hsl:rgb2hsl};
 })();
+
+/* انكماش الأزرار العائمة أثناء التمرير حتى لا تغطي المنتجات */
+(function(){
+"use strict";
+var t=null;
+function onScroll(){
+  document.body.classList.add("d10-scrolling");
+  if(t)clearTimeout(t);
+  t=setTimeout(function(){document.body.classList.remove("d10-scrolling");},650);
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+})();
