@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="modules/security-shield.js?v=409"></script>
+  <script src="modules/security-shield.js?v=411"></script>
   <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
     (function(){
-      try { localStorage.setItem('td_app_ver', '409'); } catch(_) {}
+      try { localStorage.setItem('td_app_ver', '411'); } catch(_) {}
     })();
   </script>
   <meta charset="UTF-8" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin />
   <link rel="dns-prefetch" href="https://wsrv.nl" />
   <link rel="dns-prefetch" href="https://i.ibb.co" />
-  <link rel="preload" as="script" href="./trendab-core.js?v=409" />
+  <link rel="preload" as="script" href="./trendab-core.js?v=411" />
   <link rel="preconnect" href="https://i.ibb.co" crossorigin />
   <link rel="preconnect" href="https://wsrv.nl" crossorigin />
   <link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
@@ -185,12 +185,12 @@
   <meta name="twitter:title" content="TrendAB | تريند أب — متجر تسوق إلكتروني في سوريا" />
   <meta name="twitter:description" content="متجر TrendAB (تريند أب) للتسوق أونلاين في سوريا — أزياء، ساعات وإكسسوارات مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." />
   <meta name="twitter:image" content="https://trendab.web.app/icon-512.png" />
-  <link rel="icon" href="./favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png" />
-  <link rel="icon" type="image/png" sizes="96x96" href="./icon-96.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   
   <script>
@@ -321,9 +321,9 @@
 
   
 
-  <link rel="preload" as="style" href="./trendab-core.css?v=409" />
-  <link rel="stylesheet" href="./trendab-core.css?v=409" />
-  <link rel="stylesheet" href="./design10.css?v=11" />
+  <link rel="preload" as="style" href="./trendab-core.css?v=411" />
+  <link rel="stylesheet" href="./trendab-core.css?v=411" />
+  <link rel="stylesheet" href="./trendab-signature.css?v=411" />
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
 <style id="tdSpecRowThemeCss">
 .td-spec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;background:#ffffff;font-size:12px;}
@@ -578,89 +578,113 @@ html[data-theme="dark"] .td-skel-line { background: #263140 !important; }
         <div id="featuredProductsCarousel" class="h-scroll pb-1"></div>
       </div>
 
-      <!-- Official Professional Footer -->
-      <footer id="storeFooter" style="padding-bottom: 92px;" class="mt-10 pt-6 border-t border-stone-200/80">
-        <!-- 3-Column Centered Trust Strip (Zero Text Truncation on Mobile!) -->
-        <div class="max-w-xl mx-auto px-2 pb-5 mb-5 border-b border-stone-200/70 grid grid-cols-3 gap-2 text-center">
-          <div class="flex flex-col items-center gap-1.5">
-            <span style="width:32px;height:32px;border-radius:50%;border:1px solid var(--brand-primary-border,#ccfbf1);background:var(--brand-primary-soft,#f0fdfa);color:var(--brand-primary,#0b5d56);display:inline-flex;align-items:center;justify-content:center;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            </span>
-            <div class="leading-tight">
-              <div id="trust1Title" style="font-size:10.5px;font-weight:900;color:#1c1917;">توصيل المحافظات</div>
-              <div id="trust1Sub" style="font-size:9px;font-weight:600;color:#78716c;">شحن سريع ومضمون</div>
+      <!-- Official Luxury TrendAB Footer -->
+      <footer id="storeFooter" style="padding-bottom: 96px;" class="mt-10 pt-2">
+        <div class="max-w-xl mx-auto px-2">
+          <!-- 3-Column Trust Strip -->
+          <div class="px-2 pb-5 mb-5 grid grid-cols-3 gap-2 text-center">
+            <div class="flex flex-col items-center gap-1.5">
+              <span style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,162,39,.42);background:rgba(6,78,59,.07);color:#064e3b;display:inline-flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </span>
+              <div class="leading-tight">
+                <div id="trust1Title" style="font-size:11px;font-weight:900;">توصيل المحافظات</div>
+                <div id="trust1Sub" style="font-size:9.5px;font-weight:600;color:var(--td-muted,#6b7770);">شحن سريع ومضمون</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <span style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,162,39,.42);background:rgba(6,78,59,.07);color:#064e3b;display:inline-flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </span>
+              <div class="leading-tight">
+                <div id="trust2Title" style="font-size:11px;font-weight:900;">خامات فاخرة وموثوقة</div>
+                <div id="trust2Sub" style="font-size:9.5px;font-weight:600;color:var(--td-muted,#6b7770);">اختيارات عصرية وأنيقة</div>
+              </div>
+            </div>
+
+            <div onclick="switchTab('messages')" style="cursor:pointer;" class="flex flex-col items-center gap-1.5">
+              <span style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,162,39,.42);background:rgba(6,78,59,.07);color:#064e3b;display:inline-flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <div class="leading-tight">
+                <div id="trust3Title" style="font-size:11px;font-weight:900;">خدمة مباشرة</div>
+                <div id="trust3Sub" style="font-size:9.5px;font-weight:600;color:var(--td-muted,#6b7770);">نحن هنا لمساعدتك</div>
+              </div>
             </div>
           </div>
 
-          <div class="flex flex-col items-center gap-1.5">
-            <span style="width:32px;height:32px;border-radius:50%;border:1px solid var(--brand-primary-border,#ccfbf1);background:var(--brand-primary-soft,#f0fdfa);color:var(--brand-primary,#0b5d56);display:inline-flex;align-items:center;justify-content:center;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            </span>
-            <div class="leading-tight">
-              <div id="trust2Title" style="font-size:10.5px;font-weight:900;color:#1c1917;">خامات فاخرة وموثوقة</div>
-              <div id="trust2Sub" style="font-size:9px;font-weight:600;color:#78716c;">اختيارات عصرية وأنيقة</div>
+          <!-- Organized Luxury Boutique Card -->
+          <div class="td-footer-card text-center space-y-4">
+            <!-- 1. Brand Identity -->
+            <div class="space-y-1.5">
+              <div id="footerBrandCard" dir="ltr" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <div id="footerBrandTitle" dir="ltr" style="font-size:21px;font-weight:900;letter-spacing:-0.02em;line-height:1.15;">
+                  <span style="color:var(--td-ink,#14201a);">Trend</span><span style="background:linear-gradient(135deg,#e7c65a,#c9a227);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#c9a227;">AB</span>
+                </div>
+                <div id="footerBrandSub" dir="rtl" style="font-size:11px;font-weight:800;color:#0a6b54;margin-top:2px;">عالم من الأناقة</div>
+              </div>
+              <p id="footerTagline" style="font-size:12.5px;font-weight:600;color:var(--td-muted,#6b7770);max-width:400px;margin:0 auto;">أناقتك تبدأ من تريند أب — اختيارات عصرية، تفاصيل راقية، وأسعار تناسبك.</p>
             </div>
-          </div>
 
-          <div onclick="switchTab('messages')" style="cursor:pointer;" class="flex flex-col items-center gap-1.5">
-            <span style="width:32px;height:32px;border-radius:50%;border:1px solid var(--brand-primary-border,#ccfbf1);background:var(--brand-primary-soft,#f0fdfa);color:var(--brand-primary,#0b5d56);display:inline-flex;align-items:center;justify-content:center;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </span>
-            <div class="leading-tight">
-              <div id="trust3Title" style="font-size:10.5px;font-weight:900;color:#1c1917;">خدمة مباشرة</div>
-              <div id="trust3Sub" style="font-size:9px;font-weight:600;color:#78716c;">نحن هنا لمساعدتك</div>
+            <!-- 2. Contact, Location & Official Links -->
+            <div class="grid sm:grid-cols-2 gap-3 pt-3 border-t border-stone-200/70 text-center">
+              <div class="space-y-2">
+                <div style="font-size:11px;font-weight:900;color:var(--td-muted,#6b7770);letter-spacing:.3px;">التواصل المباشر</div>
+                <div class="flex items-center justify-center gap-2.5">
+                  <a id="fbHeaderLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك" class="td-footer-social">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+                  </a>
+                  <a id="tgFooterLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" title="تيلجرام" aria-label="تيلجرام" class="td-footer-social">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                  </a>
+                  <a id="waHeaderLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب" class="td-footer-social">
+                    <svg viewBox="0 0 32 32" width="15" height="15" fill="currentColor"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>
+                  </a>
+                </div>
+                <div class="pt-0.5">
+                  <a href="mailto:Trendab.store.help@outlook.com" dir="ltr" class="td-footer-pill">
+                    <span>✉️</span>
+                    <span>Trendab.store.help@outlook.com</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div style="font-size:11px;font-weight:900;color:var(--td-muted,#6b7770);letter-spacing:.3px;">الموقع الرسمي والتغطية</div>
+                <div class="flex flex-wrap items-center justify-center gap-1.5">
+                  <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" class="td-footer-pill">
+                    <span>🔒</span>
+                    <span>trendab.web.app</span>
+                  </a>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:var(--td-muted,#6b7770);line-height:1.6;">
+                  📍 سوريا · حلب — توصيل لجميع المحافظات<br/>
+                  💳 دفع مرن وآمن · 🛡️ ضمان الجودة
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Centered Editorial Brand + Small Monochrome Social Circles + Copyright -->
-        <div class="max-w-lg mx-auto px-4 text-center space-y-2.5">
-          <div id="footerBrandCard" hidden dir="ltr" style="display:flex;justify-content:flex-start;padding:2px 2px 0;text-align:left;"><div style="line-height:1.15;"><div id="footerBrandTitle" dir="ltr" style="font-size:16px;font-weight:900;letter-spacing:-0.02em;"><span class="trendab-hdr-main" style="color:#18181B;">Trend</span><span class="trendab-hdr-ab" style="background:linear-gradient(135deg,#0d9488,#0f766e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#0F766E;">AB</span></div><div id="footerBrandSub" dir="rtl" style="display:none;font-size:11px;font-weight:700;color:#0f766e;text-align:left;">عالم من الأناقة</div></div></div>
+            <!-- App Download (when shown) -->
+            <div id="apkDownloadFooterWrap" style="display:none;padding-top:2px;">
+              <a id="apkDownloadFooterBtn" href="#" style="display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:14px;background:linear-gradient(135deg,#04392b,#064e3b);border:1px solid rgba(201,162,39,.5);color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 6px 16px rgba(4,57,43,.22);">📲 تحميل تطبيق TrendAB (APK)</a>
+            </div>
 
-          <p id="footerTagline" style="font-size:13px;font-weight:600;color:#78716c;">أناقتك تبدأ من تريند أب - اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك.</p>
+            <!-- 3. Privacy, Copyright & Signature -->
+            <div class="pt-3 border-t border-stone-200/70 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-extrabold">
+                <a href="./privacy.html" style="color:var(--td-em2,#064e3b);text-decoration:none;border-bottom:1px dashed rgba(201,162,39,.7);padding-bottom:1px;">سياسة الخصوصية</a>
+                <span style="color:rgba(201,162,39,.75);">•</span>
+                <span style="color:var(--td-muted,#6b7770);font-weight:700;">© 2026 TrendAB · جميع الحقوق محفوظة</span>
+              </div>
 
-          <div style="font-size:12px;font-weight:800;color:#78716c;padding-top:4px;">تواصل معنا</div>
-          <div class="flex items-center justify-center gap-2.5 pt-0.5">
-            <a id="fbHeaderLink" href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="فيسبوك" aria-label="فيسبوك"
-               style="width:32px;height:32px;border-radius:9999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#52525b;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-            </a>
-            <a id="tgFooterLink" href="https://t.me/TrendAB_Store" target="_blank" rel="noopener noreferrer" title="تيلجرام" aria-label="تيلجرام" style="display:inline-flex;width:32px;height:32px;border-radius:9999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#0284c7;align-items:center;justify-content:center;text-decoration:none;">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-            </a>
-            <a id="waHeaderLink" href="https://wa.me/963900000000" target="_blank" rel="noopener noreferrer" title="واتساب" aria-label="واتساب"
-               style="width:32px;height:32px;border-radius:9999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#52525b;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
-              <svg viewBox="0 0 32 32" width="14" height="14" fill="currentColor"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>
-            </a>
-          </div>
-          <div id="apkDownloadFooterWrap" style="display:none;padding-top:6px;">
-            <div style="font-size:11px;font-weight:800;color:#52525b;margin-bottom:6px;">تسوّق أينما كنت</div>
-            <a id="apkDownloadFooterBtn" href="#" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:12px;background:#18181b;color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.12);">📲 تحميل تطبيق TrendAB (APK)</a>
-          </div>
-
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding-top:6px;">
-            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#15803d;">💳 خيارات دفع مرنة وآمنة</span>
-            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#0f766e;">🛡️ ضمان الجودة</span>
-            <span style="padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e4e7;font-size:10px;font-weight:800;color:#18181b;">🚚 شحن لكل سوريا</span>
-          </div>
-
-          <div style="padding-top:4px;">
-            <a href="https://trendab.web.app/?open_web=1" target="_blank" rel="noopener noreferrer" dir="ltr" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:#f4f4f5;border:1px solid #e4e4e7;color:#18181b;font-size:11px;font-weight:800;text-decoration:none;">
-              <span style="color:var(--brand-primary,#0b5d56);">🔒</span>
-              <span>trendab.web.app</span>
-            </a>
-          </div>
-          <div class="d10-footer-contact">
-            <a class="d10-footer-email" href="mailto:Trendab.store.help@outlook.com" dir="ltr">
-              <span aria-hidden="true">✉️</span>
-              <span>Trendab.store.help@outlook.com</span>
-            </a>
-            <a class="d10-footer-privacy" href="./privacy.html">سياسة الخصوصية</a>
-          </div>
-          <p class="d10-footer-rights">© 2026 TrendAB · جميع الحقوق محفوظة</p>
-          <div class="d10-footer-credit">
-            <span id="footerCreditLabel">صُمِّمَ بعناية بواسطة</span>
-            <strong id="footerCreditName" dir="ltr">Anas Baki</strong>
+              <div class="pt-0.5">
+                <span class="td-footer-sig">
+                  <span id="footerCreditLabel" style="font-size:11px;font-weight:700;color:var(--td-muted,#6b7770);">صُمِّمَ بعناية بواسطة</span>
+                  <span id="footerCreditName" style="font-size:13px;font-weight:900;color:var(--td-ink,#14201a);letter-spacing:0.3px;">Anas Baki</span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
@@ -1420,14 +1444,14 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./trendab-core.js?v=409" defer></script>
+<script src="./trendab-core.js?v=411" defer></script>
   <script>
   (function(){
     var loaded = false;
     function loadExtras(){
       if(loaded) return; loaded = true;
       var s = document.createElement('script');
-      s.src = './trendab-extras.js?v=409';
+      s.src = './trendab-extras.js?v=411';
       s.defer = true;
       document.body.appendChild(s);
     }
@@ -1976,6 +2000,5 @@ window.switchAboutTab = function(tab) {
   };
 })();
 </script>
-<script src="./design10.js?v=11" defer></script>
 </body>
 </html>

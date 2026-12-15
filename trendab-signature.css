@@ -1,0 +1,105 @@
+/* TrendAB Signature Luxury Theme v411 — Emerald, Champagne Gold & Pearl Ivory (Zero Image Cropping) */
+:root{
+  --td-em:#04392b;--td-em2:#064e3b;--td-em3:#0a6b54;
+  --td-gold:#c9a227;--td-gold2:#e7c65a;
+  --td-ivory:#faf7f0;--td-card:#fffdf9;--td-ink:#14201a;--td-muted:#6b7770;
+  --td-line:rgba(4,57,43,.10);
+}
+html[data-theme="dark"]{
+  --td-ivory:#08110d;--td-card:#101a14;--td-ink:#f4efe2;--td-muted:#9daba2;
+  --td-line:rgba(231,198,90,.16);
+}
+body{
+  background:
+    radial-gradient(520px 260px at 90% -40px,rgba(201,162,39,.13),transparent 65%),
+    radial-gradient(560px 280px at -8% 240px,rgba(6,78,59,.08),transparent 65%),
+    var(--td-ivory)!important;
+  color:var(--td-ink);
+}
+/* Refined Boutique Header */
+header{
+  background:linear-gradient(125deg,#032e22 0%,#064e3b 62%,#0a6b54 100%)!important;
+  border-bottom:1.5px solid rgba(201,162,39,.52)!important;
+  box-shadow:0 10px 26px -12px rgba(4,57,43,.45)!important;
+}
+header .hdr-brand>button{
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(231,198,90,.35)!important;
+  color:#f7efdb!important;
+  border-radius:12px!important;
+}
+header .hdr-brand img{
+  border:1.5px solid rgba(231,198,90,.6)!important;
+  border-radius:12px!important;
+}
+#headerBrandName .trendab-hdr-main{color:#fdfaf2!important}
+#headerBrandName .trendab-hdr-ab{
+  background:linear-gradient(135deg,var(--td-gold2),var(--td-gold))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:var(--td-gold2)!important;
+}
+#headerBrandSub{color:rgba(247,239,219,.8)!important}
+#custNotifBellBtn{
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(231,198,90,.35)!important;
+  color:#f7efdb!important;
+}
+/* Product Cards — clean elevation, ZERO image cropping */
+#tdCatsProdGrid article,
+#productsGrid article{
+  background:var(--td-card)!important;
+  border-color:var(--td-line)!important;
+  box-shadow:0 10px 26px -16px rgba(4,57,43,.22),0 2px 8px rgba(4,57,43,.05)!important;
+  border-radius:20px!important;
+}
+#modalGalleryTrack img,
+#modalImg{
+  object-fit:contain!important;
+}
+/* Category & Quick Chips */
+.cat-chip[aria-pressed="true"],
+.cat-chip.active{
+  background:linear-gradient(135deg,var(--td-em),var(--td-em2))!important;
+  color:#fdfaf2!important;
+  border-color:rgba(201,162,39,.55)!important;
+}
+/* Luxury Footer Card */
+.td-footer-card{
+  background:var(--td-card);
+  border:1px solid var(--td-line);
+  border-top:2px solid rgba(201,162,39,.55);
+  border-radius:24px;
+  box-shadow:0 16px 36px -20px rgba(4,57,43,.24);
+  padding:22px 18px 18px;
+}
+.td-footer-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px;border-radius:999px;
+  background:rgba(6,78,59,.06);border:1px solid rgba(6,78,59,.15);
+  color:var(--td-em2);font-size:11.5px;font-weight:800;text-decoration:none;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.td-footer-pill:hover{border-color:var(--td-gold);transform:translateY(-1px);}
+html[data-theme="dark"] .td-footer-pill{
+  background:rgba(231,198,90,.09);border-color:rgba(231,198,90,.24);color:#f4efe2;
+}
+.td-footer-social{
+  width:36px;height:36px;border-radius:9999px;
+  background:rgba(6,78,59,.07);border:1px solid rgba(6,78,59,.16);
+  color:var(--td-em2);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+.td-footer-social:hover{background:var(--td-em2);color:#fff;border-color:var(--td-gold);transform:translateY(-1px);}
+html[data-theme="dark"] .td-footer-social{
+  background:rgba(255,255,255,.07);border-color:rgba(231,198,90,.25);color:#f4efe2;
+}
+.td-footer-sig{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(4,57,43,.07),rgba(201,162,39,.12));
+  border:1px solid rgba(201,162,39,.35);
+}
+html[data-theme="dark"] .td-footer-sig{
+  background:linear-gradient(135deg,rgba(231,198,90,.12),rgba(6,78,59,.22));
+  border-color:rgba(231,198,90,.35);
+}

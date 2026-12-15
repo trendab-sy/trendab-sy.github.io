@@ -6059,7 +6059,7 @@ window.tdSyncShamCashAvailability = function() {
     try {
       var cfg = function() {
         return window.state && window.state.storeConfig || window.__TRENDAB_SSR_STORE__ && window.__TRENDAB_SSR_STORE__.storeConfig || {};
-      }, API_KEY = String(cfg().firebaseApiKey || "").trim(), DB = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com", SKEY = "trendab_auth_v1";
+      }, API_KEY = String(cfg().firebaseApiKey || (window.STORE_CONFIG && window.STORE_CONFIG.firebaseApiKey) || "AIzaSyAx_wnozJ5s8H1hfjV6VwTM7Ikhc3pJTfo").trim(), DB = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com", SKEY = "trendab_auth_v1";
       function sess() {
         try {
           return JSON.parse(ls.get(SKEY) || "null");
