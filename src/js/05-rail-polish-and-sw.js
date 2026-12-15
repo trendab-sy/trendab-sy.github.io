@@ -4992,7 +4992,7 @@
         }
       }
     }), !0), "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", scanLoadedImages) : scanLoadedImages(), 
-    setInterval(scanLoadedImages, 1200), window.addEventListener("online", (function() {
+    setInterval((function(){document.hidden||scanLoadedImages()}), 5000), window.addEventListener("online", (function() {
       document.querySelectorAll("img[data-td-retry-src],img.td-img-hidden").forEach((function(im) {
         var s = im.getAttribute("data-td-retry-src") || im.src;
         if (s && 0 !== s.indexOf("data:")) {
@@ -5419,7 +5419,7 @@
         var newId = window.state && window.state.orders && window.state.orders[0] && window.state.orders[0].id || "";
         !viaWa && newId && newId !== prevId && window.tdCloseShamCashPage();
       }), 80), r;
-    }), setInterval(syncActiveSlideWatermark, 220), document.addEventListener("load", (function(e) {
+    }), setInterval((function(){if(document.hidden)return;var pm=document.getElementById("productModal");pm&&!pm.classList.contains("hidden")&&syncActiveSlideWatermark()}), 450), document.addEventListener("load", (function(e) {
       e.target && e.target.closest && e.target.closest("#modalGalleryTrack") && syncActiveSlideWatermark();
     }), !0);
   }
@@ -6877,9 +6877,9 @@ window.tdSyncShamCashAvailability = function() {
       }), 600);
       setInterval((function() {
         try {
-          window.__tdRailBooted && (build(), markActive());
+          !document.hidden && window.__tdRailBooted && (build(), markActive());
         } catch (_) {}
-      }), 4e3);
+      }), 8e3);
     } catch (_) {}
   }();
 }(), function() {
@@ -6977,7 +6977,7 @@ window.tdSyncShamCashAvailability = function() {
         childList: !0
       });
     }
-    setInterval(runAll, 1800);
+    setInterval((function(){document.hidden||runAll()}), 6000);
   }
   "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", init, {
     once: !0
@@ -7358,6 +7358,7 @@ window.tdSyncShamCashAvailability = function() {
   function startOrderWatcher() {
     setInterval((async function() {
       try {
+        if (document.hidden || ("undefined" != typeof navigator && !1 === navigator.onLine)) return;
         var raw = localStorage.getItem("td_my_orders_v1");
         if (!raw) return;
         var orders = JSON.parse(raw);
@@ -8385,7 +8386,7 @@ window.tdSyncShamCashAvailability = function() {
   window.__tdBuildSpecRows = buildSpecRows, hookProductModal(), setTimeout(hookProductModal, 600), 
   setTimeout(hookProductModal, 1800), window.addEventListener("offline", syncEmptyOfflineState), 
   window.addEventListener("online", syncEmptyOfflineState), setTimeout(syncEmptyOfflineState, 1600), 
-  setInterval(syncEmptyOfflineState, 3500);
+  setInterval((function(){document.hidden||syncEmptyOfflineState()}), 8000);
 }(), function() {
   "use strict";
   var d = document;
@@ -8477,5 +8478,5 @@ window.tdSyncShamCashAvailability = function() {
   }
   "loading" === d.readyState ? d.addEventListener("DOMContentLoaded", tick, {
     once: !0
-  }) : tick(), setTimeout(tick, 900), setInterval(tick, 2200);
+  }) : tick(), setTimeout(tick, 900), setInterval((function(){document.hidden||tick()}), 5000);
 }();

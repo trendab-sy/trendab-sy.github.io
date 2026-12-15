@@ -2143,3 +2143,9 @@ html[data-theme="dark"] #temuTrustBar .td-tb-item{color:#5eead4}
 #tdDrawerHero .tdh-user-meta strong{font-size:13.5px !important;font-weight:900 !important;color:#ffffff !important;}
 #tdDrawerHero .tdh-user-meta small{font-size:11px !important;font-weight:700 !important;color:rgba(255,255,255,0.86) !important;margin-top:2px !important;}
 #tdDrawerHero .tdh-user-chev{width:28px !important;height:28px !important;border-radius:9999px !important;background:rgba(255,255,255,0.16) !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:16px !important;color:#ffffff !important;opacity:1 !important;padding:0 !important;flex-shrink:0 !important;}
+
+/* v395 SHEIN-class micro-UX & GPU polish */
+.pc,.td-mini-card{contain:layout style;touch-action:manipulation;transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .18s ease}
+.pc:active,.td-mini-card:active{transform:scale(.982)}
+button,a,[role="button"],.td-chip,.td-cat-tab,.td-rail-all{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#productModal,#cartDrawer,#sideDrawer,#authModal{overscroll-behavior:contain}
