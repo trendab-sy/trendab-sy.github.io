@@ -6963,7 +6963,7 @@ window.tdSyncShamCashAvailability = function() {
         childList: !0
       });
     }
-    setInterval((function(){document.hidden||runAll()}), 6000);
+    
   }
   "loading" === document.readyState ? document.addEventListener("DOMContentLoaded", init, {
     once: !0
