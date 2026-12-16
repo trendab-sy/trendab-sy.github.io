@@ -158,6 +158,14 @@ syncHeaderLinks(), idbHydrateState(), updateBadges(), window.BUSHRA_CLIENT_ID = 
   } catch (e) {
     return "c_" + Date.now().toString(36);
   }
+}(), function() {
+  try {
+    var _cid = window.BUSHRA_CLIENT_ID;
+    if (_cid && /^c_[a-f0-9]{32,64}$/.test(_cid)) {
+      if (window.TrendABAndroid && typeof window.TrendABAndroid.setClientId === "function") window.TrendABAndroid.setClientId(_cid);
+      else if (window.TrendABNative && typeof window.TrendABNative.setClientId === "function") window.TrendABNative.setClientId(_cid);
+    }
+  } catch (_) {}
 }(), window._cloudStoreLoaded = !1, window.tdInterest = function() {
   var K = "trendab_interest_v1";
   function rd() {
