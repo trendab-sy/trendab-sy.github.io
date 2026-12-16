@@ -2308,49 +2308,57 @@
     e.target && e.target.closest && e.target.closest('[onclick*="myAccountModal"], #drawerAccountBtn, #btnMyAccount') && setTimeout(window.tdSyncLiveOrderStatuses, 180);
   }), !0);
 }(), function() {
-  if ("function" == typeof window.openProductModal && !window.__tdV80ColorHooked) {
-    window.__tdV80ColorHooked = !0;
-    var origOpen = window.openProductModal;
+  /* v430: no real colors -> hide the color row entirely; gallery strip only.
+     Never label gallery angles as a color, never save such a label to cart. */
+  if ("function" == typeof window.openProductModal && !window.__tdV430ColorHooked) {
+    window.__tdV80ColorHooked = !0; window.__tdV429ColorHooked = !0; window.__tdV430ColorHooked = !0;
+    var isFakeColor = function(name) {
+      var n = String(name || "").trim();
+      return !n || "كما بالصورة" === n || /^شكل\s*\d+$/.test(n);
+    }, realColorsOf = function(prod) {
+      if (!prod || !Array.isArray(prod.colors)) return [];
+      return prod.colors.flatMap((function(c) {
+        var n = c && "object" == typeof c ? (c.name || c.label || "") : c;
+        return String(n || "").split(/[,،]+/).map((function(x) { return x.trim(); })).filter((function(x) { return !isFakeColor(x); }));
+      }));
+    }, origOpen = window.openProductModal;
     window.openProductModal = function(pid) {
       var res = origOpen.apply(this, arguments);
       try {
-        var p = window.selectedModalProduct, colorsWrap = document.getElementById("modalColorsWrap"), colorsBox = document.getElementById("modalColors"), imgs = [];
-        if (p && (Array.isArray(p.images) && p.images.length ? imgs = p.images.filter(Boolean) : p.image && (imgs = [ p.image ])), 
-        false && !(p && Array.isArray(p.colors) && p.colors.length > 0) && imgs.length > 1 && colorsWrap && colorsBox && (colorsWrap.classList.remove("hidden"), 
-        window.selectedModalColor = "شكل 1", colorsBox.innerHTML = imgs.map((function(u, idx) {
-          var lbl = "شكل " + (idx + 1);
-          return '<button type="button" data-color="' + lbl + '" data-has-img="1" data-img-idx="' + idx + '" title="' + lbl + '" style="width:62px;padding:3px;border-radius:12px;border:2px solid #e7e5e4;background:#fff;display:inline-flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s ease;flex-shrink:0;cursor:pointer;"><img src="' + u + '" alt="' + lbl + '" style="width:52px;height:52px;border-radius:8px;object-fit:cover;display:block;background:#f5f5f4;" /><span class="td-swatch-cap" style="font-size:10px;line-height:1.15;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#44403c;">' + lbl + "</span></button>";
-        })).join(""), "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel("شكل 1"), 
-        "function" == typeof window.tdApplyColorSwatchUI && window.tdApplyColorSwatchUI(colorsBox, "شكل 1"), 
-        colorsBox.querySelectorAll("[data-img-idx]").forEach((function(btn) {
-          btn.addEventListener("click", (function() {
-            var idx = Number(btn.getAttribute("data-img-idx") || 0), lbl = "شكل " + (idx + 1);
-            window.selectedModalColor = lbl, "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel(lbl), 
-            "function" == typeof window.tdApplyColorSwatchUI && window.tdApplyColorSwatchUI(colorsBox, lbl), 
-            "function" == typeof window._modalSetImg && window._modalSetImg(idx);
-          }));
-        })), !window.__tdV80StepHooked && "function" == typeof window._modalSetImg)) {
-          window.__tdV80StepHooked = !0;
+        var p = window.selectedModalProduct, colorsWrap = document.getElementById("modalColorsWrap"), colorsBox = document.getElementById("modalColors");
+        if (p && colorsWrap && colorsBox) {
+          var real = realColorsOf(p);
+          if (!real.length) {
+            colorsWrap.classList.add("hidden"), colorsBox.innerHTML = "",
+            window.selectedModalColor = "",
+            "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel("");
+          } else {
+            colorsBox.querySelectorAll("[data-color]").forEach((function(btn) {
+              isFakeColor(btn.getAttribute("data-color")) && btn.remove();
+            }));
+            if (isFakeColor(window.selectedModalColor)) {
+              var first = colorsBox.querySelector("[data-color]");
+              first ? first.click() : (window.selectedModalColor = real[0],
+              "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel(real[0]));
+            }
+          }
+        }
+        if (!window.__tdV430StepHooked && "function" == typeof window._modalSetImg) {
+          window.__tdV430StepHooked = !0;
           var origSet = window._modalSetImg;
           window._modalSetImg = function(i) {
             var r = origSet.apply(this, arguments);
             try {
               var cp = window.selectedModalProduct, cbox = document.getElementById("modalColors");
-              if (cp && cbox) if (Array.isArray(cp.colors) && cp.colors.length) {
-                if (cp.colorImages) {
-                  var trk = document.getElementById("modalGalleryTrack"), ims = trk ? trk.querySelectorAll("img") : [], activeIm = ims && ims.length ? ims[(i % ims.length + ims.length) % ims.length] : null, activeSrc = activeIm ? activeIm.getAttribute("src") || activeIm.src : "";
-                  if (activeSrc) {
-                    var matchedColor = Object.keys(cp.colorImages).find((function(k) {
-                      return cp.colorImages[k] === activeSrc;
-                    }));
-                    matchedColor && (window.selectedModalColor = matchedColor, "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel(matchedColor), 
-                    "function" == typeof window.tdApplyColorSwatchUI && window.tdApplyColorSwatchUI(cbox, matchedColor));
-                  }
+              if (cp && cbox && realColorsOf(cp).length && cp.colorImages) {
+                var trk = document.getElementById("modalGalleryTrack"), ims = trk ? trk.querySelectorAll("img") : [], activeIm = ims && ims.length ? ims[(i % ims.length + ims.length) % ims.length] : null, activeSrc = activeIm ? activeIm.getAttribute("src") || activeIm.src : "";
+                if (activeSrc) {
+                  var matchedColor = Object.keys(cp.colorImages).find((function(k) {
+                    return cp.colorImages[k] === activeSrc && !isFakeColor(k);
+                  }));
+                  matchedColor && (window.selectedModalColor = matchedColor, "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel(matchedColor),
+                  "function" == typeof window.tdApplyColorSwatchUI && window.tdApplyColorSwatchUI(cbox, matchedColor));
                 }
-              } else if (cbox.querySelector("[data-img-idx]")) {
-                var count = cbox.querySelectorAll("[data-img-idx]").length, lbl = "شكل " + ((i % count + count) % count + 1);
-                window.selectedModalColor = lbl, "function" == typeof window.tdUpdateModalColorLabel && window.tdUpdateModalColorLabel(lbl), 
-                "function" == typeof window.tdApplyColorSwatchUI && window.tdApplyColorSwatchUI(cbox, lbl);
               }
             } catch (_) {}
             return r;
@@ -8491,3 +8499,9 @@ window.tdSyncShamCashAvailability = function() {
     once: !0
   }) : tick(), setTimeout(tick, 900), setInterval((function(){document.hidden||tick()}), 5000);
 }();
+/* v429: gentle floating-button shrink while scrolling down */
+(function(){var lastY=window.scrollY||0,timer=null,ticking=false;
+function setShrunk(on){document.body&&document.body.classList.toggle("td-float-shrunk",!!on);}
+window.addEventListener("scroll",function(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;var y=window.scrollY||0,dy=y-lastY;lastY=y;
+if(y>180&&dy>6)setShrunk(true);else if(dy<-6||y<120)setShrunk(false);
+clearTimeout(timer);timer=setTimeout(function(){setShrunk(false);},900);});},{passive:true});})();

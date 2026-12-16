@@ -539,7 +539,7 @@ openProductModal = function(id) {
     } else lbl.textContent = "اختر اللون / الشكل:";
   }, window.tdApplyColorSwatchUI = function(box, active) {
     box && box.querySelectorAll("[data-color]").forEach((function(b) {
-      var act = b.getAttribute("data-color") === active;
+      var act = ("string" == typeof active && 0 === active.indexOf("__imgidx__")) ? b.getAttribute("data-img-idx") === active.slice(10) : b.getAttribute("data-color") === active;
       if ("1" === b.getAttribute("data-has-img")) {
         b.style.borderColor = act ? "var(--brand-primary,#0f766e)" : "#e7e5e4", b.style.background = act ? "var(--brand-primary-soft,#f0fdfa)" : "#ffffff", 
         b.style.boxShadow = act ? "0 0 0 2px var(--brand-primary-border,rgba(15,118,110,0.22))" : "none";
@@ -596,6 +596,7 @@ openProductModal = function(id) {
     }
   } catch (_) {}
   chosenColor || (chosenColor = String(void 0 !== window.selectedModalColor && window.selectedModalColor || void 0 !== selectedModalColor && selectedModalColor || "").trim());
+  if ("كما بالصورة" === chosenColor || /^شكل\s*\d+$/.test(chosenColor)) chosenColor = "";
   const chosenImg = ("function" == typeof window.tdResolveVariantImage ? window.tdResolveVariantImage(product, chosenColor) : product.image) || product.image, sizeLabel = chosenColor ? `${size} • ${chosenColor}` : size, finalUsd = getDiscountedUsd(product), existing = state.cart.find((c => c.productId === product.id && c.size === sizeLabel && (c.image || "") === (chosenImg || "")));
   existing ? (existing.qty += 1, chosenImg && (existing.image = chosenImg), chosenColor && (existing.color = chosenColor)) : state.cart.push({
     id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
