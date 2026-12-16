@@ -784,7 +784,7 @@ function showInAppPushNotif(n) {
       localStorage.setItem("bushra_notifs_v1", JSON.stringify(custNotifications));
     } catch (e) {}
   }
-  document.getElementById("custNotifDot")?.classList.remove("hidden"), document.getElementById("pushNotifBanner"), 
+  document.getElementById("custNotifDot")?.classList.remove("hidden"); if (window.__tdNotifPrefs && window.__tdNotifPrefs.offers === false) return; document.getElementById("pushNotifBanner"), 
   document.getElementById("pushNotifImg");
   try {
     window.TrendABAndroid ? "function" == typeof window.TrendABAndroid.markNotifSeen && window.TrendABAndroid.markNotifSeen(String(savedN.id || "")) : "Notification" in window && "granted" === Notification.permission && new Notification(savedN.title || "TrendAB", {
@@ -1409,3 +1409,37 @@ openProductModal = function(id) {
 
 let _heroIdx = 0, _heroTimer = null;
 
+
+
+;(function(){
+  try {
+    var prefs = JSON.parse(localStorage.getItem('td_notif_prefs_v1') || '{}');
+    var oc = prefs.ordersChat !== false;
+    var of = prefs.offers !== false;
+    window.__tdNotifPrefs = { ordersChat: oc, offers: of };
+    function syncPrefs() {
+      var p = {
+        ordersChat: document.getElementById('tdPrefOrdersChat') ? !!document.getElementById('tdPrefOrdersChat').checked : true,
+        offers: document.getElementById('tdPrefOffers') ? !!document.getElementById('tdPrefOffers').checked : true
+      };
+      window.__tdNotifPrefs = p;
+      try { localStorage.setItem('td_notif_prefs_v1', JSON.stringify(p)); } catch(_) {}
+      try {
+        if (window.TrendABAndroid && typeof window.TrendABAndroid.setNotifPrefs === 'function') {
+          window.TrendABAndroid.setNotifPrefs(p.ordersChat, p.offers);
+        }
+      } catch(_) {}
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      var e1 = document.getElementById('tdPrefOrdersChat');
+      var e2 = document.getElementById('tdPrefOffers');
+      if (e1) { e1.checked = oc; e1.addEventListener('change', syncPrefs); }
+      if (e2) { e2.checked = of; e2.addEventListener('change', syncPrefs); }
+      try {
+        if (window.TrendABAndroid && typeof window.TrendABAndroid.setNotifPrefs === 'function') {
+          window.TrendABAndroid.setNotifPrefs(oc, of);
+        }
+      } catch(_) {}
+    });
+  } catch(_) {}
+})();
