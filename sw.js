@@ -6,11 +6,11 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=430',
-  './trendab-polish.css?v=430',
-  './modules/security-shield.js?v=430',
-  './trendab-core.js?v=430',
-  './trendab-extras.js?v=430'
+  './trendab-core.css?v=431',
+  './trendab-polish.css?v=431',
+  './modules/security-shield.js?v=431',
+  './trendab-core.js?v=431',
+  './trendab-extras.js?v=431'
 ];
 
 self.addEventListener('install', (e) => {
@@ -60,7 +60,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=430): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=431): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {
