@@ -1349,10 +1349,9 @@ switchTab = function(tabName) {
   _baseSwitchTabV18(tabName), "messages" === tabName && (markAllMessagesSeen(), updateBadges());
 }, (updateBadges = function() {
   _baseUpdateBadgesV18();
-  const mb = document.getElementById("msgBadge");
-  if (!mb) return;
-  if ("messages" === activeTab) return markAllMessagesSeen(), mb.classList.add("hidden"), 
-  void (mb.textContent = "0");
+  const mb = document.getElementById("msgBadge"), hb = document.getElementById("hdrChatBadge");
+  if (!mb && !hb) return;
+  if ("messages" === activeTab) return markAllMessagesSeen(), mb && (mb.classList.add("hidden"), mb.textContent = "0"), hb && (hb.classList.add("hidden"), hb.style.display = "none", hb.textContent = "0"), void 0;
   const unreadMsgs = (state.messages || []).filter((m => m && m.id && !_seenMsgIds.has(m.id))), unread = unreadMsgs.length;
   if (unread > 0) {
     if (!window._notifiedChatIds) try {
@@ -1368,7 +1367,7 @@ switchTab = function(tabName) {
       localStorage.setItem("trendab_notified_chat_ids_v1", JSON.stringify([ ...window._notifiedChatIds ].slice(-200)));
     } catch (_) {}
   }
-  mb.textContent = unread, mb.classList.toggle("hidden", 0 === unread);
+  mb && (mb.textContent = unread, mb.classList.toggle("hidden", 0 === unread)), hb && (hb.textContent = unread > 99 ? "99+" : String(unread), hb.classList.toggle("hidden", 0 === unread), hb.style.display = 0 === unread ? "none" : "inline-flex");
 })(), renderShop(), window.setStoreCurrency = function(curr) {
   state.currency = "USD" === curr ? "USD" : "SYP", saveState(), updateCurrencyButtonsUI(), 
   renderShop(), "cart" === activeTab && renderCart(), selectedModalProduct && document.getElementById("productModal") && !document.getElementById("productModal").classList.contains("hidden") && openProductModal(selectedModalProduct.id);
