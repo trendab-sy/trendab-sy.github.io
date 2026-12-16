@@ -732,7 +732,9 @@ html[data-theme="dark"] .pc-body h3,html[data-theme="dark"] .pc-price b,html[dat
 html[data-theme="dark"] .pc-meta,html[data-theme="dark"] .pc-price small,html[data-theme="dark"] #modalDesc,html[data-theme="dark"] #headerBrandSub,html[data-theme="dark"] .text-stone-600,html[data-theme="dark"] .text-stone-500{color:#a1a1aa !important}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .hdr-search input,html[data-theme="dark"] #searchInput,html[data-theme="dark"] #govSelect{background-color:#252830 !important;color:#f3f4f6 !important;border-color:#343946 !important}
 html[data-theme="dark"] .trendab-wordmark>span:first-child{color:#ffffff !important}
-html[data-theme="dark"] #custNotifBellBtn,html[data-theme="dark"] #topWishlistBtn,html[data-theme="dark"] .hdr-bar .hdr-brand>button{background-color:#252830 !important;color:#f3f4f6 !important;border-color:#343946 !important}
+html[data-theme="dark"] #hdrChatBtn,html[data-theme="dark"] #custNotifBellBtn,html[data-theme="dark"] #topWishlistBtn,html[data-theme="dark"] .hdr-bar .hdr-brand>button{background-color:#252830 !important;color:#f3f4f6 !important;border-color:#343946 !important}
+html[data-theme="dark"] #hdrChatBtn svg,html[data-theme="dark"] #custNotifBellBtn svg{stroke:#f3f4f6 !important;color:#f3f4f6 !important}
+html[data-theme="dark"] #hdrChatBadge{border-color:#181a1f !important}
 html[data-theme="dark"] #currencySwitchGroup{background-color:#252830 !important;border-color:#343946 !important}
 html[data-theme="dark"] .bg-white{background-color:#1e2128 !important}
 html[data-theme="dark"] .bg-stone-50,html[data-theme="dark"] .bg-stone-100{background-color:#252830 !important}
