@@ -57,13 +57,13 @@ window.goHeroSlide = function(idx) {
 })();
 
 const PRO_HD_BANNERS = [ {
-  image: "img/a-b0a9f820ac.webp",
+  image: "img/a-63cc69d548.webp",
   badge: "✨ تشكيلة الموسم الفاخرة",
   title: "TrendAB — أناقة بتفاصيل عالمية",
   sub: "أزياء نسائية ورجالية مختارة بعناية",
   action: "newest"
 }, {
-  image: "img/a-8d7589890f.webp",
+  image: "img/a-63cc69d548.webp",
   badge: "🔥 تخفيضات الموسم الكبرى",
   title: "عروض حصرية وخصومات يومية",
   sub: "اضغط لتصفح المنتجات المخفضة الآن",
