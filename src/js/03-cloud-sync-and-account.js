@@ -327,7 +327,7 @@ function toggleWishlist(id, ev) {
   try {
     localStorage.setItem("bushra_wishlist_v1", JSON.stringify([ ...wishlistIds ]));
   } catch (e) {}
-  window.state && (window.state.wishlist = [ ...wishlistIds ]), window.tdSaveWishlistToCloud && window.tdSaveWishlistToCloud([ ...wishlistIds ]);
+  window.state && (window.state.wishlist = [ ...wishlistIds ]), window.tdSaveWishlistToCloud && window.tdSaveWishlistToCloud([ ...wishlistIds ]), window.tdSyncWatchedAndCart && window.tdSyncWatchedAndCart();
   var liked = wishlistIds.has(sid);
   if (liked && window.tdInterest) {
     var _wp = (state.products || []).find((function(x) {
@@ -1375,8 +1375,35 @@ switchTab = function(tabName) {
       localStorage.setItem("trendab_notified_chat_ids_v1", JSON.stringify([ ...window._notifiedChatIds ].slice(-200)));
     } catch (_) {}
   }
-  mb && (mb.textContent = unread, mb.classList.toggle("hidden", 0 === unread)), hb && (hb.textContent = unread > 99 ? "99+" : String(unread), hb.classList.toggle("hidden", 0 === unread), hb.style.display = 0 === unread ? "none" : "inline-flex");
-})(), renderShop(), window.setStoreCurrency = function(curr) {
+  mb && (mb.textContent = unread, mb.classList.toggle("hidden", 0 === unread)), hb && (hb.textContent = unread > 99 ? "99+" : String(unread), hb.classList.toggle("hidden", 0 === unread), hb.style.display = 0 === unread ? "none" : "inline-flex"), window.tdSyncWatchedAndCart && window.tdSyncWatchedAndCart();
+})(), (window.tdSyncWatchedAndCart = function() {
+  try {
+    var br = window.TrendABAndroid || window.TrendABNative;
+    if (!br) return;
+    var idsSet = new Set();
+    var cart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : [];
+    cart.forEach(function(it) { if (it && (it.productId || it.id)) idsSet.add(String(it.productId || it.id)); });
+    if (typeof wishlistIds !== "undefined" && wishlistIds) wishlistIds.forEach(function(id) { if (id) idsSet.add(String(id)); });
+    var csv = Array.from(idsSet).sort().join(",");
+    if (typeof br.syncWatchedProducts === "function" && window._tdLastWatchedCsv !== csv) {
+      window._tdLastWatchedCsv = csv;
+      br.syncWatchedProducts(csv);
+    }
+    var cnt = cart.reduce(function(a, it) { return a + (Number(it && it.qty) || 1); }, 0);
+    var firstIt = cart[0] || null;
+    var firstPid = firstIt ? String(firstIt.productId || firstIt.id || "") : "";
+    var prod = (firstPid && window.state && Array.isArray(window.state.products)) ? window.state.products.find(function(x) { return x && String(x.id) === firstPid; }) : null;
+    var pName = (prod && prod.name) || (firstIt && firstIt.name) || "منتجاتك المختارة";
+    var pImg = (prod && (prod.image || (Array.isArray(prod.images) && prod.images[0]))) || (firstIt && firstIt.image) || "";
+    if (!/^https:\/\//i.test(pImg)) pImg = "";
+    var sig = cnt + "|" + firstPid;
+    if (typeof br.syncCartReminder === "function" && window._tdLastCartSig !== sig) {
+      window._tdLastCartSig = sig;
+      if (cnt <= 0) br.syncCartReminder("", "", "", "", 0);
+      else br.syncCartReminder("🛍️ سلتك في TrendAB بانتظارك!", pName + (cnt > 1 ? " و" + (cnt - 1) + " منتجات أخرى — لا تدع غيرك يسبقك إليها!" : " لا يزال متوفراً — أكمل طلبك الآن!"), pImg, firstPid, cnt);
+    }
+  } catch (_) {}
+}), renderShop(), window.setStoreCurrency = function(curr) {
   state.currency = "USD" === curr ? "USD" : "SYP", saveState(), updateCurrencyButtonsUI(), 
   renderShop(), "cart" === activeTab && renderCart(), selectedModalProduct && document.getElementById("productModal") && !document.getElementById("productModal").classList.contains("hidden") && openProductModal(selectedModalProduct.id);
 };
