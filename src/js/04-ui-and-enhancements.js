@@ -1083,7 +1083,7 @@ window.triggerAiBubblePrompt = function() {
     if (function() {
       try {
         const cat = void 0 !== activeCategory ? activeCategory : "الكل", sub = void 0 !== activeSubCategory ? activeSubCategory : "الكل", q = (document.getElementById("searchInput")?.value || "").trim(), qf = window._quickFilter || "all";
-        return "الكل" !== cat || "الكل" !== sub || !!q || "all" !== qf || "newest" !== (void 0 !== currentSortMode ? currentSortMode : "newest") || void 0 !== wishlistFilterActive && wishlistFilterActive;
+        return "الكل" !== cat || "الكل" !== sub || !!q || "all" !== qf || !["newest", "featured"].includes(void 0 !== currentSortMode ? currentSortMode : "newest") || void 0 !== wishlistFilterActive && wishlistFilterActive;
       } catch (e) {
         return !1;
       }
@@ -1111,11 +1111,11 @@ window.triggerAiBubblePrompt = function() {
         const imgUrl = esc(window.__safeUrl(p.image));
         const name = esc(p.name);
         const brand = p.brand ? esc(p.brand) : (tdIsGlobalProd(p) ? "عالمي مستورد" : "");
-        const saveTxt = saveUsd > 0 ? `<span class="td-deal-save">وفّرت ${fmt(saveUsd, p)}</span>` : "";
+        const saveTxt = saveUsd > 0 ? `<span class="td-deal-save">وفّرت ${fmt(saveUsd, p)}</span>` : ""; const timerTxt = (typeof window.tdDealCountdownHtml === "function") ? window.tdDealCountdownHtml(p) : "";
         if (isHero) {
-          return `<div class="td-deal-hero" onclick="openProductModal('${sid}')"><div class="td-deal-hero-img"><img src="${imgUrl}" alt="${name}" loading="lazy" /><span class="td-deal-badge">-${d}%</span></div><div class="td-deal-hero-body">${brand ? `<span class="td-deal-brand">${brand}</span>` : ""}<div class="td-deal-hero-name">${name}</div><div class="td-deal-price-row"><span class="td-deal-price-now">${fmt(finalUsd, p)}</span><span class="td-deal-price-old">${fmt(origUsd, p)}</span></div><div class="td-deal-hero-foot">${saveTxt}<button type="button" class="td-deal-cta" onclick="${addJs(sid)}">أضف للسلة</button></div></div></div>`;
+          return `<div class="td-deal-hero" onclick="openProductModal('${sid}')"><div class="td-deal-hero-img"><img src="${imgUrl}" alt="${name}" loading="lazy" /><span class="td-deal-badge">-${d}%</span></div><div class="td-deal-hero-body">${brand ? `<span class="td-deal-brand">${brand}</span>` : ""}<div class="td-deal-hero-name">${name}</div>${timerTxt}<div class="td-deal-price-row"><span class="td-deal-price-now">${fmt(finalUsd, p)}</span><span class="td-deal-price-old">${fmt(origUsd, p)}</span></div><div class="td-deal-hero-foot">${saveTxt}<button type="button" class="td-deal-cta" onclick="${addJs(sid)}">أضف للسلة</button></div></div></div>`;
         }
-        return `<div class="td-deal-card" onclick="openProductModal('${sid}')"><div class="td-deal-card-img"><img src="${imgUrl}" alt="${name}" loading="lazy" /><span class="td-deal-badge">-${d}%</span></div><div class="td-deal-card-body"><div class="td-deal-card-name">${name}</div><div class="td-deal-price-row"><span class="td-deal-price-now">${fmt(finalUsd, p)}</span><span class="td-deal-price-old">${fmt(origUsd, p)}</span></div><div class="td-deal-card-foot">${saveTxt}<button type="button" class="td-deal-plus" aria-label="إضافة للسلة" onclick="${addJs(sid)}">+</button></div></div></div>`;
+        return `<div class="td-deal-card" onclick="openProductModal('${sid}')"><div class="td-deal-card-img"><img src="${imgUrl}" alt="${name}" loading="lazy" /><span class="td-deal-badge">-${d}%</span></div><div class="td-deal-card-body"><div class="td-deal-card-name">${name}</div>${timerTxt}<div class="td-deal-price-row"><span class="td-deal-price-now">${fmt(finalUsd, p)}</span><span class="td-deal-price-old">${fmt(origUsd, p)}</span></div><div class="td-deal-card-foot">${saveTxt}<button type="button" class="td-deal-plus" aria-label="إضافة للسلة" onclick="${addJs(sid)}">+</button></div></div></div>`;
       }).join("");
     }
     row.innerHTML = _tdRenderDealsMarkup(deals, _esc, fmt);
