@@ -315,9 +315,14 @@ function compressImageFile(file, maxDim = 760, quality = .7) {
 }
 
 function getDiscountedUsd(p) {
-  if (p && Number(p.sourceBaseUsd) > 0 && Number(p.fixedMarginUsd) >= 0 && Number(p.sourceDiscount) > 0) return Number((Number(p.sourceBaseUsd) * (1 - Math.min(90, Number(p.sourceDiscount)) / 100) + Number(p.fixedMarginUsd)).toFixed(2));
-  const d = Number(p.discount || 0);
-  return Number(d > 0 && d < 95 ? (Number(p.priceUsd) * (1 - d / 100)).toFixed(2) : p.priceUsd);
+  if (!p) return 0;
+  const d = Math.min(90, Math.max(0, Number(p.discount || 0)));
+  const isGlob = (p.origin === 'global' || Number(p.sourceBaseUsd) > 0);
+  if (d > 0) {
+    const raw = Number(p.priceUsd || 0) * (1 - d / 100);
+    return isGlob ? Math.round(raw) : Number(raw.toFixed(2));
+  }
+  return Number(p.priceUsd || 0);
 }
 
 function toggleWishlist(id, ev) {

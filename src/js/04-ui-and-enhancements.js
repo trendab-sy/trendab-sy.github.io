@@ -1092,12 +1092,34 @@ window.triggerAiBubblePrompt = function() {
     if (!deals.length) return void sec.classList.add("hidden");
     sec.classList.remove("hidden");
     const fmt = (usd, pr) => pr && tdIsGlobalProd(pr) || "USD" === window.state.currency ? "function" == typeof formatUsd ? formatUsd(usd) : "$" + usd : "function" == typeof formatSyp ? formatSyp(usd) : usd + " ل.س";
-    if (row.innerHTML = deals.slice(0, 10).map((p => {
-      const d = Number(p.discount || 0), fUsd = "function" == typeof getDiscountedUsd ? getDiscountedUsd(p) : p.priceUsd, saveUsd = Math.max(0, Number(p.priceUsd || 0) - fUsd);
-      return `\n          <div onclick="openProductModal('${window.__safeId(p.id)}')" style="width:146px;flex-shrink:0;background:#fff;border:1px solid #e7e5e4;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;">\n            <div style="position:relative;height:132px;background:#f5f5f4;">\n              <img src="${_esc(window.__safeUrl(p.image))}" alt="${_esc(p.name)}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%;object-position:center 20%;" loading="lazy" />\n              <span style="position:absolute;top:6px;right:6px;background:#e11d48;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:8px;">-${d}%</span>\n              <button type="button" onclick="event.stopPropagation(); if(typeof addToCart==='function'){var _pr=(state.products||[]).find(function(x){return x.id==='${window.__safeId(p.id)}';}); if(_pr){addToCart(_pr, (_pr.sizes&&_pr.sizes[0])||''); if(typeof showToast==='function') showToast('تمت الإضافة للسلة ✓');}}" style="position:absolute;bottom:6px;left:6px;width:28px;height:28px;border-radius:10px;background:#fff;color:#1c1917;border:1px solid #e7e5e4;font-weight:900;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,0.12);">+</button>\n            </div>\n            <div style="padding:8px;display:flex;flex-direction:column;gap:3px;">\n              <div style="font-size:11.5px;font-weight:800;color:#1c1917;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_esc(p.name)}</div>\n              <div style="display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;">\n                <span style="font-size:12.5px;font-weight:900;color:#1c1917;white-space:nowrap;">${fmt(fUsd, p)}</span>\n                <span style="font-size:10.5px;font-weight:700;color:#78716c;text-decoration:line-through;white-space:nowrap;">${fmt(p.priceUsd, p)}</span>\n              </div>\n              <span style="font-size:10px;font-weight:800;color:#047857;background:#ecfdf5;padding:1px 6px;border-radius:6px;align-self:flex-start;">وفّرت ${fmt(saveUsd)}</span>\n            </div>\n          </div>`;
-    })).join(""), "function" == typeof buildFeedPager) try {
-      buildFeedPager();
-    } catch (_) {}
+    function _tdRenderDealsMarkup(deals, esc, fmt) {
+      const countEl = document.getElementById("tdDealsCountPill");
+      if (countEl) countEl.textContent = deals.length === 1 ? "عرض مميز" : deals.length + " عروض";
+      const isHero = deals.length === 1;
+      const rowEl = document.getElementById("noonDealsRow");
+      if (rowEl) {
+        rowEl.classList.toggle("is-hero", isHero);
+        rowEl.classList.toggle("h-scroll", !isHero);
+      }
+      const addJs = (id) => `event.stopPropagation();if(typeof addToCart==='function'){var _pr=(state.products||[]).find(function(x){return x.id==='${id}';});if(_pr){addToCart(_pr,(_pr.sizes&&_pr.sizes[0])||'');if(typeof showToast==='function')showToast('تمت الإضافة للسلة ✓');}}`;
+      return deals.slice(0, 10).map((p) => {
+        const d = Math.round(Number(p.discount || 0));
+        const finalUsd = "function" === typeof getDiscountedUsd ? getDiscountedUsd(p) : Number(p.priceUsd || 0);
+        const origUsd = tdIsGlobalProd(p) ? Math.round(Number(p.priceUsd || 0)) : Number(p.priceUsd || 0);
+        const saveUsd = Math.max(0, origUsd - finalUsd);
+        const sid = window.__safeId(p.id);
+        const imgUrl = esc(window.__safeUrl(p.image));
+        const name = esc(p.name);
+        const brand = p.brand ? esc(p.brand) : (tdIsGlobalProd(p) ? "عالمي مستورد" : "");
+        const saveTxt = saveUsd > 0 ? `<span class="td-deal-save">وفّرت ${fmt(saveUsd, p)}</span>` : "";
+        if (isHero) {
+          return `<div class="td-deal-hero" onclick="openProductModal('${sid}')"><div class="td-deal-hero-img"><img src="${imgUrl}" alt="${name}" loading="lazy" /><span class="td-deal-badge">-${d}%</span></div><div class="td-deal-hero-body">${brand ? `<span class="td-deal-brand">${brand}</span>` : ""}<div class="td-deal-hero-name">${name}</div><div class="td-deal-price-row"><span class="td-deal-price-now">${fmt(finalUsd, p)}</span><span class="td-deal-price-old">${fmt(origUsd, p)}</span></div><div class="td-deal-hero-foot">${saveTxt}<button type="button" class="td-deal-cta" onclick="${addJs(sid)}">أضف للسلة</button></div></div></div>`;
+        }
+        return `<div class="td-deal-card" onclick="openProductModal('${sid}')"><div class="td-deal-card-img"><img src="${imgUrl}" alt="${name}" loading="lazy" /><span class="td-deal-badge">-${d}%</span></div><div class="td-deal-card-body"><div class="td-deal-card-name">${name}</div><div class="td-deal-price-row"><span class="td-deal-price-now">${fmt(finalUsd, p)}</span><span class="td-deal-price-old">${fmt(origUsd, p)}</span></div><div class="td-deal-card-foot">${saveTxt}<button type="button" class="td-deal-plus" aria-label="إضافة للسلة" onclick="${addJs(sid)}">+</button></div></div></div>`;
+      }).join("");
+    }
+    row.innerHTML = _tdRenderDealsMarkup(deals, _esc, fmt);
+    if ("function" == typeof buildFeedPager) try { buildFeedPager(); } catch (e) {}
   }
   window._tdCatMatches = _tdCatMatches, window.getActiveStoryIcons = function() {
     const cfg = window.state && window.state.storeConfig || {}, list = Array.isArray(cfg.storyIcons) && cfg.storyIcons.length ? cfg.storyIcons : function() {

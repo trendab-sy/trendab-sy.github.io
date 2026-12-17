@@ -679,23 +679,7 @@
     var d = $("trendabFilterDrawer");
     d && d.classList.add("hidden");
   }
-  function initFlashCountdown() {
-    var sec = $("noonDealsSection");
-    if (sec) {
-      var hdr = sec.querySelector("h2, h3, .noon-deals-hdr, div");
-      if (hdr && !$("trendabFlashTimer")) {
-        var timerBadge = document.createElement("span");
-        timerBadge.id = "trendabFlashTimer", timerBadge.className = "trendab-flash-timer", 
-        timerBadge.setAttribute("dir", "ltr"), hdr.appendChild(timerBadge), tick(), setInterval(tick, 1e3);
-      }
-    }
-    function tick() {
-      var now = new Date, end = new Date(now);
-      end.setHours(23, 59, 59, 999);
-      var diff = Math.max(0, Math.floor((end - now) / 1e3)), h = String(Math.floor(diff / 3600)).padStart(2, "0"), m = String(Math.floor(diff % 3600 / 60)).padStart(2, "0"), s = String(diff % 60).padStart(2, "0");
-      timerBadge.textContent = "⏱ " + h + ":" + m + ":" + s;
-    }
-  }
+  function initFlashCountdown() { var el = document.getElementById("trendabFlashTimer"); if (el) el.remove(); }
   function enhanceProductCards() {
     var grid = $("productGrid"), prods = getProducts();
     grid && prods.length && (Array.prototype.forEach.call(grid.children, (function(card) {
