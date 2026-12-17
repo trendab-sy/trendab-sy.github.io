@@ -2489,3 +2489,24 @@ body.dark .td-deal-plus {
   background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
   color: #ffffff !important;
 }
+
+/* === v436 SHEIN-style Crimson Red Discounted Prices (Light + Dark) === */
+.td-deal-price-now,
+.td-price-disc,
+.pc-price:has(s) b,
+.pc-price:has(s) .td-price-main,
+.td-mini-price:has(.td-mini-old) {
+  color: #e11d48 !important;
+}
+html[data-theme="dark"] .td-deal-price-now,
+html[data-theme="dark"] .td-price-disc,
+html[data-theme="dark"] .pc-price:has(s) b,
+html[data-theme="dark"] .pc-price:has(s) .td-price-main,
+html[data-theme="dark"] .td-mini-price:has(.td-mini-old),
+body.dark .td-deal-price-now,
+body.dark .td-price-disc,
+body.dark .pc-price:has(s) b,
+body.dark .pc-price:has(s) .td-price-main,
+body.dark .td-mini-price:has(.td-mini-old) {
+  color: #fb7185 !important;
+}
