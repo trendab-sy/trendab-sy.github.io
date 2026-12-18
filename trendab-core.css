@@ -1016,3 +1016,25 @@ body.td-allcats-open #tdExtOrderHub,
 body.td-allcats-open #tdExtOrderHub.is-visible {
   display: none !important;
 }
+
+
+/* === TrendAB v447: Red Discount Prices in Modal & Cart === */
+#modalPricePrimary.td-modal-price-disc .td-disc-now {
+  color: #e11d48 !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] #modalPricePrimary.td-modal-price-disc .td-disc-now,
+body.dark #modalPricePrimary.td-modal-price-disc .td-disc-now {
+  color: #fb7185 !important;
+}
+.td-cart-disc-price {
+  color: #e11d48 !important;
+  font-weight: 900 !important;
+}
+html[data-theme="dark"] .td-cart-disc-price,
+body.dark .td-cart-disc-price {
+  color: #fb7185 !important;
+}
+#tdExtOrderHub.is-visible {
+  margin: 0 0 12px !important;
+}
