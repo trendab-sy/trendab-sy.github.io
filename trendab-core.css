@@ -1176,3 +1176,8 @@ main,
 body {
   padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* v452: unified heart SVG across all lists & cards */
+.pc-wishlist-btn.on svg{fill:#e11d48 !important;stroke:#e11d48 !important;}
+.td-lux-wish-btn svg{display:block !important;pointer-events:none !important;}
+.td-lux-wish-btn.liked svg{fill:#e11d48 !important;stroke:#e11d48 !important;}
