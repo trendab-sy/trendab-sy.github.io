@@ -1195,3 +1195,16 @@ body {
   height: 100%;
   border-radius: 9px;
 }
+
+/* v459: completely hide floating AI button when Cart/other non-shop tabs are active (zero ghost taps) */
+#floatingAiWrap[style*="display: none"],
+#floatingAiWrap[style*="display:none"],
+body:has(#tab-cart.active) #floatingAiWrap,
+body:has(#tab-cart.active) #openAiAssistBtn,
+body:has(#tab-cart.active) #floatingWaBtn,
+body:has(#tab-cart:not(.hidden)) #floatingAiWrap[style*="none"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}

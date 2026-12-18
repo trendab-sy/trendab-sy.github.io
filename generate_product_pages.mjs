@@ -150,21 +150,36 @@ async function fetchData() {
       rate: Math.max(1, Number(raw.exchangeRate || 155)),
     };
   }
-  const [prodRes, rateRes] = await Promise.all([
-    fetch(`${DB_URL}/products.json`),
-    fetch(`${DB_URL}/exchangeRate.json`).catch(() => null),
-  ]);
-  if (!prodRes.ok) {
-    throw new Error(`Failed to fetch products.json: HTTP ${prodRes.status}`);
+  // Primary TrendAB Firebase RTDB path is /store.json ({ products, exchangeRate, ... })
+  let storeJson = null;
+  const storeRes = await fetch(`${DB_URL}/store.json`).catch(() => null);
+  if (storeRes && storeRes.ok) {
+    storeJson = await storeRes.json();
   }
-  const prodJson = await prodRes.json();
-  const rateJson = rateRes && rateRes.ok ? await rateRes.json() : 155;
-  const products = Array.isArray(prodJson)
-    ? prodJson
-    : (prodJson && typeof prodJson === 'object' ? Object.values(prodJson) : []);
+  let rawProds = null;
+  let rateVal = 155;
+  if (storeJson && typeof storeJson === 'object') {
+    rawProds = storeJson.products ?? null;
+    if (Number(storeJson.exchangeRate || 0) > 0) rateVal = Number(storeJson.exchangeRate);
+  }
+  if (!rawProds) {
+    const prodRes = await fetch(`${DB_URL}/products.json`);
+    if (!prodRes.ok) {
+      throw new Error(`Failed to fetch /store.json and /products.json: HTTP ${prodRes.status}`);
+    }
+    rawProds = await prodRes.json();
+    const rateRes = await fetch(`${DB_URL}/exchangeRate.json`).catch(() => null);
+    if (rateRes && rateRes.ok) {
+      const rj = await rateRes.json();
+      if (Number(rj || 0) > 0) rateVal = Number(rj);
+    }
+  }
+  const products = Array.isArray(rawProds)
+    ? rawProds
+    : (rawProds && typeof rawProds === 'object' ? Object.values(rawProds) : []);
   return {
-    products: products.filter((p) => p && p.id && p.name),
-    rate: Math.max(1, Number(rateJson || 155)),
+    products: products.filter((p) => p && p.id && p.name && p.hidden !== true),
+    rate: Math.max(1, rateVal),
   };
 }
 
