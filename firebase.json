@@ -11,7 +11,11 @@
       "_routes.json",
       ".*",
       "src/**",
-      "build.mjs"
+      "build.mjs",
+      "generate_product_pages.mjs",
+      "README-SEO-AR.md",
+      ".seo_cache.json",
+      ".github/**"
     ],
     "headers": [
       {
