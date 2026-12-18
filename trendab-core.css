@@ -1181,3 +1181,17 @@ body {
 .pc-wishlist-btn.on svg{fill:#e11d48 !important;stroke:#e11d48 !important;}
 .td-lux-wish-btn svg{display:block !important;pointer-events:none !important;}
 .td-lux-wish-btn.liked svg{fill:#e11d48 !important;stroke:#e11d48 !important;}
+
+/* v455: SHEIN/AliExpress clean photo-only swatches (no "شكل 1" captions) */
+.td-vx-swatch.td-img-only {
+  width: 58px;
+  height: 58px;
+  padding: 2px;
+  border-radius: 12px;
+  justify-content: center;
+}
+.td-vx-swatch.td-img-only img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+}
