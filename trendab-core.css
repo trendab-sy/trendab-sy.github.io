@@ -1165,3 +1165,14 @@ body.dark .td-cart-disc-pill {
 #floatingAiWrap {
   left: 12px !important;
 }
+
+
+/* === TrendAB v450: Clean Bottom Padding for Mobile Nav === */
+main,
+#tab-shop,
+#storeFooter {
+  scroll-padding-bottom: 84px;
+}
+body {
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+}
