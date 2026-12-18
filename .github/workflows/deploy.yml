@@ -1,6 +1,8 @@
 name: Deploy site
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 */2 * * *'
   push:
     branches: [ main ]
     paths:
@@ -25,6 +27,11 @@ jobs:
                   modules/theme-and-motion.css modules/visual-search.js modules/visual-match.js modules/ui-polish.js
           fi
           touch .nojekyll
+      - name: Generate SEO product pages
+        run: |
+          if [ -f generate_product_pages.mjs ]; then
+            node generate_product_pages.mjs || echo "SEO generation skipped"
+          fi
       - name: Commit
         run: |
           git config user.name bot
