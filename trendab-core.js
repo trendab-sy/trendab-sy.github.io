@@ -143,7 +143,7 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
     }
     window.tdSelectExtStore(store || _extStore || "shein");
     modal.classList.remove("hidden");
-    document.body.classList.add("td-ext-modal-open");
+    document.documentElement.classList.add("td-ext-modal-open");document.body.classList.add("td-ext-modal-open");
     setTimeout(function () {
       var inp = document.getElementById("tdExtUrlInput");
       if (inp && !inp.value) {
@@ -156,7 +156,7 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
     var modal = document.getElementById("tdExtOrderModal");
     if (!modal) return;
     modal.classList.add("hidden");
-    document.body.classList.remove("td-ext-modal-open");
+    document.documentElement.classList.remove("td-ext-modal-open");document.body.classList.remove("td-ext-modal-open");
   };
 
   window.tdStepExtQty = function (delta) {
@@ -185,7 +185,7 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
     if (typeof showToast === "function") showToast("الصق الرابط يدوياً داخل الحقل");
   };
 
-  function buildExtOrderText() {
+  function buildExtOrderText(mode) {
     var url = (document.getElementById("tdExtUrlInput")?.value || "").trim();
     var color = (document.getElementById("tdExtColorInput")?.value || "").trim();
     var size = (document.getElementById("tdExtSizeInput")?.value || "").trim();
@@ -198,6 +198,7 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
     }
     var detected = detectStoreFromUrl(url);
     if (detected !== _extStore) window.tdSelectExtStore(detected);
+    var sep = mode === "chat" ? " | " : "\n";
     var lines = [
       "طلب منتج من الخارج (" + storeLabel(_extStore) + ")",
       "الرابط: " + url,
@@ -206,8 +207,10 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
     if (color) lines.push("اللون / الموديل: " + color);
     if (size) lines.push("المقاس: " + size);
     if (notes) lines.push("ملاحظات: " + notes);
-    lines.push("ممكن السعر النهائي بالدولار؟");
-    return lines.join("\n");
+    if (mode === "chat") {
+      return lines.join(sep) + " — ممكن السعر النهائي بالدولار؟";
+    }
+    return lines[0] + "\n\n" + lines.slice(1).join("\n\n") + "\n\nممكن السعر النهائي بالدولار؟";
   }
 
   function getStoreWaPhone() {
@@ -228,7 +231,7 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
   }
 
   window.tdSubmitExtOrderWa = function () {
-    var msg = buildExtOrderText();
+    var msg = buildExtOrderText("wa");
     if (!msg) return;
     var phone = getStoreWaPhone();
     var waUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
@@ -236,7 +239,7 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
   };
 
   window.tdSubmitExtOrderChat = async function () {
-    var msg = buildExtOrderText();
+    var msg = buildExtOrderText("chat");
     if (!msg) return;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -345,5 +348,143 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
   }
   document.addEventListener("DOMContentLoaded", function () {
     setTimeout(markCartDiscountPrices, 400);
+  }, { once: true });
+})();
+
+
+/* === TrendAB v448: Optional Photo Attachment, Cart Red Discounts & Watch Size Fix === */
+(function () {
+  var _extPhotoFile = null;
+
+  window.tdHandleExtPhoto = function (input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return;
+    _extPhotoFile = f;
+    var prev = document.getElementById("tdExtPhotoPreview");
+    var img = document.getElementById("tdExtPhotoImg");
+    var hint = document.getElementById("tdExtPhotoHint");
+    var txt = document.getElementById("tdExtPhotoBtnTxt");
+    if (img) {
+      var r = new FileReader();
+      r.onload = function (ev) { img.src = ev.target.result || ""; };
+      r.readAsDataURL(f);
+    }
+    if (prev) prev.classList.remove("hidden");
+    if (hint) hint.classList.remove("hidden");
+    if (txt) txt.textContent = "تغيير الصورة";
+  };
+
+  window.tdClearExtPhoto = function () {
+    _extPhotoFile = null;
+    var inp = document.getElementById("tdExtPhotoInput");
+    if (inp) inp.value = "";
+    var prev = document.getElementById("tdExtPhotoPreview");
+    var img = document.getElementById("tdExtPhotoImg");
+    var hint = document.getElementById("tdExtPhotoHint");
+    var txt = document.getElementById("tdExtPhotoBtnTxt");
+    if (img) img.src = "";
+    if (prev) prev.classList.add("hidden");
+    if (hint) hint.classList.add("hidden");
+    if (txt) txt.textContent = "إرفاق صورة";
+  };
+
+  // Enhance tdSubmitExtOrderChat to also carry attached photo into #chatImageInput if available
+  var _origChatSubmit = window.tdSubmitExtOrderChat;
+  if (typeof _origChatSubmit === "function") {
+    window.tdSubmitExtOrderChat = async function () {
+      var fileToPass = _extPhotoFile;
+      await _origChatSubmit.apply(this, arguments);
+      if (fileToPass) {
+        setTimeout(function () {
+          try {
+            var chatFile = document.getElementById("chatImageInput") || document.querySelector('#tab-messages input[type="file"]');
+            if (chatFile && typeof DataTransfer === "function") {
+              var dt = new DataTransfer();
+              dt.items.add(fileToPass);
+              chatFile.files = dt.files;
+              chatFile.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          } catch (e) {}
+        }, 220);
+      }
+    };
+  }
+
+  // Detect watches/electronics/accessories that shouldn't show clothing size "M"
+  function isNonClothingItem(name, cat) {
+    var s = (String(name || "") + " " + String(cat || "")).toLowerCase();
+    return /ساعة|ساعات|سماعة|سماعات|إلكترون|الكترون|شاحن|باور|حقيبة|شنطة|اكسسوار|إكسسوار|خاتم|عقد|سلسال|نظارة|محفظة|سوار|watch|smartwatch|blackview|zeblaze|earbud|airpod/.test(s);
+  }
+
+  function enhanceCartVisuals() {
+    var box = document.getElementById("cartItemsContainer");
+    if (!box || !window.state || !Array.isArray(window.state.cart)) return;
+    var cards = box.children;
+    var prods = Array.isArray(window.state.products) ? window.state.products : [];
+    for (var i = 0; i < cards.length; i++) {
+      var item = window.state.cart[i];
+      if (!item) continue;
+      var card = cards[i];
+      var prod = prods.find(function (p) { return String(p.id) === String(item.productId); });
+
+      // 1) Fix clothing size "M" showing on watches/electronics
+      if (isNonClothingItem(item.name || (prod && prod.name), prod && prod.category)) {
+        var szStr = String(item.size || "").trim();
+        if (szStr === "M" || szStr.indexOf("M •") === 0) {
+          var fixedSz = szStr.replace(/^M\b/, "قياس قياسي");
+          item.size = fixedSz;
+          var spans = card.querySelectorAll("p, span");
+          for (var s = 0; s < spans.length; s++) {
+            if (spans[s].children.length === 0 && (spans[s].textContent || "").trim() === szStr) {
+              spans[s].textContent = fixedSz;
+            }
+          }
+        }
+      }
+
+      // 2) Render bold RED discounted price + crossed-out original price + -XX% badge
+      var disc = Math.round(Number((prod && prod.discount) || item.discount || 0));
+      var qty = Math.max(1, Number(item.qty || 1));
+      var priceRow = card.querySelector(".td-price-main");
+      if (!priceRow) {
+        var allP = card.querySelectorAll("p, div");
+        for (var k = 0; k < allP.length; k++) {
+          if (/^\$[\d.,]+$/.test((allP[k].textContent || "").trim()) || /[\d.,]+\s*ل\.س/.test((allP[k].textContent || "").trim())) {
+            priceRow = allP[k];
+            break;
+          }
+        }
+      }
+      if (priceRow && disc > 0 && prod) {
+        var isGlob = (typeof window.tdIsGlobalProd === "function") ? window.tdIsGlobalProd(prod) : ("global" === prod.origin);
+        var origUnit = Number(prod.priceUsd || 0);
+        var nowUnit = (typeof window.getDiscountedUsd === "function") ? window.getDiscountedUsd(prod) : origUnit * (1 - disc / 100);
+        var origDisp = isGlob ? ("$" + Math.round(origUnit * qty)) : ((typeof window.getDisplayPrice === "function") ? window.getDisplayPrice(origUnit * qty, prod).primary : ("$" + (origUnit * qty).toFixed(0)));
+        var nowDisp = isGlob ? ("$" + Math.round(nowUnit * qty)) : ((typeof window.getDisplayPrice === "function") ? window.getDisplayPrice(nowUnit * qty, prod).primary : ("$" + (nowUnit * qty).toFixed(0)));
+        priceRow.innerHTML =
+          '<span class="td-cart-disc-price">' + nowDisp + '</span> ' +
+          '<s class="td-cart-old-price">' + origDisp + '</s> ' +
+          '<span class="td-cart-disc-pill">-' + disc + '%</span>';
+      }
+    }
+  }
+
+  // Wrap renderCart after all other wrappers
+  function installCartHook() {
+    if (typeof window.renderCart === "function" && !window.__tdV448CartHooked) {
+      window.__tdV448CartHooked = true;
+      var orig = window.renderCart;
+      window.renderCart = function () {
+        var r = orig.apply(this, arguments);
+        try { enhanceCartVisuals(); } catch (e) {}
+        return r;
+      };
+    }
+  }
+  installCartHook();
+  document.addEventListener("DOMContentLoaded", function () {
+    installCartHook();
+    setTimeout(enhanceCartVisuals, 350);
+    setTimeout(enhanceCartVisuals, 900);
   }, { once: true });
 })();
