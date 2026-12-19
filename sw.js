@@ -1,15 +1,18 @@
-const SHELL_CACHE = 'trendab-shell-v479';
+const SHELL_CACHE = 'trendab-shell-v481';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './about.html',
+  './terms.html',
   './privacy.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './trendab-core.css?v=460',
-  './trendab-polish.css?v=479',
+  './trendab-polish.css?v=481',
   './modules/security-shield.js?v=460',
-  './trendab-core.js?v=476',
+  './td-site-identity.js?v=481',
+  './trendab-core.js?v=481',
   './trendab-extras.js?v=460'
 ];
 
@@ -29,7 +32,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '428' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: '481' }); } catch (_) {}
         });
       });
     })

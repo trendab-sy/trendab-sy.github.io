@@ -209,3 +209,56 @@ div#floatingAiWrap.floating-ai-wrap {
 #tdCatPageGrid.td-wf-active .pc-img-wrap img {
   transform: translateZ(0);
 }
+
+
+/* v480: dark-mode polish + about modal bottom clearance + samsung ai logo */
+html[data-theme="dark"] .td-footer-policy-box {
+  background: rgba(15, 118, 110, 0.16) !important;
+  border-color: rgba(45, 212, 191, 0.34) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .td-footer-policy-box span,
+html[data-theme="dark"] .td-footer-policy-box strong {
+  color: #5eead4 !important;
+}
+html[data-theme="dark"] .td-consent-pill,
+html[data-theme="dark"] #tdCartTermsWrap {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border-color: rgba(94, 234, 212, 0.28) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .td-consent-pill label,
+html[data-theme="dark"] #tdCartTermsWrap label,
+html[data-theme="dark"] .td-consent-pill span,
+html[data-theme="dark"] #tdCartTermsWrap span {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .td-consent-pill a,
+html[data-theme="dark"] #tdCartTermsWrap a {
+  color: #5eead4 !important;
+}
+/* Samsung Internet forced-dark protection for floating AI icon */
+#floatingAiWrap .floating-ai-btn,
+#openAiAssistBtn {
+  background: #ffffff !important;
+  forced-color-adjust: none !important;
+}
+#floatingAiWrap .floating-ai-btn img,
+#openAiAssistBtn img {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  background: #ffffff !important;
+  forced-color-adjust: none !important;
+}
+/* About modal bottom clearance so copyright line is never clipped */
+#aboutStoreModal > div {
+  max-height: 82dvh !important;
+  max-height: 82vh !important;
+  margin-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  overflow: hidden !important;
+}
+#aboutStoreModal .td-about-scroll-body {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+}
