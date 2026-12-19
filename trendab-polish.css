@@ -322,3 +322,83 @@ button, a, [role="button"], .pc, .td-cats-pcard, .nav-btn, .cat-pill {
 .modal, [id$="Modal"] > div {
   overscroll-behavior-y: contain;
 }
+
+
+/* v485: Zero-tell Native App Feel (eliminates classic browser/WebView visual tells) */
+html, body {
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+[id$="Modal"] *::-webkit-scrollbar,
+.td-cats-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+/* Disable accidental text selection & long-press menus on app chrome (buttons, cards, nav, images) */
+header, nav, footer, button, a, [role="button"], .pc, .td-cats-pcard, .nav-btn, .cat-pill, .pc-img-wrap, .badge, .td-pill {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Keep copyable text selectable where customers actually need it */
+input, textarea, select, [contenteditable="true"], .td-selectable, #modalDesc, #tdLiveTrackStatus, #tdTrackOrderInput {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+/* Prevent long-press image ghost/drag inside WebView */
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+}
+/* Remove raw click focus rings while preserving keyboard accessibility */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none !important;
+}
+/* Crisp native bottom-nav tap feedback */
+nav button:active, .nav-btn:active {
+  transform: scale(0.92);
+  transition: transform 0.08s cubic-bezier(.22, 1, .36, 1);
+}
+/* Prevent awkward auto-zoom on form field focus in mobile WebViews */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="number"],
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
+
+/* v486: Eliminate scroll jank completely (override content-visibility jumps + drop heavy GPU blur on cards) */
+#productGrid .pc,
+#tdCatPageGrid article,
+#tdCatsProdGrid article,
+#tdCatsProdGrid .td-cats-pcard,
+#tsrGrid .tsr-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+  will-change: auto !important;
+}
+#productGrid .pc *,
+#tdCatPageGrid article *,
+#tdCatsProdGrid article * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
