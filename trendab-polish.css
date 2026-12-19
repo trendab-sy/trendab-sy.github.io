@@ -8,7 +8,7 @@ html:not([data-theme="dark"]) body{
   border:1px solid rgba(15,118,110,.09)!important;
   border-radius:18px!important;
   box-shadow:0 8px 22px -16px rgba(15,23,42,.18),0 2px 6px rgba(15,23,42,.04)!important;
-  transition:transform .15s ease!important;content-visibility:auto;contain-intrinsic-size:0 310px;
+  transition:transform .15s ease!important;contain:layout style;
 }
 #tdCatsProdGrid article:hover,
 #productsGrid article:hover{
@@ -108,4 +108,76 @@ body.td-float-shrunk #floatingAiWrap{transform:scale(.72)!important;opacity:.55!
 @media(min-width:1440px){
   #tdCatsProdGrid.td-cats-prod-grid{column-count:5!important;max-width:1400px;}
   #tdCatsProdGrid.td-wf-active,#productGrid{max-width:1400px;}
+}
+
+
+/* v476: Smooth 60fps waterfall (no content-visibility reflow jank) + exact left-axis lock for AI & WA FABs + clean modal scrolling */
+#tdCatsProdGrid.td-cats-prod-grid article,
+#productsGrid article,
+#productGrid article {
+  contain: layout style;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+}
+#floatingWaBtn,
+a#floatingWaBtn.floating-wa-btn {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+}
+#floatingAiWrap,
+div#floatingAiWrap.floating-ai-wrap {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  direction: ltr !important;
+  z-index: 46 !important;
+}
+#floatingAiWrap .floating-ai-btn,
+#openAiAssistBtn {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  align-self: flex-start !important;
+  transform: none !important;
+}
+#floatingAiWrap #aiPromptBubble {
+  align-self: flex-start !important;
+  margin: 0 !important;
+  direction: rtl !important;
+}
+#aboutStoreModal > div {
+  max-height: 88dvh !important;
+  max-height: 88vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#aboutStoreModal .td-about-scroll-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
 }
