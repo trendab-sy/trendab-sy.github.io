@@ -181,3 +181,31 @@ div#floatingAiWrap.floating-ai-wrap {
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
 }
+
+
+/* v479: silky smooth waterfall containment */
+#productGrid.td-wf-active,
+#tdCatPageGrid.td-wf-active {
+  overflow-anchor: none !important;
+}
+#productGrid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-wf-active > .td-wf-col {
+  contain: layout style;
+  transform: translateZ(0);
+}
+#productGrid.td-wf-active .td-wf-col > .pc,
+#productGrid.td-wf-active .td-wf-col > article,
+#tdCatPageGrid.td-wf-active .td-wf-col > .pc,
+#tdCatPageGrid.td-wf-active .td-wf-col > article {
+  contain: layout style paint;
+  overflow-anchor: none;
+}
+#productGrid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-wf-active .pc-img-wrap {
+  aspect-ratio: var(--td-card-ar, 3 / 4) !important;
+  overflow: hidden !important;
+}
+#productGrid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-wf-active .pc-img-wrap img {
+  transform: translateZ(0);
+}
