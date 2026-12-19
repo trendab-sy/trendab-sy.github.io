@@ -262,3 +262,63 @@ html[data-theme="dark"] #tdCartTermsWrap a {
 #aboutStoreModal .td-about-scroll-body {
   padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+
+/* v484: Identical smooth JS waterfall on ALL categories (#tdCatsProdGrid) + native-app touch feel */
+#tdCatsProdGrid.td-wf-active {
+  column-count: unset !important;
+  column-gap: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  overflow-anchor: none !important;
+  transform: translateZ(0);
+}
+#tdCatsProdGrid.td-wf-active > .td-wf-col {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+#tdCatsProdGrid.td-wf-active > .td-cats-pcard,
+#tdCatsProdGrid.td-wf-active .td-wf-col > .td-cats-pcard {
+  margin-bottom: 0 !important;
+  width: 100% !important;
+  contain: layout style paint;
+}
+#tdCatsProdGrid.td-wf-active > #tdCatsMoreWrap {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  margin-top: 8px !important;
+}
+@media (min-width: 1024px) {
+  #tdCatsProdGrid.td-wf-active {
+    column-count: unset !important;
+    gap: 16px !important;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+  #tdCatsProdGrid.td-wf-active > .td-wf-col {
+    gap: 16px !important;
+  }
+}
+@media (min-width: 1440px) {
+  #tdCatsProdGrid.td-wf-active {
+    max-width: 1400px;
+  }
+}
+/* Native-app responsiveness: zero tap-delay, no grey flash, subtle press feedback */
+button, a, [role="button"], .pc, .td-cats-pcard, .nav-btn, .cat-pill {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.pc:active, .td-cats-pcard:active {
+  transform: scale(0.985);
+  transition: transform 0.09s ease;
+}
+.modal, [id$="Modal"] > div {
+  overscroll-behavior-y: contain;
+}
