@@ -39,14 +39,14 @@
       try { localStorage.setItem('td_app_ver', '431'); } catch(_) {}
     })();
   </script>
- <meta charset="UTF-8" /><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" /><meta http-equiv="Pragma" content="no-cache" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin /><link rel="dns-prefetch" href="https://wsrv.nl" /><link rel="dns-prefetch" href="https://i.ibb.co" /><link rel="preload" as="script" href="./trendab-core.js?v=462" /><link rel="preconnect" href="https://i.ibb.co" crossorigin /><link rel="preconnect" href="https://wsrv.nl" crossorigin /><link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
+ <meta charset="UTF-8" /><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" /><meta http-equiv="Pragma" content="no-cache" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin /><link rel="dns-prefetch" href="https://wsrv.nl" /><link rel="dns-prefetch" href="https://i.ibb.co" /><link rel="preload" as="script" href="./trendab-core.js?v=464" /><link rel="preconnect" href="https://i.ibb.co" crossorigin /><link rel="preconnect" href="https://wsrv.nl" crossorigin /><link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
  <script>
   /* ===== محسّن الصور: يحافظ على مقاسات وجودة الطلب نفسها مهما كانت سرعة الشبكة، ويرجع للأصل إن فشل التحويل. ===== */
   (function () {
     'use strict';
     try {
       var DPR = Math.min(window.devicePixelRatio || 1, 2);
-      var EDGE = /^https?:$/.test(location.protocol) && !/\.(web\.app|firebaseapp\.com)$/i.test(location.hostname);
+      var EDGE = /^https?:$/.test(location.protocol) && !/\.(web\.app|firebaseapp\.com|github\.io)$/i.test(location.hostname);
       var HOSTS = /^https?:\/\/(i\.ibb\.co|i\.ibb\.co\.com|res\.cloudinary\.com)\//i;
       function pick(kind) {                       // kind: thumb | card | hero | big
         var base = { thumb: 160, card: 520, hero: 1000, big: 1400 }[kind] || 520;
@@ -88,7 +88,7 @@
         try {
           if (typeof v === 'string' && HOSTS.test(v)) {
             var big = this.id === 'modalImg' || !!(this.closest && this.closest('#productModal'));
-            this.setAttribute('data-orig', v); this.removeAttribute('data-fb'); v = opt(v, big ? 'big' : 'card');
+            this.setAttribute('data-orig', v); this.removeAttribute('data-fb'); this.removeAttribute('data-td-fb'); this.removeAttribute('data-td-orig-retry'); if (this.style && this.style.padding === '18px') { this.style.padding = ''; this.style.objectFit = ''; this.style.background = ''; } v = opt(v, big ? 'big' : 'card');
           }
         } catch (e) {}
         sd.set.call(this, v);
@@ -103,8 +103,12 @@
         var cur = im.getAttribute('src') || '';
         if (!fb && cur.indexOf('/img-opt?') > -1) {          // فشل الـ edge → جرّب wsrv ثم الأصل
           var mw = cur.match(/[?&]w=(\d+)/), mq = cur.match(/[?&]q=(\d+)/);
+          e.__tdOptHandled = true;
           im.setAttribute('data-fb', '1'); sd.set.call(im, wsrv(o, mw ? mw[1] : 520, mq ? mq[1] : 80));
-        } else if (fb !== '2') { im.setAttribute('data-fb', '2'); sd.set.call(im, o); }
+        } else if (fb !== '2') {
+          e.__tdOptHandled = true;
+          im.setAttribute('data-fb', '2'); sd.set.call(im, o);
+        }
       }, true);
       // هيكل لامع أثناء تحميل الصور (يختفي عند اكتمال الصورة)
       try {
@@ -393,7 +397,7 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./trendab-core.js?v=462" defer></script>
+<script src="./trendab-core.js?v=464" defer></script>
  <script>
   (function(){
     var loaded = false;

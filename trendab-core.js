@@ -500,20 +500,53 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
 })();
 
 
-/* === TrendAB v450: Broken Image Fallback + Hide Verified Badge on 0 Reviews === */
+/* === TrendAB v464: Safe Broken Image Fallback (Respects Optimizer data-orig/data-fb) === */
 (function () {
+  document.addEventListener("load", function (ev) {
+    var img = ev.target;
+    if (!img || img.tagName !== "IMG") return;
+    var src = img.getAttribute("src") || "";
+    if (src && src.indexOf("icon-192.png") === -1 && img.getAttribute("data-td-fb") === "1") {
+      img.removeAttribute("data-td-fb");
+      if (img.style && img.style.padding === "18px") {
+        img.style.objectFit = "";
+        img.style.padding = "";
+        img.style.background = "";
+      }
+    }
+  }, true);
+
   document.addEventListener("error", function (ev) {
     var img = ev.target;
     if (!img || img.tagName !== "IMG") return;
+    // Do NOT hijack with the logo if the <head> image optimizer just swapped to wsrv or data-orig in this same event
+    if (ev.__tdOptHandled) return;
     if (img.getAttribute("data-td-fb") === "1") return;
     var src = img.getAttribute("src") || "";
     if (!src || src.indexOf("icon-192.png") !== -1) return;
+    // Never replace a proxied URL with the store logo before the original URL has been tried and failed
+    var orig = img.getAttribute("data-orig") || "";
+    if (orig && img.getAttribute("data-fb") !== "2") return;
+    if (/wsrv\.nl|\/img-opt\?/i.test(src)) return;
     // Never permanently hijack the main product modal image with the store logo when switching colors!
-    if (img.id === "modalImg" || img.closest("#modalGalleryWrap") || img.classList.contains("td-vx-swatch-img")) {
+    if (img.id === "modalImg" || (img.closest && img.closest("#modalGalleryWrap")) || (img.classList && img.classList.contains("td-vx-swatch-img"))) {
       if (img.getAttribute("data-td-retry") !== "1" && src) {
         img.setAttribute("data-td-retry", "1");
         setTimeout(function () { img.src = src + (src.indexOf("?") === -1 ? "?r=1" : "&r=1"); }, 350);
       }
+      return;
+    }
+    // Retry the real original URL once for transient mobile/network drops before falling back to the store logo
+    if (img.getAttribute("data-td-orig-retry") !== "1") {
+      img.setAttribute("data-td-orig-retry", "1");
+      var retryUrl = orig || src;
+      setTimeout(function () {
+        if (img.getAttribute("data-td-fb") === "1") return;
+        img.setAttribute("data-fb", "2");
+        var sd = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+        var target = retryUrl + (retryUrl.indexOf("?") === -1 ? "?td_r=1" : "&td_r=1");
+        if (sd && sd.set) { sd.set.call(img, target); } else { img.src = target; }
+      }, 600);
       return;
     }
     img.setAttribute("data-td-fb", "1");
