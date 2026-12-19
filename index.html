@@ -1,4 +1,36 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
+ <script id="trendab-github-fallback">
+  (function () {
+    try {
+      if (!/\.github\.io$/i.test(location.hostname)) return;
+      var m = document.createElement('meta');
+      m.name = 'robots';
+      m.content = 'noindex, follow';
+      document.head.appendChild(m);
+      var target = 'https://trendab.web.app' + location.pathname + location.search + location.hash;
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        try { if (ctrl) ctrl.abort(); } catch (_) {}
+      }, 2500);
+      fetch('https://trendab.web.app/manifest.json?ping=' + Date.now(), {
+        mode: 'no-cors',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        location.replace(target);
+      }).catch(function () {
+        done = true;
+        clearTimeout(timer);
+      });
+    } catch (_) {}
+  })();
+ </script>
  <script src="modules/security-shield.js?v=460"></script>
  <script>
     /* Version marker only. Cache lifecycle is owned by sw.js so app updates
@@ -7,7 +39,7 @@
       try { localStorage.setItem('td_app_ver', '431'); } catch(_) {}
     })();
   </script>
- <meta charset="UTF-8" /><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" /><meta http-equiv="Pragma" content="no-cache" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin /><link rel="dns-prefetch" href="https://wsrv.nl" /><link rel="dns-prefetch" href="https://i.ibb.co" /><link rel="preload" as="script" href="./trendab-core.js?v=460" /><link rel="preconnect" href="https://i.ibb.co" crossorigin /><link rel="preconnect" href="https://wsrv.nl" crossorigin /><link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
+ <meta charset="UTF-8" /><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" /><meta http-equiv="Pragma" content="no-cache" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="preconnect" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" crossorigin /><link rel="dns-prefetch" href="https://wsrv.nl" /><link rel="dns-prefetch" href="https://i.ibb.co" /><link rel="preload" as="script" href="./trendab-core.js?v=462" /><link rel="preconnect" href="https://i.ibb.co" crossorigin /><link rel="preconnect" href="https://wsrv.nl" crossorigin /><link rel="dns-prefetch" href="https://bushra-online-4f2d7-default-rtdb.firebaseio.com" />
  <script>
   /* ===== محسّن الصور: يحافظ على مقاسات وجودة الطلب نفسها مهما كانت سرعة الشبكة، ويرجع للأصل إن فشل التحويل. ===== */
   (function () {
@@ -134,8 +166,8 @@
   </script>
  <script>window.__esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};</script>
  <link rel="canonical" href="https://trendab.web.app/" /><meta name="application-name" content="TrendAB" /><link rel="alternate" hreflang="ar-SY" href="https://trendab.web.app/" /><link rel="alternate" hreflang="ar" href="https://trendab.web.app/" /><link rel="alternate" hreflang="x-default" href="https://trendab.web.app/" /><meta name="geo.region" content="SY" /><meta name="geo.placename" content="Aleppo, Syria" />
- <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://trendab.web.app/#website","name":"TrendAB","alternateName":["تريند أب","تريند اب","تريند أَب","متجر تريند أب سوريا"],"url":"https://trendab.web.app/","description":"متجر TrendAB (تريند أب) للتسوق الإلكتروني في سوريا — أزياء نسائية ورجالية، ملابس أطفال، ساعات ذكية وإكسسوارات مع توصيل إلى حلب ودمشق وحمص وحماة واللاذقية وطرطوس وإدلب ودرعا والسويداء وجميع المحافظات السورية.","inLanguage":"ar"},{"@type":["Organization","OnlineStore"],"@id":"https://trendab.web.app/#organization","name":"TrendAB","alternateName":["تريند أب","تريند اب","تريند أَب"],"url":"https://trendab.web.app/","logo":{"@type":"ImageObject","url":"https://trendab.web.app/icon-512.png","width":512,"height":512},"areaServed":{"@type":"Country","name":"Syria"},"address":{"@type":"PostalAddress","addressLocality":"Aleppo","addressCountry":"SY"},"sameAs":["https://t.me/TrendAB_Store"]}]}</script>
- <title>TrendAB | تريند أَب — أزياء وإكسسوارات وتواصي عالمية في سوريا</title><meta name="description" content="متجر TrendAB (تريند أب) للتسوق أونلاين في سوريا — أزياء نسائية ورجالية، ملابس أطفال، ساعات وإكسسوارات مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." /><meta name="keywords" content="TrendAB, تريند أب, تريند اب, تسوق سوريا, متجر سوريا, تسوق اونلاين سوريا, متجر إلكتروني سوريا, تسوق حلب, تسوق دمشق, ملابس أونلاين سوريا, أزياء سوريا, توصيل المحافظات السورية" /><meta name="author" content="TrendAB" /><meta name="color-scheme" content="light" /><meta name="supported-color-schemes" content="light" />
+ <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://trendab.web.app/#website","name":"TrendAB","alternateName":["تريند أب","تريند اب","تريند أَب","متجر تريند أب سوريا","تطبيق تسوق سوري TrendAB"],"url":"https://trendab.web.app/","description":"متجر وتطبيق TrendAB (تريند أب) للتسوق الإلكتروني في سوريا — أزياء نسائية ورجالية، ملابس أطفال، ساعات ذكية وإكسسوارات وتواصي عالمية مع توصيل إلى حلب ودمشق وحمص وحماة واللاذقية وطرطوس وإدلب ودرعا والسويداء وجميع المحافظات السورية.","inLanguage":"ar","potentialAction":{"@type":"SearchAction","target":"https://trendab.web.app/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":["Organization","OnlineStore"],"@id":"https://trendab.web.app/#organization","name":"TrendAB","alternateName":["تريند أب","تريند اب","تريند أَب"],"url":"https://trendab.web.app/","logo":{"@type":"ImageObject","url":"https://trendab.web.app/icon-512.png","width":512,"height":512},"areaServed":{"@type":"Country","name":"Syria"},"address":{"@type":"PostalAddress","addressLocality":"Aleppo","addressCountry":"SY"},"sameAs":["https://t.me/TrendAB_Store"]}]}</script>
+ <title>TrendAB | تريند أَب — متجر وتطبيق تسوق إلكتروني سوري للأزياء والتواصي العالمية</title><meta name="description" content="متجر وتطبيق TrendAB (تريند أَب) للتسوق أونلاين في سوريا — أزياء نسائية ورجالية، ملابس أطفال، ساعات ذكية وإكسسوارات وتواصي عالمية من SHEIN وAliExpress مع توصيل إلى حلب ودمشق وجميع المحافظات السورية." /><meta name="keywords" content="TrendAB, تريند أب, تريند اب, متجر تسوق سوري, تطبيق تسوق سوري, متجر إلكتروني سوريا, تطبيق شراء سوريا, تسوق اونلاين سوريا, تسوق حلب, تسوق دمشق, ملابس أونلاين سوريا, أزياء سوريا, تواصي شي إن سوريا, تواصي علي إكسبريس سوريا, توصيل المحافظات السورية" /><meta name="author" content="TrendAB" /><meta name="color-scheme" content="light" /><meta name="supported-color-schemes" content="light" />
  <script id="trendab-theme-init">
     (function(){
       try {
@@ -152,7 +184,7 @@
     })();
   </script>
 
- <meta name="theme-color" content="#1c1917" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="TrendAB" /><meta name="mobile-web-app-capable" content="yes" /><meta name="format-detection" content="telephone=no" /><meta property="og:type" content="website" /><meta property="og:site_name" content="TrendAB" /><meta property="og:url" content="https://trendab.web.app/" /><meta property="og:title" content="TrendAB | تريند أَب — أزياء وإكسسوارات وتواصي عالمية في سوريا" /><meta property="og:description" content="متجر TrendAB (تريند أب) للتسوق أونلاين في سوريا — أزياء، ساعات وإكسسوارات مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." /><meta property="og:image" content="https://trendab.web.app/icon-512.png" /><meta property="og:locale" content="ar_SY" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="TrendAB | تريند أَب — أزياء وإكسسوارات وتواصي عالمية في سوريا" /><meta name="twitter:description" content="متجر TrendAB (تريند أب) للتسوق أونلاين في سوريا — أزياء، ساعات وإكسسوارات مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." /><meta name="twitter:image" content="https://trendab.web.app/icon-512.png" /><link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" /><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" /><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" /><link rel="apple-touch-icon" href="/icon-192.png" /><link rel="manifest" href="./manifest.json" />
+ <meta name="theme-color" content="#1c1917" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="TrendAB" /><meta name="mobile-web-app-capable" content="yes" /><meta name="format-detection" content="telephone=no" /><meta property="og:type" content="website" /><meta property="og:site_name" content="TrendAB" /><meta property="og:url" content="https://trendab.web.app/" /><meta property="og:title" content="TrendAB | تريند أَب — متجر وتطبيق تسوق سوري" /><meta property="og:description" content="متجر وتطبيق TrendAB (تريند أَب) للتسوق أونلاين في سوريا — أزياء، ساعات وإكسسوارات وتواصي عالمية مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." /><meta property="og:image" content="https://trendab.web.app/icon-512.png" /><meta property="og:locale" content="ar_SY" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="TrendAB | تريند أَب — متجر وتطبيق تسوق سوري" /><meta name="twitter:description" content="متجر TrendAB (تريند أب) للتسوق أونلاين في سوريا — أزياء، ساعات وإكسسوارات مع توصيل سريع إلى حلب ودمشق وجميع المحافظات السورية." /><meta name="twitter:image" content="https://trendab.web.app/icon-512.png" /><link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" /><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" /><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" /><link rel="manifest" href="./manifest.json" />
  
  <script>
     // Offline-first inline SVG icon renderer (replaces external unpkg lucide script)
@@ -205,7 +237,7 @@
     })();
   </script>
 
- <link rel="manifest" href="./manifest.json" /><meta name="theme-color" content="#1c1917" /><link rel="apple-touch-icon" href="./icon-192.png" /><meta name="google-site-verification" content="6C6v8AnjAEkVj1m0q6XKxAerG0dlXwXywME-FN5Qd6w" /><meta name="google-site-verification" content="pZzHijMndoaxzHgA_dplhdQRLWPJ6aQ5eku5bwT8xqk" /><meta name="google-site-verification" content="dWkdVkFLUEiFvoDo3w8vJ6-_6cTPXhPCXoyB6Jcj7Yo" />
+ <link rel="apple-touch-icon" href="./icon-192.png" /><meta name="google-site-verification" content="6C6v8AnjAEkVj1m0q6XKxAerG0dlXwXywME-FN5Qd6w" /><meta name="google-site-verification" content="pZzHijMndoaxzHgA_dplhdQRLWPJ6aQ5eku5bwT8xqk" /><meta name="google-site-verification" content="dWkdVkFLUEiFvoDo3w8vJ6-_6cTPXhPCXoyB6Jcj7Yo" />
 
 
 
@@ -361,7 +393,7 @@ window.switchAboutTab = function(tab) {
 
 
 
-<script src="./trendab-core.js?v=460" defer></script>
+<script src="./trendab-core.js?v=462" defer></script>
  <script>
   (function(){
     var loaded = false;

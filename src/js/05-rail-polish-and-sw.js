@@ -5353,7 +5353,7 @@
           return w.length >= 2;
         })), err = "";
         window.state && Array.isArray(window.state.cart) && window.state.cart.length ? nameWords.length < 2 || /(.)\1{3,}/.test(name) ? (nameEl && (nameEl.style.borderColor = "#e11d48"), 
-        err = "يرجى كتابة الاسم الكامل مع الكنية بشكل صحيح (مثال: سارة الأحمد)") : digits.length < 9 || digits.length > 15 || /(.)\1{5,}/.test(digits) || /^(0912345678|123456789|0123456789)$/.test(digits) || /^09/.test(digits) && 10 !== digits.length ? (phoneEl && (phoneEl.style.borderColor = "#e11d48"), 
+        err = "يرجى كتابة الاسم الكامل مع الكنية بشكل صحيح (مثال: سارة الأحمد)") : !(function(raw){var s=String(raw||"").replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1584);}).replace(/[\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1728);});var d=s.replace(/\D/g,"");if(!d)return !1;var n=0===d.indexOf("00")?d.slice(2):d;if(/^96309\d{8}$/.test(n))n="963"+n.slice(4);if(n.length<8||n.length>15)return !1;if(/^(\d)\1+$/.test(n))return !1;if(/^(123456789|0123456789|1234567890|9876543210|0987654321)$/.test(n))return !1;if(/^09/.test(d))return 10===d.length;if(/^963/.test(n))return /^9639\d{8}$/.test(n)||/^963\d{8,9}$/.test(n);return !0;})(phone) ? (phoneEl && (phoneEl.style.borderColor = "#e11d48"), 
         err = "يرجى إدخال رقم واتساب/هاتف حقيقي وصحيح (مثال: 09xxxxxxxx)") : (addr.length < 6 || /(.)\1{4,}/.test(addr)) && (addrEl && (addrEl.style.borderColor = "#e11d48"), 
         err = "يرجى كتابة العنوان الكامل (المحافظة، الحي، نقطة علام واضحة)") : err = "السلة فارغة، أضف منتجاً أولاً";
         var errBox = document.getElementById("checkoutInlineErr");
