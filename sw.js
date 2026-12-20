@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v492';
+const SHELL_CACHE = 'trendab-shell-v494';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,12 +8,19 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=460',
-  './trendab-polish.css?v=492',
-  './modules/security-shield.js?v=460',
-  './td-site-identity.js?v=492',
-  './trendab-core.js?v=492',
-  './trendab-extras.js?v=460'
+  './trendab-core.css?v=494',
+  './modules/theme-polish.css?v=494',
+  './modules/waterfall.css?v=494',
+  './modules/native-feel.css?v=494',
+  './modules/security-shield.js?v=494',
+  './modules/core-01-base.js?v=494',
+  './modules/core-02-catalog.js?v=494',
+  './modules/core-03-product-modal.js?v=494',
+  './modules/core-04-account-orders.js?v=494',
+  './modules/core-05-features.js?v=494',
+  './modules/site-identity.js?v=494',
+  './modules/analytics.js?v=494',
+  './trendab-extras.js?v=494'
 ];
 
 self.addEventListener('install', (e) => {

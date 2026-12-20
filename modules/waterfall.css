@@ -1,0 +1,130 @@
+/* TrendAB Module: Waterfall Layout (v493 — SINGLE SOURCE OF TRUTH)
+   Owns ALL product listing grids:
+   - #productGrid (Home)
+   - #tdCatPageGrid (Isolated category page)
+   - #tdCatsProdGrid (Categories tab)
+   - .td-fs-wf-flex (Top swipe tabs: وصل حديثاً، التخفيضات، محلي سريع، عالمي، نسائي، رجالي، أطفال)
+   Pure Flex two-column / responsive waterfall. Zero CSS column-count, zero MutationObserver, zero GPU bloat. */
+
+.td-fs-wf-flex,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active {
+  column-count: unset !important;
+  column-gap: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  overflow-anchor: none !important;
+}
+
+.td-fs-wf-flex > .td-wf-col,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active > .td-wf-col {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.td-fs-wf-flex .td-fs-card,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .td-wf-col > .td-cats-pcard,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .td-wf-col > article,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .td-wf-col > .pc {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+  will-change: auto !important;
+}
+
+.td-fs-wf-flex .td-fs-ar-wrap,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+  width: 100% !important;
+  overflow: hidden !important;
+  background: #f1f5f9;
+}
+
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+  aspect-ratio: var(--td-card-ar, 3 / 4) !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 110px !important;
+}
+
+html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap,
+html[data-theme="dark"] #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap {
+  background: #18202c;
+}
+
+.td-fs-wf-flex .td-fs-ar-wrap img,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+  display: block !important;
+}
+
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active > #tdCatsMoreWrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active > :not(.td-wf-col) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+}
+
+/* Disable heavy per-card content-visibility jumps & GPU blur on scrolling grids */
+#productGrid .pc,
+#tdCatPageGrid article,
+#tdCatsProdGrid article,
+#tsrGrid .tsr-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+  will-change: auto !important;
+}
+#productGrid .pc *,
+#tdCatPageGrid article *,
+#tdCatsProdGrid article *,
+.td-fs-wf-flex .td-fs-card * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (min-width: 1024px) {
+  .td-fs-wf-flex,
+  #tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+  #tdCatPageGrid.td-cat-resp-grid.td-wf-active,
+  #productGrid {
+    gap: 16px !important;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+  .td-fs-wf-flex > .td-wf-col,
+  #tdCatsProdGrid.td-cats-prod-grid.td-wf-active > .td-wf-col,
+  #tdCatPageGrid.td-cat-resp-grid.td-wf-active > .td-wf-col {
+    gap: 16px !important;
+  }
+}
+@media (min-width: 1440px) {
+  .td-fs-wf-flex,
+  #tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+  #tdCatPageGrid.td-cat-resp-grid.td-wf-active,
+  #productGrid {
+    max-width: 1400px;
+  }
+}
