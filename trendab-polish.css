@@ -426,3 +426,64 @@ nav button:active, .nav-btn:active {
   height: auto !important;
   border-radius: 14px !important;
 }
+
+
+/* v489: High-specificity TRUE waterfall on ALL category & search pages (identical to Home #productGrid) */
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active,
+#tsrGrid.td-wf-active {
+  column-count: unset !important;
+  column-gap: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  overflow-anchor: none !important;
+}
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active > .td-wf-col,
+#tsrGrid.td-wf-active > .td-wf-col {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .td-wf-col > .td-cats-pcard,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .td-wf-col > article,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .td-wf-col > .pc,
+#tsrGrid.td-wf-active .td-wf-col > .tsr-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child,
+#tsrGrid.td-wf-active .tsr-img-wrap {
+  aspect-ratio: var(--td-card-ar, 3 / 4) !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 110px !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img,
+#tsrGrid.td-wf-active .tsr-img-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+  display: block !important;
+}
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active > #tdCatsMoreWrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active > :not(.td-wf-col),
+#tsrGrid.td-wf-active > :not(.td-wf-col) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+}

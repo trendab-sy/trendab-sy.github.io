@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v488';
+const SHELL_CACHE = 'trendab-shell-v489';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -9,10 +9,10 @@ const SHELL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './trendab-core.css?v=460',
-  './trendab-polish.css?v=488',
+  './trendab-polish.css?v=489',
   './modules/security-shield.js?v=460',
-  './td-site-identity.js?v=488',
-  './trendab-core.js?v=488',
+  './td-site-identity.js?v=489',
+  './trendab-core.js?v=489',
   './trendab-extras.js?v=460'
 ];
 

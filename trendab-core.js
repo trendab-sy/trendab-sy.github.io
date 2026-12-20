@@ -685,3 +685,63 @@ window.__esc=window.__esc||function(t){return String(null==t?"":t).replace(/[&<>
     initConsentGate();
   }
 })();
+
+;(function(){
+  if(window.__tdV489AllWf)return;
+  window.__tdV489AllWf=true;
+  var IDS=["productGrid","tdCatPageGrid","tdCatsProdGrid","tsrGrid"];
+  var raf=0;
+  function runAll(){
+    raf=0;
+    if(typeof window.tdLayoutWaterfall!=="function")return;
+    for(var i=0;i<IDS.length;i++){
+      var el=document.getElementById(IDS[i]);
+      if(el&&el.children&&el.children.length){
+        try{window.tdLayoutWaterfall(el);}catch(_){}
+        // Ensure every image inside triggers real aspect-ratio lock on load
+        var imgs=el.querySelectorAll("img");
+        for(var j=0;j<imgs.length;j++){
+          var im=imgs[j];
+          if(im.dataset.tdArV489)continue;
+          im.dataset.tdArV489="1";
+          (function(img){
+            function applyAr(){
+              if(!img.naturalWidth||!img.naturalHeight)return;
+              var wrap=img.closest(".pc-img-wrap")||img.parentElement;
+              if(!wrap||wrap.dataset.tdArLocked)return;
+              var ar=Math.max(0.62,Math.min(1.48,img.naturalWidth/img.naturalHeight)).toFixed(3);
+              wrap.dataset.tdArLocked="1";
+              wrap.style.setProperty("--td-card-ar",ar);
+            }
+            if(img.complete&&img.naturalWidth)applyAr();
+            else img.addEventListener("load",applyAr,{once:true});
+          })(im);
+        }
+      }
+    }
+  }
+  function sched(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(runAll);
+  }
+  var mo=new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var t=muts[i].target;
+      if(!t||!t.id)continue;
+      if(IDS.indexOf(t.id)>=0||t.id==="tdCatPageView"||t.id==="tdAllCatsModal"||t.id==="tdSearchResultsOverlay"){
+        sched();
+        return;
+      }
+    }
+  });
+  function boot(){
+    try{mo.observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(_){}
+    sched();
+    setTimeout(sched,350);
+    setTimeout(sched,900);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+  else boot();
+  window.addEventListener("resize",sched,{passive:true});
+  window.__tdRunAllWaterfalls=sched;
+})();
