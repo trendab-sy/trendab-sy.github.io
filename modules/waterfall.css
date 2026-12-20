@@ -129,7 +129,7 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
   }
 }
 
-/* v502: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
+/* v503: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
 #tab-shop,
 #tdFeedViewport,
 #tdFeedTrack,
@@ -154,7 +154,7 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v502: TRUE NATURAL ASPECT-RATIO WATERFALL across ALL tabs & categories.
+/* v503: TRUE NATURAL ASPECT-RATIO WATERFALL across ALL tabs & categories.
    Every image keeps its exact natural width/height proportion (zero crop, zero empty bars)
    identically on Home, وصل حديثاً, التخفيضات, محلي سريع, عالمي, نسائي, رجالي, أطفال & الفئات. */
 #productGrid .pc-img-wrap,
@@ -189,7 +189,7 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   overflow-anchor: none !important;
 }
 
-/* v502: SHEIN/Trendyol visual polish (zero regression) */
+/* v503: SHEIN/Trendyol visual polish (zero regression) */
 #tdQuickChipsSlot {
   position: relative !important;
   top: auto !important;
@@ -231,7 +231,7 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   z-index: 1;
 }
 
-/* v502: Show ALL product modal color swatches cleanly without horizontal clipping,
+/* v503: Show ALL product modal color swatches cleanly without horizontal clipping,
    and unlock any remaining 3:4 fixed ratio on #productGrid .pc desktop cards. */
 #modalColors {
   flex-wrap: wrap !important;
