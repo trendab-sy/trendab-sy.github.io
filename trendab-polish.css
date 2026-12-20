@@ -74,7 +74,7 @@ html[data-theme="dark"] .td-ft-sig{
 }
 html[data-theme="dark"] #footerBrandTitle .trendab-hdr-main{color:#f4f4f5!important;}
 
-header,#bottomNavBar{transform:translateZ(0);will-change:transform;}
+header,#bottomNavBar{transform:none;will-change:transform;}
 
 #cartItemsContainer .rounded-2xl,.td-cart-selbar,#storeFooter{contain:layout style;}
 
@@ -191,7 +191,7 @@ div#floatingAiWrap.floating-ai-wrap {
 #productGrid.td-wf-active > .td-wf-col,
 #tdCatPageGrid.td-wf-active > .td-wf-col {
   contain: layout style;
-  transform: translateZ(0);
+  transform: none;
 }
 #productGrid.td-wf-active .td-wf-col > .pc,
 #productGrid.td-wf-active .td-wf-col > article,
@@ -207,7 +207,7 @@ div#floatingAiWrap.floating-ai-wrap {
 }
 #productGrid.td-wf-active .pc-img-wrap img,
 #tdCatPageGrid.td-wf-active .pc-img-wrap img {
-  transform: translateZ(0);
+  transform: none;
 }
 
 
@@ -274,7 +274,7 @@ html[data-theme="dark"] #tdCartTermsWrap a {
   align-items: flex-start !important;
   gap: 10px !important;
   overflow-anchor: none !important;
-  transform: translateZ(0);
+  transform: none;
 }
 #tdCatsProdGrid.td-wf-active > .td-wf-col {
   flex: 1 1 0% !important;
@@ -488,50 +488,52 @@ nav button:active, .nav-btn:active {
   width: 100% !important;
 }
 
-
-/* v491: TRUE zero-JS waterfall for ALL top swipe tabs (وصل حديثاً / التخفيضات / محلي سريع / عالمي / نسائي / رجالي / أطفال) */
-.td-fs-wf-grid {
-  display: block !important;
-  column-count: 2 !important;
-  column-gap: 10px !important;
+/* v492: Zero-reflow, zero-crash, 60fps Flex waterfall on ALL browsers (Samsung, Mi, Chrome, Brave, WebView) */
+.td-fs-wf-flex {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
   padding: 4px 0 22px !important;
   width: 100% !important;
   overflow-anchor: none !important;
 }
-@media (min-width: 640px) {
-  .td-fs-wf-grid { column-count: 3 !important; column-gap: 12px !important; }
+.td-fs-wf-flex > .td-wf-col {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
 }
-@media (min-width: 1024px) {
-  .td-fs-wf-grid { column-count: 4 !important; column-gap: 16px !important; max-width: 1240px; margin-inline: auto; }
-}
-@media (min-width: 1440px) {
-  .td-fs-wf-grid { column-count: 5 !important; max-width: 1400px; }
-}
-.td-fs-wf-grid > .td-fs-card {
-  display: inline-block !important;
+.td-fs-wf-flex .td-fs-card {
   width: 100% !important;
-  margin: 0 0 10px 0 !important;
-  break-inside: avoid !important;
-  -webkit-column-break-inside: avoid !important;
-  page-break-inside: avoid !important;
-  vertical-align: top !important;
+  margin: 0 !important;
   border-radius: 14px !important;
+  overflow: hidden !important;
   contain: layout style !important;
-  content-visibility: visible !important;
 }
-.td-fs-wf-grid > .td-fs-card .td-fs-ar-wrap {
-  aspect-ratio: auto !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 110px !important;
+.td-fs-wf-flex .td-fs-ar-wrap {
   width: 100% !important;
   overflow: hidden !important;
+  background: #f1f5f9;
 }
-.td-fs-wf-grid > .td-fs-card .td-fs-ar-wrap img {
+html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap {
+  background: #18202c;
+}
+.td-fs-wf-flex .td-fs-ar-wrap img {
   width: 100% !important;
-  height: auto !important;
-  max-height: 360px !important;
+  height: 100% !important;
   object-fit: cover !important;
   object-position: center 15% !important;
   display: block !important;
+}
+@media (min-width: 1024px) {
+  .td-fs-wf-flex {
+    gap: 16px !important;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+  .td-fs-wf-flex > .td-wf-col {
+    gap: 16px !important;
+  }
 }
