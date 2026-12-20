@@ -129,7 +129,7 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
   }
 }
 
-/* v497: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
+/* v498: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
 #tab-shop,
 #tdFeedViewport,
 #tdFeedTrack,
