@@ -129,7 +129,7 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
   }
 }
 
-/* v501: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
+/* v502: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
 #tab-shop,
 #tdFeedViewport,
 #tdFeedTrack,
@@ -154,7 +154,7 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v501: TRUE NATURAL ASPECT-RATIO WATERFALL across ALL tabs & categories.
+/* v502: TRUE NATURAL ASPECT-RATIO WATERFALL across ALL tabs & categories.
    Every image keeps its exact natural width/height proportion (zero crop, zero empty bars)
    identically on Home, وصل حديثاً, التخفيضات, محلي سريع, عالمي, نسائي, رجالي, أطفال & الفئات. */
 #productGrid .pc-img-wrap,
@@ -189,7 +189,7 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   overflow-anchor: none !important;
 }
 
-/* v501: SHEIN/Trendyol visual polish (zero regression) */
+/* v502: SHEIN/Trendyol visual polish (zero regression) */
 #tdQuickChipsSlot {
   position: relative !important;
   top: auto !important;
@@ -229,4 +229,32 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   background: transparent !important;
   position: relative;
   z-index: 1;
+}
+
+/* v502: Show ALL product modal color swatches cleanly without horizontal clipping,
+   and unlock any remaining 3:4 fixed ratio on #productGrid .pc desktop cards. */
+#modalColors {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 8px !important;
+}
+#productGrid .pc > div:first-child,
+#productGrid .pc .pc-img,
+#productGrid .pc .pc-img-wrap,
+#productGrid .pc .pc-media,
+#productGrid .pc figure {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+}
+#productGrid .pc > div:first-child img,
+#productGrid .pc .pc-img img,
+#productGrid .pc .pc-img-wrap img,
+#productGrid .pc .pc-media img,
+#productGrid .pc figure img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  display: block !important;
 }
