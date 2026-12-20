@@ -128,3 +128,28 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
     max-width: 1400px;
   }
 }
+
+/* v495: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
+#tab-shop,
+#tdFeedViewport,
+#tdFeedTrack,
+.td-pager-pane,
+#productGrid {
+  overflow-anchor: none !important;
+}
+.td-pager-pane .product-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+}
+#tdQuickChipsSlot.td-qc-stuck {
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.hero16x7 .hs img {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
