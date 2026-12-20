@@ -253,3 +253,56 @@ html[data-theme="dark"] #tdCartTermsWrap a {
 #aboutStoreModal .td-about-scroll-body {
   padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* v513: High-contrast color swatch labels in light & dark mode */
+.td-swatch-cap {
+  color: #44403c;
+  font-weight: 600;
+}
+.td-swatch-cap.is-active {
+  color: #0f766e;
+  font-weight: 800;
+}
+html.dark .td-swatch-cap,
+body.dark .td-swatch-cap,
+[data-theme="dark"] .td-swatch-cap {
+  color: #e2e8f0 !important;
+}
+html.dark .td-swatch-cap.is-active,
+body.dark .td-swatch-cap.is-active,
+[data-theme="dark"] .td-swatch-cap.is-active {
+  color: #5eead4 !important;
+}
+
+/* v513: Cart header close button (fixes white circle in dark mode) */
+.td-cart-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #f5f5f4;
+  border: 1px solid #e7e5e4;
+  color: #1c1917;
+  font-weight: 900;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.td-cart-close-btn:hover {
+  background: #e7e5e4;
+}
+html.dark .td-cart-close-btn,
+body.dark .td-cart-close-btn,
+[data-theme="dark"] .td-cart-close-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html.dark .td-cart-close-btn:hover,
+body.dark .td-cart-close-btn:hover,
+[data-theme="dark"] .td-cart-close-btn:hover {
+  background: #334155 !important;
+}
