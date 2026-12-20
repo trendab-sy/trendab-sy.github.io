@@ -402,3 +402,27 @@ nav button:active, .nav-btn:active {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+
+/* v488: TRUE Home-identical waterfall heights on ALL category grids (overrides fixed 1:1 / 148px lock!) */
+#tdCatsProdGrid .td-cats-pcard .pc-img-wrap,
+#tdCatPageGrid article .pc-img-wrap,
+#tdCatPageGrid .pc .pc-img-wrap {
+  aspect-ratio: var(--td-card-ar, 3 / 4) !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 110px !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+#tdCatsProdGrid .td-cats-pcard .pc-img-wrap img,
+#tdCatPageGrid article .pc-img-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+}
+#tdCatsProdGrid .td-cats-pcard {
+  height: auto !important;
+  border-radius: 14px !important;
+}
