@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v495';
+const SHELL_CACHE = 'trendab-shell-v496';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,19 +8,19 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=495',
-  './modules/theme-polish.css?v=495',
-  './modules/waterfall.css?v=495',
-  './modules/native-feel.css?v=495',
-  './modules/security-shield.js?v=495',
-  './modules/core-01-base.js?v=495',
-  './modules/core-02-catalog.js?v=495',
-  './modules/core-03-product-modal.js?v=495',
-  './modules/core-04-account-orders.js?v=495',
-  './modules/core-05-features.js?v=495',
-  './modules/site-identity.js?v=495',
-  './modules/analytics.js?v=495',
-  './trendab-extras.js?v=495'
+  './trendab-core.css?v=496',
+  './modules/theme-polish.css?v=496',
+  './modules/waterfall.css?v=496',
+  './modules/native-feel.css?v=496',
+  './modules/security-shield.js?v=496',
+  './modules/core-01-base.js?v=496',
+  './modules/core-02-catalog.js?v=496',
+  './modules/core-03-product-modal.js?v=496',
+  './modules/core-04-account-orders.js?v=496',
+  './modules/core-05-features.js?v=496',
+  './modules/site-identity.js?v=496',
+  './modules/analytics.js?v=496',
+  './trendab-extras.js?v=496'
 ];
 
 self.addEventListener('install', (e) => {
@@ -122,4 +122,32 @@ self.addEventListener('fetch', (e) => {
       }).catch(function () { return c; }))
     );
   }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = (event.notification && event.notification.data) || {};
+  let targetUrl = data.url || data.targetUrl || data.click_action || '';
+  if (!targetUrl && data.productId) {
+    targetUrl = '/?p=' + encodeURIComponent(String(data.productId));
+  } else if (!targetUrl && data.targetTab === 'ext_order') {
+    targetUrl = '/?open=ext_order';
+  } else if (!targetUrl && data.targetTab) {
+    targetUrl = '/?tab=' + encodeURIComponent(String(data.targetTab));
+  }
+  if (!targetUrl) targetUrl = '/';
+  const fullUrl = new URL(targetUrl, self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if (client.url && client.url.startsWith(self.location.origin) && 'focus' in client) {
+          if ('navigate' in client) {
+            return client.navigate(fullUrl).then((c) => (c || client).focus()).catch(() => client.focus());
+          }
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(fullUrl);
+    })
+  );
 });
