@@ -228,10 +228,23 @@ async function fetchPageAsset(req, env) {
   return NO_CACHE_PATHS.has(new URL(req.url).pathname) ? applyNoCache(response) : response;
 }
 
+const BLOCKED_PATH_RE = /(?:^|\/)(?:\.git|\.github|\.env(?:\.[^/]*)?|\.htaccess|\.htpasswd|\.gitignore|\.gitattributes|\.nojekyll|\.DS_Store|node_modules)(?:\/|$)|^\/(?:firebase\.json|firebase\.rules\.json|database\.rules\.json|_worker\.js|_headers|_routes\.json|wrangler\.toml|package(?:-lock)?\.json|build\.mjs|generate_product_pages\.mjs|README[^/]*\.md|.*\.(?:map|log|zip|bak|sql|sh|py|keystore|jks))$/i;
+
 export default {
   async fetch(req, env, ctx) {
     try {
       const u = new URL(req.url);
+      if (BLOCKED_PATH_RE.test(decodeURIComponent(u.pathname || ''))) {
+        return new Response('Not Found', {
+          status: 404,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Robots-Tag': 'noindex, nofollow'
+          }
+        });
+      }
       if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);
