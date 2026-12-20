@@ -5,10 +5,11 @@ const ALLOW = /^(i\.ibb\.co|res\.cloudinary\.com)$/i;
 const FB_STORE_URL = 'https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(n) ? n : a));
 const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/manifest.json', '/store_config.js', '/store-fixes.js', '/store-plus.js']);
-const CSP_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://trendab.web.app https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
+const CSP_POLICY = "default-src 'self'; script-src 'self' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://trendab.web.app https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
 const SEC_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
+  'X-Permitted-Cross-Domain-Policies': 'none',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',
   'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
@@ -307,7 +308,7 @@ async function serveSsrIndex(req, env, ctx, u) {
   const html = await assetRes.text();
   const safeJson = JSON.stringify(pubStore).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const seo = buildSeo(pubStore, u);
-  const inject = '<script id="trendab-ssr-boot">window.__TRENDAB_SSR_STORE__=' + safeJson + ';</script>' + seo.head;
+  const inject = '<script type="application/json" id="trendab-ssr-store">' + safeJson + '</script>' + seo.head;
   let outHtml = html.includes('</head>') ? html.replace('</head>', inject + '\n</head>') : (inject + html);
   if (seo.body && /<body[^>]*>/i.test(outHtml)) outHtml = outHtml.replace(/<body[^>]*>/i, function (m) { return m + seo.body; });
   const headers = new Headers(assetRes.headers);

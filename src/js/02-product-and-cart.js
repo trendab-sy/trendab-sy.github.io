@@ -312,9 +312,9 @@ function escSafe(s) {
 function tdGetLiveDeliveryEta(govName) {
   try {
     const cfg = window.state && window.state.storeConfig || {}, proCfg = cfg.proCfg && "object" == typeof cfg.proCfg ? cfg.proCfg : {}, proSet = cfg.proSettings && "object" == typeof cfg.proSettings ? cfg.proSettings : {}, gov = govName || (document.getElementById("govSelect") ? document.getElementById("govSelect").value : ""), govMap = Object.assign({}, proSet.govEtas && "object" == typeof proSet.govEtas ? proSet.govEtas : {}, proCfg.govEta && "object" == typeof proCfg.govEta ? proCfg.govEta : {});
-    return gov && govMap[gov] && String(govMap[gov]).trim() ? String(govMap[gov]).trim() : String(proCfg.deliveryText || proSet.deliveryText || "").trim() || "توصيل 3–4 أيام للمحافظات";
+    return gov && govMap[gov] && String(govMap[gov]).trim() ? String(govMap[gov]).trim() : String(proCfg.deliveryText || proSet.deliveryText || "").trim() || "توصيل 3–5 أيام عمل للمحافظات";
   } catch (_) {
-    return "توصيل 3–4 أيام للمحافظات";
+    return "توصيل 3–5 أيام عمل للمحافظات";
   }
 }
 
@@ -323,7 +323,7 @@ function tdGetShortEta(govName) {
     const full = tdGetLiveDeliveryEta(govName), m = full.match(/\d+\s*[-–—إلى]+\s*\d+\s*(?:أيام|يوم|ساعات|ساعة)|\d+\s*(?:أيام|يوم|ساعات|ساعة)/);
     return m ? m[0].trim() : full.replace(/^(?:توصيل|شحن)\s+/, "").trim();
   } catch (_) {
-    return "3–4 أيام";
+    return "3–5 أيام عمل";
   }
 }
 
