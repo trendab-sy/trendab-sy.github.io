@@ -129,7 +129,7 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
   }
 }
 
-/* v499: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
+/* v500: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
 #tab-shop,
 #tdFeedViewport,
 #tdFeedTrack,
@@ -152,4 +152,39 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .hero16x7 .hs img {
   object-fit: cover !important;
   object-position: center center !important;
+}
+
+/* v500: TRUE NATURAL ASPECT-RATIO WATERFALL across ALL tabs & categories.
+   Every image keeps its exact natural width/height proportion (zero crop, zero empty bars)
+   identically on Home, وصل حديثاً, التخفيضات, محلي سريع, عالمي, نسائي, رجالي, أطفال & الفئات. */
+#productGrid .pc-img-wrap,
+#productGrid article > div:first-child,
+.td-fs-wf-flex .td-fs-ar-wrap,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+
+#productGrid .pc-img-wrap img,
+#productGrid article > div:first-child img,
+.td-fs-wf-flex .td-fs-ar-wrap img,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  display: block !important;
+}
+
+#productGrid,
+.td-fs-wf-flex,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active {
+  overflow-anchor: none !important;
 }
