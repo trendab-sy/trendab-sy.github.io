@@ -518,14 +518,14 @@
       if (priceRow && disc <= 0 && prod) {
         var unitNoDisc = Number(item.priceUsd || prod.priceUsd || 0);
         var isGlob0 = (typeof window.tdIsGlobalProd === "function") ? window.tdIsGlobalProd(prod) : ("global" === prod.origin);
-        var cleanDisp = (typeof window.formatSyp === "function") ? window.formatSyp(unitNoDisc * qty) : (Math.round(unitNoDisc * qty) + " ل.س");
+        var cleanDisp = (typeof window.formatSyp === "function") ? window.formatSyp(unitNoDisc * qty, prod || item) : (Math.round(unitNoDisc * qty) + " ل.س");
         priceRow.innerHTML = cleanDisp;
       } else if (priceRow && disc > 0 && prod) {
         var isGlob = (typeof window.tdIsGlobalProd === "function") ? window.tdIsGlobalProd(prod) : ("global" === prod.origin);
         var origUnit = Number(prod.priceUsd || 0);
         var nowUnit = (typeof window.getDiscountedUsd === "function") ? window.getDiscountedUsd(prod) : origUnit * (1 - disc / 100);
-        var origDisp = (typeof window.formatSyp === "function") ? window.formatSyp(origUnit * qty) : (Math.round(origUnit * qty) + " ل.س");
-        var nowDisp = (typeof window.formatSyp === "function") ? window.formatSyp(nowUnit * qty) : (Math.round(nowUnit * qty) + " ل.س");
+        var origDisp = (typeof window.formatSyp === "function") ? window.formatSyp(origUnit * qty, prod || item) : (Math.round(origUnit * qty) + " ل.س");
+        var nowDisp = (typeof window.formatSyp === "function") ? window.formatSyp(nowUnit * qty, prod || item) : (Math.round(nowUnit * qty) + " ل.س");
         priceRow.innerHTML =
           '<span class="td-cart-disc-price">' + nowDisp + '</span> ' +
           '<s class="td-cart-old-price">' + origDisp + '</s> ' +

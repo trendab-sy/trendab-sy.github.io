@@ -28,7 +28,7 @@
     ["برتقالي", "#f97316"], ["مشمشي", "#fb923c"], ["orange", "#f97316"]
   ];
   window.tdColorHex = function (name) {
-    var s = String(name || "").trim().toLowerCase();
+    var s = String(name || "").replace(/\([^)]*\)/g, " ").replace(/[أإآ]/g, "ا").trim().toLowerCase();
     for (var i = 0; i < MAP.length; i++) {
       if (s.indexOf(MAP[i][0]) !== -1) return MAP[i][1];
     }

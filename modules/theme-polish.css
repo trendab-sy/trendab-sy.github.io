@@ -346,3 +346,17 @@ html[data-theme="dark"] .pc-cdot-more, body.dark .pc-cdot-more { color: #94a3b8;
 html[data-theme="dark"] .td-desc-toggle-btn, body.dark .td-desc-toggle-btn { background: rgba(45,212,191,0.12); border-color: rgba(45,212,191,0.32); color: #5eead4; }
 /* === v522: Collapse specs list after 4 items === */
 #modalSpecsList.td-specs-clamped > li:nth-child(n+5) { display: none !important; }
+
+/* === v526: Dark-mode color dots ring & non-overlapping AI bubble === */
+html[data-theme="dark"] .pc-cdot,
+html.dark .pc-cdot,
+body.dark .pc-cdot {
+  border-color: rgba(255,255,255,0.36) !important;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
+}
+#tdAiPop {
+  display: none !important;
+}
+.pc-price .pc-price-row {
+  gap: 3px 8px !important;
+}
