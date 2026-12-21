@@ -41,7 +41,7 @@
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
       if (b.dataset.tdSwDone === "1") continue;
-      if (b.querySelector("img")) { b.dataset.tdSwDone = "1"; continue; }
+      if (b.querySelector("img, .td-color-dot, span[style*='border-radius:9999px'], span[style*='border-radius:50%']")) { b.dataset.tdSwDone = "1"; continue; }
       var label = (b.getAttribute("data-color") || b.textContent || "").trim();
       var hex = window.tdColorHex(label);
       if (hex) {

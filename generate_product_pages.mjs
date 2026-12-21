@@ -390,7 +390,15 @@ async function fetchData() {
   if (storeJson && typeof storeJson === 'object') {
     rawProds = storeJson.products ?? null;
     if (Number(storeJson.exchangeRate || 0) > 0) rateVal = Number(storeJson.exchangeRate);
-  if (Number(storeJson.localExchangeRate || 0) > 0) localRateVal = Number(storeJson.localExchangeRate);
+    if (Number(storeJson.localExchangeRate || 0) > 0) localRateVal = Number(storeJson.localExchangeRate);
+  }
+  const cfgRes = await fetch(`${DB_URL}/storeConfig.json`).catch(() => null);
+  if (cfgRes && cfgRes.ok) {
+    const cfgJson = await cfgRes.json().catch(() => null);
+    if (cfgJson && typeof cfgJson === 'object') {
+      if (Number(cfgJson.localExchangeRate || 0) > 0) localRateVal = Number(cfgJson.localExchangeRate);
+      if (Number(cfgJson.exchangeRate || 0) > 0) rateVal = Number(cfgJson.exchangeRate);
+    }
   }
   if (!rawProds) {
     const prodRes = await fetch(`${DB_URL}/products.json`);
