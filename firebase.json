@@ -112,6 +112,13 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/p/:id.html",
+        "destination": "/p/:id/",
+        "type": 301
+      }
     ]
   },
   "database": {
