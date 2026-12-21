@@ -155,7 +155,7 @@ async function handleCreateOrder(req, u, ctx) {
   if (/^[\w-]+$/.test(userUid)) verifiedOrder.userUid = userUid;
   if (body.paymentMethod === 'shamcash') {
     verifiedOrder.paymentMethod = 'shamcash';
-    verifiedOrder.shamCashCurrency = cleanStr(body.shamCashCurrency, 12) || 'USD';
+    verifiedOrder.shamCashCurrency = 'SYP';
     verifiedOrder.shamCashAmountText = cleanStr(body.shamCashAmountText, 80);
     verifiedOrder.shamCashTxId = cleanStr(body.shamCashTxId, 120);
     verifiedOrder.shamCashAccount = cleanStr(body.shamCashAccount, 120);
@@ -181,7 +181,7 @@ function productLd(p, origin) {
   if (p.desc) o.description = String(p.desc).slice(0, 300);
   if (p.category) o.category = String(p.category);
   const price = Number(p.priceUsd);
-  if (Number.isFinite(price) && price > 0) o.offers = { '@type': 'Offer', priceCurrency: 'USD', price: price.toFixed(2), availability: p.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url: o.url };
+  if (Number.isFinite(price) && price > 0) o.offers = { '@type': 'Offer', priceCurrency: 'SYP', price: price.toFixed(2), availability: p.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url: o.url };
   return o;
 }
 const CANONICAL_ORIGIN = 'https://trendab.web.app';

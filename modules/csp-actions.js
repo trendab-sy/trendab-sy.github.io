@@ -60,7 +60,7 @@
     }
     if (/setStoreCurrency/.test(s)) {
       if (typeof setStoreCurrency === 'function' && window.state) {
-        setStoreCurrency(window.state.currency === 'USD' ? 'SYP' : 'USD');
+        setStoreCurrency('SYP');
       }
       return;
     }
