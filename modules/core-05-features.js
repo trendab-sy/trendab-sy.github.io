@@ -496,10 +496,21 @@
           var spans = card.querySelectorAll("p, span");
           for (var s = 0; s < spans.length; s++) {
             if (spans[s].children.length === 0 && (spans[s].textContent || "").trim() === szStr) {
-              spans[s].textContent = fixedSz;
+              if (!fixedSz) {
+                var pRow = spans[s].closest ? spans[s].closest(".td-cart-size-row, p") : null;
+                if (pRow && /المقاس/.test(pRow.textContent || "")) { pRow.remove(); }
+                else { spans[s].textContent = ""; }
+              } else {
+                spans[s].textContent = fixedSz;
+              }
             }
           }
         }
+      }
+      var allSzRows = card.querySelectorAll(".td-cart-size-row, p");
+      for (var sr = 0; sr < allSzRows.length; sr++) {
+        var rt = (allSzRows[sr].textContent || "").trim();
+        if (/^المقاس\s*:?\s*$/.test(rt)) { allSzRows[sr].remove(); }
       }
 
       // 2) Render bold RED discounted price + crossed-out original price + -XX% badge

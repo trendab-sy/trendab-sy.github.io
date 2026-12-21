@@ -1212,3 +1212,25 @@ body:has(#tab-cart:not(.hidden)) #floatingAiWrap[style*="none"] {
   pointer-events: none !important;
   opacity: 0 !important;
 }
+
+
+/* v533: prevent cart discount pill clipping behind quantity control */
+#cartItemsContainer .td-price-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  line-height: 1.35;
+}
+#cartItemsContainer .td-cart-disc-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+#cartItemsContainer .td-cart-old-price {
+  white-space: nowrap;
+}
+#cartItemsContainer .td-cart-disc-price {
+  white-space: nowrap;
+}
