@@ -3329,3 +3329,6 @@ main,
 body {
   padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* v543: hide mobile bottom nav bar on desktop viewports only */
+@media (min-width:1024px){nav.souq-nav.td-stp-nav{display:none !important;}body{padding-bottom:28px !important;}}

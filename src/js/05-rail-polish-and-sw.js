@@ -6765,7 +6765,7 @@ window.tdSyncShamCashAvailability = function() {
         gem: "img/cat-acc.webp"
       };
       function items() {
-        var st = window.state || {}, sc = st.storeConfig || {}, photos = sc.categoryPhotos && "object" == typeof sc.categoryPhotos ? sc.categoryPhotos : {}, labels = sc.categoryLabels && "object" == typeof sc.categoryLabels ? sc.categoryLabels : {}, hiddenArr = Array.isArray(sc.hiddenQuickTabs) ? sc.hiddenQuickTabs : [], removedArr = Array.isArray(sc.removedCategories) ? sc.removedCategories : [], list = [], seen = {}, cfg = Array.isArray(sc.categories) ? sc.categories : [];
+        var st = window.state || {}, sc = st.storeConfig || {}, photos = sc.categoryPhotos && "object" == typeof sc.categoryPhotos ? sc.categoryPhotos : {}, labels = sc.categoryLabels && "object" == typeof sc.categoryLabels ? sc.categoryLabels : {}, hiddenArr = Array.isArray(sc.hiddenQuickTabs) ? sc.hiddenQuickTabs : [], removedArr = (Array.isArray(sc.removedCategories) ? sc.removedCategories : []).concat(["أطفال صبياني", "أطفال بناتي"]), list = [], seen = {}, cfg = Array.isArray(sc.categories) ? sc.categories : [];
         function addCat(nm) {
           var label, t;
           (nm = String(nm || "").trim()) && "الكل" !== nm && !seen[nm] && -1 === removedArr.indexOf(nm) && -1 === hiddenArr.indexOf("cat:" + nm) && function(nm) {
