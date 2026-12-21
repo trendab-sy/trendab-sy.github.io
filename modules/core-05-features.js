@@ -740,4 +740,76 @@
     initConsentGate();
   }
 })();
-
+/* === v522: Clean expand/collapse toggles for long descriptions & specs === */
+(function () {
+  function syncDescToggle() {
+    var d = document.getElementById('modalDesc');
+    if (!d) return;
+    var txt = (d.textContent || '').trim();
+    var btn = document.getElementById('tdDescToggleBtn');
+    if (txt.length <= 145) {
+      d.classList.remove('td-desc-clamped');
+      if (btn) btn.remove();
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'tdDescToggleBtn';
+      btn.className = 'td-desc-toggle-btn';
+      btn.onclick = function () {
+        var clamped = d.classList.toggle('td-desc-clamped');
+        btn.textContent = clamped ? 'عرض المزيد ▾' : 'عرض أقل ▴';
+      };
+      d.parentNode && d.parentNode.insertBefore(btn, d.nextSibling);
+    }
+    d.classList.add('td-desc-clamped');
+    btn.textContent = 'عرض المزيد ▾';
+  }
+  function syncSpecsToggle() {
+    var ul = document.getElementById('modalSpecsList');
+    if (!ul) return;
+    var items = ul.querySelectorAll('li');
+    var total = items.length;
+    var btn = document.getElementById('tdSpecsToggleBtn');
+    if (total <= 4) {
+      ul.classList.remove('td-specs-clamped');
+      if (btn) btn.remove();
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'tdSpecsToggleBtn';
+      btn.className = 'td-desc-toggle-btn';
+      btn.style.marginTop = '8px';
+      btn.onclick = function () {
+        var clamped = ul.classList.toggle('td-specs-clamped');
+        btn.textContent = clamped ? ('عرض كل المواصفات (' + total + ') ▾') : 'عرض أقل ▴';
+      };
+      ul.parentNode && ul.parentNode.insertBefore(btn, ul.nextSibling);
+    }
+    ul.classList.add('td-specs-clamped');
+    btn.textContent = 'عرض كل المواصفات (' + total + ') ▾';
+  }
+  function boot() {
+    var d = document.getElementById('modalDesc');
+    var ul = document.getElementById('modalSpecsList');
+    if (d) {
+      syncDescToggle();
+      try {
+        new MutationObserver(function () { setTimeout(syncDescToggle, 30); })
+          .observe(d, { childList: true, characterData: true, subtree: true });
+      } catch (e) {}
+    }
+    if (ul) {
+      syncSpecsToggle();
+      try {
+        new MutationObserver(function () { setTimeout(syncSpecsToggle, 40); })
+          .observe(ul, { childList: true, subtree: false });
+      } catch (e) {}
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
