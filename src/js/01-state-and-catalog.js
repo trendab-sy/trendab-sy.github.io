@@ -26,7 +26,7 @@ window.__safeUrl = window.__safeUrl || function (v, fallback) {
     var parts = src.split("/image/upload/");
     if (2 !== parts.length) return src;
     var rest = parts[1];
-    return /^(?:[^/]*,)?(?:w_|c_|f_auto|q_auto)/.test(rest) ? src : parts[0] + "/image/upload/f_auto,q_auto:eco,w_320,c_limit/" + rest;
+    return /^(?:[^/]*,)?(?:w_|c_|f_auto|q_auto)/.test(rest) ? src : parts[0] + "/image/upload/f_auto,q_auto:good,w_540,c_limit/" + rest;
   }
   function tuneImage(img) {
     if (img instanceof HTMLImageElement && "1" !== img.dataset.tdPerfReady) {

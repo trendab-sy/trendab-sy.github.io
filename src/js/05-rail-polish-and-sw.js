@@ -8130,7 +8130,7 @@ window.tdSyncShamCashAvailability = function() {
   function sized(u, w) {
     try {
       var m = CL.exec(u || "");
-      return m ? m[1] + "f_auto,q_auto:eco,w_" + w + ",c_limit/" + m[2] : u;
+      return m ? m[1] + "f_auto,q_auto:good,w_" + w + ",c_limit/" + m[2] : u;
     } catch (_) {
       return u;
     }
@@ -8162,7 +8162,7 @@ window.tdSyncShamCashAvailability = function() {
     if ("function" == typeof o && !o.__tdq) {
       var f = function(src) {
         var a = Array.prototype.slice.call(arguments);
-        return a[0] = sized(String(src || "").replace(/\/image\/upload\/f_auto,q_auto:eco,w_720,c_limit\//, "/image/upload/"), 1080), 
+        return a[0] = sized(String(src || "").replace(/\/image\/upload\/f_auto,q_auto:good,w_720,c_limit\//, "/image/upload/"), 1080), 
         o.apply(this, a);
       };
       f.__tdq = 1, window.tdOpenLightbox = f;
