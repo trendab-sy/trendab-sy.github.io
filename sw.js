@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v=530';
+const SHELL_CACHE = 'trendab-shell-v=532';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,22 +8,22 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=530',
-  './modules/theme-polish.css?v=530',
-  './modules/waterfall.css?v=530',
-  './modules/native-feel.css?v=530',
-  './modules/inline-head.js?v=530',
-  './modules/csp-actions.js?v=530',
-  './modules/inline-body.js?v=530',
-  './modules/security-shield.js?v=530',
-  './modules/core-01-base.js?v=530',
-  './modules/core-02-catalog.js?v=530',
-  './modules/core-03-product-modal.js?v=530',
-  './modules/core-04-account-orders.js?v=530',
-  './modules/core-05-features.js?v=530',
-  './modules/site-identity.js?v=530',
-  './modules/analytics.js?v=530',
-  './trendab-extras.js?v=530'
+  './trendab-core.css?v=532',
+  './modules/theme-polish.css?v=532',
+  './modules/waterfall.css?v=532',
+  './modules/native-feel.css?v=532',
+  './modules/inline-head.js?v=532',
+  './modules/csp-actions.js?v=532',
+  './modules/inline-body.js?v=532',
+  './modules/security-shield.js?v=532',
+  './modules/core-01-base.js?v=532',
+  './modules/core-02-catalog.js?v=532',
+  './modules/core-03-product-modal.js?v=532',
+  './modules/core-04-account-orders.js?v=532',
+  './modules/core-05-features.js?v=532',
+  './modules/site-identity.js?v=532',
+  './modules/analytics.js?v=532',
+  './trendab-extras.js?v=532'
 ];
 
 self.addEventListener('install', (e) => {

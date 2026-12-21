@@ -376,6 +376,7 @@ async function fetchData() {
     return {
       products: Array.isArray(raw.products) ? raw.products : Object.values(raw.products || {}),
       rate: Math.max(1, Number(raw.exchangeRate || 156)),
+      localRate: Math.max(1, Number(raw.localExchangeRate || 156)),
     };
   }
   let storeJson = null;
@@ -385,9 +386,11 @@ async function fetchData() {
   }
   let rawProds = null;
   let rateVal = 156;
+  let localRateVal = 156;
   if (storeJson && typeof storeJson === 'object') {
     rawProds = storeJson.products ?? null;
     if (Number(storeJson.exchangeRate || 0) > 0) rateVal = Number(storeJson.exchangeRate);
+  if (Number(storeJson.localExchangeRate || 0) > 0) localRateVal = Number(storeJson.localExchangeRate);
   }
   if (!rawProds) {
     const prodRes = await fetch(`${DB_URL}/products.json`);
