@@ -325,3 +325,14 @@ body.dark .td-cart-close-btn:hover,
     box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45) !important;
   }
 }
+/* === v519: Product modal title/price stack & card price row fix === */
+#modalHeaderRow { display: flex !important; flex-direction: column !important; gap: 8px !important; width: 100% !important; }
+#modalTitle { word-break: normal !important; overflow-wrap: break-word !important; }
+#modalPriceWrap { width: 100% !important; min-width: 0 !important; text-align: right !important; }
+#modalPricePrimary { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-start !important; gap: 6px 8px !important; line-height: 1.35 !important; }
+#modalPricePrimary.td-modal-price-disc .td-disc-now { white-space: nowrap !important; }
+#modalPricePrimary .td-disc-pill, #modalPricePrimary .td-save-pill { white-space: nowrap !important; flex-shrink: 0 !important; }
+.pc-price > div { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; }
+.pc-price .pc-price-row { display: inline-flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 2px 6px !important; }
+.pc-price .pc-price-row s { order: 0 !important; margin: 0 !important; font-size: 11px !important; opacity: 0.72 !important; white-space: nowrap !important; }
+.pc-price small { order: 2 !important; display: block !important; line-height: 1.25 !important; }
