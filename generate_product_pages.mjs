@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+function roundSyp(v) { const x = Number(v); if (!isFinite(x) || x <= 0) return 0; const step = x >= 500 ? 10 : 5; return Math.ceil(x / step) * step; }
 /**
  * TrendAB — Legendary Static SEO Generator (SHEIN / AliExpress / Noon level)
  * Generates:
@@ -54,23 +55,26 @@ function catSlug(name) {
   return ascii ? `${ascii}-${h}` : `cat-${h}`;
 }
 
-function formatPrice(p, rate) {
+function formatPrice(p, rate, localRate) {
   const baseUsd = Number(p.priceUsd || 0);
   const disc = Math.max(0, Math.min(95, Number(p.discount || 0)));
   const finalUsd = disc > 0 ? baseUsd * (1 - disc / 100) : baseUsd;
   const isGlobal = p.origin === 'global' || p.isGlobal === true || p.imported === true;
   if (isGlobal) {
+    const gSyp = roundSyp(finalUsd * rate);
+    const gOldSyp = roundSyp(baseUsd * rate);
     return {
-      text: `$${Number(finalUsd.toFixed(2))}`,
-      oldText: disc > 0 ? `$${Number(baseUsd.toFixed(2))}` : '',
-      value: Number(finalUsd.toFixed(2)),
+      text: `${gSyp.toLocaleString('en-US')} ل.س`,
+      oldText: disc > 0 ? `${gOldSyp.toLocaleString('en-US')} ل.س` : '',
+      value: gSyp,
       discount: disc,
-      currency: 'USD',
+      currency: 'SYP',
       originLabel: 'طلب عالمي',
     };
   }
-  const syp = Math.round(finalUsd * rate);
-  const oldSyp = Math.round(baseUsd * rate);
+  const lRate = (typeof localRate === 'number' && localRate > 0) ? localRate : rate;
+  const syp = roundSyp(finalUsd * lRate);
+  const oldSyp = roundSyp(baseUsd * lRate);
   return {
     text: `${syp.toLocaleString('en-US')} ل.س`,
     oldText: disc > 0 ? `${oldSyp.toLocaleString('en-US')} ل.س` : '',
@@ -371,7 +375,7 @@ async function fetchData() {
     const raw = JSON.parse(fs.readFileSync(MOCK_FILE, 'utf8'));
     return {
       products: Array.isArray(raw.products) ? raw.products : Object.values(raw.products || {}),
-      rate: Math.max(1, Number(raw.exchangeRate || 155)),
+      rate: Math.max(1, Number(raw.exchangeRate || 156)),
     };
   }
   let storeJson = null;
@@ -380,7 +384,7 @@ async function fetchData() {
     storeJson = await storeRes.json();
   }
   let rawProds = null;
-  let rateVal = 155;
+  let rateVal = 156;
   if (storeJson && typeof storeJson === 'object') {
     rawProds = storeJson.products ?? null;
     if (Number(storeJson.exchangeRate || 0) > 0) rateVal = Number(storeJson.exchangeRate);
