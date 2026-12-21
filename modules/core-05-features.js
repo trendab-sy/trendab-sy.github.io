@@ -374,6 +374,26 @@
   function markCartDiscountPrices() {
     var box = document.getElementById("cartItemsContainer");
     if (!box || !window.state || !Array.isArray(window.state.cart)) return;
+    // v534: normalize & merge duplicate cart items differing only by Arabic hamza (اسود/أسود)
+    if (typeof window.tdNormAr === "function" && window.state.cart.length > 1) {
+      var seenCart = {}, merged = [], changedDup = false;
+      for (var ci = 0; ci < window.state.cart.length; ci++) {
+        var cIt = window.state.cart[ci];
+        if (!cIt) continue;
+        var normKey = String(cIt.productId || "") + "|" + window.tdNormAr(cIt.size) + "|" + window.tdNormAr(cIt.color);
+        if (seenCart[normKey]) {
+          seenCart[normKey].qty = Math.max(1, Number(seenCart[normKey].qty || 1)) + Math.max(1, Number(cIt.qty || 1));
+          changedDup = true;
+        } else {
+          seenCart[normKey] = cIt;
+          merged.push(cIt);
+        }
+      }
+      if (changedDup) {
+        window.state.cart = merged;
+        if (typeof window.saveState === "function") try { window.saveState(); } catch (_) {}
+      }
+    }
     var cards = box.children;
     for (var i = 0; i < cards.length; i++) {
       var item = window.state.cart[i];

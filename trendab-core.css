@@ -1234,3 +1234,9 @@ body:has(#tab-cart:not(.hidden)) #floatingAiWrap[style*="none"] {
 #cartItemsContainer .td-cart-disc-price {
   white-space: nowrap;
 }
+
+
+/* v534: keep model heads framed inside hero banners on desktop & mobile */
+.hero-slide img, .td-hero-img, #heroBanner img, .td-hero-banner img {
+  object-position: center 15% !important;
+}
