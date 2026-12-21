@@ -675,8 +675,9 @@
       var el = document.getElementById(id);
       if (!el) return;
       var txt = el.textContent || "";
-      if (txt.indexOf("ل.س قديمة") !== -1 && txt.indexOf("للتوضيح") === -1) {
-        el.textContent = txt.replace(/\s*[—–-]\s*للتوضيح فقط\)/g, ")").replace(/^\((?!يعادل\s)/, "(يعادل ");
+      if (txt.indexOf("ل.س قديمة") !== -1) {
+        var next = txt.replace(/\s*[—–-]\s*للتوضيح فقط\)/g, ")").replace(/^\((?!يعادل\s)/, "(يعادل ");
+        if (next !== txt) el.textContent = next;
       }
     });
   }
