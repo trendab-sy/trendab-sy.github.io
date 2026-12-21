@@ -676,7 +676,7 @@
       if (!el) return;
       var txt = el.textContent || "";
       if (txt.indexOf("ل.س قديمة") !== -1 && txt.indexOf("للتوضيح") === -1) {
-        el.textContent = txt.replace("ل.س قديمة)", "ل.س قديمة — للتوضيح فقط)");
+        el.textContent = txt.replace(/\s*[—–-]\s*للتوضيح فقط\)/g, ")").replace(/^\((?!يعادل\s)/, "(يعادل ");
       }
     });
   }

@@ -5,7 +5,7 @@ const ALLOW = /^(i\.ibb\.co|res\.cloudinary\.com)$/i;
 const FB_STORE_URL = 'https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(n) ? n : a));
 const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/manifest.json', '/store_config.js', '/store-fixes.js', '/store-plus.js']);
-const CSP_POLICY = "default-src 'self'; script-src 'self' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://trendab.web.app https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
+const CSP_POLICY = "default-src 'self'; script-src 'self' https://accounts.google.com https://www.googleapis.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://trendab.web.app https://trendab.pages.dev https://challenges.cloudflare.com https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
 const SEC_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
@@ -68,12 +68,52 @@ function sanitizePublicConfig(input) {
   out.allowClientAiKey = false;
   return out;
 }
-async function handleCreateOrder(req, u, ctx) {
-  const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+const ORDER_CORS_ORIGINS = new Set(['https://trendab.web.app', 'https://trendab.pages.dev', 'https://trendab-sy.github.io']);
+function getOrderCorsHeaders(req) {
+  const origin = req.headers.get('Origin') || '';
+  const h = { 'Vary': 'Origin' };
+  if (ORDER_CORS_ORIGINS.has(origin)) {
+    h['Access-Control-Allow-Origin'] = origin;
+    h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+    h['Access-Control-Allow-Headers'] = 'Content-Type';
+    h['Access-Control-Max-Age'] = '86400';
+  }
+  return h;
+}
+async function verifyTurnstileToken(token, secret, ip) {
+  if (!token || typeof token !== 'string' || token.length > 4096) return false;
+  try {
+    const fd = new URLSearchParams();
+    fd.set('secret', secret);
+    fd.set('response', token);
+    if (ip && ip !== 'unknown') fd.set('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: fd.toString()
+    });
+    if (!r.ok) return false;
+    const data = await r.json();
+    return Boolean(data && data.success === true);
+  } catch (_) {
+    return false;
+  }
+}
+async function handleCreateOrder(req, u, ctx, env) {
+  const cors = getOrderCorsHeaders(req);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
-  if (!checkRateLimit(req, 'ord', 10, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  if (!checkRateLimit(req, 'ord', 6, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
   try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+  const tsSecret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
+  if (tsSecret) {
+    const tsToken = body && typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : '';
+    const clientIp = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || '';
+    const tsOk = await verifyTurnstileToken(tsToken, tsSecret, clientIp);
+    if (!tsOk) return json({ ok: false, error: 'turnstile_failed' }, 403);
+  }
   if (!body || typeof body !== 'object' || !Array.isArray(body.items) || !body.items.length || body.items.length > 50) {
     return json({ ok: false, error: 'invalid_items' }, 400);
   }
@@ -249,7 +289,7 @@ export default {
           }
         });
       }
-      if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx);
+      if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx, env);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);
       if (u.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\nSitemap: ' + CANONICAL_ORIGIN + '/sitemap.xml\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
