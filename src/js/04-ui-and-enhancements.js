@@ -57,19 +57,19 @@ window.goHeroSlide = function(idx) {
 })();
 
 const PRO_HD_BANNERS = [ {
-  image: "img/a-63cc69d550.webp",
+  image: "img/a-63cc69d553.webp",
   badge: "✨ تشكيلة الموسم الفاخرة",
   title: "TrendAB — أناقة بتفاصيل عالمية",
   sub: "أزياء نسائية ورجالية مختارة بعناية",
   action: "newest"
 }, {
-  image: "img/a-63cc69d550.webp",
+  image: "img/a-63cc69d553.webp",
   badge: "🔥 تخفيضات الموسم الكبرى",
   title: "عروض حصرية وخصومات يومية",
   sub: "اضغط لتصفح المنتجات المخفضة الآن",
   action: "deals"
 }, {
-  image: "img/a-63cc69d550.webp",
+  image: "img/a-63cc69d553.webp",
   badge: "⌚ ساعات وإلكترونيات حديثة",
   title: "أناقة التكنولوجيا والإكسسوارات",
   sub: "ساعات ذكية وسماعات وإكسسوارات فاخرة",
@@ -1002,7 +1002,7 @@ window.triggerAiBubblePrompt = function() {
 }(), function() {
   const DEFAULT_3D_ICONS_MAP = {
     st_new: "img/a-15613d2848.jpg",
-    st_deals: "img/a-fecf55281e.webp",
+    st_deals: "img/a-fecf55381e.webp",
     st_women: "img/a-826efbdcf5.jpg",
     st_men: "img/a-01887cbb3a.jpg",
     st_kids: "img/a-d94c6407ac.webp",

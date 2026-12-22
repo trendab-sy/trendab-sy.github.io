@@ -1,0 +1,340 @@
+/* TrendAB v553 — Dedicated 2-step Cart -> Checkout Page + International Phone Picker */
+(function () {
+  var COUNTRIES = [
+    { name: "سوريا", code: "+963", flag: "🇸🇾", ph: "09xxxxxxxx" },
+    { name: "تركيا", code: "+90", flag: "🇹🇷", ph: "5xxxxxxxxx" },
+    { name: "لبنان", code: "+961", flag: "🇱🇧", ph: "7xxxxxxx" },
+    { name: "الأردن", code: "+962", flag: "🇯🇴", ph: "79xxxxxxx" },
+    { name: "العراق", code: "+964", flag: "🇮🇶", ph: "77xxxxxxxx" },
+    { name: "السعودية", code: "+966", flag: "🇸🇦", ph: "5xxxxxxxx" },
+    { name: "الإمارات", code: "+971", flag: "🇦🇪", ph: "5xxxxxxxx" },
+    { name: "قطر", code: "+974", flag: "🇶🇦", ph: "5xxxxxxx" },
+    { name: "الكويت", code: "+965", flag: "🇰🇼", ph: "5xxxxxxx" },
+    { name: "البحرين", code: "+973", flag: "🇧🇭", ph: "3xxxxxxx" },
+    { name: "مصر", code: "+20", flag: "🇪🇬", ph: "10xxxxxxxx" },
+    { name: "ألمانيا", code: "+49", flag: "🇩🇪", ph: "15xxxxxxxx" },
+    { name: "السويد", code: "+46", flag: "🇸🇪", ph: "7xxxxxxxx" },
+    { name: "هولندا", code: "+31", flag: "🇳🇱", ph: "6xxxxxxxx" },
+    { name: "المملكة المتحدة", code: "+44", flag: "🇬🇧", ph: "7xxxxxxxxx" },
+    { name: "الولايات المتحدة", code: "+1", flag: "🇺🇸", ph: "2025550123" },
+    { name: "كندا", code: "+1", flag: "🇨🇦", ph: "4165550123" }
+  ];
+  var selectedCountry = COUNTRIES[0];
+  var checkoutOpen = false;
+  var pushedState = false;
+
+  function getCartCountAndTotals() {
+    var cart = (typeof state !== "undefined" && state && Array.isArray(state.cart)) ? state.cart : [];
+    var sel = cart.filter(function (x) { return x && x.selected !== false; });
+    var active = sel.length ? sel : cart;
+    var hasG = false, hasL = false, qty = 0;
+    active.forEach(function (it) {
+      qty += Math.max(1, Number(it.qty || 1));
+      var g = (typeof tdIsGlobalCartItem === "function") ? tdIsGlobalCartItem(it) : ("global" === it.origin || !!it.isGlobal || !!it.imported);
+      if (g) hasG = true; else hasL = true;
+    });
+    var totEl = document.getElementById("cartTotalPrimary");
+    var totalTxt = totEl ? String(totEl.textContent || "0 ل.س").trim() : "0 ل.س";
+    return { count: cart.length, activeQty: qty, hasG: hasG, hasL: hasL, totalTxt: totalTxt };
+  }
+
+  function syncUI() {
+    var info = getCartCountAndTotals();
+    document.body.classList.toggle("td-cart-has-items", info.count > 0);
+    if (info.count === 0 && checkoutOpen) {
+      setCheckoutOpen(false, true);
+    }
+
+    var pTot = document.getElementById("tdCartProceedTotal");
+    var pBtn = document.getElementById("tdCartProceedBtn");
+    if (pTot) pTot.textContent = info.totalTxt;
+    if (pBtn) pBtn.textContent = "إتمام الطلب" + (info.activeQty ? (" (" + info.activeQty + ")") : "");
+
+    var coProd = document.getElementById("tdCoProdTotal");
+    var coGrand = document.getElementById("tdCoGrandTotal");
+    var coShip = document.getElementById("tdCoShipBadge");
+    if (coProd) coProd.textContent = info.totalTxt;
+    if (coGrand) coGrand.textContent = info.totalTxt;
+    if (coShip) {
+      if (info.hasG && !info.hasL) {
+        coShip.textContent = "🌍 طلب عالمي: يُشترى بالطلب من المصدر الخارجي (بدون إرجاع أو استبدال بعد التثبيت). الشحن الداخلي غير مجاني ويُثبّت معك بدقة قبل التأكيد.";
+      } else if (info.hasG && info.hasL) {
+        coShip.textContent = "محلي (3–5 أيام عمل) + عالمي (بالطلب من المصدر الخارجي). الشحن الداخلي غير مجاني ويُثبّت معك بدقة قبل التأكيد.";
+      } else {
+        coShip.textContent = "🏪 طلب محلي (3–5 أيام عمل للمحافظات). الشحن الداخلي غير مجاني: يبدأ عادةً من 150–180 ل.س للطرود الصغيرة عند الاستلام من المكتب، ونثبّته معك بدقة قبل التأكيد.";
+      }
+    }
+
+    var subBtn = document.getElementById("submitWhatsappOrderBtn");
+    if (subBtn) {
+      var span = subBtn.querySelector("span");
+      if (span) {
+        span.textContent = (info.count > 0 && info.totalTxt && info.totalTxt !== "0 ل.س")
+          ? ("تأكيد الطلب • " + info.totalTxt)
+          : "تأكيد الطلب";
+      }
+    }
+
+    var scOpt = document.getElementById("tdCoPayShamCash");
+    if (scOpt) {
+      scOpt.style.display = (info.hasG && !info.hasL) ? "flex" : "none";
+    }
+  }
+
+  function setCheckoutOpen(open, skipHistory) {
+    checkoutOpen = !!open;
+    document.body.classList.toggle("td-co-open", checkoutOpen);
+    if (checkoutOpen) {
+      syncUI();
+      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (_) {}
+      if (!skipHistory && !pushedState) {
+        try { history.pushState({ tdCheckout: 1 }, ""); pushedState = true; } catch (_) {}
+      }
+    } else {
+      if (!skipHistory && pushedState) {
+        pushedState = false;
+      }
+      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (_) {}
+    }
+  }
+
+  window.tdOpenCheckoutPage = function () {
+    var info = getCartCountAndTotals();
+    if (!info.count) return;
+    setCheckoutOpen(true, false);
+  };
+  window.tdCloseCheckoutPage = function () {
+    setCheckoutOpen(false, false);
+  };
+
+  function updateCountryChip() {
+    var chip = document.getElementById("tdPhoneCodeChip");
+    var toggle = document.getElementById("tdNonSyrianBtn");
+    var inp = document.getElementById("custPhone");
+    if (chip) chip.textContent = selectedCountry.flag + " " + selectedCountry.code + " ▾";
+    if (toggle) {
+      toggle.textContent = (selectedCountry.code === "+963") ? "رقمي غير سوري" : "رجوع لرقم سوري (+963)";
+    }
+    if (inp) inp.placeholder = selectedCountry.ph || "أدخل رقمك";
+  }
+
+  function renderCountryList(q) {
+    var list = document.getElementById("tdCsList");
+    if (!list) return;
+    var term = String(q || "").trim().toLowerCase();
+    var items = COUNTRIES.filter(function (c) {
+      return !term || c.name.indexOf(term) !== -1 || c.code.indexOf(term) !== -1;
+    });
+    list.innerHTML = items.map(function (c) {
+      var act = c.code === selectedCountry.code && c.name === selectedCountry.name ? " is-active" : "";
+      return '<button type="button" class="td-cs-item' + act + '" data-cc="' + c.code + '" data-cn="' + c.name + '">' +
+        '<span>' + c.flag + " " + c.name + '</span>' +
+        '<span dir="ltr" style="font-weight:900;opacity:.85;">' + c.code + '</span>' +
+      '</button>';
+    }).join("");
+    list.querySelectorAll(".td-cs-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cc = btn.getAttribute("data-cc");
+        var cn = btn.getAttribute("data-cn");
+        var found = COUNTRIES.find(function (x) { return x.code === cc && x.name === cn; });
+        if (found) selectedCountry = found;
+        updateCountryChip();
+        closeCountrySheet();
+        var ph = document.getElementById("custPhone");
+        if (ph) ph.focus();
+      });
+    });
+  }
+
+  function openCountrySheet() {
+    var sh = document.getElementById("tdCountrySheet");
+    if (!sh) return;
+    renderCountryList("");
+    var sInp = document.getElementById("tdCsSearch");
+    if (sInp) sInp.value = "";
+    sh.classList.add("td-open");
+  }
+  function closeCountrySheet() {
+    var sh = document.getElementById("tdCountrySheet");
+    if (sh) sh.classList.remove("td-open");
+  }
+
+  function mountCheckoutEnhancements() {
+    var tabCart = document.getElementById("tab-cart");
+    var card = document.getElementById("checkoutCard");
+    if (!tabCart || !card || document.getElementById("tdCoHeader")) return;
+
+    // 1. Dedicated Checkout sticky header
+    var header = document.createElement("div");
+    header.id = "tdCoHeader";
+    header.innerHTML =
+      '<button id="tdCoBackBtn" type="button" aria-label="العودة للسلة">→</button>' +
+      '<div id="tdCoTitle">إتمام الطلب</div>' +
+      '<div style="width:38px;"></div>';
+    tabCart.insertBefore(header, tabCart.firstChild);
+    document.getElementById("tdCoBackBtn").addEventListener("click", function () {
+      window.tdCloseCheckoutPage();
+    });
+
+    // 2. Cart Step 1 sticky bottom Proceed bar
+    var cartItems = document.getElementById("cartItemsContainer");
+    if (cartItems) {
+      var bar = document.createElement("div");
+      bar.id = "tdCartProceedBar";
+      bar.innerHTML =
+        '<div style="display:flex;flex-direction:column;line-height:1.25;">' +
+          '<span style="font-size:10.5px;opacity:.7;font-weight:700;">الإجمالي</span>' +
+          '<span id="tdCartProceedTotal" style="font-size:15px;font-weight:900;color:#0f766e;">0 ل.س</span>' +
+        '</div>' +
+        '<button id="tdCartProceedBtn" type="button">إتمام الطلب</button>';
+      cartItems.parentNode.insertBefore(bar, cartItems.nextSibling);
+      document.getElementById("tdCartProceedBtn").addEventListener("click", function () {
+        window.tdOpenCheckoutPage();
+      });
+    }
+
+    // 3. International Phone Country Picker around #custPhone
+    var phoneInput = document.getElementById("custPhone");
+    if (phoneInput && !document.getElementById("tdPhoneCodeChip")) {
+      var wrap = document.createElement("div");
+      wrap.className = "td-ph-wrap";
+      phoneInput.parentNode.insertBefore(wrap, phoneInput);
+      var chip = document.createElement("button");
+      chip.id = "tdPhoneCodeChip";
+      chip.type = "button";
+      chip.addEventListener("click", openCountrySheet);
+      wrap.appendChild(chip);
+      wrap.appendChild(phoneInput);
+
+      var toggle = document.createElement("button");
+      toggle.id = "tdNonSyrianBtn";
+      toggle.type = "button";
+      toggle.addEventListener("click", function () {
+        if (selectedCountry.code === "+963") {
+          openCountrySheet();
+        } else {
+          selectedCountry = COUNTRIES[0];
+          updateCountryChip();
+        }
+      });
+      wrap.parentNode.appendChild(toggle);
+      updateCountryChip();
+
+      // Sheet modal
+      var sh = document.createElement("div");
+      sh.id = "tdCountrySheet";
+      sh.innerHTML =
+        '<div class="td-cs-panel">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+            '<strong style="font-size:15px;font-weight:900;">اختر رمز الدولة</strong>' +
+            '<button id="tdCsClose" type="button" style="border:0;background:transparent;font-size:20px;cursor:pointer;color:inherit;">✕</button>' +
+          '</div>' +
+          '<input id="tdCsSearch" type="search" placeholder="ابحث باسم الدولة أو الرمز (مثال: تركيا أو 90)" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(15,23,42,.18);font-size:13px;background:transparent;color:inherit;" />' +
+          '<div id="tdCsList" class="td-cs-list"></div>' +
+          '<div style="display:flex;gap:6px;align-items:center;padding-top:6px;border-top:1px solid rgba(15,23,42,.1);">' +
+            '<input id="tdCsCustomCode" type="tel" dir="ltr" placeholder="رمز آخر مثل +33" style="flex:1;padding:9px 10px;border-radius:11px;border:1px solid rgba(15,23,42,.16);font-size:12.5px;background:transparent;color:inherit;" />' +
+            '<button id="tdCsCustomApply" type="button" style="padding:9px 14px;border:0;border-radius:11px;background:#0f766e;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">تطبيق</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(sh);
+      sh.addEventListener("click", function (ev) { if (ev.target === sh) closeCountrySheet(); });
+      document.getElementById("tdCsClose").addEventListener("click", closeCountrySheet);
+      document.getElementById("tdCsSearch").addEventListener("input", function (ev) {
+        renderCountryList(ev.target.value);
+      });
+      document.getElementById("tdCsCustomApply").addEventListener("click", function () {
+        var raw = String(document.getElementById("tdCsCustomCode").value || "").replace(/\D/g, "");
+        if (!raw || raw.length > 4) return;
+        selectedCountry = { name: "دولي", code: "+" + raw, flag: "🌍", ph: "أدخل رقمك الدولي" };
+        updateCountryChip();
+        closeCountrySheet();
+      });
+    }
+
+    // 4. Clean Order Summary Card inside Checkout (above terms)
+    var termsWrap = document.getElementById("tdCartTermsWrap");
+    if (termsWrap && !document.getElementById("tdCoSummaryCard")) {
+      var payBox = document.createElement("div");
+      payBox.id = "tdCoPayMethods";
+      payBox.innerHTML =
+        '<div style="font-size:12.5px;font-weight:900;margin-bottom:2px;">طريقة إتمام الطلب</div>' +
+        '<button type="button" id="tdCoPayDirect" class="td-co-pay-opt is-selected">' +
+          '<span class="td-co-pay-dot">✓</span>' +
+          '<span style="flex:1;line-height:1.45;">' +
+            '<strong style="display:block;font-size:12.5px;">تثبيت الطلب والتنسيق المباشر</strong>' +
+            '<span style="font-size:11px;opacity:.75;">يتواصل معك فريق المتجر لتأكيد المقاس واللون والدفع والتوصيل.</span>' +
+          '</span>' +
+        '</button>' +
+        '<button type="button" id="tdCoPayShamCash" class="td-co-pay-opt" style="display:none;">' +
+          '<span class="td-co-pay-dot"></span>' +
+          '<span style="flex:1;line-height:1.45;">' +
+            '<strong style="display:block;font-size:12.5px;">الدفع الفوري عبر شام كاش (للمنتجات العالمية)</strong>' +
+            '<span style="font-size:11px;opacity:.75;">تُفتح لك صفحة التحويل الفوري وتأكيد الإشعار.</span>' +
+          '</span>' +
+        '</button>';
+      termsWrap.parentNode.insertBefore(payBox, termsWrap);
+      document.getElementById("tdCoPayShamCash").addEventListener("click", function () {
+        var scBtn = document.getElementById("tdOpenShamCashPageBtn");
+        if (scBtn) scBtn.click();
+      });
+
+      var sum = document.createElement("div");
+      sum.id = "tdCoSummaryCard";
+      sum.innerHTML =
+        '<div style="font-size:13px;font-weight:900;margin-bottom:5px;">ملخص الطلب</div>' +
+        '<div class="td-co-sum-row"><span>مجموع المنتجات</span><strong id="tdCoProdTotal">0 ل.س</strong></div>' +
+        '<div class="td-co-sum-row"><span>الشحن الداخلي</span><strong style="color:#0f766e;">يُثبّت قبل التأكيد</strong></div>' +
+        '<div class="td-co-sum-row td-co-sum-total"><span>الإجمالي</span><span id="tdCoGrandTotal" style="color:#0f766e;">0 ل.س</span></div>' +
+        '<div id="tdCoShipBadge"></div>';
+      termsWrap.parentNode.insertBefore(sum, payBox);
+    }
+
+    // 5. Prepend selected non-Syrian country code cleanly right before submitOrder reads #custPhone
+    var subBtn = document.getElementById("submitWhatsappOrderBtn");
+    if (subBtn) {
+      subBtn.addEventListener("click", function () {
+        var inp = document.getElementById("custPhone");
+        if (!inp || selectedCountry.code === "+963") return;
+        var val = String(inp.value || "").trim();
+        var digits = val.replace(/\D/g, "");
+        var ccDigits = selectedCountry.code.replace(/\D/g, "");
+        if (digits && val.charAt(0) !== "+" && digits.indexOf("00") !== 0 && digits.indexOf(ccDigits) !== 0) {
+          inp.value = "+" + ccDigits + digits.replace(/^0+/, "");
+        }
+      }, true);
+    }
+
+    // 6. Observe #cartTotalPrimary to keep sticky buttons & summary live
+    var totEl = document.getElementById("cartTotalPrimary");
+    if (totEl && window.MutationObserver) {
+      new MutationObserver(syncUI).observe(totEl, { childList: true, characterData: true, subtree: true });
+    }
+    var ci = document.getElementById("cartItemsContainer");
+    if (ci && window.MutationObserver) {
+      new MutationObserver(syncUI).observe(ci, { childList: true, subtree: false });
+    }
+
+    // 7. Handle browser/Android back button from Checkout page
+    window.addEventListener("popstate", function () {
+      if (checkoutOpen) {
+        pushedState = false;
+        setCheckoutOpen(false, true);
+      }
+    });
+
+    // 8. Exit checkout mode when leaving cart tab
+    document.querySelectorAll(".nav-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.dataset.tab !== "cart" && checkoutOpen) setCheckoutOpen(false, true);
+      });
+    });
+
+    syncUI();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountCheckoutEnhancements);
+  } else {
+    mountCheckoutEnhancements();
+  }
+})();

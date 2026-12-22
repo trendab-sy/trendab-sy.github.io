@@ -1,0 +1,320 @@
+/* TrendAB v553 — Clean Tasawok-style Order Tracking & Cancel UI */
+.td-ord-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.td-ord-flt-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.td-ord-flt-btn.is-active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+.td-ord-clear-btn {
+  margin-inline-start: auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  border: 1px solid rgba(225, 29, 72, 0.35);
+  background: rgba(225, 29, 72, 0.08);
+  color: #e11d48;
+  cursor: pointer;
+}
+.td-ot-card {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+html.dark .td-ot-card,
+html[data-theme="dark"] .td-ot-card {
+  background: #161e29;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+.td-ot-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.td-ot-hthumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f1f5f9;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+html.dark .td-ot-hthumb,
+html[data-theme="dark"] .td-ot-hthumb {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.td-ot-hmeta {
+  flex: 1;
+  min-width: 0;
+}
+.td-ot-id {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+html.dark .td-ot-id,
+html[data-theme="dark"] .td-ot-id {
+  color: #f8fafc;
+}
+.td-ot-sub {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 700;
+  margin-top: 2px;
+}
+html.dark .td-ot-sub,
+html[data-theme="dark"] .td-ot-sub {
+  color: #94a3b8;
+}
+.td-ot-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.td-ot-pill.is-pending { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+.td-ot-pill.is-active  { background: rgba(15, 118, 110, 0.14); color: #0f766e; }
+.td-ot-pill.is-done    { background: rgba(16, 185, 129, 0.15); color: #047857; }
+.td-ot-pill.is-cancel  { background: rgba(225, 29, 72, 0.14); color: #be123c; }
+html.dark .td-ot-pill.is-pending, html[data-theme="dark"] .td-ot-pill.is-pending { color: #fbbf24; }
+html.dark .td-ot-pill.is-active,  html[data-theme="dark"] .td-ot-pill.is-active  { color: #5eead4; }
+html.dark .td-ot-pill.is-done,    html[data-theme="dark"] .td-ot-pill.is-done    { color: #34d399; }
+html.dark .td-ot-pill.is-cancel,  html[data-theme="dark"] .td-ot-pill.is-cancel  { color: #fb7185; }
+
+.td-ot-body {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.28);
+}
+.td-ot-card.is-collapsed .td-ot-body {
+  display: none;
+}
+.td-ot-chev {
+  font-size: 14px;
+  opacity: 0.65;
+  transition: transform .18s ease;
+  flex-shrink: 0;
+}
+.td-ot-card.is-collapsed .td-ot-chev {
+  transform: rotate(90deg);
+}
+
+/* Vertical Tasawok-style timeline */
+.td-vt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 12px;
+}
+.td-vt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  position: relative;
+  padding-bottom: 10px;
+}
+.td-vt-row:last-child { padding-bottom: 0; }
+.td-vt-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 20px;
+}
+.td-vt-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid #cbd5e1;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: transparent;
+}
+.td-vt-row.is-done .td-vt-dot {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+.td-vt-row.is-cur .td-vt-dot {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22);
+}
+.td-vt-line {
+  width: 2px;
+  flex: 1;
+  min-height: 14px;
+  background: #e2e8f0;
+  margin-top: 2px;
+}
+html.dark .td-vt-line, html[data-theme="dark"] .td-vt-line { background: rgba(255,255,255,0.12); }
+.td-vt-row.is-done .td-vt-line { background: #10b981; }
+.td-vt-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+  line-height: 18px;
+}
+.td-vt-row.is-done .td-vt-lbl,
+.td-vt-row.is-cur .td-vt-lbl {
+  color: #0f172a;
+  font-weight: 900;
+}
+html.dark .td-vt-row.is-done .td-vt-lbl,
+html.dark .td-vt-row.is-cur .td-vt-lbl,
+html[data-theme="dark"] .td-vt-row.is-done .td-vt-lbl,
+html[data-theme="dark"] .td-vt-row.is-cur .td-vt-lbl {
+  color: #f8fafc;
+}
+
+/* Scrollable Items Box (handles 10-25+ items cleanly with zero lag/overlap) */
+.td-ot-items-title {
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+.td-ot-items {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+  margin-bottom: 10px;
+}
+.td-ot-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+html.dark .td-ot-item, html[data-theme="dark"] .td-ot-item {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+.td-ot-ithumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+.td-ot-imeta {
+  flex: 1;
+  min-width: 0;
+}
+.td-ot-iname {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.td-ot-isub {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 700;
+  margin-top: 2px;
+}
+html.dark .td-ot-isub, html[data-theme="dark"] .td-ot-isub { color: #94a3b8; }
+.td-ot-iprice {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #0f766e;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+html.dark .td-ot-iprice, html[data-theme="dark"] .td-ot-iprice { color: #5eead4; }
+
+.td-ot-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.td-ot-btn {
+  padding: 8px 12px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+}
+.td-ot-btn-reorder {
+  flex: 1;
+  background: #0f766e;
+  color: #fff;
+}
+.td-ot-btn-cancel {
+  flex: 1;
+  background: transparent;
+  color: #e11d48;
+  border: 1.5px solid rgba(225, 29, 72, 0.45);
+}
+.td-ot-btn-del {
+  background: rgba(148, 163, 184, 0.16);
+  color: #64748b;
+}
+html.dark .td-ot-btn-del, html[data-theme="dark"] .td-ot-btn-del { color: #cbd5e1; }
+
+/* Cart shortcut pill to open Orders/Tracking */
+#tdCartTrackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  background: rgba(15, 118, 110, 0.08);
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+html.dark #tdCartTrackLink, html[data-theme="dark"] #tdCartTrackLink {
+  color: #5eead4;
+  border-color: rgba(45, 212, 191, 0.3);
+  background: rgba(45, 212, 191, 0.1);
+}
