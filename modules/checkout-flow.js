@@ -1,4 +1,4 @@
-/* TrendAB v553 — Dedicated 2-step Cart -> Checkout Page + International Phone Picker */
+/* TrendAB v554 — Dedicated 2-step Cart -> Checkout Page + International Phone Picker */
 (function () {
   var COUNTRIES = [
     { name: "سوريا", code: "+963", flag: "🇸🇾", ph: "09xxxxxxxx" },
@@ -41,6 +41,7 @@
   function syncUI() {
     var info = getCartCountAndTotals();
     document.body.classList.toggle("td-cart-has-items", info.count > 0);
+    syncCartMetaBar();
     if (info.count === 0 && checkoutOpen) {
       setCheckoutOpen(false, true);
     }
@@ -85,7 +86,9 @@
     checkoutOpen = !!open;
     document.body.classList.toggle("td-co-open", checkoutOpen);
     if (checkoutOpen) {
-      syncUI();
+      mountCartSelectAllBar();
+    syncCartMetaBar();
+    syncUI();
       try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (_) {}
       if (!skipHistory && !pushedState) {
         try { history.pushState({ tdCheckout: 1 }, ""); pushedState = true; } catch (_) {}
@@ -157,6 +160,51 @@
   function closeCountrySheet() {
     var sh = document.getElementById("tdCountrySheet");
     if (sh) sh.classList.remove("td-open");
+  }
+
+
+  function mountCartSelectAllBar() {
+    var cartItems = document.getElementById("cartItemsContainer");
+    if (!cartItems || document.getElementById("tdCartTopMetaBar")) return;
+    var bar = document.createElement("div");
+    bar.id = "tdCartTopMetaBar";
+    bar.style.cssText = "display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border-radius:12px;background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.16);";
+    bar.innerHTML =
+      '<button type="button" id="tdCartSelectAllBtn" style="border:0;background:transparent;color:#0f766e;font-size:11.5px;font-weight:800;cursor:pointer;padding:2px 0;">إلغاء تحديد الكل</button>' +
+      '<span id="tdCartOriginChip" style="font-size:10.5px;font-weight:800;color:#475569;"></span>';
+    cartItems.parentNode.insertBefore(bar, cartItems);
+
+    document.getElementById("tdCartSelectAllBtn").addEventListener("click", function () {
+      var cart = (typeof state !== "undefined" && state && Array.isArray(state.cart)) ? state.cart : [];
+      if (!cart.length) return;
+      var allSelected = cart.every(function (x) { return x && x.selected !== false; });
+      cart.forEach(function (x) { if (x) x.selected = !allSelected; });
+      if (typeof saveState === "function") try { saveState(); } catch (_) {}
+      if (typeof renderCart === "function") try { renderCart(); } catch (_) {}
+      syncCartMetaBar();
+    });
+  }
+
+  function syncCartMetaBar() {
+    var bar = document.getElementById("tdCartTopMetaBar");
+    if (!bar) return;
+    var cart = (typeof state !== "undefined" && state && Array.isArray(state.cart)) ? state.cart : [];
+    var isCo = document.body.classList.contains("td-co-open");
+    if (!cart.length || isCo) {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "flex";
+    var allSel = cart.every(function (x) { return x && x.selected !== false; });
+    var btn = document.getElementById("tdCartSelectAllBtn");
+    if (btn) btn.textContent = allSel ? "إلغاء تحديد الكل" : "تحديد الكل (" + cart.length + ")";
+    var chip = document.getElementById("tdCartOriginChip");
+    if (chip) {
+      var info = getCartCountAndTotals();
+      if (info.hasG && info.hasL) chip.textContent = "🌍 محلي + عالمي بالسلة";
+      else if (info.hasG) chip.textContent = "🌍 منتجات عالمية (بالطلب من المصدر الخارجي)";
+      else chip.textContent = "🏪 منتجات محلية (3–5 أيام عمل)";
+    }
   }
 
   function mountCheckoutEnhancements() {
