@@ -129,6 +129,11 @@ function sanitizePublicConfig(input) {
     else if (Array.isArray(v)) out[k] = v.map((x) => x && typeof x === 'object' && !Array.isArray(x) ? sanitizePublicConfig(x) : x);
     else out[k] = v;
   }
+  if (out.shamCashEnabled === false) {
+    for (const sk of ['shamCashAccount', 'shamCashNumber', 'shamCashPhone', 'shamCashQr', 'shamCashQrUrl', 'shamCashBarcode', 'shamCashBarcodeUrl', 'shamCashName']) {
+      delete out[sk];
+    }
+  }
   out.allowClientAiKey = false;
   return out;
 }
@@ -169,6 +174,11 @@ async function handleCreateOrder(req, u, ctx, env) {
   const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });
   try {
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+    const ipKey = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const rl = await env.RATE_LIMITER.limit({ key: 'ord:' + ipKey });
+    if (!rl || rl.success === false) return json({ ok: false, error: 'rate_limited' }, 429);
+  }
   if (!checkRateLimit(req, 'ord', 6, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
   try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
@@ -291,20 +301,25 @@ async function handleSubmitReview(req, u, ctx, env) {
   };
   if (req.method === 'OPTIONS') return json({ ok: true }, 204);
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+    const ipKey = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const rl = await env.RATE_LIMITER.limit({ key: 'rev:' + ipKey });
+    if (!rl || rl.success === false) return json({ ok: false, error: 'rate_limited' }, 429);
+  }
   if (!checkRateLimit(req, 'rev', 6, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
   try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
   const tsSecret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
   const tsToken = String(body && body.turnstileToken || '').trim();
-  if (tsSecret && tsToken) {
+  if (tsSecret) {
     const okTs = await verifyTurnstileToken(tsToken, tsSecret, req.headers.get('CF-Connecting-IP') || '');
     if (!okTs) return json({ ok: false, error: 'turnstile_failed' }, 403);
   }
   const cleanStr = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
   const productId = safeId(body && body.productId);
   const reviewId = safeId(body && body.id) || ('rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
-  const name = cleanStr(body && body.name, 80);
-  const comment = cleanStr(body && body.comment, 600);
+  const name = cleanStr(body && body.name, 40);
+  const comment = cleanStr(body && (body.comment != null ? body.comment : body.text), 500);
   const stars = Math.round(Number(body && body.stars));
   if (!productId || !name || !Number.isFinite(stars) || stars < 1 || stars > 5) {
     return json({ ok: false, error: 'invalid_review' }, 400);
@@ -314,10 +329,15 @@ async function handleSubmitReview(req, u, ctx, env) {
     productId,
     name,
     stars,
+    text: comment,
     comment,
     verifiedBuyer: false,
     ts: Date.now()
   };
+  const safeUid = cleanStr(body && body.userUid, 128);
+  if (/^[\w-]+$/.test(safeUid)) review.userUid = safeUid;
+  const rawPhoto = String(body && body.photo || '');
+  if (/^data:image\/(?:png|jpe?g|webp);base64,/i.test(rawPhoto) && rawPhoto.length <= 900000) review.photo = rawPhoto;
   const fbRes = await fetch(await fbUrl('reviews/' + encodeURIComponent(productId) + '/' + encodeURIComponent(reviewId) + '.json', env), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -341,9 +361,20 @@ async function handleSendMessage(req, u, ctx, env) {
   };
   if (req.method === 'OPTIONS') return json({ ok: true }, 204);
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+    const ipKey = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const rl = await env.RATE_LIMITER.limit({ key: 'msg:' + ipKey });
+    if (!rl || rl.success === false) return json({ ok: false, error: 'rate_limited' }, 429);
+  }
   if (!checkRateLimit(req, 'msg', 10, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
   try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+  const tsSecret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
+  if (tsSecret) {
+    const tsToken = String(body && body.turnstileToken || '').trim();
+    const okTs = await verifyTurnstileToken(tsToken, tsSecret, req.headers.get('CF-Connecting-IP') || '');
+    if (!okTs) return json({ ok: false, error: 'turnstile_failed' }, 403);
+  }
   const cleanStr = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
   const msgId = safeId(body && body.id) || ('msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
   const text = cleanStr(body && body.text, 1000);
@@ -363,6 +394,65 @@ async function handleSendMessage(req, u, ctx, env) {
   });
   if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
   return json({ ok: true, message: msg }, 200);
+}
+
+
+async function handleOrderStatus(req, u, ctx, env) {
+  const json = (obj, status = 200) => {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+    const orig = req.headers.get('Origin') || '';
+    if (ORDER_CORS_ORIGINS.has(orig)) {
+      h['Access-Control-Allow-Origin'] = orig;
+      h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Vary'] = 'Origin';
+    }
+    return new Response(JSON.stringify(obj), { status, headers: h });
+  };
+  if (req.method === 'OPTIONS') return json({ ok: true }, 204);
+  if (req.method !== 'GET' && req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+    const ipKey = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const rl = await env.RATE_LIMITER.limit({ key: 'ost:' + ipKey });
+    if (!rl || rl.success === false) return json({ ok: false, error: 'rate_limited' }, 429);
+  }
+  if (!checkRateLimit(req, 'ost', 15, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  let orderId = '';
+  let phoneLast4 = '';
+  if (req.method === 'GET') {
+    orderId = cleanStr(u.searchParams.get('id'), 40).toUpperCase();
+    phoneLast4 = String(u.searchParams.get('p') || '').replace(/\D/g, '').slice(-4);
+  } else {
+    let body = {};
+    try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+    orderId = cleanStr(body && body.id, 40).toUpperCase();
+    phoneLast4 = String(body && (body.phoneLast4 || body.phone || '')).replace(/\D/g, '').slice(-4);
+  }
+  if (!/^(ORD|INQ)-[A-Z0-9_-]{3,40}$/.test(orderId)) return json({ ok: false, error: 'invalid_order_id' }, 400);
+  if (phoneLast4.length !== 4) return json({ ok: false, error: 'phone_verification_required' }, 403);
+  try {
+    const oRes = await fetch(await fbUrl('orders/' + encodeURIComponent(orderId) + '.json', env));
+    if (!oRes.ok) return json({ ok: false, error: 'lookup_failed' }, 502);
+    const ord = await oRes.json();
+    if (!ord || typeof ord !== 'object') return json({ ok: false, error: 'not_found' }, 404);
+    const realDigits = String(ord.phone || '').replace(/\D/g, '').slice(-4);
+    if (!realDigits || realDigits !== phoneLast4) return json({ ok: false, error: 'verification_failed' }, 403);
+    let statusVal = ord.status || 'قيد المراجعة';
+    let deletedVal = false;
+    let updatedAt = Number(ord.ts || Date.now());
+    const sRes = await fetch(await fbUrl('orderStatus/' + encodeURIComponent(orderId) + '.json', env));
+    if (sRes.ok) {
+      const st = await sRes.json();
+      if (st && typeof st === 'object') {
+        if (st.status) statusVal = st.status;
+        if (st.deleted) deletedVal = true;
+        if (Number(st.updatedAt || st.ts) > 0) updatedAt = Number(st.updatedAt || st.ts);
+      }
+    }
+    return json({ ok: true, id: orderId, status: statusVal, deleted: deletedVal, updatedAt }, 200);
+  } catch (_) {
+    return json({ ok: false, error: 'server_error' }, 500);
+  }
 }
 
 function applySecurity(headers) { for (const k in SEC_HEADERS) headers.set(k, SEC_HEADERS[k]); return headers; }
@@ -447,6 +537,7 @@ export default {
       if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx, env);
       if (u.pathname === '/api/submit-review') return await handleSubmitReview(req, u, ctx, env);
       if (u.pathname === '/api/send-message') return await handleSendMessage(req, u, ctx, env);
+      if (u.pathname === '/api/order-status') return await handleOrderStatus(req, u, ctx, env);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);
       if (u.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\nSitemap: ' + CANONICAL_ORIGIN + '/sitemap.xml\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
