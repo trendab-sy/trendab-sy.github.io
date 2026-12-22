@@ -57,19 +57,19 @@ window.goHeroSlide = function(idx) {
 })();
 
 const PRO_HD_BANNERS = [ {
-  image: "img/a-63cc69d549.webp",
+  image: "img/a-63cc69d550.webp",
   badge: "✨ تشكيلة الموسم الفاخرة",
   title: "TrendAB — أناقة بتفاصيل عالمية",
   sub: "أزياء نسائية ورجالية مختارة بعناية",
   action: "newest"
 }, {
-  image: "img/a-63cc69d549.webp",
+  image: "img/a-63cc69d550.webp",
   badge: "🔥 تخفيضات الموسم الكبرى",
   title: "عروض حصرية وخصومات يومية",
   sub: "اضغط لتصفح المنتجات المخفضة الآن",
   action: "deals"
 }, {
-  image: "img/a-63cc69d549.webp",
+  image: "img/a-63cc69d550.webp",
   badge: "⌚ ساعات وإلكترونيات حديثة",
   title: "أناقة التكنولوجيا والإكسسوارات",
   sub: "ساعات ذكية وسماعات وإكسسوارات فاخرة",
