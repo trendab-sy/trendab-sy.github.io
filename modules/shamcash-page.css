@@ -1,4 +1,4 @@
-/* TrendAB v558 — Polished ShamCash Payment Page (#tdShamCashModal) */
+/* TrendAB v559 — Polished ShamCash Payment Page (#tdShamCashModal) */
 
 #tdShamCashModal {
   position: fixed !important;
@@ -692,4 +692,48 @@ html.dark #tdShamCashGlobalLock {
   background: rgba(146, 64, 14, 0.18) !important;
   border-color: rgba(245, 158, 11, 0.35) !important;
   color: #fde68a !important;
+}
+
+/* TrendAB v559 — QR error fallback placeholder */
+.td-sc-qr-fallback {
+  width: 192px;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  text-align: center;
+}
+.td-sc-qr-fallback.hidden {
+  display: none !important;
+}
+#tdShamCashQrImg.hidden {
+  display: none !important;
+}
+.td-sc-qr-fb-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0f172a;
+}
+.td-sc-qr-fb-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.45;
+}
+.td-sc-qr-fb-btn {
+  margin-top: 2px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: none;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
 }

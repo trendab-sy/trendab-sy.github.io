@@ -388,10 +388,11 @@
     btn.type = "button";
     btn.textContent = "📦 طلباتي وتتبع الطلب ←";
     btn.addEventListener("click", function () {
-      if (typeof window.openMyOrdersWithFilter === "function") {
-        window.openMyOrdersWithFilter("all");
-      } else if (typeof window.openMyAccountModal === "function") {
+      if (typeof window.openMyAccountModal === "function") {
         window.openMyAccountModal("orders");
+      }
+      if (typeof window.openMyOrdersWithFilter === "function") {
+        try { window.openMyOrdersWithFilter("all"); } catch (_) {}
       }
     });
     steps.parentNode.insertBefore(btn, steps);

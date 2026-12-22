@@ -1,15 +1,89 @@
 (function () {
   "use strict";
-  if (window.__tdShamCashPageV558) return;
-  window.__tdShamCashPageV558 = true;
+  if (window.__tdShamCashPageV559) return;
+  window.__tdShamCashPageV559 = true;
 
-  function isOffline() {
+  function isOfflineSync() {
     return typeof navigator !== "undefined" && navigator.onLine === false;
+  }
+
+  function checkOnlineAsync() {
+    if (isOfflineSync()) return Promise.resolve(false);
+    if (typeof window.tdCheckRealOnline === "function") {
+      return window.tdCheckRealOnline(false);
+    }
+    return Promise.resolve(true);
   }
 
   function showOfflineMsg() {
     var msg = "تحقق من اتصالك بالإنترنت أولاً لإتمام الدفع";
     if (typeof window.showToast === "function") window.showToast(msg);
+  }
+
+  function ensureQrFallback() {
+    var frame = document.querySelector("#tdShamCashQrWrap .td-sc-qr-frame");
+    var img = document.getElementById("tdShamCashQrImg");
+    if (!frame || !img) return null;
+    var fb = document.getElementById("tdShamCashQrFallback");
+    if (!fb) {
+      fb = document.createElement("div");
+      fb.id = "tdShamCashQrFallback";
+      fb.className = "td-sc-qr-fallback hidden";
+      fb.innerHTML =
+        '<div class="td-sc-qr-fb-title">تعذر تحميل صورة الباركود</div>' +
+        '<div class="td-sc-qr-fb-sub">تحقق من الإنترنت أو انسخ رقم الحساب أعلاه</div>' +
+        '<button type="button" id="tdShamCashQrRetryBtn" class="td-sc-qr-fb-btn">إعادة تحميل الباركود</button>';
+      frame.appendChild(fb);
+      var rBtn = fb.querySelector("#tdShamCashQrRetryBtn");
+      if (rBtn) {
+        rBtn.addEventListener("click", function () {
+          var rawSrc = img.getAttribute("data-raw-src") || img.getAttribute("src") || "";
+          if (!rawSrc || rawSrc.indexOf("data:image/gif") === 0) return;
+          fb.classList.add("hidden");
+          img.classList.remove("hidden");
+          var sep = rawSrc.indexOf("?") === -1 ? "?" : "&";
+          img.src = rawSrc.replace(/([?&])_qr_t=\d+/g, "").replace(/[?&]$/, "") + sep + "_qr_t=" + Date.now();
+        });
+      }
+    }
+    if (!img.__tdQrErrBound) {
+      img.__tdQrErrBound = true;
+      img.addEventListener("error", function () {
+        var cur = img.getAttribute("src") || "";
+        if (!cur || cur.indexOf("data:image/gif") === 0) return;
+        img.setAttribute("data-raw-src", cur);
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+      });
+      img.addEventListener("load", function () {
+        var cur = img.getAttribute("src") || "";
+        if (cur && cur.indexOf("data:image/gif") !== 0 && img.naturalWidth > 0) {
+          img.setAttribute("data-raw-src", cur);
+          img.classList.remove("hidden");
+          fb.classList.add("hidden");
+        }
+      });
+    }
+    return fb;
+  }
+
+  function syncQrState() {
+    var img = document.getElementById("tdShamCashQrImg");
+    var fb = ensureQrFallback();
+    if (!img || !fb) return;
+    var cur = img.getAttribute("src") || "";
+    if (!cur || cur.indexOf("data:image/gif") === 0) {
+      fb.classList.add("hidden");
+      return;
+    }
+    if (img.complete && img.naturalWidth === 0) {
+      img.setAttribute("data-raw-src", cur);
+      img.classList.add("hidden");
+      fb.classList.remove("hidden");
+    } else if (img.complete && img.naturalWidth > 0) {
+      img.classList.remove("hidden");
+      fb.classList.add("hidden");
+    }
   }
 
   function syncReceiptPreview() {
@@ -36,31 +110,71 @@
 
   window.tdSyncShamCashReceiptPreview = syncReceiptPreview;
 
-  // Guard tdOpenShamCashPage when offline
+  // Guard tdOpenShamCashPage with real connectivity check
   var origOpen = window.tdOpenShamCashPage;
   if (typeof origOpen === "function") {
     window.tdOpenShamCashPage = function () {
-      if (isOffline()) {
+      var self = this;
+      var args = arguments;
+      if (isOfflineSync()) {
         showOfflineMsg();
         return;
       }
-      var res = origOpen.apply(this, arguments);
-      setTimeout(syncReceiptPreview, 30);
-      return res;
+      checkOnlineAsync().then(function (ok) {
+        if (!ok) {
+          showOfflineMsg();
+          return;
+        }
+        origOpen.apply(self, args);
+        setTimeout(function () {
+          syncReceiptPreview();
+          ensureQrFallback();
+          syncQrState();
+        }, 40);
+      });
+    };
+  }
+
+  // Also ensure QR fallback when refresh runs
+  var origRefresh = window.tdRefreshShamCashBox;
+  if (typeof origRefresh === "function") {
+    window.tdRefreshShamCashBox = function () {
+      var r = origRefresh.apply(this, arguments);
+      setTimeout(function () {
+        ensureQrFallback();
+        syncQrState();
+      }, 60);
+      return r;
     };
   }
 
   // Guard submitInAppOrderBtn when offline (capture phase)
+  var _bypassSubmitGuard = false;
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
 
-    if (t.closest("#submitInAppOrderBtn")) {
-      if (isOffline()) {
+    var submitBtn = t.closest("#submitInAppOrderBtn");
+    if (submitBtn && !_bypassSubmitGuard) {
+      if (isOfflineSync()) {
         ev.preventDefault();
         ev.stopPropagation();
         ev.stopImmediatePropagation();
         showOfflineMsg();
+        return;
+      }
+      if (typeof window.tdCheckRealOnline === "function") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        window.tdCheckRealOnline(true).then(function (ok) {
+          if (!ok) {
+            showOfflineMsg();
+            return;
+          }
+          _bypassSubmitGuard = true;
+          try { submitBtn.click(); } finally { _bypassSubmitGuard = false; }
+        });
         return;
       }
     }
@@ -126,4 +240,6 @@
       return r;
     };
   }
+
+  document.addEventListener("DOMContentLoaded", ensureQrFallback);
 })();

@@ -1,23 +1,59 @@
 /* TrendAB v557 — Dedicated 2-step Cart -> Checkout Page + International Phone Picker */
 (function () {
   var COUNTRIES = [
+    // سوريا وتركيا
     { name: "سوريا", code: "+963", flag: "🇸🇾", ph: "09xxxxxxxx" },
     { name: "تركيا", code: "+90", flag: "🇹🇷", ph: "5xxxxxxxxx" },
+    // الدول العربية والشرق الأوسط
     { name: "لبنان", code: "+961", flag: "🇱🇧", ph: "7xxxxxxx" },
     { name: "الأردن", code: "+962", flag: "🇯🇴", ph: "79xxxxxxx" },
     { name: "العراق", code: "+964", flag: "🇮🇶", ph: "77xxxxxxxx" },
+    { name: "فلسطين", code: "+970", flag: "🇵🇸", ph: "59xxxxxxx" },
     { name: "السعودية", code: "+966", flag: "🇸🇦", ph: "5xxxxxxxx" },
     { name: "الإمارات", code: "+971", flag: "🇦🇪", ph: "5xxxxxxxx" },
     { name: "قطر", code: "+974", flag: "🇶🇦", ph: "5xxxxxxx" },
     { name: "الكويت", code: "+965", flag: "🇰🇼", ph: "5xxxxxxx" },
     { name: "البحرين", code: "+973", flag: "🇧🇭", ph: "3xxxxxxx" },
+    { name: "عُمان", code: "+968", flag: "🇴🇲", ph: "9xxxxxxx" },
+    { name: "اليمن", code: "+967", flag: "🇾🇪", ph: "7xxxxxxxx" },
     { name: "مصر", code: "+20", flag: "🇪🇬", ph: "10xxxxxxxx" },
+    { name: "ليبيا", code: "+218", flag: "🇱🇾", ph: "9xxxxxxxx" },
+    { name: "تونس", code: "+216", flag: "🇹🇳", ph: "2xxxxxxx" },
+    { name: "الجزائر", code: "+213", flag: "🇩🇿", ph: "5xxxxxxxx" },
+    { name: "المغرب", code: "+212", flag: "🇲🇦", ph: "6xxxxxxxx" },
+    { name: "السودان", code: "+249", flag: "🇸🇩", ph: "9xxxxxxxx" },
+    { name: "موريتانيا", code: "+222", flag: "🇲🇷", ph: "2xxxxxxx" },
+    { name: "الصومال", code: "+252", flag: "🇸🇴", ph: "6xxxxxxxx" },
+    { name: "جيبوتي", code: "+253", flag: "🇩🇯", ph: "77xxxxxx" },
+    { name: "جزر القمر", code: "+269", flag: "🇰🇲", ph: "3xxxxxx" },
+    // دول الاتحاد الأوروبي (27 دولة)
     { name: "ألمانيا", code: "+49", flag: "🇩🇪", ph: "15xxxxxxxx" },
-    { name: "السويد", code: "+46", flag: "🇸🇪", ph: "7xxxxxxxx" },
+    { name: "فرنسا", code: "+33", flag: "🇫🇷", ph: "6xxxxxxxx" },
     { name: "هولندا", code: "+31", flag: "🇳🇱", ph: "6xxxxxxxx" },
-    { name: "المملكة المتحدة", code: "+44", flag: "🇬🇧", ph: "7xxxxxxxxx" },
-    { name: "الولايات المتحدة", code: "+1", flag: "🇺🇸", ph: "2025570123" },
-    { name: "كندا", code: "+1", flag: "🇨🇦", ph: "4165570123" }
+    { name: "السويد", code: "+46", flag: "🇸🇪", ph: "7xxxxxxxx" },
+    { name: "إيطاليا", code: "+39", flag: "🇮🇹", ph: "3xxxxxxxxx" },
+    { name: "إسبانيا", code: "+34", flag: "🇪🇸", ph: "6xxxxxxxx" },
+    { name: "بلجيكا", code: "+32", flag: "🇧🇪", ph: "4xxxxxxxx" },
+    { name: "النمسا", code: "+43", flag: "🇦🇹", ph: "6xxxxxxxxx" },
+    { name: "الدنمارك", code: "+45", flag: "🇩🇰", ph: "2xxxxxxx" },
+    { name: "فنلندا", code: "+358", flag: "🇫🇮", ph: "4xxxxxxxx" },
+    { name: "أيرلندا", code: "+353", flag: "🇮🇪", ph: "8xxxxxxxx" },
+    { name: "البرتغال", code: "+351", flag: "🇵🇹", ph: "9xxxxxxxx" },
+    { name: "اليونان", code: "+30", flag: "🇬🇷", ph: "69xxxxxxxx" },
+    { name: "بولندا", code: "+48", flag: "🇵🇱", ph: "5xxxxxxxx" },
+    { name: "التشيك", code: "+420", flag: "🇨🇿", ph: "6xxxxxxxx" },
+    { name: "المجر", code: "+36", flag: "🇭🇺", ph: "20xxxxxxx" },
+    { name: "رومانيا", code: "+40", flag: "🇷🇴", ph: "7xxxxxxxx" },
+    { name: "بلغاريا", code: "+359", flag: "🇧🇬", ph: "8xxxxxxxx" },
+    { name: "كرواتيا", code: "+385", flag: "🇭🇷", ph: "9xxxxxxxx" },
+    { name: "سلوفاكيا", code: "+421", flag: "🇸🇰", ph: "9xxxxxxxx" },
+    { name: "سلوفينيا", code: "+386", flag: "🇸🇮", ph: "3xxxxxxx" },
+    { name: "إستونيا", code: "+372", flag: "🇪🇪", ph: "5xxxxxxx" },
+    { name: "لاتفيا", code: "+371", flag: "🇱🇻", ph: "2xxxxxxx" },
+    { name: "ليتوانيا", code: "+370", flag: "🇱🇹", ph: "6xxxxxxx" },
+    { name: "لوكسمبورغ", code: "+352", flag: "🇱🇺", ph: "6xxxxxxxx" },
+    { name: "مالطا", code: "+356", flag: "🇲🇹", ph: "9xxxxxxx" },
+    { name: "قبرص", code: "+357", flag: "🇨🇾", ph: "9xxxxxxx" }
   ];
   var selectedCountry = COUNTRIES[0];
   var checkoutOpen = false;
@@ -101,11 +137,150 @@
     }
   }
 
+  var _tdNetCache = { ok: null, ts: 0, inflight: null };
+  var NET_PING_URL = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store_version.json";
+  var OFFLINE_MSG = "لا يوجد اتصال بالإنترنت — تحقق من اتصالك بالشبكة لإتمام الطلب والدفع.";
+
+  function tdToastOffline(msg) {
+    if (typeof window.showToast === "function") {
+      window.showToast(msg || OFFLINE_MSG);
+    }
+  }
+
+  function ensureTurnstileOfflineBox() {
+    var wrap = document.getElementById("tdTurnstileWrap");
+    if (!wrap || !wrap.parentNode) return null;
+    var box = document.getElementById("tdTurnstileOfflineBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "tdTurnstileOfflineBox";
+      box.className = "td-ts-offline hidden";
+      box.innerHTML =
+        '<div class="td-ts-off-msg">لا يوجد اتصال بالإنترنت — تحقق من اتصالك بالشبكة لإتمام التحقق والطلب.</div>' +
+        '<button type="button" id="tdTurnstileRetryBtn" class="td-ts-off-btn">إعادة المحاولة</button>';
+      wrap.parentNode.insertBefore(box, wrap.nextSibling);
+      var rBtn = box.querySelector("#tdTurnstileRetryBtn");
+      if (rBtn) {
+        rBtn.addEventListener("click", function () {
+          rBtn.disabled = true;
+          rBtn.textContent = "جاري الفحص...";
+          window.tdCheckRealOnline(true).then(function (ok) {
+            rBtn.disabled = false;
+            rBtn.textContent = "إعادة المحاولة";
+            if (ok) {
+              tdSyncTurnstileOfflineUI(true);
+              if (typeof window.tdRenderTurnstile === "function") {
+                try { window.tdRenderTurnstile(); } catch (_) {}
+              }
+            } else {
+              tdToastOffline(OFFLINE_MSG);
+            }
+          });
+        });
+      }
+    }
+    return box;
+  }
+
+  function tdSyncTurnstileOfflineUI(isOnline) {
+    var wrap = document.getElementById("tdTurnstileWrap");
+    var box = ensureTurnstileOfflineBox();
+    if (!isOnline) {
+      if (wrap) wrap.classList.add("td-ts-hidden");
+      if (box) box.classList.remove("hidden");
+    } else {
+      if (wrap) wrap.classList.remove("td-ts-hidden");
+      if (box) box.classList.add("hidden");
+    }
+  }
+  window.tdSyncTurnstileOfflineUI = tdSyncTurnstileOfflineUI;
+
+  window.tdCheckRealOnline = function (force) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      _tdNetCache.ok = false;
+      _tdNetCache.ts = Date.now();
+      tdSyncTurnstileOfflineUI(false);
+      return Promise.resolve(false);
+    }
+    var now = Date.now();
+    if (!force && _tdNetCache.ok !== null && (now - _tdNetCache.ts) < 5000) {
+      return Promise.resolve(_tdNetCache.ok);
+    }
+    if (_tdNetCache.inflight) return _tdNetCache.inflight;
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
+    _tdNetCache.inflight = fetch(NET_PING_URL + "?t=" + now, {
+      method: "GET",
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      var ok = !!(res && res.ok);
+      _tdNetCache.ok = ok;
+      _tdNetCache.ts = Date.now();
+      _tdNetCache.inflight = null;
+      tdSyncTurnstileOfflineUI(ok);
+      return ok;
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      _tdNetCache.ok = false;
+      _tdNetCache.ts = Date.now();
+      _tdNetCache.inflight = null;
+      tdSyncTurnstileOfflineUI(false);
+      return false;
+    });
+    return _tdNetCache.inflight;
+  };
+
+  window.addEventListener("offline", function () {
+    _tdNetCache.ok = false;
+    _tdNetCache.ts = Date.now();
+    tdSyncTurnstileOfflineUI(false);
+  });
+  window.addEventListener("online", function () {
+    _tdNetCache.ok = null;
+    _tdNetCache.ts = 0;
+    window.tdCheckRealOnline(true).then(function (ok) {
+      if (ok && typeof window.tdRenderTurnstile === "function") {
+        try { window.tdRenderTurnstile(); } catch (_) {}
+      }
+    });
+  });
+
+  function wrapTurnstileRender() {
+    if (typeof window.tdRenderTurnstile !== "function" || window.__tdTurnstileGuarded) return;
+    window.__tdTurnstileGuarded = true;
+    var origRender = window.tdRenderTurnstile;
+    window.tdRenderTurnstile = function () {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        tdSyncTurnstileOfflineUI(false);
+        return;
+      }
+      if (_tdNetCache.ok === false && (Date.now() - _tdNetCache.ts) < 5000) {
+        tdSyncTurnstileOfflineUI(false);
+        return;
+      }
+      var res = origRender.apply(this, arguments);
+      window.tdCheckRealOnline(false).then(function (ok) {
+        tdSyncTurnstileOfflineUI(ok);
+      });
+      return res;
+    };
+  }
+  wrapTurnstileRender();
+  document.addEventListener("DOMContentLoaded", function () {
+    wrapTurnstileRender();
+    ensureTurnstileOfflineBox();
+    var tabCart = document.getElementById("tab-cart");
+    if (tabCart && tabCart.classList.contains("active")) {
+      window.tdCheckRealOnline(false);
+    }
+  });
+
   function tdRequireOnline() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      if (typeof window.showToast === "function") {
-        window.showToast("لا يوجد اتصال بالإنترنت حالياً — يرجى الاتصال لإتمام الطلب والدفع.");
-      }
+      tdToastOffline(OFFLINE_MSG);
+      tdSyncTurnstileOfflineUI(false);
       return false;
     }
     return true;
@@ -115,7 +290,16 @@
     if (!tdRequireOnline()) return;
     var info = getCartCountAndTotals();
     if (!info.count) return;
-    setCheckoutOpen(true, false);
+    window.tdCheckRealOnline(true).then(function (ok) {
+      if (!ok) {
+        tdToastOffline(OFFLINE_MSG);
+        return;
+      }
+      setCheckoutOpen(true, false);
+      if (typeof window.tdRenderTurnstile === "function") {
+        try { window.tdRenderTurnstile(); } catch (_) {}
+      }
+    });
   };
   window.tdCloseCheckoutPage = function () {
     setCheckoutOpen(false, false);

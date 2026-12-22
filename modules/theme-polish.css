@@ -360,3 +360,43 @@ body.dark .pc-cdot {
 .pc-price .pc-price-row {
   gap: 3px 8px !important;
 }
+
+/* TrendAB v560 — Clear Description heading & luxury section icon in Product Modal */
+.td-modal-desc-wrap {
+  margin-top: 12px;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.td-modal-desc-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+.td-modal-sec-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 118, 110, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.24);
+  color: #0f766e;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .td-modal-desc-head,
+html.dark .td-modal-desc-head {
+  color: #f8fafc;
+}
+html[data-theme="dark"] .td-modal-sec-ico,
+html.dark .td-modal-sec-ico {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(45, 212, 191, 0.32);
+  color: #5eead4;
+}
