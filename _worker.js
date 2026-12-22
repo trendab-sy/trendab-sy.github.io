@@ -167,6 +167,7 @@ async function handleCreateOrder(req, u, ctx, env) {
   const cors = getOrderCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   const json = (obj, status) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });
+  try {
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
   if (!checkRateLimit(req, 'ord', 6, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
@@ -271,8 +272,9 @@ async function handleCreateOrder(req, u, ctx, env) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(verifiedOrder)
   });
-  if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
+  if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed', fbStatus: fbRes.status }, 502);
   return json({ ok: true, order: verifiedOrder }, 200);
+  } catch (err) { return json({ ok: false, error: 'server_error', detail: String(err && err.message || err).slice(0, 120) }, 500); }
 }
 
 async function handleSubmitReview(req, u, ctx, env) {
@@ -295,7 +297,7 @@ async function handleSubmitReview(req, u, ctx, env) {
   const tsSecret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
   const tsToken = String(body && body.turnstileToken || '').trim();
   if (tsSecret && tsToken) {
-    const okTs = await verifyTurnstile(tsToken, tsSecret, req.headers.get('CF-Connecting-IP') || '');
+    const okTs = await verifyTurnstileToken(tsToken, tsSecret, req.headers.get('CF-Connecting-IP') || '');
     if (!okTs) return json({ ok: false, error: 'turnstile_failed' }, 403);
   }
   const cleanStr = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
