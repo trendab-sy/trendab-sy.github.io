@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v=540';
+const SHELL_CACHE = 'trendab-shell-v=546';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,22 +8,22 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=540',
-  './modules/theme-polish.css?v=540',
-  './modules/waterfall.css?v=540',
-  './modules/native-feel.css?v=540',
-  './modules/inline-head.js?v=540',
-  './modules/csp-actions.js?v=540',
-  './modules/inline-body.js?v=540',
-  './modules/security-shield.js?v=540',
-  './modules/core-01-base.js?v=540',
-  './modules/core-02-catalog.js?v=540',
-  './modules/core-03-product-modal.js?v=540',
-  './modules/core-04-account-orders.js?v=540',
-  './modules/core-05-features.js?v=540',
-  './modules/site-identity.js?v=540',
-  './modules/analytics.js?v=540',
-  './trendab-extras.js?v=540'
+  './trendab-core.css?v=546',
+  './modules/theme-polish.css?v=546',
+  './modules/waterfall.css?v=546',
+  './modules/native-feel.css?v=546',
+  './modules/inline-head.js?v=546',
+  './modules/csp-actions.js?v=546',
+  './modules/inline-body.js?v=546',
+  './modules/security-shield.js?v=546',
+  './modules/core-01-base.js?v=546',
+  './modules/core-02-catalog.js?v=546',
+  './modules/core-03-product-modal.js?v=546',
+  './modules/core-04-account-orders.js?v=546',
+  './modules/core-05-features.js?v=546',
+  './modules/site-identity.js?v=546',
+  './modules/analytics.js?v=546',
+  './trendab-extras.js?v=546'
 ];
 
 self.addEventListener('install', (e) => {
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=460): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=546): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {

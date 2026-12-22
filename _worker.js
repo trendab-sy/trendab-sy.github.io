@@ -3,6 +3,70 @@
 // 2) /img-opt: ضغط وتحويل الصور إلى WebP لتوفير باقة الإنترنت وتسريع التحميل
 const ALLOW = /^(i\.ibb\.co|res\.cloudinary\.com)$/i;
 const FB_STORE_URL = 'https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json';
+let __fbSaCache = { token: '', exp: 0 };
+function b64url(bytes) {
+  let s = '';
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function pemToArrayBuffer(pem) {
+  const b64 = String(pem || '').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+async function getFbAccessToken(env) {
+  const now = Math.floor(Date.now() / 1000);
+  if (__fbSaCache.token && __fbSaCache.exp > now + 60) return __fbSaCache.token;
+  const raw = env && typeof env.FIREBASE_SERVICE_ACCOUNT === 'string' ? env.FIREBASE_SERVICE_ACCOUNT.trim() : '';
+  if (!raw) return '';
+  try {
+    const sa = JSON.parse(raw);
+    if (!sa.client_email || !sa.private_key) return '';
+    const enc = new TextEncoder();
+    const hdr = b64url(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
+    const payload = b64url(enc.encode(JSON.stringify({
+      iss: sa.client_email,
+      sub: sa.client_email,
+      aud: 'https://oauth2.googleapis.com/token',
+      scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
+      iat: now,
+      exp: now + 3600
+    })));
+    const signingInput = hdr + '.' + payload;
+    const key = await crypto.subtle.importKey(
+      'pkcs8',
+      pemToArrayBuffer(sa.private_key),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(signingInput));
+    const jwt = signingInput + '.' + b64url(sig);
+    const tr = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + encodeURIComponent(jwt)
+    });
+    if (!tr.ok) return '';
+    const td = await tr.json();
+    if (!td.access_token) return '';
+    __fbSaCache = { token: td.access_token, exp: now + (Number(td.expires_in) || 3600) };
+    return td.access_token;
+  } catch (_) {
+    return '';
+  }
+}
+async function fbUrl(path, env) {
+  const base = 'https://bushra-online-4f2d7-default-rtdb.firebaseio.com/' + path;
+  const tok = await getFbAccessToken(env);
+  if (tok) return base + (base.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(tok);
+  const auth = env && typeof env.FIREBASE_DB_SECRET === 'string' ? env.FIREBASE_DB_SECRET.trim() : '';
+  return auth ? base + (base.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(auth) : base;
+}
+
 const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(n) ? n : a));
 const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/manifest.json', '/store_config.js', '/store-fixes.js', '/store-plus.js']);
 const CSP_POLICY = "default-src 'self'; script-src 'self' https://accounts.google.com https://www.googleapis.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://trendab.web.app https://trendab.pages.dev https://challenges.cloudflare.com https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'";
@@ -202,7 +266,7 @@ async function handleCreateOrder(req, u, ctx, env) {
     const receipt = String(body.shamCashReceipt || '');
     if (/^data:image\/(?:png|jpe?g|webp);base64,/i.test(receipt) && receipt.length <= 900000) verifiedOrder.shamCashReceipt = receipt;
   }
-  const fbRes = await fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/orders/' + encodeURIComponent(orderId) + '.json', {
+  const fbRes = await fetch(await fbUrl('orders/' + encodeURIComponent(orderId) + '.json', env), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(verifiedOrder)
@@ -210,6 +274,95 @@ async function handleCreateOrder(req, u, ctx, env) {
   if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
   return json({ ok: true, order: verifiedOrder }, 200);
 }
+
+async function handleSubmitReview(req, u, ctx, env) {
+  const json = (obj, status = 200) => {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+    const orig = req.headers.get('Origin') || '';
+    if (ORDER_CORS_ORIGINS.has(orig)) {
+      h['Access-Control-Allow-Origin'] = orig;
+      h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Vary'] = 'Origin';
+    }
+    return new Response(JSON.stringify(obj), { status, headers: h });
+  };
+  if (req.method === 'OPTIONS') return json({ ok: true }, 204);
+  if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (!checkRateLimit(req, 'rev', 6, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  let body;
+  try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+  const tsSecret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
+  const tsToken = String(body && body.turnstileToken || '').trim();
+  if (tsSecret && tsToken) {
+    const okTs = await verifyTurnstile(tsToken, tsSecret, req.headers.get('CF-Connecting-IP') || '');
+    if (!okTs) return json({ ok: false, error: 'turnstile_failed' }, 403);
+  }
+  const cleanStr = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
+  const productId = safeId(body && body.productId);
+  const reviewId = safeId(body && body.id) || ('rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+  const name = cleanStr(body && body.name, 80);
+  const comment = cleanStr(body && body.comment, 600);
+  const stars = Math.round(Number(body && body.stars));
+  if (!productId || !name || !Number.isFinite(stars) || stars < 1 || stars > 5) {
+    return json({ ok: false, error: 'invalid_review' }, 400);
+  }
+  const review = {
+    id: reviewId,
+    productId,
+    name,
+    stars,
+    comment,
+    verifiedBuyer: false,
+    ts: Date.now()
+  };
+  const fbRes = await fetch(await fbUrl('reviews/' + encodeURIComponent(productId) + '/' + encodeURIComponent(reviewId) + '.json', env), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(review)
+  });
+  if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
+  return json({ ok: true, review }, 200);
+}
+
+async function handleSendMessage(req, u, ctx, env) {
+  const json = (obj, status = 200) => {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+    const orig = req.headers.get('Origin') || '';
+    if (ORDER_CORS_ORIGINS.has(orig)) {
+      h['Access-Control-Allow-Origin'] = orig;
+      h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Vary'] = 'Origin';
+    }
+    return new Response(JSON.stringify(obj), { status, headers: h });
+  };
+  if (req.method === 'OPTIONS') return json({ ok: true }, 204);
+  if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (!checkRateLimit(req, 'msg', 10, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  let body;
+  try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+  const cleanStr = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, max);
+  const msgId = safeId(body && body.id) || ('msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8));
+  const text = cleanStr(body && body.text, 1000);
+  if (!text) return json({ ok: false, error: 'empty_message' }, 400);
+  const msg = {
+    id: msgId,
+    sender: 'customer',
+    text,
+    ts: Date.now()
+  };
+  const clientId = safeId(body && body.clientId);
+  if (clientId) msg.clientId = clientId;
+  const fbRes = await fetch(await fbUrl('messages/' + encodeURIComponent(msgId) + '.json', env), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(msg)
+  });
+  if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
+  return json({ ok: true, message: msg }, 200);
+}
+
 function applySecurity(headers) { for (const k in SEC_HEADERS) headers.set(k, SEC_HEADERS[k]); return headers; }
 const jsonLd = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
 const escH = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -290,6 +443,8 @@ export default {
         });
       }
       if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx, env);
+      if (u.pathname === '/api/submit-review') return await handleSubmitReview(req, u, ctx, env);
+      if (u.pathname === '/api/send-message') return await handleSendMessage(req, u, ctx, env);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);
       if (u.pathname === '/robots.txt') return new Response('User-agent: *\nAllow: /\nSitemap: ' + CANONICAL_ORIGIN + '/sitemap.xml\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });

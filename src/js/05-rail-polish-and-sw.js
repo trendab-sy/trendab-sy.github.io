@@ -6768,7 +6768,7 @@ window.tdSyncShamCashAvailability = function() {
         var st = window.state || {}, sc = st.storeConfig || {}, photos = sc.categoryPhotos && "object" == typeof sc.categoryPhotos ? sc.categoryPhotos : {}, labels = sc.categoryLabels && "object" == typeof sc.categoryLabels ? sc.categoryLabels : {}, hiddenArr = Array.isArray(sc.hiddenQuickTabs) ? sc.hiddenQuickTabs : [], removedArr = (Array.isArray(sc.removedCategories) ? sc.removedCategories : []).concat(["أطفال صبياني", "أطفال بناتي"]), list = [], seen = {}, cfg = Array.isArray(sc.categories) ? sc.categories : [];
         function addCat(nm) {
           var label, t;
-          (nm = String(nm || "").trim()) && "الكل" !== nm && !seen[nm] && -1 === removedArr.indexOf(nm) && -1 === hiddenArr.indexOf("cat:" + nm) && function(nm) {
+          (nm = String(nm || "").trim()) && "الكل" !== nm && !seen[nm] && !(window.__tdBlockedKidCat && window.__tdBlockedKidCat(nm)) && -1 === removedArr.indexOf(nm) && -1 === hiddenArr.indexOf("cat:" + nm) && function(nm) {
             var prods = Array.isArray(st.products) ? st.products : [];
             return !prods.length || ("function" == typeof window._tdCatMatches ? prods.some((function(p) {
               return window._tdCatMatches(p, nm);
