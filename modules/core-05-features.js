@@ -845,3 +845,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+;(function(){function sync(){var b=document.getElementById("cartBadge"),d=document.getElementById("hdrDesktopCartBadge");if(!d)return;var t=b?(b.textContent||"").trim():"0";var n=parseInt(t,10)||0;d.textContent=n>99?"99+":String(n);d.classList.toggle("hidden",n<=0);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",sync,{once:!0});}else{sync();}setInterval(sync,1200);})();
