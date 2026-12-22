@@ -67,7 +67,7 @@ nav button:active, .nav-btn:active {
 }
 
 
-/* ===== TrendAB v548: 60fps GPU-only modal motion + Policy Card + Order Success ===== */
+/* ===== TrendAB v549: 60fps GPU-only modal motion + Policy Card + Order Success ===== */
 #productModal:not(.hidden) {
   animation: tdOverlayFade .20s cubic-bezier(.22, 1, .36, 1) both;
   backdrop-filter: none !important;
