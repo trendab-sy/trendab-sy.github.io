@@ -1,4 +1,4 @@
-/* TrendAB v554 — Dedicated 2-step Cart -> Checkout Page + International Phone Picker */
+/* TrendAB v557 — Dedicated 2-step Cart -> Checkout Page + International Phone Picker */
 (function () {
   var COUNTRIES = [
     { name: "سوريا", code: "+963", flag: "🇸🇾", ph: "09xxxxxxxx" },
@@ -16,8 +16,8 @@
     { name: "السويد", code: "+46", flag: "🇸🇪", ph: "7xxxxxxxx" },
     { name: "هولندا", code: "+31", flag: "🇳🇱", ph: "6xxxxxxxx" },
     { name: "المملكة المتحدة", code: "+44", flag: "🇬🇧", ph: "7xxxxxxxxx" },
-    { name: "الولايات المتحدة", code: "+1", flag: "🇺🇸", ph: "2025550123" },
-    { name: "كندا", code: "+1", flag: "🇨🇦", ph: "4165550123" }
+    { name: "الولايات المتحدة", code: "+1", flag: "🇺🇸", ph: "2025570123" },
+    { name: "كندا", code: "+1", flag: "🇨🇦", ph: "4165570123" }
   ];
   var selectedCountry = COUNTRIES[0];
   var checkoutOpen = false;
@@ -101,7 +101,18 @@
     }
   }
 
+  function tdRequireOnline() {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      if (typeof window.showToast === "function") {
+        window.showToast("لا يوجد اتصال بالإنترنت حالياً — يرجى الاتصال لإتمام الطلب والدفع.");
+      }
+      return false;
+    }
+    return true;
+  }
+
   window.tdOpenCheckoutPage = function () {
+    if (!tdRequireOnline()) return;
     var info = getCartCountAndTotals();
     if (!info.count) return;
     setCheckoutOpen(true, false);
@@ -171,7 +182,7 @@
     bar.style.cssText = "display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border-radius:12px;background:rgba(15,118,110,0.06);border:1px solid rgba(15,118,110,0.16);";
     bar.innerHTML =
       '<button type="button" id="tdCartSelectAllBtn" style="border:0;background:transparent;color:#0f766e;font-size:11.5px;font-weight:800;cursor:pointer;padding:2px 0;">إلغاء تحديد الكل</button>' +
-      '<span id="tdCartOriginChip" style="font-size:10.5px;font-weight:800;color:#475569;"></span>';
+      '<span id="tdCartOriginChip" style="font-size:10.5px;font-weight:800;color:#475579;"></span>';
     cartItems.parentNode.insertBefore(bar, cartItems);
 
     document.getElementById("tdCartSelectAllBtn").addEventListener("click", function () {
@@ -304,6 +315,17 @@
     if (termsWrap && !document.getElementById("tdCoSummaryCard")) {
       var payBox = document.createElement("div");
       payBox.id = "tdCoPayMethods";
+      var shamCashSvg =
+        '<span style="width:38px;height:38px;border-radius:10px;background:#ffffff;border:1px solid rgba(15,23,42,0.1);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 2px 6px rgba(15,23,42,0.06);">' +
+          '<img src="./img/shamcash-logo.jpg" alt="شام كاش" style="width:32px;height:32px;object-fit:contain;" />' +
+        '</span>';
+      var directSvg =
+        '<span style="width:36px;height:36px;border-radius:10px;background:rgba(15,118,110,0.12);border:1px solid rgba(15,118,110,0.22);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' +
+            '<path d="m9 12 2 2 4-4"/>' +
+          '</svg>' +
+        '</span>';
       payBox.innerHTML =
         '<div style="font-size:12.5px;font-weight:900;margin-bottom:2px;">طريقة إتمام الطلب</div>' +
         '<button type="button" id="tdCoPayDirect" class="td-co-pay-opt is-selected">' +
@@ -312,16 +334,19 @@
             '<strong style="display:block;font-size:12.5px;">تثبيت الطلب والتنسيق المباشر</strong>' +
             '<span style="font-size:11px;opacity:.75;">يتواصل معك فريق المتجر لتأكيد المقاس واللون والدفع والتوصيل.</span>' +
           '</span>' +
+          directSvg +
         '</button>' +
         '<button type="button" id="tdCoPayShamCash" class="td-co-pay-opt" style="display:none;">' +
           '<span class="td-co-pay-dot"></span>' +
           '<span style="flex:1;line-height:1.45;">' +
-            '<strong style="display:block;font-size:12.5px;">الدفع الفوري عبر شام كاش (للمنتجات العالمية)</strong>' +
-            '<span style="font-size:11px;opacity:.75;">تُفتح لك صفحة التحويل الفوري وتأكيد الإشعار.</span>' +
+            '<strong style="display:block;font-size:12.5px;">شام كاش (تحويل من المحفظة)</strong>' +
+            '<span style="font-size:11px;opacity:.75;">للمنتجات العالمية — تُفتح لك صفحة التحويل الفوري وتأكيد الإشعار.</span>' +
           '</span>' +
+          shamCashSvg +
         '</button>';
       termsWrap.parentNode.insertBefore(payBox, termsWrap);
       document.getElementById("tdCoPayShamCash").addEventListener("click", function () {
+        if (!tdRequireOnline()) return;
         var scBtn = document.getElementById("tdOpenShamCashPageBtn");
         if (scBtn) scBtn.click();
       });
@@ -340,7 +365,8 @@
     // 5. Prepend selected non-Syrian country code cleanly right before submitOrder reads #custPhone
     var subBtn = document.getElementById("submitWhatsappOrderBtn");
     if (subBtn) {
-      subBtn.addEventListener("click", function () {
+      subBtn.addEventListener("click", function (ev) {
+        if (!tdRequireOnline()) { ev.preventDefault(); ev.stopPropagation(); return; }
         var inp = document.getElementById("custPhone");
         if (!inp || selectedCountry.code === "+963") return;
         var val = String(inp.value || "").trim();

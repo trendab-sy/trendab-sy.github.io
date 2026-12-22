@@ -57,19 +57,19 @@ window.goHeroSlide = function(idx) {
 })();
 
 const PRO_HD_BANNERS = [ {
-  image: "img/a-63cc69d554.webp",
+  image: "img/a-63cc69d557.webp",
   badge: "✨ تشكيلة الموسم الفاخرة",
   title: "TrendAB — أناقة بتفاصيل عالمية",
   sub: "أزياء نسائية ورجالية مختارة بعناية",
   action: "newest"
 }, {
-  image: "img/a-63cc69d554.webp",
+  image: "img/a-63cc69d557.webp",
   badge: "🔥 تخفيضات الموسم الكبرى",
   title: "عروض حصرية وخصومات يومية",
   sub: "اضغط لتصفح المنتجات المخفضة الآن",
   action: "deals"
 }, {
-  image: "img/a-63cc69d554.webp",
+  image: "img/a-63cc69d557.webp",
   badge: "⌚ ساعات وإلكترونيات حديثة",
   title: "أناقة التكنولوجيا والإكسسوارات",
   sub: "ساعات ذكية وسماعات وإكسسوارات فاخرة",
@@ -166,7 +166,7 @@ const ICON_3D_NEWEST = "img/a-15613d2848.jpg", ICON_3D_WOMEN = "img/a-826efbdcf5
     img: ICON_3D_TECH,
     fn: "handleCustomButton('cat:إلكترونيات')"
   } ];
-  host.innerHTML = items.map((it => `\n        <button type="button" onclick="${it.fn}" style="width:72px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <img src="${_esc(window.__safeUrl(it.img))}" alt="${_esc(it.label)}" style="width:60px; height:60px; border-radius:9999px; object-fit:cover;object-position:center 20%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08);" />\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${_esc(it.label)}</span>\n        </button>\n      `)).join("") + '\n        <button type="button" onclick="window.openAllCatsModal()" style="width:72px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:#f3f4f6; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">\n            <svg width="24" height="24" viewBox="0 0 24 24" fill="#4b5563"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>\n          </div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">عرض كل الفئات</span>\n        </button>\n      ';
+  host.innerHTML = items.map((it => `\n        <button type="button" onclick="${it.fn}" style="width:72px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <img src="${_esc(window.__safeUrl(it.img))}" alt="${_esc(it.label)}" style="width:60px; height:60px; border-radius:9999px; object-fit:cover;object-position:center 20%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08);" />\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${_esc(it.label)}</span>\n        </button>\n      `)).join("") + '\n        <button type="button" onclick="window.openAllCatsModal()" style="width:72px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:#f3f4f6; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">\n            <svg width="24" height="24" viewBox="0 0 24 24" fill="#4b5573"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>\n          </div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">عرض كل الفئات</span>\n        </button>\n      ';
 })(), renderShop();
 
 const DEFAULT_DYNAMIC_CATS = [ "نسائي", "رجالي", "أطفال", "ساعات وإلكترونيات" ], DEFAULT_DYNAMIC_SUBS = [ "بلوزات", "بناطيل", "بيجاما", "فساتين", "ساعات وإكسسوارات", "منوعات" ];
@@ -223,7 +223,7 @@ renderShop = function() {
     img: cfg.story4Img || ICON_3D_TECH,
     fn: "handleCustomButton('cat:إلكترونيات')"
   } ];
-  host.innerHTML = items.map((it => `\n        <button type="button" onclick="${it.fn}" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <img src="${_esc(window.__safeUrl(it.img))}" alt="${_esc(it.label)}" style="width:60px; height:60px; border-radius:9999px; object-fit:cover;object-position:center 20%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08);" />\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${_esc(it.label)}</span>\n        </button>\n      `)).join("") + '\n        <button type="button" onclick="window.openAllCatsModal()" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:#f3f4f6; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">\n            <svg width="24" height="24" viewBox="0 0 24 24" fill="#4b5563"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>\n          </div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">عرض كل الفئات</span>\n        </button>\n      ';
+  host.innerHTML = items.map((it => `\n        <button type="button" onclick="${it.fn}" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <img src="${_esc(window.__safeUrl(it.img))}" alt="${_esc(it.label)}" style="width:60px; height:60px; border-radius:9999px; object-fit:cover;object-position:center 20%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08);" />\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">${_esc(it.label)}</span>\n        </button>\n      `)).join("") + '\n        <button type="button" onclick="window.openAllCatsModal()" style="width:74px; flex-shrink:0;" class="flex flex-col items-center gap-1.5 text-center">\n          <div style="width:60px; height:60px; border-radius:9999px; background:#f3f4f6; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">\n            <svg width="24" height="24" viewBox="0 0 24 24" fill="#4b5573"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>\n          </div>\n          <span class="text-[11px] font-extrabold text-stone-800 line-clamp-1">عرض كل الفئات</span>\n        </button>\n      ';
 }, window.openAllCatsModal = function() {
   const body = document.getElementById("allCatsModalBody");
   if (body) {
@@ -1002,7 +1002,7 @@ window.triggerAiBubblePrompt = function() {
 }(), function() {
   const DEFAULT_3D_ICONS_MAP = {
     st_new: "img/a-15613d2848.jpg",
-    st_deals: "img/a-fecf55481e.webp",
+    st_deals: "img/a-fecf55781e.webp",
     st_women: "img/a-826efbdcf5.jpg",
     st_men: "img/a-01887cbb3a.jpg",
     st_kids: "img/a-d94c6407ac.webp",

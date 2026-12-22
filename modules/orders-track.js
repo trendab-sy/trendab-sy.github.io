@@ -1,4 +1,4 @@
-/* TrendAB v554 — Tasawok-style Order Tracking, Cancel-only-while-Pending, Stale Test Cleanup */
+/* TrendAB v557 — Tasawok-style Order Tracking, Cancel-only-while-Pending, Stale Test Cleanup */
 (function () {
   var CLOUD_URL = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com";
   var LS_KEY = "trendab_my_orders_v1";
@@ -82,6 +82,36 @@
     setTimeout(function () { t.remove(); }, 2800);
   }
 
+
+  function tdAskConfirm(title, message, okLabel, cancelLabel, isDanger) {
+    return new Promise(function (resolve) {
+      var prev = document.getElementById("tdInAppConfirm");
+      if (prev) prev.remove();
+      var dark = document.documentElement.classList.contains("dark") || document.documentElement.getAttribute("data-theme") === "dark";
+      var overlay = document.createElement("div");
+      overlay.id = "tdInAppConfirm";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,10,9,0.74);";
+      var cardBg = dark ? "#161e29" : "#ffffff";
+      var txtCol = dark ? "#f8fafc" : "#0f172a";
+      var subCol = dark ? "#cbd5e1" : "#475579";
+      var okBg = isDanger ? "#e11d48" : "#0f766e";
+      overlay.innerHTML =
+        '<div style="width:100%;max-width:340px;background:' + cardBg + ';color:' + txtCol + ';border-radius:20px;padding:18px 16px;border:1px solid rgba(148,163,184,0.22);box-shadow:0 18px 40px rgba(0,0,0,0.4);text-align:center;">' +
+          '<div style="font-size:15.5px;font-weight:900;margin-bottom:6px;">' + esc(title) + '</div>' +
+          '<div style="font-size:12.5px;line-height:1.6;color:' + subCol + ';margin-bottom:16px;">' + esc(message) + '</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" id="tdCfCancel" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:' + txtCol + ';font-size:12.5px;font-weight:800;cursor:pointer;">' + esc(cancelLabel || "رجوع") + '</button>' +
+            '<button type="button" id="tdCfOk" style="flex:1;padding:10px 12px;border-radius:12px;border:0;background:' + okBg + ';color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;">' + esc(okLabel || "تأكيد") + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      function done(val) { overlay.remove(); resolve(val); }
+      overlay.addEventListener("click", function (ev) { if (ev.target === overlay) done(false); });
+      document.getElementById("tdCfCancel").addEventListener("click", function () { done(false); });
+      document.getElementById("tdCfOk").addEventListener("click", function () { done(true); });
+    });
+  }
+
   window.tdCancelCustomerOrder = async function (orderId) {
     var list = loadOrders();
     var ord = list.find(function (x) { return x && String(x.id) === String(orderId); });
@@ -90,7 +120,7 @@
       showNiceToast("لا يمكن إلغاء الطلب بعد تأكيده أو بدء تجهيزه من المتجر.");
       return;
     }
-    var ok = window.confirm("هل أنت متأكد من إلغاء الطلب " + ord.id + "؟");
+    var ok = await tdAskConfirm("إلغاء الطلب", "هل أنت متأكد من إلغاء الطلب " + ord.id + "؟", "نعم، إلغاء الطلب", "تراجع", true);
     if (!ok) return;
 
     ord.status = "ملغي";
@@ -119,14 +149,14 @@
     window.renderMyAccountOrders();
   };
 
-  window.tdClearCancelledOrOldOrders = function () {
+  window.tdClearCancelledOrOldOrders = async function () {
     var list = loadOrders();
     var kept = list.filter(function (x) {
       var st = statusStage(x && x.status);
       return st >= 0 && st < 4;
     });
     if (kept.length === list.length) {
-      var ok = window.confirm("هل تريد مسح جميع الطلبات التجريبية المحفوظة على هذا الجهاز؟");
+      var ok = await tdAskConfirm("مسح السجل", "هل تريد مسح جميع الطلبات المحفوظة على هذا الجهاز؟", "نعم، مسح الكل", "تراجع", true);
       if (!ok) return;
       saveOrders([]);
       showNiceToast("تم مسح سجل الطلبات المحلي.");

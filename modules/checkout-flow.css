@@ -1,4 +1,4 @@
-/* TrendAB v554 — Dedicated Checkout Page + International Phone Picker */
+/* TrendAB v557 — Dedicated Checkout Page + International Phone Picker */
 #tdCoHeader {
   display: none;
   position: sticky;
@@ -155,7 +155,7 @@ html[data-theme="dark"] #tdCoSummaryCard {
   justify-content: space-between;
   gap: 8px;
   font-size: 12.5px;
-  color: #475569;
+  color: #475579;
   padding: 3px 0;
 }
 html.dark .td-co-sum-row,
@@ -348,4 +348,68 @@ html.dark .td-cs-item.is-active,
 html[data-theme="dark"] .td-cs-item.is-active {
   color: #5eead4;
   background: rgba(45, 212, 191, 0.14);
+}
+
+
+/* === v557 Cleanups: zero duplicate buttons/bars, opaque full-screen Checkout, no broken steps bar === */
+#tdCartStepsBar {
+  display: none !important;
+}
+#tdCartTrackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  margin-bottom: 6px;
+}
+
+/* Full-screen opaque Checkout page — zero bleed-through from Home/Search/Cart */
+body.td-tab-cart.td-co-open {
+  overflow: hidden !important;
+}
+body.td-tab-cart.td-co-open #tab-cart {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 80 !important;
+  overflow-y: auto !important;
+  background: #faf9f6 !important;
+  padding: 0 12px 98px !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+html.dark body.td-tab-cart.td-co-open #tab-cart,
+html[data-theme="dark"] body.td-tab-cart.td-co-open #tab-cart {
+  background: #0b1120 !important;
+}
+
+/* Hide ALL duplicate floating bars & duplicate ShamCash button in Checkout Mode */
+body.td-tab-cart.td-co-open #tdCartStickyBar,
+body.td-tab-cart.td-co-open #tdStickyGoCheckout,
+body.td-tab-cart.td-co-open #tdOpenShamCashPageBtn,
+body.td-tab-cart.td-co-open #tdLocalWaOnlyNote,
+body.td-tab-cart.td-co-open #tdCartTrackLink,
+body.td-tab-cart.td-co-open #tdCartTopMetaBar,
+body.td-tab-cart.td-co-open .souq-nav,
+body.td-tab-cart.td-co-open #tdWaFloatBtn,
+body.td-tab-cart.td-co-open .td-floating-wa,
+body.td-tab-cart.td-co-open #tdCartProceedBar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.td-tab-cart.td-co-open #tdCoHeader {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 90 !important;
+  margin: 0 -12px 10px !important;
+  padding: 12px 14px !important;
+  background: #faf9f6 !important;
+}
+html.dark body.td-tab-cart.td-co-open #tdCoHeader,
+html[data-theme="dark"] body.td-tab-cart.td-co-open #tdCoHeader {
+  background: #0b1120 !important;
+}
+body.td-tab-cart.td-co-open #submitWhatsappOrderBtn {
+  z-index: 95 !important;
 }
