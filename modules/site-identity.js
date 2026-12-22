@@ -42,7 +42,7 @@
         a.setAttribute("href", "mailto:" + email);
         var txt = (a.textContent || "").trim();
         if (txt.indexOf("@") !== -1) {
-          var hasEmoji = txt.indexOf("✉️") !== -1;
+          var hasEmoji = txt.indexOf("") !== -1;
           if (hasEmoji) {
             var sp = a.querySelectorAll("span");
             if (sp.length >= 2) sp[1].textContent = email;

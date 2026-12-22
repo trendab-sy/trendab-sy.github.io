@@ -94,11 +94,11 @@
     if (coGrand) coGrand.textContent = info.totalTxt;
     if (coShip) {
       if (info.hasG && !info.hasL) {
-        coShip.textContent = "🌍 طلب عالمي: يُشترى بالطلب من المصدر الخارجي (بدون إرجاع أو استبدال بعد التثبيت). الشحن الداخلي غير مجاني ويُثبّت معك بدقة قبل التأكيد.";
+        coShip.textContent = "طلب عالمي: يُشترى بالطلب من المصدر الخارجي (بدون إرجاع أو استبدال بعد التثبيت). الشحن الداخلي غير مجاني ويُثبّت معك بدقة قبل التأكيد.";
       } else if (info.hasG && info.hasL) {
         coShip.textContent = "محلي (3–5 أيام عمل) + عالمي (بالطلب من المصدر الخارجي). الشحن الداخلي غير مجاني ويُثبّت معك بدقة قبل التأكيد.";
       } else {
-        coShip.textContent = "🏪 طلب محلي (3–5 أيام عمل للمحافظات). الشحن الداخلي غير مجاني: يبدأ عادةً من 150–180 ل.س للطرود الصغيرة عند الاستلام من المكتب، ونثبّته معك بدقة قبل التأكيد.";
+        coShip.textContent = "طلب محلي (3–5 أيام عمل للمحافظات). الشحن الداخلي غير مجاني: يبدأ عادةً من 150–180 ل.س للطرود الصغيرة عند الاستلام من المكتب، ونثبّته معك بدقة قبل التأكيد.";
       }
     }
 
@@ -396,9 +396,9 @@
     var chip = document.getElementById("tdCartOriginChip");
     if (chip) {
       var info = getCartCountAndTotals();
-      if (info.hasG && info.hasL) chip.textContent = "🌍 محلي + عالمي بالسلة";
-      else if (info.hasG) chip.textContent = "🌍 منتجات عالمية (بالطلب من المصدر الخارجي)";
-      else chip.textContent = "🏪 منتجات محلية (3–5 أيام عمل)";
+      if (info.hasG && info.hasL) chip.textContent = "محلي + عالمي بالسلة";
+      else if (info.hasG) chip.textContent = "منتجات عالمية (بالطلب من المصدر الخارجي)";
+      else chip.textContent = "منتجات محلية (3–5 أيام عمل)";
     }
   }
 
@@ -488,7 +488,7 @@
       document.getElementById("tdCsCustomApply").addEventListener("click", function () {
         var raw = String(document.getElementById("tdCsCustomCode").value || "").replace(/\D/g, "");
         if (!raw || raw.length > 4) return;
-        selectedCountry = { name: "دولي", code: "+" + raw, flag: "🌍", ph: "أدخل رقمك الدولي" };
+        selectedCountry = { name: "دولي", code: "+" + raw, flag: "", ph: "أدخل رقمك الدولي" };
         updateCountryChip();
         closeCountrySheet();
       });

@@ -114,7 +114,7 @@ body.td-tab-cart:not(.td-co-open) #checkoutCard {
   display: none !important;
 }
 body.td-tab-cart:not(.td-co-open).td-cart-has-items #tdCartProceedBar {
-  display: flex !important;
+  display: none !important;
 }
 
 /* Sticky bottom confirm button inside Checkout Mode */
@@ -454,4 +454,157 @@ html.dark .td-ts-offline {
   background: rgba(154, 52, 18, 0.18);
   border-color: rgba(251, 146, 60, 0.38);
   color: #fed7aa;
+}
+
+/* v562: Eliminate duplicate sticky bar over header & Shein-style vertical cart recommendations */
+#tdCartProceedBar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#tdCartRecsSection {
+  margin-top: 14px;
+  padding-bottom: 16px;
+}
+body.td-tab-cart.td-cart-has-items:not(.td-co-open) #tdCartRecsSection {
+  padding-bottom: 84px;
+}
+#tdCartRecsSection .td-crec-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1c1917;
+  margin-bottom: 10px;
+}
+html.dark #tdCartRecsSection .td-crec-head,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-head {
+  color: #f3f4f6;
+}
+#tdCartRecsSection .td-crec-head-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+html.dark #tdCartRecsSection .td-crec-head-ico,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-head-ico {
+  background: rgba(45, 212, 191, 0.16);
+  color: #2dd4bf;
+}
+#tdCartRecsSection .td-crec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#tdCartRecsSection .td-crec-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e7e5e4;
+  text-align: right;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+#tdCartRecsSection .td-crec-row:active {
+  transform: scale(0.985);
+}
+html.dark #tdCartRecsSection .td-crec-row,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-row {
+  background: #141922;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #f3f4f6;
+}
+#tdCartRecsSection .td-crec-thumb {
+  position: relative;
+  width: 84px;
+  height: 100px;
+  flex: 0 0 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 0;
+}
+html.dark #tdCartRecsSection .td-crec-thumb,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-thumb {
+  background: #1e293b;
+}
+#tdCartRecsSection .td-crec-thumb img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+#tdCartRecsSection .td-crec-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+#tdCartRecsSection .td-crec-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #1c1917;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html.dark #tdCartRecsSection .td-crec-title,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-title {
+  color: #f3f4f6;
+}
+#tdCartRecsSection .td-crec-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#tdCartRecsSection .td-crec-cost {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #0f766e;
+  white-space: nowrap;
+}
+html.dark #tdCartRecsSection .td-crec-cost,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-cost {
+  color: #2dd4bf;
+}
+#tdCartRecsSection .td-crec-go {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgba(15, 118, 110, 0.10);
+  color: #0f766e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+html.dark #tdCartRecsSection .td-crec-go,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-go {
+  background: rgba(45, 212, 191, 0.14);
+  color: #2dd4bf;
 }

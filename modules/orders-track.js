@@ -276,7 +276,7 @@
       '</div>';
 
     var cardsHtml = shown.length ? shown.slice(0, 30).map(function (ord, idx) {
-      var st = String(ord.status || "قيد المراجعة ⏳");
+      var st = String(ord.status || "قيد المراجعة");
       var stage = statusStage(st);
       var items = Array.isArray(ord.items) ? ord.items : [];
       var firstProd = items.length ? resolveProd(items[0]) : null;
@@ -386,7 +386,7 @@
     var btn = document.createElement("button");
     btn.id = "tdCartTrackLink";
     btn.type = "button";
-    btn.textContent = "📦 طلباتي وتتبع الطلب ←";
+    btn.textContent = "طلباتي وتتبع الطلب ←";
     btn.addEventListener("click", function () {
       if (typeof window.openMyAccountModal === "function") {
         window.openMyAccountModal("orders");
