@@ -158,6 +158,14 @@ syncHeaderLinks(), idbHydrateState(), updateBadges(), window.BUSHRA_CLIENT_ID = 
   } catch (e) {
     return "c_" + Date.now().toString(36);
   }
+}(), function() {
+  try {
+    var _cid = window.BUSHRA_CLIENT_ID;
+    if (_cid && /^c_[a-f0-9]{32,64}$/.test(_cid)) {
+      if (window.TrendABAndroid && typeof window.TrendABAndroid.setClientId === "function") window.TrendABAndroid.setClientId(_cid);
+      else if (window.TrendABNative && typeof window.TrendABNative.setClientId === "function") window.TrendABNative.setClientId(_cid);
+    }
+  } catch (_) {}
 }(), window._cloudStoreLoaded = !1, window.tdInterest = function() {
   var K = "trendab_interest_v1";
   function rd() {
@@ -307,9 +315,14 @@ function compressImageFile(file, maxDim = 760, quality = .7) {
 }
 
 function getDiscountedUsd(p) {
-  if (p && Number(p.sourceBaseUsd) > 0 && Number(p.fixedMarginUsd) >= 0 && Number(p.sourceDiscount) > 0) return Number((Number(p.sourceBaseUsd) * (1 - Math.min(90, Number(p.sourceDiscount)) / 100) + Number(p.fixedMarginUsd)).toFixed(2));
-  const d = Number(p.discount || 0);
-  return Number(d > 0 && d < 95 ? (Number(p.priceUsd) * (1 - d / 100)).toFixed(2) : p.priceUsd);
+  if (!p) return 0;
+  const d = Math.min(90, Math.max(0, Number(p.discount || 0)));
+  const isGlob = (p.origin === 'global' || Number(p.sourceBaseUsd) > 0);
+  if (d > 0) {
+    const raw = Number(p.priceUsd || 0) * (1 - d / 100);
+    return isGlob ? Math.round(raw) : Number(raw.toFixed(2));
+  }
+  return Number(p.priceUsd || 0);
 }
 
 function toggleWishlist(id, ev) {
@@ -319,7 +332,7 @@ function toggleWishlist(id, ev) {
   try {
     localStorage.setItem("bushra_wishlist_v1", JSON.stringify([ ...wishlistIds ]));
   } catch (e) {}
-  window.state && (window.state.wishlist = [ ...wishlistIds ]), window.tdSaveWishlistToCloud && window.tdSaveWishlistToCloud([ ...wishlistIds ]);
+  window.state && (window.state.wishlist = [ ...wishlistIds ]), window.tdSaveWishlistToCloud && window.tdSaveWishlistToCloud([ ...wishlistIds ]), window.tdSyncWatchedAndCart && window.tdSyncWatchedAndCart();
   var liked = wishlistIds.has(sid);
   if (liked && window.tdInterest) {
     var _wp = (state.products || []).find((function(x) {
@@ -539,7 +552,7 @@ openProductModal = function(id) {
     } else lbl.textContent = "اختر اللون / الشكل:";
   }, window.tdApplyColorSwatchUI = function(box, active) {
     box && box.querySelectorAll("[data-color]").forEach((function(b) {
-      var act = b.getAttribute("data-color") === active;
+      var act = ("string" == typeof active && 0 === active.indexOf("__imgidx__")) ? b.getAttribute("data-img-idx") === active.slice(10) : b.getAttribute("data-color") === active;
       if ("1" === b.getAttribute("data-has-img")) {
         b.style.borderColor = act ? "var(--brand-primary,#0f766e)" : "#e7e5e4", b.style.background = act ? "var(--brand-primary-soft,#f0fdfa)" : "#ffffff", 
         b.style.boxShadow = act ? "0 0 0 2px var(--brand-primary-border,rgba(15,118,110,0.22))" : "none";
@@ -596,6 +609,7 @@ openProductModal = function(id) {
     }
   } catch (_) {}
   chosenColor || (chosenColor = String(void 0 !== window.selectedModalColor && window.selectedModalColor || void 0 !== selectedModalColor && selectedModalColor || "").trim());
+  if ("كما بالصورة" === chosenColor || /^شكل\s*\d+$/.test(chosenColor)) chosenColor = "";
   const chosenImg = ("function" == typeof window.tdResolveVariantImage ? window.tdResolveVariantImage(product, chosenColor) : product.image) || product.image, sizeLabel = chosenColor ? `${size} • ${chosenColor}` : size, finalUsd = getDiscountedUsd(product), existing = state.cart.find((c => c.productId === product.id && c.size === sizeLabel && (c.image || "") === (chosenImg || "")));
   existing ? (existing.qty += 1, chosenImg && (existing.image = chosenImg), chosenColor && (existing.color = chosenColor)) : state.cart.push({
     id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -783,7 +797,7 @@ function showInAppPushNotif(n) {
       localStorage.setItem("bushra_notifs_v1", JSON.stringify(custNotifications));
     } catch (e) {}
   }
-  document.getElementById("custNotifDot")?.classList.remove("hidden"), document.getElementById("pushNotifBanner"), 
+  document.getElementById("custNotifDot")?.classList.remove("hidden"); if (window.__tdNotifPrefs && window.__tdNotifPrefs.offers === false) return; document.getElementById("pushNotifBanner"), 
   document.getElementById("pushNotifImg");
   try {
     window.TrendABAndroid ? "function" == typeof window.TrendABAndroid.markNotifSeen && window.TrendABAndroid.markNotifSeen(String(savedN.id || "")) : "Notification" in window && "granted" === Notification.permission && new Notification(savedN.title || "TrendAB", {
@@ -1348,10 +1362,9 @@ switchTab = function(tabName) {
   _baseSwitchTabV18(tabName), "messages" === tabName && (markAllMessagesSeen(), updateBadges());
 }, (updateBadges = function() {
   _baseUpdateBadgesV18();
-  const mb = document.getElementById("msgBadge");
-  if (!mb) return;
-  if ("messages" === activeTab) return markAllMessagesSeen(), mb.classList.add("hidden"), 
-  void (mb.textContent = "0");
+  const mb = document.getElementById("msgBadge"), hb = document.getElementById("hdrChatBadge");
+  if (!mb && !hb) return;
+  if ("messages" === activeTab) return markAllMessagesSeen(), mb && (mb.classList.add("hidden"), mb.textContent = "0"), hb && (hb.classList.add("hidden"), hb.style.display = "none", hb.textContent = "0"), void 0;
   const unreadMsgs = (state.messages || []).filter((m => m && m.id && !_seenMsgIds.has(m.id))), unread = unreadMsgs.length;
   if (unread > 0) {
     if (!window._notifiedChatIds) try {
@@ -1367,8 +1380,35 @@ switchTab = function(tabName) {
       localStorage.setItem("trendab_notified_chat_ids_v1", JSON.stringify([ ...window._notifiedChatIds ].slice(-200)));
     } catch (_) {}
   }
-  mb.textContent = unread, mb.classList.toggle("hidden", 0 === unread);
-})(), renderShop(), window.setStoreCurrency = function(curr) {
+  mb && (mb.textContent = unread, mb.classList.toggle("hidden", 0 === unread)), hb && (hb.textContent = unread > 99 ? "99+" : String(unread), hb.classList.toggle("hidden", 0 === unread), hb.style.display = 0 === unread ? "none" : "inline-flex"), window.tdSyncWatchedAndCart && window.tdSyncWatchedAndCart();
+})(), (window.tdSyncWatchedAndCart = function() {
+  try {
+    var br = window.TrendABAndroid || window.TrendABNative;
+    if (!br) return;
+    var idsSet = new Set();
+    var cart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : [];
+    cart.forEach(function(it) { if (it && (it.productId || it.id)) idsSet.add(String(it.productId || it.id)); });
+    if (typeof wishlistIds !== "undefined" && wishlistIds) wishlistIds.forEach(function(id) { if (id) idsSet.add(String(id)); });
+    var csv = Array.from(idsSet).sort().join(",");
+    if (typeof br.syncWatchedProducts === "function" && window._tdLastWatchedCsv !== csv) {
+      window._tdLastWatchedCsv = csv;
+      br.syncWatchedProducts(csv);
+    }
+    var cnt = cart.reduce(function(a, it) { return a + (Number(it && it.qty) || 1); }, 0);
+    var firstIt = cart[0] || null;
+    var firstPid = firstIt ? String(firstIt.productId || firstIt.id || "") : "";
+    var prod = (firstPid && window.state && Array.isArray(window.state.products)) ? window.state.products.find(function(x) { return x && String(x.id) === firstPid; }) : null;
+    var pName = (prod && prod.name) || (firstIt && firstIt.name) || "منتجاتك المختارة";
+    var pImg = (prod && (prod.image || (Array.isArray(prod.images) && prod.images[0]))) || (firstIt && firstIt.image) || "";
+    if (!/^https:\/\//i.test(pImg)) pImg = "";
+    var sig = cnt + "|" + firstPid;
+    if (typeof br.syncCartReminder === "function" && window._tdLastCartSig !== sig) {
+      window._tdLastCartSig = sig;
+      if (cnt <= 0) br.syncCartReminder("", "", "", "", 0);
+      else br.syncCartReminder("🛍️ سلتك في TrendAB بانتظارك!", pName + (cnt > 1 ? " و" + (cnt - 1) + " منتجات أخرى — لا تدع غيرك يسبقك إليها!" : " لا يزال متوفراً — أكمل طلبك الآن!"), pImg, firstPid, cnt);
+    }
+  } catch (_) {}
+}), renderShop(), window.setStoreCurrency = function(curr) {
   state.currency = "USD" === curr ? "USD" : "SYP", saveState(), updateCurrencyButtonsUI(), 
   renderShop(), "cart" === activeTab && renderCart(), selectedModalProduct && document.getElementById("productModal") && !document.getElementById("productModal").classList.contains("hidden") && openProductModal(selectedModalProduct.id);
 };
@@ -1408,3 +1448,37 @@ openProductModal = function(id) {
 
 let _heroIdx = 0, _heroTimer = null;
 
+
+
+;(function(){
+  try {
+    var prefs = JSON.parse(localStorage.getItem('td_notif_prefs_v1') || '{}');
+    var oc = prefs.ordersChat !== false;
+    var of = prefs.offers !== false;
+    window.__tdNotifPrefs = { ordersChat: oc, offers: of };
+    function syncPrefs() {
+      var p = {
+        ordersChat: document.getElementById('tdPrefOrdersChat') ? !!document.getElementById('tdPrefOrdersChat').checked : true,
+        offers: document.getElementById('tdPrefOffers') ? !!document.getElementById('tdPrefOffers').checked : true
+      };
+      window.__tdNotifPrefs = p;
+      try { localStorage.setItem('td_notif_prefs_v1', JSON.stringify(p)); } catch(_) {}
+      try {
+        if (window.TrendABAndroid && typeof window.TrendABAndroid.setNotifPrefs === 'function') {
+          window.TrendABAndroid.setNotifPrefs(p.ordersChat, p.offers);
+        }
+      } catch(_) {}
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      var e1 = document.getElementById('tdPrefOrdersChat');
+      var e2 = document.getElementById('tdPrefOffers');
+      if (e1) { e1.checked = oc; e1.addEventListener('change', syncPrefs); }
+      if (e2) { e2.checked = of; e2.addEventListener('change', syncPrefs); }
+      try {
+        if (window.TrendABAndroid && typeof window.TrendABAndroid.setNotifPrefs === 'function') {
+          window.TrendABAndroid.setNotifPrefs(oc, of);
+        }
+      } catch(_) {}
+    });
+  } catch(_) {}
+})();

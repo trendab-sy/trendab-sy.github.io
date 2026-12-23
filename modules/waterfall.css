@@ -1,0 +1,245 @@
+/* TrendAB Module: Waterfall Layout (v493 — SINGLE SOURCE OF TRUTH)
+   Owns ALL product listing grids:
+   - #productGrid (Home)
+   - #tdCatPageGrid (Isolated category page)
+   - #tdCatsProdGrid (Categories tab)
+   - .td-fs-wf-flex (Top swipe tabs: وصل حديثاً، التخفيضات، محلي سريع، عالمي، نسائي، رجالي، أطفال)
+   Pure Flex two-column / responsive waterfall. Zero CSS column-count, zero MutationObserver, zero GPU bloat. */
+
+.td-fs-wf-flex,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active {
+  column-count: unset !important;
+  column-gap: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  overflow-anchor: none !important;
+}
+
+.td-fs-wf-flex > .td-wf-col,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active > .td-wf-col {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.td-fs-wf-flex .td-fs-card,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .td-wf-col > .td-cats-pcard,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .td-wf-col > article,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .td-wf-col > .pc {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+  will-change: auto !important;
+}
+
+.td-fs-wf-flex .td-fs-ar-wrap,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+  width: 100% !important;
+  overflow: hidden !important;
+  background: #f1f5f9;
+}
+
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+  aspect-ratio: var(--td-card-ar, 3 / 4) !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 110px !important;
+}
+
+html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap,
+html[data-theme="dark"] #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap {
+  background: #18202c;
+}
+
+.td-fs-wf-flex .td-fs-ar-wrap img,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+  display: block !important;
+}
+
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active > #tdCatsMoreWrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active > :not(.td-wf-col) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+}
+
+/* Disable heavy per-card content-visibility jumps & GPU blur on scrolling grids */
+#productGrid .pc,
+#tdCatPageGrid article,
+#tdCatsProdGrid article,
+#tsrGrid .tsr-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+  will-change: auto !important;
+}
+#productGrid .pc *,
+#tdCatPageGrid article *,
+#tdCatsProdGrid article *,
+.td-fs-wf-flex .td-fs-card * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (min-width: 1024px) {
+  .td-fs-wf-flex,
+  #tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+  #tdCatPageGrid.td-cat-resp-grid.td-wf-active,
+  #productGrid {
+    gap: 16px !important;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+  .td-fs-wf-flex > .td-wf-col,
+  #tdCatsProdGrid.td-cats-prod-grid.td-wf-active > .td-wf-col,
+  #tdCatPageGrid.td-cat-resp-grid.td-wf-active > .td-wf-col {
+    gap: 16px !important;
+  }
+}
+@media (min-width: 1440px) {
+  .td-fs-wf-flex,
+  #tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+  #tdCatPageGrid.td-cat-resp-grid.td-wf-active,
+  #productGrid {
+    max-width: 1400px;
+  }
+}
+
+/* v503: Prevent scroll-anchoring jumps on Mi Browser, Samsung Internet & Chrome */
+#tab-shop,
+#tdFeedViewport,
+#tdFeedTrack,
+.td-pager-pane,
+#productGrid {
+  overflow-anchor: none !important;
+}
+.td-pager-pane .product-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  contain: layout style !important;
+}
+#tdQuickChipsSlot.td-qc-stuck {
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.hero16x7 .hs img {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+/* v594: كروت موحّدة — نسبة 4:5 ثابتة مع قص، بدل الارتفاع الطبيعي للصورة.
+   هذا يحل: الكروت بارتفاعات مختلفة، والكرت الأطول من الشاشة، والفراغ الأبيض. */
+#productGrid .pc-img-wrap,
+#productGrid article > div:first-child,
+#productGrid .pc .pc-img,
+.td-fs-wf-flex .td-fs-ar-wrap,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: #f1f5f9 !important;
+}
+
+#productGrid .pc-img-wrap img,
+#productGrid article > div:first-child img,
+#productGrid .pc .pc-img img,
+.td-fs-wf-flex .td-fs-ar-wrap img,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+  display: block !important;
+}
+
+#productGrid,
+.td-fs-wf-flex,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active {
+  overflow-anchor: none !important;
+}
+
+/* v503: SHEIN/Trendyol visual polish (zero regression) */
+#tdQuickChipsSlot {
+  position: relative !important;
+  top: auto !important;
+  z-index: 10 !important;
+}
+#productGrid .aspect-\[3\/4\],
+#productGrid .aspect-\[4\/5\],
+#productGrid .aspect-square {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  max-height: none !important;
+}
+#productGrid .pc h3,
+#productGrid article h3,
+.td-fs-wf-flex .td-fs-card h3,
+#tdCatPageGrid article h3,
+#tdCatsProdGrid article h3,
+#productGrid .pc .td-prod-title,
+.td-fs-wf-flex .td-fs-title {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.35 !important;
+}
+#modalThumbs button,
+#modalGalleryThumbs button,
+#modalThumbs > *,
+#modalGalleryThumbs > * {
+  background: linear-gradient(90deg, rgba(148,163,184,0.16) 25%, rgba(148,163,184,0.28) 50%, rgba(148,163,184,0.16) 75%) !important;
+  background-size: 200% 100% !important;
+  animation: tdSkel 1.2s infinite !important;
+}
+#modalThumbs img,
+#modalGalleryThumbs img {
+  background: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* v503: Show ALL product modal color swatches cleanly without horizontal clipping,
+   and unlock any remaining 3:4 fixed ratio on #productGrid .pc desktop cards. */
+#modalColors {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 8px !important;
+}
+/* v594: أزلنا تجاوز النسبة الطبيعية المتأخر حتى لا يلغي نسبة 4:5 */

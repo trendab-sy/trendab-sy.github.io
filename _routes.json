@@ -1,1 +1,27 @@
-{"version":1,"include":["/","/index.html","/img-opt","/sitemap.xml","/robots.txt","/api/create-order"],"exclude":["/img/*","/manifest.json","/sw.js","/store_config.js","/store-fixes.js","/icon-*.png","/store-plus.js"]}
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/index.html",
+    "/img-opt",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/api/create-order",
+    "/firebase.json",
+    "/firebase.rules.json",
+    "/database.rules.json",
+    "/_headers",
+    "/_worker.js",
+    "/_routes.json",
+    "/wrangler.toml"
+  ],
+  "exclude": [
+    "/img/*",
+    "/manifest.json",
+    "/sw.js",
+    "/store_config.js",
+    "/store-fixes.js",
+    "/icon-*.png",
+    "/store-plus.js"
+  ]
+}

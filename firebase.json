@@ -11,7 +11,41 @@
       "_routes.json",
       ".*",
       "src/**",
-      "build.mjs"
+      "build.mjs",
+      "generate_product_pages.mjs",
+      "README-SEO-AR.md",
+      ".seo_cache.json",
+      ".github/**",
+      ".git",
+      ".git/**",
+      "**/.git/**",
+      ".github",
+      "**/.github/**",
+      ".env",
+      ".env.*",
+      "**/.env",
+      "**/.env.*",
+      ".htaccess",
+      ".htpasswd",
+      ".gitignore",
+      ".gitattributes",
+      ".nojekyll",
+      "**/.DS_Store",
+      "**/node_modules/**",
+      "**/*.map",
+      "**/*.log",
+      "**/*.zip",
+      "**/*.bak",
+      "**/*.sql",
+      "**/*.sh",
+      "**/*.py",
+      "**/*.keystore",
+      "**/*.jks",
+      "database.rules.json",
+      "*.md",
+      "wrangler.toml",
+      "package.json",
+      "package-lock.json"
     ],
     "headers": [
       {
@@ -43,7 +77,11 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'"
+            "value": "default-src 'self'; script-src 'self' https://accounts.google.com https://www.googleapis.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://i.ibb.co https://res.cloudinary.com https://wsrv.nl https://drive.usercontent.google.com https://*.googleusercontent.com https://accounts.google.com; font-src 'self' data:; connect-src 'self' https://trendab.pages.dev https://challenges.cloudflare.com https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://www.googleapis.com https://trendab-ai.trendab-store.workers.dev https://trendab-push.trendab-store.workers.dev https://i.ibb.co https://res.cloudinary.com https://wsrv.nl; frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'self'"
+          },
+          {
+            "key": "X-Permitted-Cross-Domain-Policies",
+            "value": "none"
           }
         ]
       },
@@ -73,6 +111,13 @@
             "value": "no-cache, no-store, must-revalidate"
           }
         ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/p/:id.html",
+        "destination": "/p/:id/",
+        "type": 301
       }
     ]
   },

@@ -1,0 +1,275 @@
+/* TrendAB Module: Native App & WebView Feel (v493 — SINGLE SOURCE OF TRUTH)
+   Owns: tap latency removal, hidden scrollbars, no chrome text-select/image-drag,
+   safe overscroll, 16px mobile input zoom lock, keyboard-safe focus outlines. */
+
+html, body {
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+[id$="Modal"] *::-webkit-scrollbar,
+.td-cats-scroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+button, a, [role="button"], .pc, .td-cats-pcard, .td-fs-card, .nav-btn, .cat-pill {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+header, nav, footer, button, a, [role="button"], .pc, .td-cats-pcard, .td-fs-card, .nav-btn, .cat-pill, .pc-img-wrap, .badge, .td-pill {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select, [contenteditable="true"], .td-selectable, #modalDesc, #tdLiveTrackStatus, #tdTrackOrderInput {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+}
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none !important;
+}
+.pc:active, .td-cats-pcard:active, .td-fs-card:active {
+  transform: scale(0.985);
+  transition: transform 0.09s ease;
+}
+nav button:active, .nav-btn:active {
+  transform: scale(0.92);
+  transition: transform 0.08s cubic-bezier(.22, 1, .36, 1);
+}
+.modal, [id$="Modal"] > div {
+  overscroll-behavior-y: contain;
+}
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="number"],
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
+
+/* ===== TrendAB v557: 60fps GPU-only modal motion + Policy Card + Order Success ===== */
+#productModal:not(.hidden) {
+  animation: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(12, 10, 9, 0.78) !important;
+}
+#productModal:not(.hidden) > div {
+  animation: none !important;
+  will-change: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+@keyframes tdOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tdSheetSlideUp {
+  from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+#tdPolicyInfoCard {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.dark #tdPolicyInfoCard,
+body.dark #tdPolicyInfoCard,
+[data-theme="dark"] #tdPolicyInfoCard {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+#tdPolicyInfoCard .td-pol-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+html.dark #tdPolicyInfoCard .td-pol-row,
+body.dark #tdPolicyInfoCard .td-pol-row,
+[data-theme="dark"] #tdPolicyInfoCard .td-pol-row {
+  color: #e2e8f0;
+}
+#tdPolicyInfoCard .td-pol-ico {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-top: 1px;
+}
+html.dark #tdPolicyInfoCard .td-pol-ico,
+body.dark #tdPolicyInfoCard .td-pol-ico,
+[data-theme="dark"] #tdPolicyInfoCard .td-pol-ico {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+#tdPolicyInfoCard b {
+  font-weight: 800;
+  color: #0f172a;
+}
+html.dark #tdPolicyInfoCard b,
+body.dark #tdPolicyInfoCard b,
+[data-theme="dark"] #tdPolicyInfoCard b {
+  color: #f8fafc;
+}
+
+#tdOrderSuccessModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(12, 10, 9, 0.68);
+  padding: 0;
+}
+#tdOrderSuccessModal.td-open {
+  display: flex;
+  animation: tdOverlayFade .20s cubic-bezier(.22, 1, .36, 1) both;
+}
+@media (min-width: 640px) {
+  #tdOrderSuccessModal { align-items: center; padding: 16px; }
+}
+#tdOrderSuccessModal .td-succ-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 26px 26px 0 0;
+  padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.22);
+  animation: tdSheetSlideUp .26s cubic-bezier(.22, 1, .36, 1) both;
+  will-change: transform, opacity;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  #tdOrderSuccessModal .td-succ-sheet { border-radius: 26px; }
+}
+html.dark #tdOrderSuccessModal .td-succ-sheet,
+body.dark #tdOrderSuccessModal .td-succ-sheet,
+[data-theme="dark"] #tdOrderSuccessModal .td-succ-sheet {
+  background: #111827;
+  color: #f8fafc;
+}
+.td-succ-badge {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #059669, #0f766e);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+}
+.td-succ-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 900;
+  direction: ltr;
+  margin: 8px auto 14px;
+  color: #0f172a;
+}
+html.dark .td-succ-id,
+body.dark .td-succ-id,
+[data-theme="dark"] .td-succ-id {
+  background: #1e293b;
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
+}
+.td-succ-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 12px 0 14px;
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+html.dark .td-succ-steps,
+body.dark .td-succ-steps,
+[data-theme="dark"] .td-succ-steps {
+  background: rgba(30, 41, 59, 0.6);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+.td-succ-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.25;
+}
+.td-succ-step .dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+}
+.td-succ-step.active {
+  color: #0f766e;
+  font-weight: 900;
+}
+.td-succ-step.active .dot {
+  background: #0f766e;
+  color: #ffffff;
+}
+body.td-succ-lock #trendabFloatingWa,
+body.td-succ-lock #tdAiFab,
+body.td-succ-lock .td-float-wa {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

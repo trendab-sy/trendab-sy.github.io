@@ -1,0 +1,611 @@
+/* TrendAB Module: Theme & Editorial Polish (v493)
+   Owns: footer card, dark-mode contrast fixes, About modal clearance, floating button shrink.
+   Do NOT place waterfall or WebView touch rules here. */
+
+/* TrendAB Refined Polish v429 — Original Teal & Pearl Identity (Zero Image Cropping) */
+html:not([data-theme="dark"]) body{
+  background-color:#f8f9fa!important;
+  color:#1c1917!important;
+}
+#tdCatsProdGrid article,
+#productsGrid article{
+  border:1px solid rgba(15,118,110,.09)!important;
+  border-radius:18px!important;
+  box-shadow:0 8px 22px -16px rgba(15,23,42,.18),0 2px 6px rgba(15,23,42,.04)!important;
+  transition:transform .15s ease!important;contain:layout style;
+}
+#tdCatsProdGrid article:hover,
+#productsGrid article:hover{
+  transform:translateY(-2px);
+  border-color:rgba(13,148,136,.24)!important;
+  box-shadow:0 14px 28px -16px rgba(13,148,136,.22),0 4px 10px rgba(15,23,42,.05)!important;
+}
+#modalGalleryTrack img,
+#modalImg{
+  object-fit:contain!important;
+}
+/* Footer Logo Visibility Override (01-core.css had display:none !important) */
+#storeFooter #footerBrandCard{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:transparent!important;
+  border:none!important;
+}
+/* Clean Editorial Footer Card (Original Palette + Dark Mode Safe) */
+.td-ft-card{
+  background:#ffffff;
+  border:1px solid rgba(28,25,23,.08);
+  border-top:2px solid #0d9488;
+  border-radius:22px;
+  box-shadow:0 12px 30px -20px rgba(15,23,42,.18);
+  padding:20px 16px 18px;
+}
+html[data-theme="dark"] .td-ft-card{
+  background:#16191f!important;
+  border-color:rgba(255,255,255,.10)!important;
+  border-top-color:#14b8a6!important;
+}
+.td-ft-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px;border-radius:999px;
+  background:#f0fdfa;border:1px solid #ccfbf1;
+  color:#0f766e;font-size:11.5px;font-weight:800;text-decoration:none;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.td-ft-pill:hover{border-color:#0d9488;transform:translateY(-1px);}
+html[data-theme="dark"] .td-ft-pill{
+  background:rgba(20,184,166,.12)!important;border-color:rgba(20,184,166,.28)!important;color:#5eead4!important;
+}
+.td-ft-soc{
+  width:36px;height:36px;border-radius:9999px;
+  background:#f4f4f5;border:1px solid #e4e4e7;
+  color:#3f3f46;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  transition:transform .15s ease,background .15s ease,color .15s ease,border-color .15s ease;
+}
+.td-ft-soc:hover{background:#0f766e;color:#ffffff;border-color:#0f766e;transform:translateY(-1px);}
+html[data-theme="dark"] .td-ft-soc{
+  background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#e4e4e7!important;
+}
+.td-ft-sig{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:999px;
+  background:#fafaf9;border:1px solid #e7e5e4;
+}
+html[data-theme="dark"] .td-ft-sig{
+  background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important;
+}
+html[data-theme="dark"] #footerBrandTitle .trendab-hdr-main{color:#f4f4f5!important;}
+
+header,#bottomNavBar{transform:none;will-change:transform;}
+
+#cartItemsContainer .rounded-2xl,.td-cart-selbar,#storeFooter{contain:layout style;}
+
+/* Native-App Touch Responsiveness & Micro-Interactions (v429) */
+button,a,[role="button"],.product-open{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#tdCatsProdGrid article:active,#productsGrid article:active,.td-ft-pill:active,.td-ft-soc:active,#tdCartStickyBar button:active{transform:scale(0.975)!important;transition:transform .08s ease!important;}
+img[data-orig]{opacity:0;transition:opacity .18s ease;}
+img[data-orig][data-ld="1"],img[data-orig][data-fb]{opacity:1;}
+#productModal:not(.hidden)>div,#cartModal:not(.hidden)>div{animation:tdModalPop .2s cubic-bezier(.22,1,.36,1) both;}
+@keyframes tdModalPop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.td-cart-del-btn{width:30px;height:30px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;cursor:pointer;transition:transform .12s ease,background .12s ease;}
+.td-cart-del-btn:active{transform:scale(0.92);}
+html[data-theme="dark"] .td-cart-del-btn{background:rgba(239,68,68,.18)!important;color:#f87171!important;border-color:rgba(248,113,113,.38)!important;}
+html[data-theme="dark"] #tdCartSelBar{background:#16191f!important;border-color:rgba(255,255,255,.10)!important;color:#f3f4f6!important;}
+
+/* v429: floating buttons shrink while scrolling down (JS toggles body.td-float-shrunk) */
+#floatingWaBtn,#floatingAiWrap{transition:transform .3s ease,opacity .3s ease!important;}
+body.td-float-shrunk #floatingWaBtn{transform:scale(.72)!important;opacity:.55!important;}
+body.td-float-shrunk #floatingWaBtn .wa-label{display:none!important;}
+body.td-float-shrunk #floatingAiWrap{transform:scale(.72)!important;opacity:.55!important;transform-origin:bottom left;}
+@media (prefers-reduced-motion:reduce){#floatingWaBtn,#floatingAiWrap{transition:none!important;}}
+/* v476: Smooth 60fps waterfall (no content-visibility reflow jank) + exact left-axis lock for AI & WA FABs + clean modal scrolling */
+#tdCatsProdGrid.td-cats-prod-grid article,
+#productsGrid article,
+#productGrid article {
+  contain: layout style;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+}
+#floatingWaBtn,
+a#floatingWaBtn.floating-wa-btn {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+}
+#floatingAiWrap,
+div#floatingAiWrap.floating-ai-wrap {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  direction: ltr !important;
+  z-index: 46 !important;
+}
+#floatingAiWrap .floating-ai-btn,
+#openAiAssistBtn {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  align-self: flex-start !important;
+  transform: none !important;
+}
+#floatingAiWrap #aiPromptBubble {
+  align-self: flex-start !important;
+  margin: 0 !important;
+  direction: rtl !important;
+}
+#aboutStoreModal > div {
+  max-height: 88dvh !important;
+  max-height: 88vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#aboutStoreModal .td-about-scroll-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+}
+
+
+/* v479: silky smooth waterfall containment */
+#productGrid.td-wf-active,
+#tdCatPageGrid.td-wf-active {
+  overflow-anchor: none !important;
+}
+#productGrid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-wf-active > .td-wf-col {
+  contain: layout style;
+  transform: none;
+}
+#productGrid.td-wf-active .td-wf-col > .pc,
+#productGrid.td-wf-active .td-wf-col > article,
+#tdCatPageGrid.td-wf-active .td-wf-col > .pc,
+#tdCatPageGrid.td-wf-active .td-wf-col > article {
+  contain: layout style paint;
+  overflow-anchor: none;
+}
+#productGrid.td-wf-active .pc-img-wrap,
+#tdCatPageGrid.td-wf-active .pc-img-wrap {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  overflow: hidden !important;
+}
+#productGrid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-wf-active .pc-img-wrap img {
+  transform: none;
+}
+
+
+/* v480: dark-mode polish + about modal bottom clearance + samsung ai logo */
+html[data-theme="dark"] .td-footer-policy-box {
+  background: rgba(15, 118, 110, 0.16) !important;
+  border-color: rgba(45, 212, 191, 0.34) !important;
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .td-footer-policy-box span,
+html[data-theme="dark"] .td-footer-policy-box strong {
+  color: #5eead4 !important;
+}
+html[data-theme="dark"] .td-consent-pill,
+html[data-theme="dark"] #tdCartTermsWrap {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border-color: rgba(94, 234, 212, 0.28) !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .td-consent-pill label,
+html[data-theme="dark"] #tdCartTermsWrap label,
+html[data-theme="dark"] .td-consent-pill span,
+html[data-theme="dark"] #tdCartTermsWrap span {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .td-consent-pill a,
+html[data-theme="dark"] #tdCartTermsWrap a {
+  color: #5eead4 !important;
+}
+/* Samsung Internet forced-dark protection for floating AI icon */
+#floatingAiWrap .floating-ai-btn,
+#openAiAssistBtn {
+  background: #ffffff !important;
+  forced-color-adjust: none !important;
+}
+#floatingAiWrap .floating-ai-btn img,
+#openAiAssistBtn img {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  background: #ffffff !important;
+  forced-color-adjust: none !important;
+}
+/* About modal bottom clearance so copyright line is never clipped */
+#aboutStoreModal > div {
+  max-height: 82dvh !important;
+  max-height: 82vh !important;
+  margin-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  overflow: hidden !important;
+}
+#aboutStoreModal .td-about-scroll-body {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* v513: High-contrast color swatch labels in light & dark mode */
+.td-swatch-cap {
+  color: #44403c;
+  font-weight: 600;
+}
+.td-swatch-cap.is-active {
+  color: #0f766e;
+  font-weight: 800;
+}
+html.dark .td-swatch-cap,
+body.dark .td-swatch-cap,
+[data-theme="dark"] .td-swatch-cap {
+  color: #e2e8f0 !important;
+}
+html.dark .td-swatch-cap.is-active,
+body.dark .td-swatch-cap.is-active,
+[data-theme="dark"] .td-swatch-cap.is-active {
+  color: #5eead4 !important;
+}
+
+/* v513: Cart header close button (fixes white circle in dark mode) */
+.td-cart-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #f5f5f4;
+  border: 1px solid #e7e5e4;
+  color: #1c1917;
+  font-weight: 900;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.td-cart-close-btn:hover {
+  background: #e7e5e4;
+}
+html.dark .td-cart-close-btn,
+body.dark .td-cart-close-btn,
+[data-theme="dark"] .td-cart-close-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html.dark .td-cart-close-btn:hover,
+body.dark .td-cart-close-btn:hover,
+[data-theme="dark"] .td-cart-close-btn:hover {
+  background: #334155 !important;
+}
+
+/* v515: Desktop centered floating dock nav (keeps mobile bar 100% unchanged) */
+@media (min-width: 768px) {
+  nav.souq-nav.td-stp-nav {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(560px, calc(100vw - 32px)) !important;
+    bottom: 14px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(15, 118, 110, 0.14) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+    padding: 6px 14px !important;
+  }
+  html[data-theme="dark"] nav.souq-nav.td-stp-nav {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45) !important;
+  }
+}
+/* === v519: Product modal title/price stack & card price row fix === */
+#modalHeaderRow { display: flex !important; flex-direction: column !important; gap: 8px !important; width: 100% !important; }
+#modalTitle { word-break: normal !important; overflow-wrap: break-word !important; }
+#modalPriceWrap { width: 100% !important; min-width: 0 !important; text-align: right !important; }
+#modalPricePrimary { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-start !important; gap: 6px 8px !important; line-height: 1.35 !important; }
+#modalPricePrimary.td-modal-price-disc .td-disc-now { white-space: nowrap !important; }
+#modalPricePrimary .td-disc-pill, #modalPricePrimary .td-save-pill { white-space: nowrap !important; flex-shrink: 0 !important; }
+.pc-price > div { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; }
+.pc-price .pc-price-row { display: inline-flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 2px 6px !important; }
+.pc-price .pc-price-row s { order: 0 !important; margin: 0 !important; font-size: 11px !important; opacity: 0.72 !important; white-space: nowrap !important; }
+.pc-price small { order: 2 !important; display: block !important; line-height: 1.25 !important; }
+/* === v521: Real card color dots & clean description toggle === */
+.pc-cdots { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; flex-wrap: nowrap; }
+.pc-cdot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+.pc-cdot-more { font-size: 9.5px; font-weight: 800; color: #64748b; line-height: 1; }
+html[data-theme="dark"] .pc-cdot-more, body.dark .pc-cdot-more { color: #94a3b8; }
+#modalDesc.td-desc-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.td-desc-toggle-btn { margin-top: 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(15,118,110,0.28); background: rgba(15,118,110,0.08); color: var(--brand-primary,#0f766e); font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+html[data-theme="dark"] .td-desc-toggle-btn, body.dark .td-desc-toggle-btn { background: rgba(45,212,191,0.12); border-color: rgba(45,212,191,0.32); color: #5eead4; }
+/* === v522: Collapse specs list after 4 items === */
+#modalSpecsList.td-specs-clamped > li:nth-child(n+5) { display: none !important; }
+
+/* === v526: Dark-mode color dots ring & non-overlapping AI bubble === */
+html[data-theme="dark"] .pc-cdot,
+html.dark .pc-cdot,
+body.dark .pc-cdot {
+  border-color: rgba(255,255,255,0.36) !important;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
+}
+#tdAiPop {
+  display: none !important;
+}
+.pc-price .pc-price-row {
+  gap: 3px 8px !important;
+}
+
+/* TrendAB v560 — Clear Description heading & luxury section icon in Product Modal */
+.td-modal-desc-wrap {
+  margin-top: 12px;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.td-modal-desc-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+.td-modal-sec-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 118, 110, 0.12);
+  border: 1px solid rgba(15, 118, 110, 0.24);
+  color: #0f766e;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .td-modal-desc-head,
+html.dark .td-modal-desc-head {
+  color: #f8fafc;
+}
+html[data-theme="dark"] .td-modal-sec-ico,
+html.dark .td-modal-sec-ico {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(45, 212, 191, 0.32);
+  color: #5eead4;
+}
+
+/* === TrendAB v565 Visual & UX Polish === */
+
+/* Clean policy icon stroke color (light & dark) */
+#tdPolicyInfoCard .td-pol-ico {
+  color: #0f766e;
+  justify-content: center;
+}
+html[data-theme="dark"] #tdPolicyInfoCard .td-pol-ico,
+html.dark #tdPolicyInfoCard .td-pol-ico,
+body.dark #tdPolicyInfoCard .td-pol-ico {
+  color: #2dd4bf;
+}
+
+/* Cart recommendations: primary ink price + safe sticky bar clearance + desktop width */
+#tdCartRecsSection {
+  padding-bottom: 108px !important;
+}
+#tdCartRecsSection .td-crec-cost {
+  color: #1c1917 !important;
+}
+html[data-theme="dark"] #tdCartRecsSection .td-crec-cost,
+html.dark #tdCartRecsSection .td-crec-cost,
+body.dark #tdCartRecsSection .td-crec-cost {
+  color: #f3f4f6 !important;
+}
+@media (min-width: 768px) {
+  #tdCartRecsSection {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}
+
+/* Subtle shimmer placeholder on product cards & modal thumbnails while loading */
+@keyframes tdCardShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.pc-img,
+.td-thumb-btn,
+#tdCartRecsSection .td-crec-thumb {
+  background-color: #f1f5f9;
+  background-image: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: tdCardShimmer 1.4s ease-in-out infinite;
+}
+html[data-theme="dark"] .pc-img,
+html.dark .pc-img,
+body.dark .pc-img,
+html[data-theme="dark"] .td-thumb-btn,
+html.dark .td-thumb-btn,
+html[data-theme="dark"] #tdCartRecsSection .td-crec-thumb,
+html.dark #tdCartRecsSection .td-crec-thumb {
+  background-color: #1e293b;
+  background-image: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+}
+
+/* Desktop-only header cart button */
+#hdrDesktopCartBtn {
+  display: none !important;
+}
+@media (min-width: 768px) {
+  #hdrDesktopCartBtn {
+    display: inline-flex !important;
+  }
+}
+
+/* Mobile floating AI assist pill: keep compact so card badges stay clear */
+@media (max-width: 520px) {
+  #floatingAiWrap .floating-ai-bubble,
+  #floatingAiWrap .ai-help-pill,
+  #floatingAiWrap [class*="bubble"],
+  #floatingAiWrap [class*="greet"] {
+    display: none !important;
+  }
+  #floatingAiWrap #openAiAssistBtn {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+}
+
+/* Clearances for sticky header & checkout confirm bar */
+#tab-categories,
+#tab-home,
+#categorySection {
+  scroll-margin-top: 84px;
+}
+#checkoutCard {
+  padding-bottom: 100px !important;
+}
+
+/* === TrendAB v567: Shein-Style Instant Shell & Desktop Polish === */
+/* Hide mobile app download banner on desktop viewports */
+@media (min-width: 1024px) {
+  #tdBrowserAppBanner,
+  .td-bab-banner {
+    display: none !important;
+  }
+}
+
+/* Crisp static placeholder frames (lighter than animated shimmer on low-end phones) */
+.pc-img,
+.pc-img-wrap,
+.trendab-skel-img,
+.td-skel-img,
+.td-cats-pcard .pc-img-wrap,
+.tsr-img-wrap,
+.td-mini-img,
+.hs-skel {
+  background: #ededed !important;
+  animation: none !important;
+}
+html[data-theme="dark"] .pc-img,
+html[data-theme="dark"] .pc-img-wrap,
+html[data-theme="dark"] .trendab-skel-img,
+html[data-theme="dark"] .td-skel-img,
+html[data-theme="dark"] .td-cats-pcard .pc-img-wrap,
+html[data-theme="dark"] .tsr-img-wrap,
+html[data-theme="dark"] .td-mini-img,
+html[data-theme="dark"] .hs-skel {
+  background: #1c2330 !important;
+  animation: none !important;
+}
+.td-shimmer-host::before,
+.td-shimmer-host::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* Smooth GPU fade-in only for deferred images still loading */
+img.td-wait-img {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.td-img-ready img.td-wait-img,
+.td-ld img.td-wait-img,
+img.td-wait-img[data-eager="1"] {
+  opacity: 1;
+}
+
+/* Neutral clean fallback when a product/card image fails to load */
+img.td-img-broken {
+  opacity: 0.25 !important;
+  filter: grayscale(1);
+  background: #ededed;
+}
+html[data-theme="dark"] img.td-img-broken {
+  background: #1c2330;
+}
+
+
+/* Dark-mode contrast fix for empty-cart recommendations (v584) */
+html[data-theme="dark"] #tdCartRecsSection .td-crec-head,
+html[data-theme="dark"] .td-crec-head {
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .td-crec-head-ico {
+  background: rgba(20, 184, 166, 0.16) !important;
+  color: #2dd4bf !important;
+  border-color: rgba(45, 212, 191, 0.28) !important;
+}
+html[data-theme="dark"] .td-crec-row,
+html[data-theme="dark"] .td-crec-card {
+  background: #141d24 !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="dark"] .td-crec-row:active,
+html[data-theme="dark"] .td-crec-card:active {
+  background: #1b2730 !important;
+}
+html[data-theme="dark"] .td-crec-thumb {
+  background: #0f161b !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+html[data-theme="dark"] .td-crec-title,
+html[data-theme="dark"] .td-crec-name {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .td-crec-cost,
+html[data-theme="dark"] .td-crec-price {
+  color: #2dd4bf !important;
+}
+html[data-theme="dark"] .td-crec-go {
+  background: rgba(20, 184, 166, 0.14) !important;
+  color: #5eead4 !important;
+  border-color: rgba(45, 212, 191, 0.24) !important;
+}
+
+
+/* Uniform sleek old-SYP equivalent line (v585) */
+#modalPriceSecondary,
+#modalPriceOldSyp,
+.pc-syp-old {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  color: #78716c !important;
+  letter-spacing: 0 !important;
+  opacity: 0.92 !important;
+}
+html[data-theme="dark"] #modalPriceSecondary,
+html[data-theme="dark"] #modalPriceOldSyp,
+html[data-theme="dark"] .pc-syp-old {
+  color: #94a3b8 !important;
+  opacity: 0.92 !important;
+}

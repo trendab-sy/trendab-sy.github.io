@@ -395,11 +395,7 @@
       }) : setTimeout(step, 700);
     })));
   }
-  if ("undefined" != typeof document) var warmTries = 0, warmTimer = setInterval((function() {
-    warmTries++;
-    var prods = global.state && Array.isArray(global.state.products) ? global.state.products : null;
-    prods && prods.length ? (clearInterval(warmTimer), warmCatalog(prods)) : warmTries > 25 && clearInterval(warmTimer);
-  }), 800);
+  /* Background warmCatalog disabled for 60fps scrolling; runs on-demand when visual search is opened */
   global.TDVM = {
     extractFromImage: extractFromImage,
     extractSigFromRgba: extractSigFromRgba,

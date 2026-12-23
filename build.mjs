@@ -7,6 +7,7 @@ const coreFiles = [
   'src/js/03-cloud-sync-and-account.js',
   'src/js/04-ui-and-enhancements.js',
   'src/js/05-rail-polish-and-sw.js',
+  'src/js/07-google-auth.js',
 ];
 
 const coreJoined = coreFiles.map(f => fs.readFileSync(f, 'utf8').trim()).join(';\n') + ';\n';

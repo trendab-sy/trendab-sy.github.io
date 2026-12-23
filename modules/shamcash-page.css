@@ -1,0 +1,739 @@
+/* TrendAB v559 — Polished ShamCash Payment Page (#tdShamCashModal) */
+
+#tdShamCashModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 110 !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  #tdShamCashModal {
+    align-items: center !important;
+    padding: 16px !important;
+  }
+}
+
+#tdShamCashSheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 94dvh;
+  max-height: 94vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 26px 26px 0 0 !important;
+  box-shadow: 0 -14px 48px rgba(15, 23, 42, 0.28) !important;
+  padding: 14px 16px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  #tdShamCashSheet {
+    border-radius: 26px !important;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.34) !important;
+    padding: 18px 20px 22px !important;
+  }
+}
+
+/* Header */
+.td-sc-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: -14px;
+  z-index: 4;
+  background: #f8fafc;
+  margin: -14px -16px 0;
+  padding: 14px 16px 12px;
+}
+
+@media (min-width: 640px) {
+  .td-sc-hdr {
+    top: -18px;
+    margin: -18px -20px 0;
+    padding: 16px 20px 12px;
+  }
+}
+
+.td-sc-hdr-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.td-sc-logo-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.td-sc-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.td-sc-hdr-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.td-sc-hdr-sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.td-sc-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.td-sc-close-btn:active {
+  transform: scale(0.92);
+}
+
+/* Customer summary chip */
+#tdShamCashCustSummary {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 9px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #334155 !important;
+  line-height: 1.55 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Inner wrapper */
+#tdShamCashBox {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Amount Hero Card */
+.td-sc-amount-card {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 58%, #2563eb 100%);
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 22px rgba(15, 118, 110, 0.22);
+}
+
+.td-sc-amount-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+#tdShamCashTotalBadge {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  color: #ffffff !important;
+  padding: 6px 13px !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap;
+}
+
+/* Global lock notice */
+#tdShamCashGlobalLock {
+  background: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #92400e !important;
+  border-radius: 12px !important;
+  padding: 8px 11px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+}
+
+/* Account switcher pills */
+#tdShamCashAcctSwitch {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #e2e8f0;
+}
+
+#tdShamCashAcctSwitch.hidden {
+  display: none !important;
+}
+
+.td-sc-acct-btn {
+  flex: 1;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+/* Account & QR Card */
+#tdShamCashAccountCard {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.td-sc-step-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.td-sc-step-num {
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.td-sc-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.td-sc-info-lbl {
+  color: #64748b;
+  font-weight: 700;
+}
+
+#tdShamCashNameVal {
+  color: #0f172a !important;
+  font-weight: 900 !important;
+  font-size: 12.5px !important;
+}
+
+/* Number + Copy Box */
+.td-sc-num-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 8px 10px;
+}
+
+#tdShamCashNumVal {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  color: #0f766e !important;
+  letter-spacing: 0.4px;
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+#tdCopyShamCashBtn {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+#tdCopyShamCashBtn:active {
+  transform: scale(0.95);
+}
+
+/* QR Barcode Frame — ALWAYS white background for reliable scanning */
+#tdShamCashQrWrap {
+  border-top: 1px dashed #e2e8f0 !important;
+  padding-top: 14px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#tdShamCashQrWrap.hidden {
+  display: none !important;
+}
+
+.td-sc-qr-frame {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tdShamCashQrImg {
+  width: 192px !important;
+  height: 192px !important;
+  object-fit: contain !important;
+  display: block;
+  background: #ffffff !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+}
+
+.td-sc-qr-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-align: center;
+  margin: 0;
+}
+
+#tdSaveShamCashQrBtn {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 8px 16px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Proof / Receipt Upload Card */
+.td-sc-upload-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.td-sc-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px dashed #0f766e;
+  background: #f0fdfa;
+  border-radius: 14px;
+  padding: 16px 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.td-sc-dropzone:active {
+  background: #ccfbf1;
+}
+
+.td-sc-drop-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f766e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.14);
+}
+
+.td-sc-drop-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0f766e;
+}
+
+.td-sc-drop-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+#tdShamCashReceiptName {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  text-align: center;
+  min-height: 0;
+}
+
+.td-sc-receipt-preview {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 13px;
+  padding: 8px 10px;
+}
+
+.td-sc-receipt-preview.is-visible {
+  display: flex;
+}
+
+.td-sc-receipt-preview img {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #86efac;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.td-sc-receipt-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.td-sc-receipt-ok {
+  font-size: 12px;
+  font-weight: 900;
+  color: #166534;
+}
+
+.td-sc-receipt-tip {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.td-sc-receipt-rm {
+  border: 1px solid #fecaca;
+  background: #fff1f2;
+  color: #be123c;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#tdShamCashTxId {
+  width: 100%;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+#tdShamCashTxId:focus {
+  outline: none;
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+}
+
+/* Global Notice */
+#tdShamCashGlobalNotice {
+  background: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #78350f !important;
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+}
+
+/* Primary Submit Button */
+#submitInAppOrderBtn {
+  width: 100% !important;
+  padding: 14px 16px !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  box-shadow: 0 8px 22px rgba(15, 118, 110, 0.28) !important;
+  cursor: pointer;
+}
+
+#submitInAppOrderBtn:active {
+  transform: scale(0.98);
+}
+
+/* ================= DARK MODE ================= */
+html[data-theme="dark"] #tdShamCashSheet,
+html.dark #tdShamCashSheet {
+  background: #0b1120 !important;
+  color: #f1f5f9 !important;
+  border-color: #1e293b !important;
+}
+
+html[data-theme="dark"] .td-sc-hdr,
+html.dark .td-sc-hdr {
+  background: #0b1120;
+  border-bottom-color: #1e293b;
+}
+
+html[data-theme="dark"] .td-sc-hdr-title,
+html.dark .td-sc-hdr-title,
+html[data-theme="dark"] .td-sc-step-head,
+html.dark .td-sc-step-head,
+html[data-theme="dark"] #tdShamCashNameVal,
+html.dark #tdShamCashNameVal {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .td-sc-hdr-sub,
+html.dark .td-sc-hdr-sub,
+html[data-theme="dark"] .td-sc-info-lbl,
+html.dark .td-sc-info-lbl,
+html[data-theme="dark"] .td-sc-qr-hint,
+html.dark .td-sc-qr-hint,
+html[data-theme="dark"] .td-sc-drop-sub,
+html.dark .td-sc-drop-sub {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .td-sc-close-btn,
+html.dark .td-sc-close-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] #tdShamCashCustSummary,
+html.dark #tdShamCashCustSummary,
+html[data-theme="dark"] #tdShamCashAccountCard,
+html.dark #tdShamCashAccountCard,
+html[data-theme="dark"] .td-sc-upload-card,
+html.dark .td-sc-upload-card {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] #tdShamCashAcctSwitch,
+html.dark #tdShamCashAcctSwitch {
+  background: #1e293b;
+}
+
+html[data-theme="dark"] .td-sc-step-num,
+html.dark .td-sc-step-num {
+  background: rgba(20, 184, 166, 0.18);
+  color: #5eead4;
+}
+
+html[data-theme="dark"] .td-sc-num-box,
+html.dark .td-sc-num-box {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+html[data-theme="dark"] #tdShamCashNumVal,
+html.dark #tdShamCashNumVal {
+  color: #5eead4 !important;
+}
+
+html[data-theme="dark"] #tdShamCashQrWrap,
+html.dark #tdShamCashQrWrap {
+  border-top-color: #1f2937 !important;
+}
+
+html[data-theme="dark"] #tdSaveShamCashQrBtn,
+html.dark #tdSaveShamCashQrBtn {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .td-sc-dropzone,
+html.dark .td-sc-dropzone {
+  background: rgba(15, 118, 110, 0.14);
+  border-color: #14b8a6;
+}
+
+html[data-theme="dark"] .td-sc-drop-ico,
+html.dark .td-sc-drop-ico {
+  background: #0f172a;
+  color: #2dd4bf;
+}
+
+html[data-theme="dark"] .td-sc-drop-title,
+html.dark .td-sc-drop-title {
+  color: #5eead4;
+}
+
+html[data-theme="dark"] .td-sc-receipt-preview,
+html.dark .td-sc-receipt-preview {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+html[data-theme="dark"] .td-sc-receipt-ok,
+html.dark .td-sc-receipt-ok {
+  color: #86efac;
+}
+
+html[data-theme="dark"] .td-sc-receipt-tip,
+html.dark .td-sc-receipt-tip {
+  color: #bbf7d0;
+}
+
+html[data-theme="dark"] .td-sc-receipt-rm,
+html.dark .td-sc-receipt-rm {
+  background: rgba(190, 18, 60, 0.22);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+html[data-theme="dark"] #tdShamCashTxId,
+html.dark #tdShamCashTxId {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] #tdShamCashGlobalNotice,
+html.dark #tdShamCashGlobalNotice,
+html[data-theme="dark"] #tdShamCashGlobalLock,
+html.dark #tdShamCashGlobalLock {
+  background: rgba(146, 64, 14, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fde68a !important;
+}
+
+/* TrendAB v559 — QR error fallback placeholder */
+.td-sc-qr-fallback {
+  width: 192px;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  text-align: center;
+}
+.td-sc-qr-fallback.hidden {
+  display: none !important;
+}
+#tdShamCashQrImg.hidden {
+  display: none !important;
+}
+.td-sc-qr-fb-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #0f172a;
+}
+.td-sc-qr-fb-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.45;
+}
+.td-sc-qr-fb-btn {
+  margin-top: 2px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: none;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
