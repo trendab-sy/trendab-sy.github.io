@@ -137,7 +137,7 @@ function sanitizePublicConfig(input) {
   out.allowClientAiKey = false;
   return out;
 }
-const ORDER_CORS_ORIGINS = new Set(['https://trendab.web.app', 'https://trendab.pages.dev', 'https://trendab-sy.github.io']);
+const ORDER_CORS_ORIGINS = new Set(['https://trendab.web.app', 'https://trendab.pages.dev', 'https://trendab-sy.github.io', 'https://trendab-sy-github-io.pages.dev']);
 function getOrderCorsHeaders(req) {
   const origin = req.headers.get('Origin') || '';
   const h = { 'Vary': 'Origin' };
