@@ -954,9 +954,9 @@
       };
       if (next.name || next.phone || next.address) {
         localStorage.setItem("trendab_profile_v1", JSON.stringify(next));
-        var nm = document.getElementById("myAccName"); if (nm && !nm.value.trim()) nm.value = next.name;
-        var ph = document.getElementById("myAccPhone"); if (ph && !ph.value.trim()) ph.value = next.phone;
-        var ad = document.getElementById("myAccAddress"); if (ad && !ad.value.trim()) ad.value = next.address;
+        var nm = document.getElementById("myAccName"); if (nm && next.name) nm.value = next.name;
+        var ph = document.getElementById("myAccPhone"); if (ph && next.phone) ph.value = next.phone;
+        var ad = document.getElementById("myAccAddress"); if (ad && next.address) ad.value = next.address;
         if (typeof window.fillCheckoutFromProfile === "function") window.fillCheckoutFromProfile();
         if (typeof window.tdRenderAddressSummary === "function") window.tdRenderAddressSummary();
       }
@@ -1015,6 +1015,9 @@
           }
         } catch(_){}
       }
+      if (typeof window.tdSyncOrdersForGoogleUser === "function") {
+        try { window.tdSyncOrdersForGoogleUser(fbUser, tok); } catch (_) {}
+      }
       if (typeof window.tdPushGoogleSyncState === "function") window.tdPushGoogleSyncState(false);
     } catch(_){}
   };
@@ -1059,13 +1062,20 @@
           var wl = [];
           try { wl = JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]"); } catch(_){ wl = []; }
           if (!Array.isArray(wl)) wl = [];
+          var profLocal = null;
+          try { profLocal = JSON.parse(localStorage.getItem("trendab_profile_v1") || "null"); } catch (_) {}
           var payload = {
             updatedAt: Date.now(),
             cart: lightCart.length ? lightCart : null,
             wishlist: wl.length ? wl.slice(0, 200) : null
           };
+          if (profLocal && typeof profLocal === "object") {
+            if (profLocal.name) payload.name = String(profLocal.name).trim().slice(0, 120);
+            if (profLocal.phone) payload.phone = String(profLocal.phone).trim().slice(0, 40);
+            if (profLocal.address) payload.address = String(profLocal.address).trim().slice(0, 300);
+          }
           if (/^c_[a-f0-9]{16,64}$/i.test(cid)) payload.clientId = cid;
-          var hash = JSON.stringify({ c: payload.cart, w: payload.wishlist, i: payload.clientId });
+          var hash = JSON.stringify({ n: payload.name, ph: payload.phone, ad: payload.address, c: payload.cart, w: payload.wishlist, i: payload.clientId });
           if (!immediate && hash === _tdLastSyncHash) return;
           _tdLastSyncHash = hash;
           var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
