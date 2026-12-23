@@ -71,15 +71,7 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
   background: #18202c;
 }
 
-.td-fs-wf-flex .td-fs-ar-wrap img,
-#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
-#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
-  width: 100% !important;
-  height: auto !important;
-  object-fit: fill !important;
-  object-position: center !important;
-  display: block !important;
-}
+/* v601: قاعدة صور شبكات الفئات انحذفت — قاعدة v601 تحت بتغطيها. */
 
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active > #tdCatsMoreWrap,
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active > :not(.td-wf-col) {
@@ -154,9 +146,13 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v600: شبكة ماسونري بنمط Etsy — الصورة بنسبتها الطبيعية، بلا صندوق وبلا بلاطة.
-   ما في نسبة ثابتة ولا letterbox ولا قص ولا تكبير: ارتفاع الصورة هو ارتفاعها الطبيعي،
-   والكرت بياخد ارتفاعه من الصورة، والعمودين مستقلين. */
+/* v603: ماسونري بنمط Etsy مع سقف ارتفاع للصورة عند نسبة 0.60 (العرض/الارتفاع).
+   الصورة الأقصر من 0.60 بتضل بنسبتها الطبيعية بلا أي قص.
+   الصورة الأطول من 0.60 بتنقص من تحت بس (object-position: top center)،
+   فما بينقص شي من فوق وما بينقطع رأس الموديل.
+   السقف محسوب بـcqw من عرض الحاوية نفسها: 166.7cqw = العرض × 1.667 = العرض ÷ 0.60،
+   فبيشتغل على كل عرض شاشة بلا JS.
+   ما في إطار ولا بلاطة ولا خلفية ولا تكبير. */
 #productGrid .pc-img-wrap,
 #productGrid .pc > div:first-child,
 #productGrid .pc .pc-img,
@@ -185,11 +181,15 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   box-shadow: none !important;
   background: transparent !important;
   background-color: transparent !important;
+  container-type: inline-size !important;
+  --td-img-pos: top center;
 }
 
-/* الصورة بنسبتها الطبيعية: العرض 100% والارتفاع auto.
-   object-fit: fill مع ارتفاع auto = الصورة الأصلية بلا أي تغيير،
-   وما في cover ولا contain على أي صورة منتج. */
+/* الصورة: العرض 100% والارتفاع auto، وسقف ارتفاع = 1.667 من عرض الحاوية،
+   يعني نسبة 0.60 بالضبط.
+   الأقصر من السقف: صندوقها بنسبتها الطبيعية، وcover ما بيقص شي لأن نسبة الصندوق
+   نفس نسبة الصورة.
+   الأطول من السقف: الصندوق بينضغط للسقف وcover بيقص من تحت بس لأن المرساة top. */
 #productGrid .pc-img-wrap img,
 #productGrid .pc > div:first-child img,
 #productGrid .pc .pc-img img,
@@ -209,10 +209,10 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-deal-hero-img img {
   width: 100% !important;
   height: auto !important;
-  max-height: none !important;
+  max-height: 166.7cqw !important;
   min-height: 0 !important;
-  object-fit: fill !important;
-  object-position: center !important;
+  object-fit: cover !important;
+  object-position: var(--td-img-pos, top center) !important;
   transform: none !important;
   display: block !important;
   position: static !important;
@@ -232,7 +232,9 @@ html body #tdCatPageGrid article > div:first-child img,
 html body .td-fs-card img,
 html body .tsr-img-wrap img {
   height: auto !important;
-  object-fit: fill !important;
+  max-height: 166.7cqw !important;
+  object-fit: cover !important;
+  object-position: var(--td-img-pos, top center) !important;
   transform: none !important;
 }
 
