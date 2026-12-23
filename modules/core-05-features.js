@@ -977,8 +977,112 @@
           if (window.state) window.state.wishlist = merged;
         } catch(_){}
       }
+      if (Array.isArray(p.cart) && p.cart.length) {
+        try {
+          var localCart = [];
+          try { localCart = JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]"); } catch(_){}
+          if (!Array.isArray(localCart)) localCart = [];
+          var seenCart = {};
+          var mergedCart = [];
+          function addC(it) {
+            if (!it || typeof it !== "object") return;
+            var pid = String(it.productId || it.id || "");
+            if (!pid) return;
+            var ck = pid + "|" + String(it.size || "") + "|" + String(it.color || "");
+            if (seenCart[ck]) return;
+            seenCart[ck] = true;
+            var copy = Object.assign({}, it);
+            if (copy.image && /^data:/i.test(String(copy.image))) copy.image = "";
+            mergedCart.push(copy);
+          }
+          localCart.forEach(addC);
+          p.cart.forEach(addC);
+          if (mergedCart.length) {
+            localStorage.setItem("bushra_cart_v1", JSON.stringify(mergedCart));
+            if (window.state) window.state.cart = mergedCart;
+            if (typeof window.updateCartBadge === "function") window.updateCartBadge();
+            if (typeof window.renderCart === "function") window.renderCart();
+          }
+        } catch(_){}
+      }
+      if (p.clientId && typeof p.clientId === "string" && /^c_[a-f0-9]{16,64}$/i.test(p.clientId.trim())) {
+        try {
+          var cidCloud = p.clientId.trim();
+          localStorage.setItem("trendab_chat_cid_v1", cidCloud);
+          localStorage.setItem("bushra_client_id_v1", cidCloud);
+          if (window.TrendABAndroid && typeof window.TrendABAndroid.saveClientId === "function") {
+            window.TrendABAndroid.saveClientId(cidCloud);
+          }
+        } catch(_){}
+      }
+      if (typeof window.tdPushGoogleSyncState === "function") window.tdPushGoogleSyncState(false);
     } catch(_){}
   };
+
+  var _tdSyncPushTimer = null;
+  var _tdLastSyncHash = "";
+  window.tdPushGoogleSyncState = function(immediate) {
+    try {
+      clearTimeout(_tdSyncPushTimer);
+      var run = async function() {
+        try {
+          if (typeof firebase === "undefined" || !firebase.auth || !firebase.auth().currentUser) return;
+          var u = firebase.auth().currentUser;
+          if (!u || u.isAnonymous || !u.uid) return;
+          var tok = await u.getIdToken(false);
+          if (!tok) return;
+          var rawCart = [];
+          try {
+            rawCart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]");
+          } catch(_){ rawCart = []; }
+          if (!Array.isArray(rawCart)) rawCart = [];
+          var lightCart = rawCart.slice(0, 80).map(function(it) {
+            if (!it || typeof it !== "object") return null;
+            var img = String(it.image || "");
+            if (/^data:/i.test(img)) img = "";
+            return {
+              productId: String(it.productId || it.id || ""),
+              id: String(it.id || it.productId || ""),
+              code: String(it.code || ""),
+              name: String(it.name || "").slice(0, 140),
+              size: String(it.size || "").slice(0, 60),
+              color: String(it.color || "").slice(0, 60),
+              priceUsd: Number(it.priceUsd || 0),
+              qty: Math.max(1, Math.min(50, Math.round(Number(it.qty || 1)))),
+              origin: it.origin === "global" ? "global" : "local",
+              selected: it.selected !== false,
+              image: img.slice(0, 500)
+            };
+          }).filter(function(x){ return x && x.productId; });
+          var cid = "";
+          try { cid = String(localStorage.getItem("trendab_chat_cid_v1") || localStorage.getItem("bushra_client_id_v1") || "").trim(); } catch(_){}
+          var wl = [];
+          try { wl = JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]"); } catch(_){ wl = []; }
+          if (!Array.isArray(wl)) wl = [];
+          var payload = {
+            updatedAt: Date.now(),
+            cart: lightCart.length ? lightCart : null,
+            wishlist: wl.length ? wl.slice(0, 200) : null
+          };
+          if (/^c_[a-f0-9]{16,64}$/i.test(cid)) payload.clientId = cid;
+          var hash = JSON.stringify({ c: payload.cart, w: payload.wishlist, i: payload.clientId });
+          if (!immediate && hash === _tdLastSyncHash) return;
+          _tdLastSyncHash = hash;
+          var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
+          await fetch(base + "/users/" + encodeURIComponent(u.uid) + "/profile.json?auth=" + encodeURIComponent(tok), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch(_){}
+      };
+      if (immediate) run();
+      else _tdSyncPushTimer = setTimeout(run, 2500);
+    } catch(_){}
+  };
+  window.addEventListener("online", function(){ try { window.tdPushGoogleSyncState(true); } catch(_){} });
+  setInterval(function(){ try { window.tdPushGoogleSyncState(false); } catch(_){} }, 15000);
+
   // Automatically refresh token & pull orders when auth state settles
   var __tries = 0;
   var __iv = setInterval(function(){
