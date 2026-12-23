@@ -154,32 +154,62 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v503: TRUE NATURAL ASPECT-RATIO WATERFALL across ALL tabs & categories.
-   Every image keeps its exact natural width/height proportion (zero crop, zero empty bars)
-   identically on Home, وصل حديثاً, التخفيضات, محلي سريع, عالمي, نسائي, رجالي, أطفال & الفئات. */
+/* v595: صور المنتجات بلا قص وبلا تكبير — النسبة الطبيعية محفوظة، مع سقف ارتفاع 72vh
+   حتى ما تطلع صورة طولية بكرت أطول من الشاشة. الصورة الطويلة تظهر كاملة أصغر،
+   في شريطين محايدين على الجانبين (object-fit: contain)، وما ينقص منها ولا بكسل. */
 #productGrid .pc-img-wrap,
 #productGrid article > div:first-child,
+#productGrid .pc .pc-img,
 .td-fs-wf-flex .td-fs-ar-wrap,
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,
-#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child,
+.td-cats-pcard .pc-img-wrap,
+.td-crec-card .pc-img-wrap,
+.tsr-img-wrap,
+.td-v203-rec-img-wrap,
+.td-fs-card .pc-img-wrap,
+.td-fs-card > div:first-child {
   aspect-ratio: auto !important;
   height: auto !important;
-  max-height: none !important;
+  max-height: 72vh !important;
   min-height: 0 !important;
-  background: transparent !important;
+  overflow: hidden !important;
+  background: #f1f5f9 !important;
 }
 
 #productGrid .pc-img-wrap img,
 #productGrid article > div:first-child img,
+#productGrid .pc .pc-img img,
 .td-fs-wf-flex .td-fs-ar-wrap img,
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap img,
-#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img,
+.td-cats-pcard .pc-img-wrap img,
+.td-crec-card .pc-img-wrap img,
+.tsr-img-wrap img,
+.td-v203-rec-img-wrap img,
+.td-fs-card img,
+.td-sim-card img,
+.td-rv-card img,
+.td-deal-card-img img,
+.td-deal-hero-img img {
   width: 100% !important;
   height: auto !important;
-  max-height: none !important;
+  max-height: 72vh !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
   display: block !important;
+}
+
+html[data-theme="dark"] #productGrid .pc-img-wrap,
+html[data-theme="dark"] #productGrid article > div:first-child,
+html[data-theme="dark"] #productGrid .pc .pc-img,
+html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap,
+html[data-theme="dark"] #tdCatPageGrid .pc-img-wrap,
+html[data-theme="dark"] #tdCatsProdGrid .pc-img-wrap {
+  background: #18202c !important;
 }
 
 #productGrid,
@@ -238,23 +268,4 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   overflow-x: visible !important;
   gap: 8px !important;
 }
-#productGrid .pc > div:first-child,
-#productGrid .pc .pc-img,
-#productGrid .pc .pc-img-wrap,
-#productGrid .pc .pc-media,
-#productGrid .pc figure {
-  aspect-ratio: auto !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0 !important;
-}
-#productGrid .pc > div:first-child img,
-#productGrid .pc .pc-img img,
-#productGrid .pc .pc-img-wrap img,
-#productGrid .pc .pc-media img,
-#productGrid .pc figure img {
-  width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
-  display: block !important;
-}
+/* v594: أزلنا تجاوز النسبة الطبيعية المتأخر حتى لا يلغي نسبة 4:5 */

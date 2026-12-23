@@ -58,8 +58,9 @@
     var cs = window.getComputedStyle(grid);
     if (!cs || cs.display !== "grid") return;
     var cols = (cs.gridTemplateColumns || "").split(/\s+/).filter(Boolean).length;
+    // v594: لا نمدّد آخر كرت على كامل السطر — كل الكروت بنفس العرض
     if (cols === 2 && cards.length % 2 === 1) {
-      cards[cards.length - 1].classList.add("td-last-span-full");
+      cards[cards.length - 1].classList.remove("td-last-span-full");
     }
   }
 
@@ -113,7 +114,8 @@
         var oH = orphan.offsetHeight || 0;
         var gapAfter = Math.abs((fTaller.offsetHeight - oH) - (fShorter.offsetHeight || 0));
         // Only promote if removing it genuinely reduces the bottom hole
-        if (gapAfter + 40 < fDiff) {
+        // v594: ألغينا ترقية الكرت المعلّق لسطر كامل (كانت تطلع كرت بحجم شاشة)
+        if (false && gapAfter + 40 < fDiff) {
           grid.classList.add("td-wf-has-orphan");
           orphan.classList.add("td-wf-orphan-full");
           grid.appendChild(orphan);

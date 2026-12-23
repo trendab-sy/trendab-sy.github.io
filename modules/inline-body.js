@@ -25,11 +25,12 @@ window.switchAboutTab = function(tab) {
     function loadExtras(){
       if(loaded) return; loaded = true;
       var s = document.createElement('script');
-      s.src = './trendab-extras.js?v=566';
+      s.src = './trendab-extras.js?v=' + (window.TD_VERSION || '595');
       s.defer = true;
       document.body.appendChild(s);
     }
-    window.addEventListener('load', function(){ setTimeout(loadExtras, 700); }, { once: true });
+    window.tdLoadExtras = loadExtras;
+    // تحميل عند الحاجة فقط: أول ضغطة على المساعد أو البحث البصري (بدل التحميل بعد 700 مللي ثانية)
     document.addEventListener('click', function(e){
       if(e.target && e.target.closest && e.target.closest('#visualSearchBtn,#headerVisualSearchBtn,#floatingAiBtn,#aiAssistBtn,#openAiAssistBtn,#aiPromptBubble')) loadExtras();
     }, true);

@@ -279,9 +279,9 @@
 
   function tdRequireOnline() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      // Allow checkout screen to open smoothly; do not nag user before submit
       tdSyncTurnstileOfflineUI(false);
-      return true;
+      tdToastOffline(OFFLINE_MSG);
+      return false;
     }
     return true;
   }

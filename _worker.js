@@ -168,6 +168,21 @@ async function verifyTurnstileToken(token, secret, ip) {
     return false;
   }
 }
+const PUSH_WORKER_URL = 'https://trendab-push.trendab-store.workers.dev';
+function notifyAdminPush(env, ctx, payload) {
+  let url = PUSH_WORKER_URL;
+  try {
+    if (env && typeof env.PUSH_WORKER_URL === 'string' && /^https:\/\//i.test(env.PUSH_WORKER_URL.trim())) url = env.PUSH_WORKER_URL.trim();
+  } catch (_) {}
+  const p = fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload || {})
+  }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+  try { if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p); } catch (_) {}
+  return p;
+}
+
 async function handleCreateOrder(req, u, ctx, env) {
   const cors = getOrderCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -243,13 +258,28 @@ async function handleCreateOrder(req, u, ctx, env) {
     couponCode = validCode;
     serverTotal = Number((serverTotal * Math.max(0, 1 - Math.min(90, pct) / 100)).toFixed(2));
   }
-  let orderId = cleanStr(body.id, 40).toUpperCase();
-  if (!orderId) {
+  // رقم الطلب يُولَّد على السيرفر فقط. رقم العميل يُستخدم كمفتاح إعادة محاولة (idempotency) فقط،
+  // ولا يُعتمد إلا إذا كان الطلب الموجود بنفس الرقم هو نفس هذا الطلب (نفس الهاتف ونفس الإجمالي وعدد العناصر).
+  const clientRef = cleanStr(body.id, 40).toUpperCase();
+  const genOrderId = function () {
     const rnd = new Uint8Array(4);
     crypto.getRandomValues(rnd);
-    orderId = 'ORD-' + Date.now().toString(36).toUpperCase() + Array.from(rnd, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return 'ORD-' + Date.now().toString(36).toUpperCase() + Array.from(rnd, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  };
+  let orderId = genOrderId();
+  if (clientRef && /^ORD-[A-Z0-9_-]{3,}$/.test(clientRef)) {
+    try {
+      const exRes = await fetch(await fbUrl('orders/' + encodeURIComponent(clientRef) + '.json', env));
+      if (exRes.ok) {
+        const ex = await exRes.json();
+        const sameOrder = ex && typeof ex === 'object' &&
+          String(ex.phone || '').replace(/\D/g, '') === phone.replace(/\D/g, '') &&
+          Number(ex.totalUsd || 0) === Number(serverTotal) &&
+          Array.isArray(ex.items) && ex.items.length === verifiedItems.length;
+        if (sameOrder) orderId = clientRef;
+      }
+    } catch (_) {}
   }
-  if (!/^ORD-[A-Z0-9_-]{3,}$/.test(orderId)) return json({ ok: false, error: 'invalid_order_id' }, 400);
   const verifiedOrder = {
     id: orderId,
     customer,
@@ -393,9 +423,60 @@ async function handleSendMessage(req, u, ctx, env) {
     body: JSON.stringify(msg)
   });
   if (!fbRes.ok) return json({ ok: false, error: 'db_write_failed' }, 502);
-  return json({ ok: true, message: msg }, 200);
+  const who = cleanStr(body && (body.customerName || body.name), 80);
+  const pushOk = await notifyAdminPush(env, ctx, {
+    action: 'notify_admin',
+    category: 'chat',
+    targetTab: 'messages',
+    title: who ? ('رسالة جديدة من ' + who) : 'رسالة جديدة من زبون',
+    body: text.slice(0, 180)
+  });
+  return json({ ok: true, message: msg, push: pushOk }, 200);
 }
 
+
+async function handleChatNotify(req, u, ctx, env) {
+  const json = (obj, status = 200) => {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+    const orig = req.headers.get('Origin') || '';
+    if (ORDER_CORS_ORIGINS.has(orig)) {
+      h['Access-Control-Allow-Origin'] = orig;
+      h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+      h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+      h['Vary'] = 'Origin';
+    }
+    return new Response(JSON.stringify(obj), { status, headers: h });
+  };
+  if (req.method === 'OPTIONS') return json({ ok: true }, 204);
+  if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (!checkRateLimit(req, 'chatpush', 30, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  let body = {};
+  try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+  const clientId = safeId(body && body.clientId);
+  const msgId = safeId(body && body.id);
+  if (!/^c_[a-fA-F0-9]{32,64}$/.test(clientId)) return json({ ok: false, error: 'invalid_client_id' }, 400);
+  if (!msgId) return json({ ok: false, error: 'invalid_message_id' }, 400);
+  // لا نرسل إشعاراً إلا إذا كانت الرسالة موجودة فعلاً في المحادثة (يمنع سبام الإشعارات)
+  let exists = false;
+  try {
+    const mRes = await fetch(await fbUrl('chats/' + encodeURIComponent(clientId) + '/messages/' + encodeURIComponent(msgId) + '.json', env));
+    if (mRes.ok) {
+      const m = await mRes.json();
+      exists = !!(m && typeof m === 'object' && m.text);
+    }
+  } catch (_) {}
+  if (!exists) return json({ ok: false, error: 'message_not_found' }, 404);
+  const title = cleanStr(body && body.title, 120) || 'رسالة جديدة من زبون';
+  const text = cleanStr(body && body.body, 200);
+  const pushOk = await notifyAdminPush(env, ctx, {
+    action: 'notify_admin',
+    category: String(body && body.category || 'chat') === 'order' ? 'order' : 'chat',
+    targetTab: String(body && body.category || 'chat') === 'order' ? 'orders' : 'messages',
+    title: title,
+    body: text || 'رسالة جديدة'
+  });
+  return json({ ok: true, push: pushOk }, 200);
+}
 
 async function handleOrderStatus(req, u, ctx, env) {
   const json = (obj, status = 200) => {
@@ -419,12 +500,14 @@ async function handleOrderStatus(req, u, ctx, env) {
   if (!checkRateLimit(req, 'ost', 15, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let orderId = '';
   let phoneLast4 = '';
+  let reqBody = null;
   if (req.method === 'GET') {
     orderId = cleanStr(u.searchParams.get('id'), 40).toUpperCase();
     phoneLast4 = String(u.searchParams.get('p') || '').replace(/\D/g, '').slice(-4);
   } else {
     let body = {};
     try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+    reqBody = body;
     orderId = cleanStr(body && body.id, 40).toUpperCase();
     phoneLast4 = String(body && (body.phoneLast4 || body.phone || '')).replace(/\D/g, '').slice(-4);
   }
@@ -465,6 +548,39 @@ async function handleOrderStatus(req, u, ctx, env) {
                     (authUid && String(ord.userUid || '').trim() === authUid) ||
                     (authEmail === 'anas.baki2000@gmail.com' || authEmail === 'trendab1ai@gmail.com');
     if (!phoneOk && !ownerOk) return json({ ok: false, error: 'verification_failed' }, 403);
+    // إلغاء الزبون لطلبه: يُنفَّذ على السيرفر بعد التحقق، ويُرفض بعد بدء التجهيز أو التأكيد.
+    const wantsCancel = req.method === 'POST' && reqBody && String(reqBody.action || '').toLowerCase() === 'cancel';
+    if (wantsCancel) {
+      let curStatus = String(ord.status || '');
+      try {
+        const curRes = await fetch(await fbUrl('orderStatus/' + encodeURIComponent(orderId) + '.json', env));
+        if (curRes.ok) {
+          const cur = await curRes.json();
+          if (cur && typeof cur === 'object' && cur.status) curStatus = String(cur.status);
+        }
+      } catch (_) {}
+      if (/ملغي|الغاء|إلغاء|مرفوض|cancel/i.test(curStatus)) {
+        return json({ ok: true, id: orderId, status: 'ملغي', alreadyCancelled: true }, 200);
+      }
+      if (curStatus.trim() && !/قيد المراجعة|جديد|pending|بانتظار/i.test(curStatus)) {
+        return json({ ok: false, error: 'too_late_to_cancel', status: curStatus }, 409);
+      }
+      const cancelPayload = {
+        status: 'ملغي',
+        cancelledByCustomer: true,
+        cancelledAt: Date.now(),
+        updatedAt: Date.now(),
+        ts: Date.now(),
+        id: orderId
+      };
+      const wRes = await fetch(await fbUrl('orderStatus/' + encodeURIComponent(orderId) + '.json', env), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cancelPayload)
+      });
+      if (!wRes.ok) return json({ ok: false, error: 'db_write_failed', fbStatus: wRes.status }, 502);
+      return json({ ok: true, id: orderId, status: 'ملغي' }, 200);
+    }
     let statusVal = ord.status || 'قيد المراجعة';
     let deletedVal = false;
     let updatedAt = Number(ord.ts || Date.now());
@@ -565,6 +681,7 @@ export default {
       if (u.pathname === '/api/create-order') return await handleCreateOrder(req, u, ctx, env);
       if (u.pathname === '/api/submit-review') return await handleSubmitReview(req, u, ctx, env);
       if (u.pathname === '/api/send-message') return await handleSendMessage(req, u, ctx, env);
+      if (u.pathname === '/api/chat-notify') return await handleChatNotify(req, u, ctx, env);
       if (u.pathname === '/api/order-status') return await handleOrderStatus(req, u, ctx, env);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);

@@ -1,4 +1,5 @@
 /* TrendAB Head Init (extracted from index.html for strict CSP v507) */
+window.TD_VERSION = '595';
 (function () {
     try {
       if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return;
@@ -43,7 +44,7 @@
 /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
     (function(){
-      try { localStorage.setItem('td_app_ver', '431'); } catch(_) {}
+      try { localStorage.setItem('td_app_ver', window.TD_VERSION || '595'); } catch(_) {}
     })();
 ;
 /* ===== محسّن الصور: يحافظ على مقاسات وجودة الطلب نفسها مهما كانت سرعة الشبكة، ويرجع للأصل إن فشل التحويل. ===== */
@@ -54,7 +55,7 @@
       var EDGE = /^https?:$/.test(location.protocol) && !/\.(web\.app|firebaseapp\.com|github\.io)$/i.test(location.hostname);
       var HOSTS = /^https?:\/\/(i\.ibb\.co|i\.ibb\.co\.com|res\.cloudinary\.com)\//i;
       function pick(kind) {                       // kind: thumb | card | hero | big
-        var base = { thumb: 160, card: 520, hero: 1000, big: 1400 }[kind] || 520;
+        var base = { thumb: 160, card: 520, hero: 640, big: 1400 }[kind] || 520;
         var w = Math.round(base * (kind === 'big' ? 1 : DPR) / 2) * 2;
         return Math.min(w, 1600);
       }
@@ -128,7 +129,7 @@
 ;
 (function(){
       document.documentElement.classList.add('bushra-preload');
-      try { if (!/[?&]preview=1/.test(location.search)) { var _hasCache=false,_locVer='';try{var _sc=JSON.parse(localStorage.getItem('bushra_online_state_v3')||'null');_hasCache=!!(_sc&&Array.isArray(_sc.products)&&_sc.products.length>0);_locVer=String(localStorage.getItem('bushra_store_ver')||'');}catch(_){}if(!_hasCache){window.__earlyStoreData=fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.json():null;}).catch(function(){return null;});}else{window.__earlyStoreVer=fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store_version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.json():null;}).then(function(v){var nv=String((v&&v.v)||'');if(nv&&nv!==_locVer){try{localStorage.setItem('bushra_store_ver',nv);}catch(_){}return fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.json():null;}).catch(function(){return null;});}return 'UNCHANGED';}).catch(function(){return null;});} } } catch (e) {}
+      try { if (!/[?&]preview=1/.test(location.search)) { var _hasCache=false,_locVer='';try{var _sc=JSON.parse(localStorage.getItem('bushra_online_state_v3')||'null');_hasCache=!!(_sc&&Array.isArray(_sc.products)&&_sc.products.length>0);_locVer=String(localStorage.getItem('bushra_store_ver')||'');}catch(_){}if(!_hasCache){window.__earlyStoreData=fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json',{cache:'default'}).then(function(r){return r&&r.ok?r.json():null;}).catch(function(){return null;});}else{window.__earlyStoreVer=fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store_version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.json():null;}).then(function(v){var nv=String((v&&v.v)||'');if(nv&&nv!==_locVer){try{localStorage.setItem('bushra_store_ver',nv);}catch(_){}return fetch('https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store.json',{cache:'default'}).then(function(r){return r&&r.ok?r.json():null;}).catch(function(){return null;});}return 'UNCHANGED';}).catch(function(){return null;});} } } catch (e) {}
       try {
         var _isDraftPre = /[?&]preview=draft\b/.test(location.search);
         var c = _isDraftPre ? null : JSON.parse(localStorage.getItem('bushra_cfg_cache_v1') || 'null');

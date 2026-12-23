@@ -1,4 +1,5 @@
-const SHELL_CACHE = 'trendab-shell-v=593';
+const TD_VER = '595';
+const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,22 +9,22 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=593',
-  './modules/theme-polish.css?v=593',
-  './modules/waterfall.css?v=593',
-  './modules/native-feel.css?v=593','./modules/checkout-flow.css?v=593','./modules/checkout-flow.js?v=593','./modules/orders-track.css?v=593','./modules/orders-track.js?v=593','./modules/shamcash-page.css?v=593','./modules/shein-loader.css?v=593','./modules/shein-loader.js?v=593','./modules/shamcash-page.js?v=593',
-  './modules/inline-head.js?v=593',
-  './modules/csp-actions.js?v=593',
-  './modules/inline-body.js?v=593',
-  './modules/security-shield.js?v=593',
-  './modules/core-01-base.js?v=593',
-  './modules/core-02-catalog.js?v=593',
-  './modules/core-03-product-modal.js?v=593',
-  './modules/core-04-account-orders.js?v=593',
-  './modules/core-05-features.js?v=593',
-  './modules/site-identity.js?v=593',
-  './modules/analytics.js?v=593',
-  './trendab-extras.js?v=593'
+  './trendab-core.css?v=' + TD_VER + '',
+  './modules/theme-polish.css?v=' + TD_VER + '',
+  './modules/waterfall.css?v=' + TD_VER + '',
+  './modules/native-feel.css?v=' + TD_VER + '','./modules/checkout-flow.css?v=' + TD_VER + '','./modules/checkout-flow.js?v=' + TD_VER + '','./modules/orders-track.css?v=' + TD_VER + '','./modules/orders-track.js?v=' + TD_VER + '','./modules/shamcash-page.css?v=' + TD_VER + '','./modules/shein-loader.css?v=' + TD_VER + '','./modules/shein-loader.js?v=' + TD_VER + '','./modules/shamcash-page.js?v=' + TD_VER + '',
+  './modules/inline-head.js?v=' + TD_VER + '',
+  './modules/csp-actions.js?v=' + TD_VER + '',
+  './modules/inline-body.js?v=' + TD_VER + '',
+  './modules/security-shield.js?v=' + TD_VER + '',
+  './modules/core-01-base.js?v=' + TD_VER + '',
+  './modules/core-02-catalog.js?v=' + TD_VER + '',
+  './modules/core-03-product-modal.js?v=' + TD_VER + '',
+  './modules/core-04-account-orders.js?v=' + TD_VER + '',
+  './modules/core-05-features.js?v=' + TD_VER + '',
+  './modules/site-identity.js?v=' + TD_VER + '',
+  './modules/analytics.js?v=' + TD_VER + '',
+  './trendab-extras.js?v=' + TD_VER + ''
 ];
 
 self.addEventListener('install', (e) => {
@@ -42,7 +43,7 @@ self.addEventListener('activate', (e) => {
     }).then(function () {
       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
         clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: '568' }); } catch (_) {}
+          try { client.postMessage({ type: 'SW_UPDATED', v: TD_VER }); } catch (_) {}
         });
       });
     })
@@ -73,7 +74,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=593): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=' + TD_VER + '): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {

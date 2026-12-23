@@ -1036,7 +1036,7 @@
                 localStorage.setItem("bushra_online_state_v3", JSON.stringify(_so));
               } catch(_){}
               if (window.state) window.state.cart = mergedCart;
-              if (typeof window.updateCartBadge === "function") window.updateCartBadge();
+              if (typeof window.updateBadges === "function") window.updateBadges();
               if (typeof window.renderCart === "function") window.renderCart();
             }
           }

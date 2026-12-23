@@ -123,21 +123,52 @@
     var ok = await tdAskConfirm("إلغاء الطلب", "هل أنت متأكد من إلغاء الطلب " + ord.id + "؟", "نعم، إلغاء الطلب", "تراجع", true);
     if (!ok) return;
 
+    // الإلغاء يمر عبر العامل: يتحقق من صاحب الطلب ويكتب الحالة على السيرفر
+    var apiBase = (typeof window.TD_API_BASE === "string" && window.TD_API_BASE) ? window.TD_API_BASE : "https://trendab.pages.dev";
+    var phoneSrc = String(ord.phone || "");
+    if (!phoneSrc) {
+      try {
+        var pf = JSON.parse(localStorage.getItem("trendab_profile_v1") || "{}");
+        phoneSrc = String((pf && pf.phone) || "");
+      } catch (_) {}
+    }
+    var last4 = phoneSrc.replace(/\D/g, "").slice(-4);
+    var idTok = "";
+    try {
+      if (typeof window.tdGetGoogleIdToken === "function") idTok = (await window.tdGetGoogleIdToken()) || "";
+      if (!idTok && window.__tdLastIdTok) idTok = String(window.__tdLastIdTok);
+    } catch (_) {}
+    var cancelOk = false;
+    var cancelErr = "";
+    try {
+      var cRes = await fetch(apiBase + "/api/order-status", {
+        method: "POST",
+        headers: Object.assign({ "Content-Type": "application/json" }, idTok ? { "Authorization": "Bearer " + idTok } : {}),
+        body: JSON.stringify({ action: "cancel", id: ord.id, phoneLast4: last4 })
+      });
+      var cJson = null;
+      try { cJson = await cRes.json(); } catch (_) {}
+      if (cRes.ok && cJson && cJson.ok) cancelOk = true;
+      else cancelErr = (cJson && cJson.error) ? String(cJson.error) : ("HTTP " + cRes.status);
+    } catch (e) { cancelErr = "network"; }
+
+    if (!cancelOk) {
+      if (cancelErr === "too_late_to_cancel") {
+        showNiceToast("الطلب صار قيد التجهيز عند المتجر، ما عاد ينلغي من هنا. تواصل معنا.");
+      } else if (cancelErr === "verification_failed" || cancelErr === "phone_verification_required") {
+        showNiceToast("ما قدرنا نتحقق من صاحب الطلب. تواصل مع المتجر على واتساب.");
+      } else {
+        showNiceToast("تعذر إلغاء الطلب (" + cancelErr + "). تحقق من اتصالك وأعد المحاولة.");
+      }
+      window.renderMyAccountOrders();
+      return;
+    }
+
     ord.status = "ملغي";
     ord.cancelledByCustomer = true;
     ord.cancelledAt = Date.now();
     saveOrders(list);
     try { if (typeof window.tdPlayOrderTone === "function") window.tdPlayOrderTone(); } catch (_) {}
-
-    // Best-effort live sync to Firebase RTDB so Admin sees cancellation immediately (when rules allow)
-    try {
-      var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL) ? CLOUD_DB_URL.replace(/\/$/, "") : CLOUD_URL;
-      await fetch(base + "/orderStatus/" + encodeURIComponent(ord.id) + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "ملغي", cancelledByCustomer: true, cancelledAt: Date.now() })
-      });
-    } catch (_) {}
 
     showNiceToast("تم إلغاء طلبك " + ord.id + " بنجاح.");
     window.renderMyAccountOrders();
