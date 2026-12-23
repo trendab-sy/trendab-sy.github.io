@@ -551,3 +551,42 @@ img.td-img-broken {
 html[data-theme="dark"] img.td-img-broken {
   background: #1c2330;
 }
+
+
+/* Dark-mode contrast fix for empty-cart recommendations (v584) */
+html[data-theme="dark"] #tdCartRecsSection .td-crec-head,
+html[data-theme="dark"] .td-crec-head {
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .td-crec-head-ico {
+  background: rgba(20, 184, 166, 0.16) !important;
+  color: #2dd4bf !important;
+  border-color: rgba(45, 212, 191, 0.28) !important;
+}
+html[data-theme="dark"] .td-crec-row,
+html[data-theme="dark"] .td-crec-card {
+  background: #141d24 !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="dark"] .td-crec-row:active,
+html[data-theme="dark"] .td-crec-card:active {
+  background: #1b2730 !important;
+}
+html[data-theme="dark"] .td-crec-thumb {
+  background: #0f161b !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+html[data-theme="dark"] .td-crec-title,
+html[data-theme="dark"] .td-crec-name {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .td-crec-cost,
+html[data-theme="dark"] .td-crec-price {
+  color: #2dd4bf !important;
+}
+html[data-theme="dark"] .td-crec-go {
+  background: rgba(20, 184, 166, 0.14) !important;
+  color: #5eead4 !important;
+  border-color: rgba(45, 212, 191, 0.24) !important;
+}
