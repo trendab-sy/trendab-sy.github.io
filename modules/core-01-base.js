@@ -1,3 +1,33 @@
+
+window.tdPlayOrderTone = function () {
+  try {
+    if (window.TrendABAndroid && typeof window.TrendABAndroid.playNotifTone === "function") {
+      window.TrendABAndroid.playNotifTone();
+      return;
+    }
+  } catch (_) {}
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    var now = ctx.currentTime;
+    var notes = [523.25, 659.25];
+    notes.forEach(function (freq, idx) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.72);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.75);
+    });
+  } catch (_) {}
+};
+
 window.tdColorHex=function(n){var s=String(n||"").replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim().toLowerCase().replace(/[أإآ]/g,"ا");var m={"اسود":"#111827","black":"#111827","ابيض":"#ffffff","white":"#ffffff","سكري":"#f5f5dc","اوف وايت":"#f8f5ec","بيج غامق":"#c8a97e","بيج":"#e3d2b4","beige":"#e3d2b4","خمري":"#7f1d1d","برغندي":"#6b1829","جملي":"#b08968","عسلي":"#b7791f","كريمي":"#f5efe0","عنابي":"#7c2d12","احمر":"#dc2626","red":"#dc2626","وردي":"#f472b6","زهري":"#f9a8d4","pink":"#f472b6","فوشيا":"#db2777","بنفسجي":"#7c3aed","موف":"#a855f7","purple":"#7c3aed","ازرق فاتح":"#60a5fa","ازرق ثلجي":"#7dd3fc","سماوي":"#38bdf8","ازرق":"#2563eb","blue":"#2563eb","كحلي":"#1e3a8a","نيلي":"#312e81","navy":"#1e3a8a","تركواز":"#14b8a6","تركوازي":"#14b8a6","اخضر":"#16a34a","green":"#16a34a","زيتي":"#4d5d2b","olive":"#4d5d2b","بني":"#6b4423","جملي":"#b07d4f","brown":"#6b4423","رمادي":"#6b7280","سكني":"#9ca3af","رصاصي":"#6b7280","gray":"#6b7280","grey":"#6b7280","اصفر":"#eab308","yellow":"#eab308","برتقالي":"#f97316","orange":"#f97316","ذهبي":"#d4af37","gold":"#d4af37","فضي":"#cbd5e1","silver":"#cbd5e1"};if(m[s])return m[s];for(var k in m){if(s.indexOf(k)!==-1)return m[k]}return""};window.tdCardColorDotsHtml=function(p){try{var arr=Array.isArray(p&&p.colors)?p.colors.flatMap(function(x){return String(x&&"object"==typeof x?(x.name||x.label||""):(x||"")).split(/[,،]+/).map(function(v){return v.trim()}).filter(Boolean)}):[];if(arr.length<2)return"";var dots=arr.slice(0,4).map(function(c){var h=window.tdColorHex(c);var bg=h||"#cbd5e1";var bd=(h==="#ffffff"||h==="#f8f5ec"||h==="#f5f5dc")?"border:1px solid #cbd5e1;":"border:1px solid rgba(15,23,42,.12);";return'<span class="pc-cdot" style="background:'+bg+';'+bd+'" title="'+c.replace(/"/g,"")+'"></span>'}).join("");var extra=arr.length>4?'<span class="pc-cdot-more">+'+(arr.length-4)+"</span>":"";return'<div class="pc-cdots">'+dots+extra+"</div>"}catch(e){return""}};try{if(!window.__TRENDAB_SSR_STORE__){var _tdSsrEl=document.getElementById("trendab-ssr-store");if(_tdSsrEl&&_tdSsrEl.textContent)window.__TRENDAB_SSR_STORE__=JSON.parse(_tdSsrEl.textContent)}}catch(_){};
 /* TrendAB Storefront Module: modules/core-01-base.js (v503) */
 window.tdHeartSvg=function(l){return '<svg width="17" height="17" viewBox="0 0 24 24" fill="'+(l?"#e11d48":"none")+'" stroke="'+(l?"#e11d48":"#ffffff")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'};window.tdOpenTrackOrder=function(){try{window.closeNoonMenuDrawer&&window.closeNoonMenuDrawer()}catch(e){}try{window.openMyAccountModal&&window.openMyAccountModal()}catch(e){}setTimeout(function(){var el=document.getElementById("tdLiveTrackInput");if(el){try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}try{el.focus()}catch(e){}}},260);};
@@ -35,7 +65,7 @@ window.showOrderSuccessModal=function(E){
     m.onclick=function(ev){if(ev.target===m)window.closeOrderSuccessModal()};
     m.classList.add("td-open");
     document.body.classList.add("td-succ-lock");try{document.body.classList.remove("td-co-open")}catch(_){}
-    showToast("تم تسجيل طلبك رقم "+oid+" بنجاح!");
+    try{if(typeof window.tdPlayOrderTone==="function")window.tdPlayOrderTone()}catch(_){}showToast("تم تسجيل طلبك رقم "+oid+" بنجاح!");
   }catch(_){showToast("تم تسجيل طلبك بنجاح!");if("function"==typeof switchTab)switchTab("messages")}
 };
 

@@ -90,7 +90,7 @@
       var dark = document.documentElement.classList.contains("dark") || document.documentElement.getAttribute("data-theme") === "dark";
       var overlay = document.createElement("div");
       overlay.id = "tdInAppConfirm";
-      overlay.style.cssText = "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,10,9,0.74);";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,10,9,0.62);backdrop-filter:blur(2px);";
       var cardBg = dark ? "#161e29" : "#ffffff";
       var txtCol = dark ? "#f8fafc" : "#0f172a";
       var subCol = dark ? "#cbd5e1" : "#475579";
@@ -127,6 +127,7 @@
     ord.cancelledByCustomer = true;
     ord.cancelledAt = Date.now();
     saveOrders(list);
+    try { if (typeof window.tdPlayOrderTone === "function") window.tdPlayOrderTone(); } catch (_) {}
 
     // Best-effort live sync to Firebase RTDB so Admin sees cancellation immediately (when rules allow)
     try {

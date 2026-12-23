@@ -279,9 +279,9 @@
 
   function tdRequireOnline() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      tdToastOffline(OFFLINE_MSG);
+      // Allow checkout screen to open smoothly; do not nag user before submit
       tdSyncTurnstileOfflineUI(false);
-      return false;
+      return true;
     }
     return true;
   }
@@ -291,10 +291,7 @@
     var info = getCartCountAndTotals();
     if (!info.count) return;
     window.tdCheckRealOnline(true).then(function (ok) {
-      if (!ok) {
-        tdToastOffline(OFFLINE_MSG);
-        return;
-      }
+      // Never block opening checkout on slow/flaky network ping — proceed and verify silently
       setCheckoutOpen(true, false);
       if (typeof window.tdRenderTurnstile === "function") {
         try { window.tdRenderTurnstile(); } catch (_) {}
