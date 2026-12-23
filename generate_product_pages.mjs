@@ -130,11 +130,11 @@ h2{font-size:17px;margin:24px 0 12px;font-weight:800}
 .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}
 `;
 
-function buildProductHtml(p, slug, catInfo, related, rate, today) {
+function buildProductHtml(p, slug, catInfo, related, rate, localRate, today) {
   const name = String(p.name || 'منتج TrendAB').trim();
   const category = catInfo.name;
   const rawDesc = String(p.desc || p.description || '').replace(/\s+/g, ' ').trim();
-  const price = formatPrice(p, rate);
+  const price = formatPrice(p, rate, localRate);
   const metaDesc = rawDesc
     ? `${price.text} — ${rawDesc}`.slice(0, 175)
     : `${price.text} — اطلب الآن من متجر وتطبيق TrendAB في سوريا مع توصيل إلى حلب ودمشق وجميع المحافظات السورية.`;
@@ -181,7 +181,7 @@ function buildProductHtml(p, slug, catInfo, related, rate, today) {
   const relatedHtml = related.length
     ? `<section><h2>منتجات مشابهة من ${escHtml(category)}</h2><div class="grid">${related
         .map((r) => {
-          const rp = formatPrice(r, rate);
+          const rp = formatPrice(r, rate, localRate);
           const rSlug = safeSlug(r.id);
           return `<a class="mini" href="${escHtml(SITE_URL)}/p/${escHtml(rSlug)}/"><img loading="lazy" src="${escHtml(productImage(r))}" alt="${escHtml(r.name)}" onerror="this.onerror=null;this.src='${escHtml(SITE_URL)}/icon-512.png';" /><div class="meta"><div class="ttl">${escHtml(r.name)}</div><div class="pr">${escHtml(rp.text)}</div></div></a>`;
         })
@@ -208,6 +208,12 @@ function buildProductHtml(p, slug, catInfo, related, rate, today) {
   <meta property="og:locale" content="ar_SY" />
   <meta property="product:price:amount" content="${escHtml(price.value)}" />
   <meta property="product:price:currency" content="${escHtml(price.currency)}" />
+  <link rel="alternate" hreflang="ar-SY" href="${escHtml(canonical)}" />
+  <link rel="alternate" hreflang="x-default" href="${escHtml(canonical)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escHtml(name)} — ${escHtml(price.text)}" />
+  <meta name="twitter:description" content="${escHtml(metaDesc)}" />
+  <meta name="twitter:image" content="${escHtml(image)}" />
   <meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escHtml(name)} — ${escHtml(price.text)}" />
@@ -259,7 +265,7 @@ function buildProductHtml(p, slug, catInfo, related, rate, today) {
 `;
 }
 
-function buildCategoryHtml(catInfo, allCats, items, rate, today) {
+function buildCategoryHtml(catInfo, allCats, items, rate, localRate, today) {
   const canonical = `${SITE_URL}/c/${catInfo.slug}/`;
   const title = `${catInfo.name} | تسوق أونلاين في سوريا — TrendAB`;
   const desc = `تصفّح ${items.length} منتجاً في قسم ${catInfo.name} عبر متجر وتطبيق TrendAB (تريند أَب) مع توصيل إلى حلب ودمشق وجميع المحافظات السورية.`;
@@ -303,7 +309,7 @@ function buildCategoryHtml(catInfo, allCats, items, rate, today) {
 
   const gridHtml = items
     .map((p) => {
-      const pr = formatPrice(p, rate);
+      const pr = formatPrice(p, rate, localRate);
       const pSlug = safeSlug(p.id);
       return `<a class="mini" href="${escHtml(SITE_URL)}/p/${escHtml(pSlug)}/"><img loading="lazy" src="${escHtml(productImage(p))}" alt="${escHtml(p.name)}" onerror="this.onerror=null;this.src='${escHtml(SITE_URL)}/icon-512.png';" /><div class="meta"><div class="ttl">${escHtml(p.name)}</div><div class="pr">${escHtml(pr.text)}</div></div></a>`;
     })
@@ -325,6 +331,12 @@ function buildCategoryHtml(catInfo, allCats, items, rate, today) {
   <meta property="og:description" content="${escHtml(desc)}" />
   <meta property="og:image" content="${escHtml(firstImg)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
+  <link rel="alternate" hreflang="ar-SY" href="${escHtml(canonical)}" />
+  <link rel="alternate" hreflang="x-default" href="${escHtml(canonical)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escHtml(title)}" />
+  <meta name="twitter:description" content="${escHtml(desc)}" />
+  <meta name="twitter:image" content="${escHtml(firstImg)}" />
   <script type="application/ld+json">${safeJsonLd(jsonLd)}</script>
   <style>${SHARED_CSS}</style>
 </head>
@@ -354,7 +366,9 @@ function buildCategoryHtml(catInfo, allCats, items, rate, today) {
 function buildSitemap(catEntries, prodEntries, today) {
   const urls = [
     `  <url>\n    <loc>${escXml(SITE_URL)}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>`,
-    `  <url>\n    <loc>${escXml(SITE_URL)}/privacy.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.4</priority>\n  </url>`,
+    `  <url>\n    <loc>${escXml(SITE_URL)}/about.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`,
+    `  <url>\n    <loc>${escXml(SITE_URL)}/terms.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`,
+    `  <url>\n    <loc>${escXml(SITE_URL)}/privacy.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`,
     ...catEntries.map(
       (c) =>
         `  <url>\n    <loc>${escXml(SITE_URL)}/c/${escXml(c.slug)}/</loc>\n    <lastmod>${c.lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>`
@@ -418,6 +432,7 @@ async function fetchData() {
   return {
     products: products.filter((p) => p && p.id && p.name && p.hidden !== true),
     rate: Math.max(1, rateVal),
+    localRate: Math.max(1, localRateVal),
   };
 }
 
@@ -450,7 +465,7 @@ function pruneDirs(parentDir, activeSet) {
 }
 
 async function main() {
-  const { products, rate } = await fetchData();
+  const { products, rate, localRate } = await fetchData();
   const today = new Date().toISOString().slice(0, 10);
   const cache = fs.existsSync(CACHE_PATH)
     ? JSON.parse(fs.readFileSync(CACHE_PATH, 'utf8'))
@@ -489,7 +504,7 @@ async function main() {
     const cName = String(p.category || p.cat || 'منتجات متنوعة').trim() || 'منتجات متنوعة';
     const catInfo = catByName.get(cName);
     const related = (catInfo.items || []).filter((x) => x.id !== p.id).slice(0, 4);
-    const htmlBody = buildProductHtml(p, slug, catInfo, related, rate, today);
+    const htmlBody = buildProductHtml(p, slug, catInfo, related, rate, localRate, today);
     const key = `p:${slug}`;
     if (writeIfChanged(path.join(PAGES_DIR, slug, 'index.html'), htmlBody, key, cache, nextCache, today)) {
       written++;
@@ -506,7 +521,7 @@ async function main() {
 
   for (const c of allCats) {
     activeCatSlugs.add(c.slug);
-    const htmlBody = buildCategoryHtml(c, allCats, c.items, rate, today);
+    const htmlBody = buildCategoryHtml(c, allCats, c.items, rate, localRate, today);
     const key = `c:${c.slug}`;
     if (writeIfChanged(path.join(CATS_DIR, c.slug, 'index.html'), htmlBody, key, cache, nextCache, today)) {
       written++;
@@ -522,7 +537,7 @@ async function main() {
   fs.writeFileSync(CACHE_PATH, JSON.stringify(nextCache, null, 2), 'utf8');
 
   console.log(
-    `TrendAB SEO done: products=${products.length}, categories=${allCats.length}, written=${written}, skipped=${skipped}, removed=${removed}, rate=${rate}`
+    `TrendAB SEO done: products=${products.length}, categories=${allCats.length}, written=${written}, skipped=${skipped}, removed=${removed}, rate=${rate}, localRate=${localRate}`
   );
 }
 

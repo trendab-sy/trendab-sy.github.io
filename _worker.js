@@ -144,7 +144,7 @@ function getOrderCorsHeaders(req) {
   if (ORDER_CORS_ORIGINS.has(origin)) {
     h['Access-Control-Allow-Origin'] = origin;
     h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
-    h['Access-Control-Allow-Headers'] = 'Content-Type';
+    h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
     h['Access-Control-Max-Age'] = '86400';
   }
   return h;
@@ -294,7 +294,7 @@ async function handleSubmitReview(req, u, ctx, env) {
     if (ORDER_CORS_ORIGINS.has(orig)) {
       h['Access-Control-Allow-Origin'] = orig;
       h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
-      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
       h['Vary'] = 'Origin';
     }
     return new Response(JSON.stringify(obj), { status, headers: h });
@@ -354,7 +354,7 @@ async function handleSendMessage(req, u, ctx, env) {
     if (ORDER_CORS_ORIGINS.has(orig)) {
       h['Access-Control-Allow-Origin'] = orig;
       h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
-      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
       h['Vary'] = 'Origin';
     }
     return new Response(JSON.stringify(obj), { status, headers: h });
@@ -404,7 +404,7 @@ async function handleOrderStatus(req, u, ctx, env) {
     if (ORDER_CORS_ORIGINS.has(orig)) {
       h['Access-Control-Allow-Origin'] = orig;
       h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
-      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
       h['Vary'] = 'Origin';
     }
     return new Response(JSON.stringify(obj), { status, headers: h });
@@ -429,14 +429,42 @@ async function handleOrderStatus(req, u, ctx, env) {
     phoneLast4 = String(body && (body.phoneLast4 || body.phone || '')).replace(/\D/g, '').slice(-4);
   }
   if (!/^(ORD|INQ)-[A-Z0-9_-]{3,40}$/.test(orderId)) return json({ ok: false, error: 'invalid_order_id' }, 400);
-  if (phoneLast4.length !== 4) return json({ ok: false, error: 'phone_verification_required' }, 403);
+  let authEmail = '';
+  let authUid = '';
+  const authHdr = req.headers.get('Authorization') || '';
+  if (authHdr.startsWith('Bearer ') && env && env.FIREBASE_API_KEY) {
+    const tok = authHdr.slice(7).trim();
+    if (tok.length > 40) {
+      try {
+        const vr = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(env.FIREBASE_API_KEY), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken: tok })
+        });
+        if (vr.ok) {
+          const vd = await vr.json();
+          const usr = vd && Array.isArray(vd.users) ? vd.users[0] : null;
+          if (usr) {
+            authEmail = String(usr.email || '').trim().toLowerCase();
+            authUid = String(usr.localId || '').trim();
+          }
+        }
+      } catch (_) {}
+    }
+  }
+  const hasAuth = Boolean(authEmail || authUid);
+  if (!hasAuth && phoneLast4.length !== 4) return json({ ok: false, error: 'phone_verification_required' }, 403);
   try {
     const oRes = await fetch(await fbUrl('orders/' + encodeURIComponent(orderId) + '.json', env));
     if (!oRes.ok) return json({ ok: false, error: 'lookup_failed' }, 502);
     const ord = await oRes.json();
     if (!ord || typeof ord !== 'object') return json({ ok: false, error: 'not_found' }, 404);
     const realDigits = String(ord.phone || '').replace(/\D/g, '').slice(-4);
-    if (!realDigits || realDigits !== phoneLast4) return json({ ok: false, error: 'verification_failed' }, 403);
+    const phoneOk = phoneLast4.length === 4 && realDigits && realDigits === phoneLast4;
+    const ownerOk = (authEmail && String(ord.userEmail || '').trim().toLowerCase() === authEmail) ||
+                    (authUid && String(ord.userUid || '').trim() === authUid) ||
+                    (authEmail === 'anas.baki2000@gmail.com' || authEmail === 'trendab1ai@gmail.com');
+    if (!phoneOk && !ownerOk) return json({ ok: false, error: 'verification_failed' }, 403);
     let statusVal = ord.status || 'قيد المراجعة';
     let deletedVal = false;
     let updatedAt = Number(ord.ts || Date.now());

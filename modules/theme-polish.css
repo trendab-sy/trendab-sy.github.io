@@ -492,3 +492,62 @@ html.dark #tdCartRecsSection .td-crec-thumb {
 #checkoutCard {
   padding-bottom: 100px !important;
 }
+
+/* === TrendAB v567: Shein-Style Instant Shell & Desktop Polish === */
+/* Hide mobile app download banner on desktop viewports */
+@media (min-width: 1024px) {
+  #tdBrowserAppBanner,
+  .td-bab-banner {
+    display: none !important;
+  }
+}
+
+/* Crisp static placeholder frames (lighter than animated shimmer on low-end phones) */
+.pc-img,
+.pc-img-wrap,
+.trendab-skel-img,
+.td-skel-img,
+.td-cats-pcard .pc-img-wrap,
+.tsr-img-wrap,
+.td-mini-img,
+.hs-skel {
+  background: #ededed !important;
+  animation: none !important;
+}
+html[data-theme="dark"] .pc-img,
+html[data-theme="dark"] .pc-img-wrap,
+html[data-theme="dark"] .trendab-skel-img,
+html[data-theme="dark"] .td-skel-img,
+html[data-theme="dark"] .td-cats-pcard .pc-img-wrap,
+html[data-theme="dark"] .tsr-img-wrap,
+html[data-theme="dark"] .td-mini-img,
+html[data-theme="dark"] .hs-skel {
+  background: #1c2330 !important;
+  animation: none !important;
+}
+.td-shimmer-host::before,
+.td-shimmer-host::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* Smooth GPU fade-in only for deferred images still loading */
+img.td-wait-img {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+.td-img-ready img.td-wait-img,
+.td-ld img.td-wait-img,
+img.td-wait-img[data-eager="1"] {
+  opacity: 1;
+}
+
+/* Neutral clean fallback when a product/card image fails to load */
+img.td-img-broken {
+  opacity: 0.25 !important;
+  filter: grayscale(1);
+  background: #ededed;
+}
+html[data-theme="dark"] img.td-img-broken {
+  background: #1c2330;
+}

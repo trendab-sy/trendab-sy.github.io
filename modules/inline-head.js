@@ -248,3 +248,19 @@ window.tdGoHome = function() {
       if (typeof renderShop === 'function') renderShop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+;/* TrendAB v568: official-site-only product canonical */
+(function () {
+  try {
+    if (location.hostname !== 'trendab.web.app') return;
+    var sp = new URLSearchParams(location.search || '');
+    var rawPid = (sp.get('product') || sp.get('p') || '').trim();
+    if (!rawPid) return;
+    var slug = rawPid.replace(/[^a-zA-Z0-9_-]/g, '-');
+    if (!slug) return;
+    var target = 'https://trendab.web.app/p/' + slug + '/';
+    var canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute('href', target);
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', target);
+  } catch (_) {}
+})();

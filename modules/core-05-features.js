@@ -847,3 +847,110 @@
 })();
 
 ;(function(){function sync(){var b=document.getElementById("cartBadge"),d=document.getElementById("hdrDesktopCartBadge");if(!d)return;var t=b?(b.textContent||"").trim():"0";var n=parseInt(t,10)||0;d.textContent=n>99?"99+":String(n);d.classList.toggle("hidden",n<=0);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",sync,{once:!0});}else{sync();}setInterval(sync,1200);})();
+
+;(function(){
+  window.tdGetGoogleIdToken = async function(){
+    try {
+      if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+        var tk = await firebase.auth().currentUser.getIdToken();
+        if (tk) {
+          var u = firebase.auth().currentUser;
+          try {
+            var cur = JSON.parse(localStorage.getItem("td_google_user") || "{}") || {};
+            cur.uid = u.uid || cur.uid || "";
+            cur.email = u.email || cur.email || "";
+            cur.name = u.displayName || cur.name || "";
+            cur.idToken = tk;
+            localStorage.setItem("td_google_user", JSON.stringify(cur));
+            localStorage.setItem("trendab_auth_v1", JSON.stringify({ uid: cur.uid, email: cur.email, idToken: tk, ts: Date.now() }));
+          } catch(_){}
+          return tk;
+        }
+      }
+    } catch(_){}
+    try {
+      var a = JSON.parse(localStorage.getItem("trendab_auth_v1") || "null");
+      if (a && a.idToken) return a.idToken;
+    } catch(_){}
+    try {
+      var g = JSON.parse(localStorage.getItem("td_google_user") || "null");
+      if (g && g.idToken) return g.idToken;
+    } catch(_){}
+    return "";
+  };
+  window.tdFetchOrderStatusSafe = async function(orderId, phoneHint){
+    var id = String(orderId || "").trim().toUpperCase();
+    if (!id) return null;
+    var api = (location.hostname && location.hostname.endsWith(".pages.dev")) ? "/api/order-status" : "https://trendab.pages.dev/api/order-status";
+    var hdrs = { "Content-Type": "application/json" };
+    var tok = "";
+    try { tok = await window.tdGetGoogleIdToken(); } catch(_){}
+    if (tok) hdrs["Authorization"] = "Bearer " + tok;
+    var p = String(phoneHint || "").replace(/\D/g, "").slice(-4);
+    if (!p) {
+      try {
+        var prof = JSON.parse(localStorage.getItem("trendab_profile_v1") || "null");
+        if (prof && prof.phone) p = String(prof.phone).replace(/\D/g, "").slice(-4);
+      } catch(_){}
+    }
+    var r = await fetch(api, {
+      method: "POST",
+      headers: hdrs,
+      body: JSON.stringify({ id: id, phoneLast4: p }),
+      cache: "no-store"
+    });
+    if (!r.ok) return null;
+    var d = await r.json();
+    return (d && d.ok && d.status) ? d : null;
+  };
+  window.tdSyncOrdersForGoogleUser = async function(){
+    try {
+      var u = null;
+      try { u = JSON.parse(localStorage.getItem("td_google_user") || "null"); } catch(_){}
+      if (!u || !u.email) return;
+      var email = String(u.email).trim().toLowerCase();
+      var tok = await window.tdGetGoogleIdToken();
+      if (!tok) return;
+      var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
+      var res = await fetch(base + '/orders.json?orderBy="userEmail"&equalTo=' + encodeURIComponent(JSON.stringify(email)) + "&auth=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      var data = await res.json();
+      if (!data || typeof data !== "object") return;
+      var cur = [];
+      try { cur = JSON.parse(localStorage.getItem("trendab_my_orders_v1") || "[]"); if (!Array.isArray(cur)) cur = []; } catch(_){ cur = []; }
+      var map = {};
+      cur.forEach(function(o){ if (o && o.id) map[String(o.id)] = o; });
+      var changed = false;
+      Object.keys(data).forEach(function(k){
+        var e = data[k];
+        if (e && e.id && String(e.userEmail || e.email || "").trim().toLowerCase() === email) {
+          map[String(e.id)] = Object.assign({}, map[String(e.id)] || {}, e);
+          changed = true;
+        }
+      });
+      if (changed) {
+        var list = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return Number(b.ts||0) - Number(a.ts||0); });
+        localStorage.setItem("trendab_my_orders_v1", JSON.stringify(list.slice(0, 40)));
+        if (typeof window.renderMyAccountOrders === "function") window.renderMyAccountOrders();
+      }
+    } catch(_){}
+  };
+  // Automatically refresh token & pull orders when auth state settles
+  var __tries = 0;
+  var __iv = setInterval(function(){
+    __tries++;
+    if (window.firebase && firebase.auth) {
+      clearInterval(__iv);
+      try {
+        firebase.auth().onAuthStateChanged(function(user){
+          if (user && user.email) {
+            window.tdGetGoogleIdToken().then(function(){ window.tdSyncOrdersForGoogleUser(); });
+          }
+        });
+      } catch(_){}
+    } else if (__tries > 25) {
+      clearInterval(__iv);
+    }
+  }, 500);
+})();
+/*td_v567_img_err*/!function(){"use strict";document.addEventListener("error",(function(e){var t=e&&e.target;if(t&&"IMG"===t.tagName&&!t.classList.contains("td-img-broken")){if(t.closest&&t.closest(".pc-img,.pc-img-wrap,.tsr-img-wrap,.td-mini-img,.td-deal-card-img,.td-deal-hero-img")){t.classList.add("td-img-broken")}}}),!0)}();
