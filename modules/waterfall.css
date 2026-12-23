@@ -154,9 +154,12 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v595: صور المنتجات بلا قص وبلا تكبير — النسبة الطبيعية محفوظة، مع سقف ارتفاع 72vh
-   حتى ما تطلع صورة طولية بكرت أطول من الشاشة. الصورة الطويلة تظهر كاملة أصغر،
-   في شريطين محايدين على الجانبين (object-fit: contain)، وما ينقص منها ولا بكسل. */
+/* v596: قاعدة واحدة لكل شبكات المنتجات — صندوق الكرت نسبة 3:4 دائماً،
+   والصورة تتحدد بنسبتها الطبيعية لحظة التحميل (modules/img-fit.js):
+   - نسبة قريبة من 3:4 (فرق حتى 20%) → data-td-fit="fill" و object-fit: cover، قص بسيط.
+   - نسبة بعيدة (سكرين شوت طويل أو صورة عريضة) → data-td-fit="whole" و object-fit: contain،
+     الصورة كاملة على خلفية محايدة، بلا تكبير وبلا قص.
+   الصندوق ثابت الارتفاع فكل الشبكات مستوية: الرئيسية والفئات والبحث والمنتجات المشابهة. */
 #productGrid .pc-img-wrap,
 #productGrid article > div:first-child,
 #productGrid .pc .pc-img,
@@ -170,10 +173,10 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-v203-rec-img-wrap,
 .td-fs-card .pc-img-wrap,
 .td-fs-card > div:first-child {
-  aspect-ratio: auto !important;
+  aspect-ratio: 3 / 4 !important;
   height: auto !important;
-  max-height: 72vh !important;
   min-height: 0 !important;
+  max-height: none !important;
   overflow: hidden !important;
   background: #f1f5f9 !important;
 }
@@ -195,20 +198,45 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-deal-card-img img,
 .td-deal-hero-img img {
   width: 100% !important;
-  height: auto !important;
-  max-height: 72vh !important;
-  object-fit: contain !important;
+  height: 100% !important;
+  object-fit: cover !important;
   object-position: center !important;
   transform: none !important;
   display: block !important;
 }
 
-html[data-theme="dark"] #productGrid .pc-img-wrap,
-html[data-theme="dark"] #productGrid article > div:first-child,
-html[data-theme="dark"] #productGrid .pc .pc-img,
-html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap,
-html[data-theme="dark"] #tdCatPageGrid .pc-img-wrap,
-html[data-theme="dark"] #tdCatsProdGrid .pc-img-wrap {
+#productGrid .pc-img-wrap img,
+#productGrid article > div:first-child img,
+#productGrid .pc .pc-img img,
+.td-fs-wf-flex .td-fs-ar-wrap img,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap img,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img,
+.td-cats-pcard .pc-img-wrap img,
+.td-crec-card .pc-img-wrap img,
+.tsr-img-wrap img,
+.td-v203-rec-img-wrap img,
+.td-fs-card img,
+.td-sim-card img,
+.td-rv-card img,
+.td-deal-card-img img,
+.td-deal-hero-img img[data-td-fit="whole"] {
+  object-fit: contain !important;
+}
+
+html[data-theme="dark"] #productGrid .pc-img-wrap,,
+html[data-theme="dark"] #productGrid article > div:first-child,,
+html[data-theme="dark"] #productGrid .pc .pc-img,,
+html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap,,
+html[data-theme="dark"] #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,,
+html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,,
+html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child,,
+html[data-theme="dark"] .td-cats-pcard .pc-img-wrap,,
+html[data-theme="dark"] .td-crec-card .pc-img-wrap,,
+html[data-theme="dark"] .tsr-img-wrap,,
+html[data-theme="dark"] .td-v203-rec-img-wrap,,
+html[data-theme="dark"] .td-fs-card .pc-img-wrap,,
+html[data-theme="dark"] .td-fs-card > div:first-child {
   background: #18202c !important;
 }
 

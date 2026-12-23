@@ -429,7 +429,10 @@ async function handleSendMessage(req, u, ctx, env) {
     category: 'chat',
     targetTab: 'messages',
     title: who ? ('رسالة جديدة من ' + who) : 'رسالة جديدة من زبون',
-    body: text.slice(0, 180)
+    body: text.slice(0, 180),
+    msgId: msgId,
+    clientId: clientId || '',
+    priority: 'high'
   });
   return json({ ok: true, message: msg, push: pushOk }, 200);
 }
@@ -473,9 +476,95 @@ async function handleChatNotify(req, u, ctx, env) {
     category: String(body && body.category || 'chat') === 'order' ? 'order' : 'chat',
     targetTab: String(body && body.category || 'chat') === 'order' ? 'orders' : 'messages',
     title: title,
-    body: text || 'رسالة جديدة'
+    body: text || 'رسالة جديدة',
+    msgId: msgId,
+    clientId: clientId,
+    priority: 'high'
   });
   return json({ ok: true, push: pushOk }, 200);
+}
+
+async function handleChatRead(req, u, ctx, env) {
+  const json = (obj, status = 200) => {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+    const orig = req.headers.get('Origin') || '';
+    if (ORDER_CORS_ORIGINS.has(orig)) {
+      h['Access-Control-Allow-Origin'] = orig;
+      h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+      h['Access-Control-Allow-Headers'] = 'Content-Type';
+      h['Vary'] = 'Origin';
+    }
+    return new Response(JSON.stringify(obj), { status, headers: h });
+  };
+  if (req.method === 'OPTIONS') return json({ ok: true }, 204);
+  if (req.method !== 'GET' && req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405);
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
+    const ipKey = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const rl = await env.RATE_LIMITER.limit({ key: 'crd:' + ipKey });
+    if (!rl || rl.success === false) return json({ ok: false, error: 'rate_limited' }, 429);
+  }
+  if (!checkRateLimit(req, 'chatread', 45, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  let clientId = '';
+  let since = 0;
+  if (req.method === 'GET') {
+    clientId = u.searchParams.get('clientId') || u.searchParams.get('cid') || '';
+    since = Number(u.searchParams.get('since') || 0) || 0;
+  } else {
+    let body = {};
+    try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
+    clientId = body && (body.clientId || body.cid) || '';
+    since = Number(body && body.since || 0) || 0;
+  }
+  clientId = String(clientId).trim();
+  if (!/^c_[a-fA-F0-9]{32,64}$/.test(clientId)) return json({ ok: false, error: 'invalid_client_id' }, 400);
+  let raw = null;
+  try {
+    const r = await fetch(await fbUrl('chats/' + encodeURIComponent(clientId) + '/messages.json', env), { headers: { 'Cache-Control': 'no-cache' } });
+    if (r.ok) raw = await r.json();
+  } catch (_) {}
+  const cap = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').slice(0, max);
+  const cleanCard = (o) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined;
+    const out = Object.assign({}, o);
+    if (typeof out.image === 'string' && out.image.startsWith('data:')) out.image = '';
+    return out;
+  };
+  const cleanOrder = (o) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined;
+    const out = Object.assign({}, o);
+    if (Array.isArray(out.items)) {
+      out.items = out.items.map((it) => {
+        if (!it || typeof it !== 'object') return it;
+        const c = Object.assign({}, it);
+        if (typeof c.image === 'string' && c.image.startsWith('data:')) c.image = '';
+        return c;
+      });
+    }
+    return out;
+  };
+  const list = [];
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const k of Object.keys(raw)) {
+      const m = raw[k];
+      if (!m || typeof m !== 'object' || !m.id) continue;
+      const ts = Number(m.ts) || 0;
+      if (since && ts <= since) continue;
+      const item = { id: cap(m.id, 128), sender: cap(m.sender, 20) || 'customer', text: cap(m.text, 2000), ts: ts };
+      if (m.time) item.time = cap(m.time, 40);
+      item.clientId = cap(m.clientId || clientId, 128);
+      if (typeof m.image === 'string' && /^https:\/\//i.test(m.image)) item.image = cap(m.image, 1500);
+      const pc = cleanCard(m.productCard);
+      if (pc) item.productCard = pc;
+      const od = cleanOrder(m.orderData);
+      if (od) item.orderData = od;
+      if (m.customerName) item.customerName = cap(m.customerName, 80);
+      list.push(item);
+    }
+  }
+  list.sort((a, b) => a.ts - b.ts);
+  const messages = {};
+  for (const m of list.slice(-300)) messages[m.id] = m;
+  return json({ ok: true, clientId: clientId, count: Object.keys(messages).length, messages: messages }, 200);
 }
 
 async function handleOrderStatus(req, u, ctx, env) {
@@ -682,6 +771,7 @@ export default {
       if (u.pathname === '/api/submit-review') return await handleSubmitReview(req, u, ctx, env);
       if (u.pathname === '/api/send-message') return await handleSendMessage(req, u, ctx, env);
       if (u.pathname === '/api/chat-notify') return await handleChatNotify(req, u, ctx, env);
+      if (u.pathname === '/api/chat-read') return await handleChatRead(req, u, ctx, env);
       if (u.pathname === '/api/order-status') return await handleOrderStatus(req, u, ctx, env);
       if (u.pathname === '/img-opt') return await handleImgOpt(req, u, ctx);
       if (u.pathname === '/sitemap.xml') return await handleSitemap(u, ctx);

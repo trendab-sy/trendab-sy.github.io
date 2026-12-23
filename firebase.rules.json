@@ -439,8 +439,8 @@
     "fcmTokens": {
       ".read": "auth != null && auth.token.email == 'anas.baki2000@gmail.com'",
       "admin": {
-        ".read": "auth != null && auth.token.email == 'anas.baki2000@gmail.com'",
-        ".write": "auth != null && auth.token.email == 'anas.baki2000@gmail.com'"
+        ".read": "auth != null && (auth.token.email == 'anas.baki2000@gmail.com' || auth.token.email == 'trendab1ai@gmail.com')",
+        ".write": "auth != null && (auth.token.email == 'anas.baki2000@gmail.com' || auth.token.email == 'trendab1ai@gmail.com')"
       },
       "customers": {
         "$cid": {

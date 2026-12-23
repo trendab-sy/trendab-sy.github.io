@@ -13,7 +13,12 @@
     "/_headers",
     "/_worker.js",
     "/_routes.json",
-    "/wrangler.toml"
+    "/wrangler.toml",
+    "/api/chat-read",
+    "/api/chat-notify",
+    "/api/send-message",
+    "/api/order-status",
+    "/api/submit-review"
   ],
   "exclude": [
     "/img/*",
