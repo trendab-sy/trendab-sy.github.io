@@ -1048,11 +1048,30 @@
       clearTimeout(_tdSyncPushTimer);
       var run = async function() {
         try {
-          if (typeof firebase === "undefined" || !firebase.auth || !firebase.auth().currentUser) return;
-          var u = firebase.auth().currentUser;
-          if (!u || u.isAnonymous || !u.uid) return;
-          var tok = await u.getIdToken(false);
-          if (!tok) return;
+          var u = null;
+          try {
+            if (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser && !firebase.auth().currentUser.isAnonymous) {
+              u = firebase.auth().currentUser;
+            }
+          } catch (_) {}
+          var gu = null;
+          try { gu = JSON.parse(localStorage.getItem("td_google_user") || "null"); } catch (_) {}
+          var uid = String((u && u.uid) || (gu && gu.uid) || "").trim();
+          var tok = "";
+          if (typeof window.tdGetGoogleIdToken === "function") {
+            try { tok = await window.tdGetGoogleIdToken(); } catch (_) {}
+          }
+          if (!tok && u) {
+            try { tok = await u.getIdToken(false); } catch (_) {}
+          }
+          if (!tok) {
+            try {
+              var au = JSON.parse(localStorage.getItem("trendab_auth_v1") || "null");
+              if (au && au.idToken) tok = String(au.idToken);
+            } catch (_) {}
+          }
+          if (!uid || !tok) return;
+          u = { uid: uid, email: String((u && u.email) || (gu && gu.email) || "") };
           var rawCart = [];
           try {
             rawCart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]");
@@ -1138,15 +1157,52 @@
   window.__tdV575AutoSync = true;
   async function runAuto() {
     try {
-      if (typeof firebase === "undefined" || !firebase.auth) return;
-      var u = firebase.auth().currentUser;
-      if (!u || u.isAnonymous || !u.uid) return;
-      var tok = await u.getIdToken(false);
-      if (tok && typeof window.tdSyncProfileForGoogleUser === "function") {
-        await window.tdSyncProfileForGoogleUser(u, tok);
+      var u = null;
+      try {
+        if (typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser && !firebase.auth().currentUser.isAnonymous) {
+          u = firebase.auth().currentUser;
+        }
+      } catch (_) {}
+      var gu = null;
+      try { gu = JSON.parse(localStorage.getItem("td_google_user") || "null"); } catch (_) {}
+      var uid = String((u && u.uid) || (gu && gu.uid) || "").trim();
+      var email = String((u && u.email) || (gu && gu.email) || "").trim();
+      var tok = "";
+      if (typeof window.tdGetGoogleIdToken === "function") {
+        try { tok = await window.tdGetGoogleIdToken(); } catch (_) {}
+      }
+      if (!tok && u) {
+        try { tok = await u.getIdToken(false); } catch (_) {}
+      }
+      if (!tok) {
+        try {
+          var au = JSON.parse(localStorage.getItem("trendab_auth_v1") || "null");
+          if (au && au.idToken) tok = String(au.idToken);
+        } catch (_) {}
+      }
+      if (uid && tok && typeof window.tdSyncProfileForGoogleUser === "function") {
+        await window.tdSyncProfileForGoogleUser({ uid: uid, email: email, displayName: String((u && u.displayName) || (gu && gu.name) || "") }, tok);
       }
     } catch (_) {}
   }
   setTimeout(runAuto, 1200);
   setTimeout(runAuto, 4500);
+})();
+
+
+;(function () {
+  if (window.__tdV576SaveHook) return;
+  window.__tdV576SaveHook = true;
+  document.addEventListener("click", function (ev) {
+    try {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn) return;
+      var tx = String(btn.textContent || "");
+      if (tx.indexOf("حفظ العنوان") !== -1) {
+        setTimeout(function () {
+          try { if (typeof window.tdPushGoogleSyncState === "function") window.tdPushGoogleSyncState(true); } catch (_) {}
+        }, 350);
+      }
+    } catch (_) {}
+  }, true);
 })();
