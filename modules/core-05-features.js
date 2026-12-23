@@ -893,15 +893,34 @@
         if (prof && prof.phone) p = String(prof.phone).replace(/\D/g, "").slice(-4);
       } catch(_){}
     }
-    var r = await fetch(api, {
-      method: "POST",
-      headers: hdrs,
-      body: JSON.stringify({ id: id, phoneLast4: p }),
-      cache: "no-store"
-    });
-    if (!r.ok) return null;
-    var d = await r.json();
-    return (d && d.ok && d.status) ? d : null;
+    try {
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(_){} }, 6000) : null;
+      var r = await fetch(api, {
+        method: "POST",
+        headers: hdrs,
+        body: JSON.stringify({ id: id, phoneLast4: p }),
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (tm) clearTimeout(tm);
+      if (r && r.ok) {
+        var d = await r.json();
+        if (d && d.ok && d.status) return d;
+      }
+    } catch(_){}
+    // Fallback: read own order directly from Firebase RTDB when signed in
+    if (tok) {
+      try {
+        var fbBase = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/+$/, "");
+        var r2 = await fetch(fbBase + "/orders/" + encodeURIComponent(id) + ".json?auth=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" });
+        if (r2 && r2.ok) {
+          var o2 = await r2.json();
+          if (o2 && o2.status) return { ok: true, status: o2.status, id: id, order: o2 };
+        }
+      } catch(_){}
+    }
+    return null;
   };
   window.tdSyncOrdersForGoogleUser = async function(){
     try {
@@ -1010,8 +1029,12 @@
         } catch(_){}
       }
       var cidLocal = "";
-      try { cidLocal = String(localStorage.getItem("trendab_chat_cid_v1") || localStorage.getItem("bushra_client_id_v1") || "").trim(); } catch(_){}
-      if (p.clientId && typeof p.clientId === "string" && /^c_[a-f0-9]{16,64}$/i.test(p.clientId.trim())) {
+      try {
+        var _b = String(localStorage.getItem("bushra_client_id_v1") || "").trim();
+        var _t = String(localStorage.getItem("trendab_chat_cid_v1") || "").trim();
+        cidLocal = /^c_[a-f0-9]{32,64}$/i.test(_b) ? _b : (/^c_[a-f0-9]{32,64}$/i.test(_t) ? _t : (_b || _t));
+      } catch(_){}
+      if (p.clientId && typeof p.clientId === "string" && /^c_[a-f0-9]{32,64}$/i.test(p.clientId.trim())) {
         try {
           var cidCloud = p.clientId.trim();
           if (cidLocal && cidLocal !== cidCloud) {
@@ -1019,13 +1042,24 @@
           }
           localStorage.setItem("trendab_chat_cid_v1", cidCloud);
           localStorage.setItem("bushra_client_id_v1", cidCloud);
+          window.BUSHRA_CLIENT_ID = cidCloud;
+          if (typeof window.tdSetActiveClientId === "function") window.tdSetActiveClientId(cidCloud);
           if (window.state) window.state.clientId = cidCloud;
           if (window.TrendABAndroid && typeof window.TrendABAndroid.saveClientId === "function") {
             window.TrendABAndroid.saveClientId(cidCloud);
           }
+          try {
+            var _tp = JSON.parse(localStorage.getItem("trendab_profile_v1") || "{}") || {};
+            var _cn = String(p.name || _tp.name || "").trim();
+            var _cp = String(p.phone || _tp.phone || "").trim();
+            if (_cn) { localStorage.setItem("trendab_chat_name_v1", _cn); }
+            if (_cp) { localStorage.setItem("trendab_chat_phone_v1", _cp); }
+            if (typeof window.tdRefreshChatIdentityBar === "function") window.tdRefreshChatIdentityBar();
+          } catch(_){}
+          if (typeof window.syncMessagesFromCloud === "function") window.syncMessagesFromCloud();
           if (typeof window.renderMessages === "function") window.renderMessages();
         } catch(_){}
-      } else if (/^c_[a-f0-9]{16,64}$/i.test(cidLocal)) {
+      } else if (/^c_[a-f0-9]{32,64}$/i.test(cidLocal)) {
         // First signed-in device seeds cloud clientId so all other browsers/phones share the same thread
         try {
           fetch(base + "/users/" + encodeURIComponent(uid) + "/profile.json?auth=" + encodeURIComponent(tok), {
@@ -1035,6 +1069,15 @@
           }).catch(function(){});
         } catch(_){}
       }
+      try {
+        var _sp = JSON.parse(localStorage.getItem("trendab_profile_v1") || "{}") || {};
+        if (_sp.name) { localStorage.setItem("trendab_chat_name_v1", String(_sp.name).trim()); }
+        if (_sp.phone) { localStorage.setItem("trendab_chat_phone_v1", String(_sp.phone).trim()); }
+        var _ni = document.getElementById("tcidName"), _pi = document.getElementById("tcidPhone");
+        if (_ni && _sp.name && !_ni.value.trim()) _ni.value = String(_sp.name).trim();
+        if (_pi && _sp.phone && !_pi.value.trim()) _pi.value = String(_sp.phone).trim();
+        if (typeof window.tdRefreshChatIdentityBar === "function") window.tdRefreshChatIdentityBar();
+      } catch(_){}
       if (typeof window.tdSyncOrdersForGoogleUser === "function") {
         try { await window.tdSyncOrdersForGoogleUser(); } catch (_) {}
       }
@@ -1099,7 +1142,11 @@
             };
           }).filter(function(x){ return x && x.productId; });
           var cid = "";
-          try { cid = String(localStorage.getItem("trendab_chat_cid_v1") || localStorage.getItem("bushra_client_id_v1") || "").trim(); } catch(_){}
+          try {
+            var _pb = String(localStorage.getItem("bushra_client_id_v1") || "").trim();
+            var _pt = String(localStorage.getItem("trendab_chat_cid_v1") || "").trim();
+            cid = /^c_[a-f0-9]{32,64}$/i.test(_pb) ? _pb : (/^c_[a-f0-9]{32,64}$/i.test(_pt) ? _pt : "");
+          } catch(_){}
           var wl = [];
           try { wl = JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]"); } catch(_){ wl = []; }
           if (!Array.isArray(wl)) wl = [];
@@ -1115,7 +1162,7 @@
             if (profLocal.phone) payload.phone = String(profLocal.phone).trim().slice(0, 40);
             if (profLocal.address) payload.address = String(profLocal.address).trim().slice(0, 300);
           }
-          if (/^c_[a-f0-9]{16,64}$/i.test(cid)) payload.clientId = cid;
+          if (/^c_[a-f0-9]{32,64}$/i.test(cid)) payload.clientId = cid;
           var hash = JSON.stringify({ n: payload.name, ph: payload.phone, ad: payload.address, c: payload.cart, w: payload.wishlist, i: payload.clientId });
           if (!immediate && hash === _tdLastSyncHash) return;
           _tdLastSyncHash = hash;
