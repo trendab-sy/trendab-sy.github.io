@@ -179,7 +179,7 @@ async function handleCreateOrder(req, u, ctx, env) {
     const rl = await env.RATE_LIMITER.limit({ key: 'ord:' + ipKey });
     if (!rl || rl.success === false) return json({ ok: false, error: 'rate_limited' }, 429);
   }
-  if (!checkRateLimit(req, 'ord', 6, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+  if (!checkRateLimit(req, 'ord', 10, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
   let body;
   try { body = await req.json(); } catch (_) { return json({ ok: false, error: 'bad_json' }, 400); }
   const tsSecret = env && typeof env.TURNSTILE_SECRET_KEY === 'string' ? env.TURNSTILE_SECRET_KEY.trim() : '';
