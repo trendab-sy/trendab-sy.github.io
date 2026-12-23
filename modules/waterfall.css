@@ -75,8 +75,8 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
   width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
+  height: auto !important;
+  object-fit: fill !important;
   object-position: center !important;
   display: block !important;
 }
@@ -154,10 +154,9 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v599: بلاطة بيضاء موحّدة لكل صور المنتجات — مظهر أمازون/نون.
-   الصورة كاملة بلا قص وبلا تكبير وبلا scale على بلاطة بيضاء داخل صندوق 3:4،
-   نفس الأبيض بكل الثيمات، فالمنظر واحد على كل الكروت بكل الصفحات.
-   البلاطة بتاخد زاوية الكرت، بلا إطار وبلا ظل. */
+/* v600: شبكة ماسونري بنمط Etsy — الصورة بنسبتها الطبيعية، بلا صندوق وبلا بلاطة.
+   ما في نسبة ثابتة ولا letterbox ولا قص ولا تكبير: ارتفاع الصورة هو ارتفاعها الطبيعي،
+   والكرت بياخد ارتفاعه من الصورة، والعمودين مستقلين. */
 #productGrid .pc-img-wrap,
 #productGrid .pc > div:first-child,
 #productGrid .pc .pc-img,
@@ -171,30 +170,26 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-v203-rec-img-wrap,
 .td-fs-card .pc-img-wrap,
 .td-fs-card > div:first-child {
-  aspect-ratio: 3 / 4 !important;
+  aspect-ratio: auto !important;
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   position: relative !important;
-  isolation: isolate !important;
-  border-radius: inherit !important;
-  background: #ffffff !important;
-  background-color: #ffffff !important;
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
   border: 0 !important;
+  border-radius: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
-/* نسبة الكرت 3:4 على الكرت نفسه كمان، حتى ما يغلبها المتغيّر --td-card-ar
-   اللي بيحسبه السكربت القديم لكل صورة على حدة. */
-#productGrid .pc,
-#tdCatPageGrid article,
-#tdCatsProdGrid article,
-.td-fs-card {
-  --td-card-ar: 3 / 4 !important;
-}
-
+/* الصورة بنسبتها الطبيعية: العرض 100% والارتفاع auto.
+   object-fit: fill مع ارتفاع auto = الصورة الأصلية بلا أي تغيير،
+   وما في cover ولا contain على أي صورة منتج. */
 #productGrid .pc-img-wrap img,
 #productGrid .pc > div:first-child img,
 #productGrid .pc .pc-img img,
@@ -213,20 +208,22 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-deal-card-img img,
 .td-deal-hero-img img {
   width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  object-fit: fill !important;
   object-position: center !important;
   transform: none !important;
   display: block !important;
-  position: relative !important;
-  z-index: 1 !important;
-  background: transparent !important;
+  position: static !important;
   border: 0 !important;
-  outline: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
+  background: transparent !important;
+  margin: 0 !important;
 }
 
-/* ضمانة أخيرة: بتتغلب على أي object-fit: cover أو transform جاي من trendab-core.css */
+/* ضمانة ضد أي ارتفاع ثابت أو cover جاي من trendab-core.css */
 html body #productGrid .pc img,
 html body #productGrid .pc > div:first-child img,
 html body #productGrid .pc .pc-img img,
@@ -234,11 +231,28 @@ html body #tdCatPageGrid .pc img,
 html body #tdCatPageGrid article > div:first-child img,
 html body .td-fs-card img,
 html body .tsr-img-wrap img {
-  object-fit: contain !important;
+  height: auto !important;
+  object-fit: fill !important;
   transform: none !important;
 }
 
-/* ما في أي نص أو تمويه أو طبقة ورا الصورة: البلاطة البيضاء بس. */
+/* الكرت: بلا حشوة داخلية حتى تكون الصورة ملزوقة بحافته العليا،
+   والحواف مدوّرة والقص على مستوى الكرت نفسه. */
+#productGrid .pc,
+#tdCatPageGrid article,
+#tdCatsProdGrid article {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+}
+
+#productGrid .pc .pc-body,
+#tdCatPageGrid article .pc-body,
+#tdCatsProdGrid article .pc-body {
+  padding: 8px 9px 10px !important;
+}
+
+/* ما في نص أو طبقة ورا الصورة */
 #productGrid .pc-img-wrap::before,
 #productGrid .pc > div:first-child::before,
 #productGrid .pc .pc-img::before,
@@ -277,6 +291,21 @@ html body .tsr-img-wrap img {
 .tsr-card:hover .tsr-img-wrap img,
 .td-fs-card:hover img {
   transform: none !important;
+}
+
+/* فجوات ضيّقة ومتساوية بين الأعمدة وبين الكروت */
+#productGrid.td-wf-active,
+#tdCatPageGrid.td-wf-active,
+#tdCatsProdGrid.td-wf-active {
+  gap: 10px !important;
+  align-items: flex-start !important;
+}
+#productGrid.td-wf-active > .td-wf-col,
+#tdCatPageGrid.td-wf-active > .td-wf-col,
+#tdCatsProdGrid.td-wf-active > .td-wf-col {
+  gap: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
 }
 
 #productGrid,
