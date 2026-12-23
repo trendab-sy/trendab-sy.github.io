@@ -53,7 +53,7 @@
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child {
   width: 100% !important;
   overflow: hidden !important;
-  background: #f1f5f9;
+  background: transparent;
 }
 
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
@@ -76,8 +76,8 @@ html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wra
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
-  object-position: center 15% !important;
+  object-fit: contain !important;
+  object-position: center !important;
   display: block !important;
 }
 
@@ -154,14 +154,12 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v596: قاعدة واحدة لكل شبكات المنتجات — صندوق الكرت نسبة 3:4 دائماً،
-   والصورة تتحدد بنسبتها الطبيعية لحظة التحميل (modules/img-fit.js):
-   - نسبة قريبة من 3:4 (فرق حتى 20%) → data-td-fit="fill" و object-fit: cover، قص بسيط.
-   - نسبة بعيدة (سكرين شوت طويل أو صورة عريضة) → data-td-fit="whole" و object-fit: contain،
-     الصورة كاملة على خلفية محايدة، بلا تكبير وبلا قص.
-   الصندوق ثابت الارتفاع فكل الشبكات مستوية: الرئيسية والفئات والبحث والمنتجات المشابهة. */
+/* v599: بلاطة بيضاء موحّدة لكل صور المنتجات — مظهر أمازون/نون.
+   الصورة كاملة بلا قص وبلا تكبير وبلا scale على بلاطة بيضاء داخل صندوق 3:4،
+   نفس الأبيض بكل الثيمات، فالمنظر واحد على كل الكروت بكل الصفحات.
+   البلاطة بتاخد زاوية الكرت، بلا إطار وبلا ظل. */
 #productGrid .pc-img-wrap,
-#productGrid article > div:first-child,
+#productGrid .pc > div:first-child,
 #productGrid .pc .pc-img,
 .td-fs-wf-flex .td-fs-ar-wrap,
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,
@@ -178,12 +176,29 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   min-height: 0 !important;
   max-height: none !important;
   overflow: hidden !important;
-  background: #f1f5f9 !important;
+  position: relative !important;
+  isolation: isolate !important;
+  border-radius: inherit !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* نسبة الكرت 3:4 على الكرت نفسه كمان، حتى ما يغلبها المتغيّر --td-card-ar
+   اللي بيحسبه السكربت القديم لكل صورة على حدة. */
+#productGrid .pc,
+#tdCatPageGrid article,
+#tdCatsProdGrid article,
+.td-fs-card {
+  --td-card-ar: 3 / 4 !important;
 }
 
 #productGrid .pc-img-wrap img,
-#productGrid article > div:first-child img,
+#productGrid .pc > div:first-child img,
 #productGrid .pc .pc-img img,
+#productGrid .pc img,
 .td-fs-wf-flex .td-fs-ar-wrap img,
 #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
 #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap img,
@@ -199,45 +214,69 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-deal-hero-img img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center !important;
   transform: none !important;
   display: block !important;
+  position: relative !important;
+  z-index: 1 !important;
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
 }
 
-#productGrid .pc-img-wrap img,
-#productGrid article > div:first-child img,
-#productGrid .pc .pc-img img,
-.td-fs-wf-flex .td-fs-ar-wrap img,
-#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap img,
-#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap img,
-#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child img,
-.td-cats-pcard .pc-img-wrap img,
-.td-crec-card .pc-img-wrap img,
-.tsr-img-wrap img,
-.td-v203-rec-img-wrap img,
-.td-fs-card img,
-.td-sim-card img,
-.td-rv-card img,
-.td-deal-card-img img,
-.td-deal-hero-img img[data-td-fit="whole"] {
+/* ضمانة أخيرة: بتتغلب على أي object-fit: cover أو transform جاي من trendab-core.css */
+html body #productGrid .pc img,
+html body #productGrid .pc > div:first-child img,
+html body #productGrid .pc .pc-img img,
+html body #tdCatPageGrid .pc img,
+html body #tdCatPageGrid article > div:first-child img,
+html body .td-fs-card img,
+html body .tsr-img-wrap img {
   object-fit: contain !important;
+  transform: none !important;
 }
 
-html[data-theme="dark"] #productGrid .pc-img-wrap,,
-html[data-theme="dark"] #productGrid article > div:first-child,,
-html[data-theme="dark"] #productGrid .pc .pc-img,,
-html[data-theme="dark"] .td-fs-wf-flex .td-fs-ar-wrap,,
-html[data-theme="dark"] #tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap,,
-html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap,,
-html[data-theme="dark"] #tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child,,
-html[data-theme="dark"] .td-cats-pcard .pc-img-wrap,,
-html[data-theme="dark"] .td-crec-card .pc-img-wrap,,
-html[data-theme="dark"] .tsr-img-wrap,,
-html[data-theme="dark"] .td-v203-rec-img-wrap,,
-html[data-theme="dark"] .td-fs-card .pc-img-wrap,,
-html[data-theme="dark"] .td-fs-card > div:first-child {
-  background: #18202c !important;
+/* ما في أي نص أو تمويه أو طبقة ورا الصورة: البلاطة البيضاء بس. */
+#productGrid .pc-img-wrap::before,
+#productGrid .pc > div:first-child::before,
+#productGrid .pc .pc-img::before,
+.td-fs-wf-flex .td-fs-ar-wrap::before,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap::before,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap::before,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child::before,
+.td-cats-pcard .pc-img-wrap::before,
+.td-crec-card .pc-img-wrap::before,
+.tsr-img-wrap::before,
+.td-v203-rec-img-wrap::before,
+.td-fs-card .pc-img-wrap::before,
+.td-fs-card > div:first-child::before,
+#productGrid .pc-img-wrap::after,
+#productGrid .pc > div:first-child::after,
+#productGrid .pc .pc-img::after,
+.td-fs-wf-flex .td-fs-ar-wrap::after,
+#tdCatsProdGrid.td-cats-prod-grid.td-wf-active .pc-img-wrap::after,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active .pc-img-wrap::after,
+#tdCatPageGrid.td-cat-resp-grid.td-wf-active article > div:first-child::after,
+.td-cats-pcard .pc-img-wrap::after,
+.td-crec-card .pc-img-wrap::after,
+.tsr-img-wrap::after,
+.td-v203-rec-img-wrap::after,
+.td-fs-card .pc-img-wrap::after,
+.td-fs-card > div:first-child::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  filter: none !important;
+}
+
+/* ما في أي تكبير على صورة كرت، ولا عند المرور بالفأرة. */
+#productGrid .pc:hover img,
+#productGrid .pc:hover .pc-img-wrap img,
+.tsr-card:hover .tsr-img-wrap img,
+.td-fs-card:hover img {
+  transform: none !important;
 }
 
 #productGrid,

@@ -119,8 +119,8 @@ html[data-theme="dark"] .td-fs-wf-flex .pc-img-wrap:not(.td-img-loaded) {
 #productGrid > .pc.td-last-span-full .pc-img-wrap img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
-  object-position: center top !important;
+  object-fit: contain !important;
+  object-position: center !important;
   display: block !important;
 }
 

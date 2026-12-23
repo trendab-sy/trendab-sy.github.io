@@ -469,6 +469,27 @@
           }
         }
       }
+    },
+    "analytics": {
+      ".read": "auth != null && (auth.token.email == 'anas.baki2000@gmail.com' || auth.token.email == 'trendab1ai@gmail.com')",
+      "views": {
+        "$pid": {
+          ".write": "newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        }
+      },
+      "carts": {
+        "$pid": {
+          ".write": "newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+        }
+      },
+      "missedSearches": {
+        "$q": {
+          ".write": "newData.exists()",
+          ".validate": "newData.hasChildren(['q','count','lastAt']) && newData.child('q').isString() && newData.child('q').val().length <= 60 && newData.child('count').isNumber() && newData.child('lastAt').isNumber()"
+        }
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-const TD_VER = '596';
+const TD_VER = '599';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -22,7 +22,6 @@ const SHELL_ASSETS = [
   './modules/core-03-product-modal.js?v=' + TD_VER + '',
   './modules/core-04-account-orders.js?v=' + TD_VER + '',
   './modules/core-05-features.js?v=' + TD_VER + '',
-  './modules/img-fit.js?v=' + TD_VER + '',
   './modules/site-identity.js?v=' + TD_VER + '',
   './modules/analytics.js?v=' + TD_VER + '',
   './trendab-extras.js?v=' + TD_VER + ''
