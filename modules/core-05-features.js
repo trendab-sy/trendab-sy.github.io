@@ -939,7 +939,10 @@
     try {
       var uid = (fbUser && fbUser.uid) || "";
       var email = String((fbUser && fbUser.email) || "").trim().toLowerCase();
-      if (!uid || !tok) return;
+      if (!uid || !tok) {
+            if (immediate && typeof showToast === "function") showToast("⚠️ لم يتوفر توكن السحابة (تأكد من تثبيت v117)");
+            return;
+          }
       window.__tdLastIdTok = tok;
       var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
       var res = await fetch(base + "/users/" + encodeURIComponent(uid) + "/profile.json?auth=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" });
@@ -1117,11 +1120,15 @@
           if (!immediate && hash === _tdLastSyncHash) return;
           _tdLastSyncHash = hash;
           var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
-          await fetch(base + "/users/" + encodeURIComponent(u.uid) + "/profile.json?auth=" + encodeURIComponent(tok), {
+          var _syncRes = await fetch(base + "/users/" + encodeURIComponent(u.uid) + "/profile.json?auth=" + encodeURIComponent(tok), {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
+          if (immediate && typeof showToast === "function") {
+            if (_syncRes && _syncRes.ok) showToast("☁️ تم الحفظ والمزامنة في حسابك ✓");
+            else showToast("⚠️ رفضت السحابة الحفظ (" + (_syncRes ? _syncRes.status : "خطأ شبكة") + ")");
+          }
         } catch(_){}
       };
       if (immediate) run();
