@@ -1,0 +1,97 @@
+/* TrendAB Module: SHEIN-Style Progressive Loading & Zero-Gap Grid Balancer (v587) */
+@keyframes tdSheinShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Stage 1: Crisp shimmer skeleton placeholders (Light & Dark) */
+.td-skel-card,
+.td-skel-img,
+.td-skel-line {
+  position: relative;
+  overflow: hidden;
+}
+.td-skel-img,
+.td-skel-line,
+#productGrid .pc .pc-img-wrap:not(.td-img-loaded),
+#tdCatPageGrid .pc-img-wrap:not(.td-img-loaded),
+#tdCatsProdGrid .pc-img-wrap:not(.td-img-loaded),
+.td-fs-wf-flex .pc-img-wrap:not(.td-img-loaded) {
+  background: linear-gradient(90deg, #f1f5f9 20%, #e2e8f0 50%, #f1f5f9 80%) !important;
+  background-size: 220% 100% !important;
+  animation: tdSheinShimmer 1.35s ease-in-out infinite !important;
+}
+html[data-theme="dark"] .td-skel-img,
+html[data-theme="dark"] .td-skel-line,
+html[data-theme="dark"] #productGrid .pc .pc-img-wrap:not(.td-img-loaded),
+html[data-theme="dark"] #tdCatPageGrid .pc-img-wrap:not(.td-img-loaded),
+html[data-theme="dark"] #tdCatsProdGrid .pc-img-wrap:not(.td-img-loaded),
+html[data-theme="dark"] .td-fs-wf-flex .pc-img-wrap:not(.td-img-loaded) {
+  background: linear-gradient(90deg, #131c23 20%, #1e2c36 50%, #131c23 80%) !important;
+  background-size: 220% 100% !important;
+}
+
+/* Stage 3: Smooth progressive image reveal (zero harsh pop-in) */
+#productGrid .pc img.td-prog-img,
+#tdCatPageGrid img.td-prog-img,
+#tdCatsProdGrid img.td-prog-img,
+.td-fs-wf-flex img.td-prog-img {
+  opacity: 0;
+  transform: scale(1.018);
+  transition: opacity 0.34s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+#productGrid .pc img.td-prog-img.td-img-ready,
+#tdCatPageGrid img.td-prog-img.td-img-ready,
+#tdCatsProdGrid img.td-prog-img.td-img-ready,
+.td-fs-wf-flex img.td-prog-img.td-img-ready,
+#productGrid .pc img.td-img-broken,
+#tdCatPageGrid img.td-img-broken,
+#tdCatsProdGrid img.td-img-broken,
+.td-fs-wf-flex img.td-img-broken {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+
+/* Stop shimmer once loaded */
+.pc-img-wrap.td-img-loaded {
+  animation: none !important;
+  background: transparent !important;
+}
+
+/* Zero-Gap Orphan Card Spotlight for 2-col CSS Grid */
+#productGrid > .pc.td-last-span-full,
+#tdCatPageGrid:not(.td-wf-active) > .pc.td-last-span-full,
+#tdCatsProdGrid:not(.td-wf-active) > .pc.td-last-span-full {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  min-height: 148px !important;
+}
+#productGrid > .pc.td-last-span-full .pc-img-wrap,
+#tdCatPageGrid:not(.td-wf-active) > .pc.td-last-span-full .pc-img-wrap,
+#tdCatsProdGrid:not(.td-wf-active) > .pc.td-last-span-full .pc-img-wrap {
+  width: 44% !important;
+  max-width: 190px !important;
+  min-height: 148px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
+  border-radius: 0 !important;
+}
+#productGrid > .pc.td-last-span-full .pc-body,
+#tdCatPageGrid:not(.td-wf-active) > .pc.td-last-span-full .pc-body,
+#tdCatsProdGrid:not(.td-wf-active) > .pc.td-last-span-full .pc-body {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 12px 14px !important;
+  min-width: 0 !important;
+}
+
+/* Ensure flex waterfall columns stay crisp and even */
+.td-wf-col {
+  align-self: flex-start;
+}

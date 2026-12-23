@@ -590,3 +590,22 @@ html[data-theme="dark"] .td-crec-go {
   color: #5eead4 !important;
   border-color: rgba(45, 212, 191, 0.24) !important;
 }
+
+
+/* Uniform sleek old-SYP equivalent line (v585) */
+#modalPriceSecondary,
+#modalPriceOldSyp,
+.pc-syp-old {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  color: #78716c !important;
+  letter-spacing: 0 !important;
+  opacity: 0.92 !important;
+}
+html[data-theme="dark"] #modalPriceSecondary,
+html[data-theme="dark"] #modalPriceOldSyp,
+html[data-theme="dark"] .pc-syp-old {
+  color: #94a3b8 !important;
+  opacity: 0.92 !important;
+}
