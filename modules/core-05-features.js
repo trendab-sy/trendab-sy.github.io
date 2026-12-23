@@ -1183,7 +1183,7 @@
     } catch(_){}
   };
   window.addEventListener("online", function(){ try { window.tdPushGoogleSyncState(true); } catch(_){} });
-  setInterval(function(){ try { window.tdPushGoogleSyncState(false); } catch(_){} }, 15000);
+  setInterval(function(){ try { if (!document.hidden && navigator.onLine !== false) window.tdPushGoogleSyncState(false); } catch(_){} }, 60000);
 
   // Automatically refresh token & pull orders when auth state settles
   var __tries = 0;
