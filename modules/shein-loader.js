@@ -1,4 +1,4 @@
-/* TrendAB Module: SHEIN-Style Progressive Loading & Zero-Gap Grid Balancer (v587) */
+/* TrendAB Module: SHEIN-Style Progressive Loading & Zero-Gap Grid Balancer (v590) */
 (function () {
   "use strict";
 
@@ -36,7 +36,6 @@
         img.addEventListener("error", function () {
           markImageReady(this);
         }, { once: true });
-        // Safety reveal after 4.5s on ultra-slow links so no card stays hidden
         (function (el) {
           setTimeout(function () {
             if (!el.classList.contains("td-img-ready")) markImageReady(el);
@@ -68,14 +67,24 @@
     var cols = grid.querySelectorAll(":scope > .td-wf-col");
     if (cols.length !== 2) return;
     var c0 = cols[0], c1 = cols[1];
-    // Rebalance trailing cards between the 2 columns up to 3 iterations to kill bottom gaps
-    for (var step = 0; step < 3; step++) {
+
+    // Step 0: Idempotent restore — put any previous full-width orphan card back before measuring
+    var prevOrphans = grid.querySelectorAll(":scope > .td-wf-orphan-full");
+    for (var p = 0; p < prevOrphans.length; p++) {
+      var oc = prevOrphans[p];
+      oc.classList.remove("td-wf-orphan-full");
+      var target = (c0.offsetHeight || 0) <= (c1.offsetHeight || 0) ? c0 : c1;
+      target.appendChild(oc);
+    }
+
+    // Step 1: Greedy rebalance up to 4 moves to minimize height mismatch
+    for (var step = 0; step < 4; step++) {
       var h0 = c0.offsetHeight || 0;
       var h1 = c1.offsetHeight || 0;
       var diff = Math.abs(h0 - h1);
       var n0 = c0.children.length;
       var n1 = c1.children.length;
-      if (diff < 120 && Math.abs(n0 - n1) <= 1) break;
+      if (diff < 80 && Math.abs(n0 - n1) <= 1) break;
       var taller = h0 > h1 ? c0 : c1;
       var shorter = h0 > h1 ? c1 : c0;
       if (taller.children.length <= 1) break;
@@ -83,12 +92,36 @@
       if (!last) break;
       var lastH = last.offsetHeight || 0;
       var newDiff = Math.abs((taller.offsetHeight - lastH) - (shorter.offsetHeight + lastH));
-      if (newDiff + 16 < diff || Math.abs(n0 - n1) > 1) {
+      if (newDiff + 16 < diff) {
         shorter.appendChild(last);
       } else {
         break;
       }
     }
+
+    // Step 2: Zero-Gap Orphan Spotlight — if a trailing gap >= 110px remains (e.g. odd card count),
+    // promote that final dangling card to a clean full-width horizontal card beneath the 2 columns!
+    var fh0 = c0.offsetHeight || 0;
+    var fh1 = c1.offsetHeight || 0;
+    var fDiff = Math.abs(fh0 - fh1);
+    var totalCards = c0.children.length + c1.children.length;
+    if (totalCards >= 3 && fDiff >= 110) {
+      var fTaller = fh0 > fh1 ? c0 : c1;
+      var fShorter = fh0 > fh1 ? c1 : c0;
+      var orphan = fTaller.lastElementChild;
+      if (orphan && fTaller.children.length > 1) {
+        var oH = orphan.offsetHeight || 0;
+        var gapAfter = Math.abs((fTaller.offsetHeight - oH) - (fShorter.offsetHeight || 0));
+        // Only promote if removing it genuinely reduces the bottom hole
+        if (gapAfter + 40 < fDiff) {
+          grid.classList.add("td-wf-has-orphan");
+          orphan.classList.add("td-wf-orphan-full");
+          grid.appendChild(orphan);
+          return;
+        }
+      }
+    }
+    grid.classList.remove("td-wf-has-orphan");
   }
 
   function runAll() {
@@ -126,7 +159,7 @@
     runAll();
     try {
       var obs = new MutationObserver(function () {
-        if (!_busy) scheduleRun(40);
+        if (!_busy) scheduleRun(60);
       });
       obs.observe(document.body, { childList: true, subtree: true });
     } catch (_) {}

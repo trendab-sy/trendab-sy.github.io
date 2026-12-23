@@ -1,4 +1,4 @@
-/* TrendAB Module: SHEIN-Style Progressive Loading & Zero-Gap Grid Balancer (v587) */
+/* TrendAB Module: SHEIN-Style Progressive Loading & Zero-Gap Grid Balancer (v590) */
 @keyframes tdSheinShimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -83,6 +83,44 @@ html[data-theme="dark"] .td-fs-wf-flex .pc-img-wrap:not(.td-img-loaded) {
 #productGrid > .pc.td-last-span-full .pc-body,
 #tdCatPageGrid:not(.td-wf-active) > .pc.td-last-span-full .pc-body,
 #tdCatsProdGrid:not(.td-wf-active) > .pc.td-last-span-full .pc-body {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 12px 14px !important;
+  min-width: 0 !important;
+}
+
+/* Zero-Gap Orphan Card Spotlight for 2-col Flex Waterfall (.td-wf-col) */
+.td-wf-has-orphan {
+  flex-wrap: wrap !important;
+}
+.td-wf-has-orphan > .td-wf-col {
+  flex: 1 1 calc(50% - 8px) !important;
+  min-width: 0 !important;
+}
+.td-wf-orphan-full {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  margin-top: 8px !important;
+  min-height: 144px !important;
+  overflow: hidden !important;
+}
+.td-wf-orphan-full .pc-img-wrap,
+.td-wf-orphan-full .td-fs-img-wrap {
+  width: 42% !important;
+  max-width: 185px !important;
+  min-height: 144px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
+  border-radius: 0 !important;
+}
+.td-wf-orphan-full .pc-body {
   flex: 1 1 auto !important;
   display: flex !important;
   flex-direction: column !important;

@@ -932,6 +932,7 @@
       if (!tok) return;
       var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
       var res = await fetch(base + '/orders.json?orderBy="userEmail"&equalTo=' + encodeURIComponent(JSON.stringify(email)) + "&auth=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" });
+      window.__tdLastProfileSyncStatus = res.status;
       if (!res.ok) return;
       var data = await res.json();
       if (!data || typeof data !== "object") return;
@@ -958,10 +959,7 @@
     try {
       var uid = (fbUser && fbUser.uid) || "";
       var email = String((fbUser && fbUser.email) || "").trim().toLowerCase();
-      if (!uid || !tok) {
-            if (immediate && typeof showToast === "function") showToast("⚠️ لم يتوفر توكن السحابة (تأكد من تثبيت v117)");
-            return;
-          }
+      if (!uid || !tok) return;
       window.__tdLastIdTok = tok;
       var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
       var res = await fetch(base + "/users/" + encodeURIComponent(uid) + "/profile.json?auth=" + encodeURIComponent(tok) + "&t=" + Date.now(), { cache: "no-store" });
@@ -993,17 +991,25 @@
       }
       if (Array.isArray(p.wishlist) && p.wishlist.length) {
         try {
-          var wl = JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]");
+          var wl = (typeof window.__tdGetRealWishlist === "function") ? window.__tdGetRealWishlist() : JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]");
           if (!Array.isArray(wl)) wl = [];
           var merged = Array.from(new Set(wl.concat(p.wishlist).map(String)));
           localStorage.setItem("bushra_wishlist_v1", JSON.stringify(merged));
-          if (window.state) window.state.wishlist = merged;
+          if (typeof window.__tdSetRealWishlist === "function") window.__tdSetRealWishlist(merged);
+          else if (window.state) window.state.wishlist = merged;
         } catch(_){}
       }
       if (Array.isArray(p.cart) && p.cart.length) {
         try {
           var localCart = [];
-          try { localCart = JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]"); } catch(_){}
+          if (typeof window.__tdGetRealCart === "function") {
+            localCart = window.__tdGetRealCart();
+          } else {
+            try {
+              var _stObj = JSON.parse(localStorage.getItem("bushra_online_state_v3") || "null");
+              localCart = (_stObj && Array.isArray(_stObj.cart)) ? _stObj.cart : JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]");
+            } catch(_){}
+          }
           if (!Array.isArray(localCart)) localCart = [];
           var seenCart = {};
           var mergedCart = [];
@@ -1021,10 +1027,18 @@
           localCart.forEach(addC);
           p.cart.forEach(addC);
           if (mergedCart.length) {
-            localStorage.setItem("bushra_cart_v1", JSON.stringify(mergedCart));
-            if (window.state) window.state.cart = mergedCart;
-            if (typeof window.updateCartBadge === "function") window.updateCartBadge();
-            if (typeof window.renderCart === "function") window.renderCart();
+            if (typeof window.__tdSetRealCart === "function") {
+              window.__tdSetRealCart(mergedCart);
+            } else {
+              try {
+                var _so = JSON.parse(localStorage.getItem("bushra_online_state_v3") || "{}") || {};
+                _so.cart = mergedCart;
+                localStorage.setItem("bushra_online_state_v3", JSON.stringify(_so));
+              } catch(_){}
+              if (window.state) window.state.cart = mergedCart;
+              if (typeof window.updateCartBadge === "function") window.updateCartBadge();
+              if (typeof window.renderCart === "function") window.renderCart();
+            }
           }
         } catch(_){}
       }
@@ -1120,7 +1134,12 @@
           u = { uid: uid, email: String((u && u.email) || (gu && gu.email) || "") };
           var rawCart = [];
           try {
-            rawCart = (window.state && Array.isArray(window.state.cart)) ? window.state.cart : JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]");
+            if (typeof window.__tdGetRealCart === "function") {
+              rawCart = window.__tdGetRealCart();
+            } else {
+              var _stPush = JSON.parse(localStorage.getItem("bushra_online_state_v3") || "null");
+              rawCart = (_stPush && Array.isArray(_stPush.cart)) ? _stPush.cart : JSON.parse(localStorage.getItem("bushra_cart_v1") || "[]");
+            }
           } catch(_){ rawCart = []; }
           if (!Array.isArray(rawCart)) rawCart = [];
           var lightCart = rawCart.slice(0, 80).map(function(it) {
@@ -1148,7 +1167,9 @@
             cid = /^c_[a-f0-9]{32,64}$/i.test(_pb) ? _pb : (/^c_[a-f0-9]{32,64}$/i.test(_pt) ? _pt : "");
           } catch(_){}
           var wl = [];
-          try { wl = JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]"); } catch(_){ wl = []; }
+          try {
+            wl = (typeof window.__tdGetRealWishlist === "function") ? window.__tdGetRealWishlist() : JSON.parse(localStorage.getItem("bushra_wishlist_v1") || "[]");
+          } catch(_){ wl = []; }
           if (!Array.isArray(wl)) wl = [];
           var profLocal = null;
           try { profLocal = JSON.parse(localStorage.getItem("trendab_profile_v1") || "null"); } catch (_) {}
@@ -1285,8 +1306,19 @@
   }
   document.addEventListener("click", function(e){
     var t = e && e.target;
-    if (t && t.closest && (t.closest("#tdDrawerAccountBtn") || t.closest("[data-tab='account']") || t.closest(".td-nav-account"))) {
+    if (t && t.closest && (t.closest("#tdDrawerAccountBtn") || t.closest("[data-tab='account']") || t.closest(".td-nav-account") || t.closest("[data-td-open='myAccountModal']") || t.closest("#bottomNavAccount"))) {
       setTimeout(tdBootAccountSync, 250);
     }
   }, true);
+  try {
+    var _accEl = document.getElementById("myAccountModal");
+    if (_accEl && window.MutationObserver) {
+      var _accWasOpen = false;
+      new MutationObserver(function(){
+        var isOpen = !_accEl.classList.contains("hidden");
+        if (isOpen && !_accWasOpen) { _accWasOpen = true; setTimeout(tdBootAccountSync, 150); }
+        else if (!isOpen) { _accWasOpen = false; }
+      }).observe(_accEl, { attributes: true, attributeFilter: ["class"] });
+    }
+  } catch(_){}
 })();

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'trendab-shell-v=589';
+const SHELL_CACHE = 'trendab-shell-v=592';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,22 +8,22 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=589',
-  './modules/theme-polish.css?v=589',
-  './modules/waterfall.css?v=589',
-  './modules/native-feel.css?v=589','./modules/checkout-flow.css?v=589','./modules/checkout-flow.js?v=589','./modules/orders-track.css?v=589','./modules/orders-track.js?v=589','./modules/shamcash-page.css?v=589','./modules/shein-loader.css?v=589','./modules/shein-loader.js?v=589','./modules/shamcash-page.js?v=589',
-  './modules/inline-head.js?v=589',
-  './modules/csp-actions.js?v=589',
-  './modules/inline-body.js?v=589',
-  './modules/security-shield.js?v=589',
-  './modules/core-01-base.js?v=589',
-  './modules/core-02-catalog.js?v=589',
-  './modules/core-03-product-modal.js?v=589',
-  './modules/core-04-account-orders.js?v=589',
-  './modules/core-05-features.js?v=589',
-  './modules/site-identity.js?v=589',
-  './modules/analytics.js?v=589',
-  './trendab-extras.js?v=589'
+  './trendab-core.css?v=592',
+  './modules/theme-polish.css?v=592',
+  './modules/waterfall.css?v=592',
+  './modules/native-feel.css?v=592','./modules/checkout-flow.css?v=592','./modules/checkout-flow.js?v=592','./modules/orders-track.css?v=592','./modules/orders-track.js?v=592','./modules/shamcash-page.css?v=592','./modules/shein-loader.css?v=592','./modules/shein-loader.js?v=592','./modules/shamcash-page.js?v=592',
+  './modules/inline-head.js?v=592',
+  './modules/csp-actions.js?v=592',
+  './modules/inline-body.js?v=592',
+  './modules/security-shield.js?v=592',
+  './modules/core-01-base.js?v=592',
+  './modules/core-02-catalog.js?v=592',
+  './modules/core-03-product-modal.js?v=592',
+  './modules/core-04-account-orders.js?v=592',
+  './modules/core-05-features.js?v=592',
+  './modules/site-identity.js?v=592',
+  './modules/analytics.js?v=592',
+  './trendab-extras.js?v=592'
 ];
 
 self.addEventListener('install', (e) => {
@@ -73,7 +73,7 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=589): Cache-First for instant 0ms boot on slow internet
+  // Versioned JS/CSS (?v=592): Cache-First for instant 0ms boot on slow internet
   if (isCode && url.search.indexOf('v=') !== -1) {
     e.respondWith(
       caches.match(req).then((cached) => {
