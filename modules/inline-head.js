@@ -1,5 +1,5 @@
 /* TrendAB Head Init (extracted from index.html for strict CSP v507) */
-window.TD_VERSION = '603';
+window.TD_VERSION = '605';
 (function () {
     try {
       if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return;
@@ -44,7 +44,7 @@ window.TD_VERSION = '603';
 /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
     (function(){
-      try { localStorage.setItem('td_app_ver', window.TD_VERSION || '603'); } catch(_) {}
+      try { localStorage.setItem('td_app_ver', window.TD_VERSION || '605'); } catch(_) {}
     })();
 ;
 /* ===== محسّن الصور: يحافظ على مقاسات وجودة الطلب نفسها مهما كانت سرعة الشبكة، ويرجع للأصل إن فشل التحويل. ===== */

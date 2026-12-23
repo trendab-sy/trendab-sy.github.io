@@ -1,0 +1,438 @@
+/* TrendAB v605 — موضع القص الرأسي لكل منتج.
+   القاعدة العامة: كل صورة منتج مسقوفة عند نسبة 0.75 (ارتفاع الصندوق = العرض ÷ 0.75)،
+   والافتراضي --td-img-pos: top center (يعني 0%) لأي منتج مش مذكور هون.
+   كل سطر هون محسوب من مكان الرأس الحقيقي بأول صورة للمنتج:
+   منقّص من فوق قد ما في فراغ فوق الرأس، وبيوقف قبل الرأس بهامش تنفّس،
+   والباقي بينزل من تحت. إذا الرأس قريب من أعلى الصورة، القيمة بتطلع 0% (قص من تحت بس).
+   الصور اللي بلا وجه أو بلا شخص: 50% (توسيط).
+   الصور اللي فيها شخص وما انكشف وجهه: 0% (حماية، ما بينقص شي من فوق).
+   التاريخ: 24 كانون الأول 2026. المصدر: كشف وجوه YuNet + فحص بصري لكل صورة. */
+[data-pid="p_1798052670992"] .pc-img,
+[data-pid="p_1798052670992"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1798050746965"] .pc-img,
+[data-pid="p_1798050746965"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1798049976140"] .pc-img,
+[data-pid="p_1798049976140"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1798025473151"] .pc-img,
+[data-pid="p_1798025473151"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1798024893992"] .pc-img,
+[data-pid="p_1798024893992"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1798024474512"] .pc-img,
+[data-pid="p_1798024474512"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797972844545"] .pc-img,
+[data-pid="p_1797972844545"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797971554457"] .pc-img,
+[data-pid="p_1797971554457"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797967039358"] .pc-img,
+[data-pid="p_1797967039358"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797966576302"] .pc-img,
+[data-pid="p_1797966576302"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797963603242"] .pc-img,
+[data-pid="p_1797963603242"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797962792787"] .pc-img,
+[data-pid="p_1797962792787"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797881287675"] .pc-img,
+[data-pid="p_1797881287675"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797881004596"] .pc-img,
+[data-pid="p_1797881004596"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797875356062"] .pc-img,
+[data-pid="p_1797875356062"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797874995071"] .pc-img,
+[data-pid="p_1797874995071"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797873077193"] .pc-img,
+[data-pid="p_1797873077193"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797787013710"] .pc-img,
+[data-pid="p_1797787013710"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797786423207"] .pc-img,
+[data-pid="p_1797786423207"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797785764675"] .pc-img,
+[data-pid="p_1797785764675"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797641707730"] .pc-img,
+[data-pid="p_1797641707730"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797639863675"] .pc-img,
+[data-pid="p_1797639863675"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797538467857"] .pc-img,
+[data-pid="p_1797538467857"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797536737736"] .pc-img,
+[data-pid="p_1797536737736"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797534834277"] .pc-img,
+[data-pid="p_1797534834277"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797532407041"] .pc-img,
+[data-pid="p_1797532407041"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797531992507"] .pc-img,
+[data-pid="p_1797531992507"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797523379386"] .pc-img,
+[data-pid="p_1797523379386"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797521014424"] .pc-img,
+[data-pid="p_1797521014424"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797519121811"] .pc-img,
+[data-pid="p_1797519121811"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1797518769855"] .pc-img,
+[data-pid="p_1797518769855"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796731862127"] .pc-img,
+[data-pid="p_1796731862127"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796731585274"] .pc-img,
+[data-pid="p_1796731585274"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796731189089"] .pc-img,
+[data-pid="p_1796731189089"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796730905541"] .pc-img,
+[data-pid="p_1796730905541"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796664786171"] .pc-img,
+[data-pid="p_1796664786171"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796673203906"] .pc-img,
+[data-pid="p_1796673203906"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796672907661"] .pc-img,
+[data-pid="p_1796672907661"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796665854812"] .pc-img,
+[data-pid="p_1796665854812"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796650517706"] .pc-img,
+[data-pid="p_1796650517706"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796591802115"] .pc-img,
+[data-pid="p_1796591802115"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796568726208"] .pc-img,
+[data-pid="p_1796568726208"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796495954730"] .pc-img,
+[data-pid="p_1796495954730"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796494288637"] .pc-img,
+[data-pid="p_1796494288637"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796422708207"] .pc-img,
+[data-pid="p_1796422708207"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796422495184"] .pc-img,
+[data-pid="p_1796422495184"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796421481065"] .pc-img,
+[data-pid="p_1796421481065"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796400808359"] .pc-img,
+[data-pid="p_1796400808359"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1796400329521"] .pc-img,
+[data-pid="p_1796400329521"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1795956601394"] .pc-img,
+[data-pid="p_1795956601394"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1795956026304"] .pc-img,
+[data-pid="p_1795956026304"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1795894091035"] .pc-img,
+[data-pid="p_1795894091035"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1795889925935"] .pc-img,
+[data-pid="p_1795889925935"] > div:first-child {
+  --td-img-pos: center 0% !important;
+}
+
+[data-pid="p_1795803636037"] .pc-img,
+[data-pid="p_1795803636037"] > div:first-child {
+  --td-img-pos: center 2.8% !important;
+}
+
+[data-pid="p_1797859016060"] .pc-img,
+[data-pid="p_1797859016060"] > div:first-child {
+  --td-img-pos: center 8.5% !important;
+}
+
+[data-pid="p_1796568458675"] .pc-img,
+[data-pid="p_1796568458675"] > div:first-child {
+  --td-img-pos: center 11.3% !important;
+}
+
+[data-pid="p_1797521189072"] .pc-img,
+[data-pid="p_1797521189072"] > div:first-child {
+  --td-img-pos: center 12.7% !important;
+}
+
+[data-pid="p_1797875457414"] .pc-img,
+[data-pid="p_1797875457414"] > div:first-child {
+  --td-img-pos: center 19.8% !important;
+}
+
+[data-pid="p_1797859374533"] .pc-img,
+[data-pid="p_1797859374533"] > div:first-child {
+  --td-img-pos: center 20.3% !important;
+}
+
+[data-pid="p_1796422250931"] .pc-img,
+[data-pid="p_1796422250931"] > div:first-child {
+  --td-img-pos: center 28.9% !important;
+}
+
+[data-pid="p_1796493762383"] .pc-img,
+[data-pid="p_1796493762383"] > div:first-child {
+  --td-img-pos: center 47.9% !important;
+}
+
+[data-pid="p_1798047316471"] .pc-img,
+[data-pid="p_1798047316471"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797976817494"] .pc-img,
+[data-pid="p_1797976817494"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797966254522"] .pc-img,
+[data-pid="p_1797966254522"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797886733416"] .pc-img,
+[data-pid="p_1797886733416"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797880685008"] .pc-img,
+[data-pid="p_1797880685008"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797880230062"] .pc-img,
+[data-pid="p_1797880230062"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797879271544"] .pc-img,
+[data-pid="p_1797879271544"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797878256015"] .pc-img,
+[data-pid="p_1797878256015"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797877578411"] .pc-img,
+[data-pid="p_1797877578411"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797877181976"] .pc-img,
+[data-pid="p_1797877181976"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797786181314"] .pc-img,
+[data-pid="p_1797786181314"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797785958385"] .pc-img,
+[data-pid="p_1797785958385"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797784274462"] .pc-img,
+[data-pid="p_1797784274462"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797709127046"] .pc-img,
+[data-pid="p_1797709127046"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797708374178"] .pc-img,
+[data-pid="p_1797708374178"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797708081082"] .pc-img,
+[data-pid="p_1797708081082"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797534977718"] .pc-img,
+[data-pid="p_1797534977718"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797531810129"] .pc-img,
+[data-pid="p_1797531810129"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1797522186245"] .pc-img,
+[data-pid="p_1797522186245"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1796937260491"] .pc-img,
+[data-pid="p_1796937260491"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1796732042430"] .pc-img,
+[data-pid="p_1796732042430"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1796729912393"] .pc-img,
+[data-pid="p_1796729912393"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1796493290205"] .pc-img,
+[data-pid="p_1796493290205"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1795375090465"] .pc-img,
+[data-pid="p_1795375090465"] > div:first-child {
+  --td-img-pos: center 50% !important;
+}
+
+[data-pid="p_1796591985865"] .pc-img,
+[data-pid="p_1796591985865"] > div:first-child {
+  --td-img-pos: center 100% !important;
+}

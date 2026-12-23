@@ -146,11 +146,11 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   object-position: center center !important;
 }
 
-/* v603: ماسونري بنمط Etsy مع سقف ارتفاع للصورة عند نسبة 0.60 (العرض/الارتفاع).
-   الصورة الأقصر من 0.60 بتضل بنسبتها الطبيعية بلا أي قص.
-   الصورة الأطول من 0.60 بتنقص من تحت بس (object-position: top center)،
-   فما بينقص شي من فوق وما بينقطع رأس الموديل.
-   السقف محسوب بـcqw من عرض الحاوية نفسها: 166.7cqw = العرض × 1.667 = العرض ÷ 0.60،
+/* v604: ماسونري بنمط Etsy، وكل صورة منتج مسقوفة عند نسبة 0.75 (العرض/الارتفاع).
+   الصورة الأقصر من 0.75 بتضل بنسبتها الطبيعية بلا أي قص.
+   الصورة الأطول من 0.75 بتنقص: من تحت بس إذا في وجه (الافتراضي top center)،
+   ومن الطرفين إذا ما في وجه (modules/img-pos.css بتحط centre center لكل منتج).
+   السقف محسوب بـcqw من عرض الحاوية نفسها: 133.3cqw = العرض × 1.333 = العرض ÷ 0.75،
    فبيشتغل على كل عرض شاشة بلا JS.
    ما في إطار ولا بلاطة ولا خلفية ولا تكبير. */
 #productGrid .pc-img-wrap,
@@ -185,8 +185,8 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
   --td-img-pos: top center;
 }
 
-/* الصورة: العرض 100% والارتفاع auto، وسقف ارتفاع = 1.667 من عرض الحاوية،
-   يعني نسبة 0.60 بالضبط.
+/* الصورة: العرض 100% والارتفاع auto، وسقف ارتفاع = 1.333 من عرض الحاوية،
+   يعني نسبة 0.75 بالضبط.
    الأقصر من السقف: صندوقها بنسبتها الطبيعية، وcover ما بيقص شي لأن نسبة الصندوق
    نفس نسبة الصورة.
    الأطول من السقف: الصندوق بينضغط للسقف وcover بيقص من تحت بس لأن المرساة top. */
@@ -209,7 +209,7 @@ html[data-theme="dark"] #tdQuickChipsSlot.td-qc-stuck {
 .td-deal-hero-img img {
   width: 100% !important;
   height: auto !important;
-  max-height: 166.7cqw !important;
+  max-height: 133.3cqw !important;
   min-height: 0 !important;
   object-fit: cover !important;
   object-position: var(--td-img-pos, top center) !important;
@@ -232,7 +232,7 @@ html body #tdCatPageGrid article > div:first-child img,
 html body .td-fs-card img,
 html body .tsr-img-wrap img {
   height: auto !important;
-  max-height: 166.7cqw !important;
+  max-height: 133.3cqw !important;
   object-fit: cover !important;
   object-position: var(--td-img-pos, top center) !important;
   transform: none !important;

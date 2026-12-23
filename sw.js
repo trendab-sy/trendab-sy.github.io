@@ -1,4 +1,4 @@
-const TD_VER = '603';
+const TD_VER = '605';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const SHELL_ASSETS = [
   './trendab-core.css?v=' + TD_VER + '',
   './modules/theme-polish.css?v=' + TD_VER + '',
   './modules/waterfall.css?v=' + TD_VER + '',
+  './modules/img-pos.css?v=' + TD_VER + '',
   './modules/native-feel.css?v=' + TD_VER + '','./modules/checkout-flow.css?v=' + TD_VER + '','./modules/checkout-flow.js?v=' + TD_VER + '','./modules/orders-track.css?v=' + TD_VER + '','./modules/orders-track.js?v=' + TD_VER + '','./modules/shamcash-page.css?v=' + TD_VER + '','./modules/shein-loader.css?v=' + TD_VER + '','./modules/shein-loader.js?v=' + TD_VER + '','./modules/shamcash-page.js?v=' + TD_VER + '',
   './modules/inline-head.js?v=' + TD_VER + '',
   './modules/csp-actions.js?v=' + TD_VER + '',

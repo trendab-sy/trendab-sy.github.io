@@ -25,7 +25,7 @@ window.switchAboutTab = function(tab) {
     function loadExtras(){
       if(loaded) return; loaded = true;
       var s = document.createElement('script');
-      s.src = './trendab-extras.js?v=' + (window.TD_VERSION || '603');
+      s.src = './trendab-extras.js?v=' + (window.TD_VERSION || '605');
       s.defer = true;
       document.body.appendChild(s);
     }
