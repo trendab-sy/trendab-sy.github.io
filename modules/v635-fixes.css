@@ -1,0 +1,40 @@
+/* ===== TrendAB v635 — ترويسة القسم بصفحة «الفئات»: صفّها لحالها =====
+   المشكلة: الترويسة كانت ملتصقة بأول صف كروت (المسافة صفر) وكانت تطلع فوق الكرت.
+   الحل: الترويسة صف مستقل بمسافة فوق وتحت وخط فاصل رفيع بلون الفواصل نفسه،
+   والشبكة تحتها بمسافة ثابتة — بلا ما نلمس مقاس كرت ولا صورة ولا شبكة. */
+#allCatsModalBody .td632-h {
+  padding: 13px 2px 9px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--td632-line, #e8e5db);
+  position: relative;
+  z-index: 1;
+}
+#allCatsModalBody .td632-h h1 {
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+#allCatsModalBody .td632-h + .td632-pgrid,
+#allCatsModalBody .td632-h + .td632-grid {
+  margin-top: 2px;
+}
+#allCatsModalBody .td632-pgrid,
+#allCatsModalBody .td632-grid {
+  position: relative;
+  z-index: 0;
+}
+
+/* كرت المنتج بالشبكة: ارتفاعه من محتواه، فاسم المنتج الطويل ما بينقصّ
+   (كان height:100% بيسحق العنوان تحت الصورة ويقطع سطره التاني). */
+#allCatsModalBody .td632-pgrid > .td632-p {
+  display: block;
+  height: auto;
+}
+
+/* اسم المنتج: كامل بلا قصّ — قبل هيك كان بيكتب سطر تالت وبينقصّ نصّه
+   عخدّ الكرت، فكان الاسم يطلع ناقص. الكرت بيطول على قدّ أطول اسم بالصف. */
+#allCatsModalBody .td632-pgrid > .td632-p .td632-pn {
+  display: block;
+  -webkit-line-clamp: none;
+  overflow: visible;
+  min-height: 0;
+}

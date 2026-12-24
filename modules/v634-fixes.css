@@ -1,0 +1,110 @@
+/* ===== TrendAB v634 — أربع إصلاحات: بلا أعداد · تحميل ١٢ + «عرض المزيد» · بلا تراكب · صور كاملة =====
+   إضافي فقط: ما في أي سطر قديم متعدّل. كل شي بيشتغل فوق الـ DOM الموجود. */
+
+/* ---------- ١) ما في أعداد منتجات بأي مكان ---------- */
+#productCount,
+#productsCountLabel,
+#tdCatHeroSub {
+  display: none !important;
+}
+
+/* أي كبسولة عدد بتفضى من النص بتنخبّى */
+.td634-num-pill {
+  display: none !important;
+}
+
+/* ---------- ٢) زر «عرض المزيد» ---------- */
+.td634-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 12px 6px;
+}
+.td634-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 168px;
+  padding: 11px 22px;
+  border: 1px solid rgba(15, 118, 110, 0.32);
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.07);
+  color: #0f766e;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease, background 0.18s ease;
+}
+.td634-more:active {
+  transform: scale(0.97);
+  background: rgba(15, 118, 110, 0.13);
+}
+html[data-theme="dark"] .td634-more,
+html.dark .td634-more,
+body.dark .td634-more {
+  border-color: rgba(45, 212, 191, 0.34);
+  background: rgba(45, 212, 191, 0.1);
+  color: #5eead4;
+}
+.td634-card-off {
+  display: none !important;
+}
+
+/* ---------- ٣) بلا تراكب ---------- */
+/* الشريط الدائري للفئات: بالرئيسية بس، وما بيطفو فوق شي */
+body.td634-not-home #circularStoryRow,
+body.td634-not-home #tdCatRail {
+  display: none !important;
+}
+#circularStoryRow,
+#tdCatRail {
+  position: static !important;
+}
+
+/* شريط الفلاتر السريع: بيضل مكانه، ما بيلزق فوق المنتجات */
+#tdQuickChipsSlot,
+#quickFilterChips {
+  position: static !important;
+  top: auto !important;
+}
+
+/* ترويسة القسم (كبسولة الاسم): صفّها الخاص، مسافة نظيفة فوق وتحت، ما تلمس ولا كرت */
+.td610-title,
+.td634-sec-title {
+  position: static !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 4px 10px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  z-index: auto !important;
+}
+
+/* ---------- ٤) صور الساعات والإلكترونيات كاملة بلا قص ----------
+   نفس خلية الصورة ونفس مقاس الكرت بالضبط: بس الصورة بتصير contain على خلفية محايدة. */
+.td634-contain img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+.td634-contain {
+  background: #ffffff !important;
+}
+html[data-theme="dark"] .td634-contain,
+html.dark .td634-contain,
+body.dark .td634-contain {
+  background: #14181f !important;
+}
+
+/* الأعمدة بتقصّ على قدّ الكروت الظاهرة، فما بيضل فراغ قبل زر «عرض المزيد» */
+#tdCatPageGrid,
+#tdCatPageGrid .td-wf-col,
+#productGrid,
+#productGrid .td-wf-col {
+  height: auto !important;
+  min-height: 0 !important;
+}
