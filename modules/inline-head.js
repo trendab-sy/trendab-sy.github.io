@@ -1,5 +1,5 @@
 /* TrendAB Head Init (extracted from index.html for strict CSP v507) */
-window.TD_VERSION = '609';
+window.TD_VERSION = '629';
 (function () {
     try {
       if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return;

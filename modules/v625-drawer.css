@@ -1,0 +1,170 @@
+/* ===== TrendAB v625 — القائمة الجانبية: صفوف موحّدة + صف المظهر الداكن بسويتش ===== */
+/* كل صف: نفس الارتفاع 56px، نفس الأيقونة 36px بنفس خلفية الأقسام، نفس السهم ونفس المسافات. */
+
+/* 1) الصف نفسه */
+#noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button,
+.tdd-row {
+  width: 100% !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  color: #1c1917 !important;
+  text-align: right !important;
+  cursor: pointer;
+}
+
+/* 2) بطاقة الصف — نفس شكل بطاقات الأقسام */
+.tdd-rowwrap {
+  border: 0 !important;
+  margin: 6px 14px !important;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+}
+
+/* 3) الأيقونة — نفس المقاس ونفس الخلفية في كل الصفوف */
+#noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span:first-child > span:first-child,
+.tdd-ic {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  flex: 0 0 36px !important;
+  border-radius: 12px !important;
+  background: #ccfbf1 !important;
+  color: #0c635c !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+}
+#noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span:first-child > span:first-child svg,
+.tdd-ic svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+#noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span:first-child {
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+/* 4) السهم — نفس الحجم ونفس اللون ونفس المسافة */
+#noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span:last-child,
+.tdd-chev {
+  font-size: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  color: #a8a29e !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  display: inline-block !important;
+  background: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a29e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 5 8 12 15 19'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+}
+/* صفوف الأقسام القابلة للفتح: سهم لتحت ويلف لما تفتح */
+#noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span.nm-chev {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a29e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 9 12 16 19 9'/%3E%3C/svg%3E") !important;
+}
+
+/* 5) النص */
+.tdd-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.tdd-lbl {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1c1917;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tdd-lbl-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  white-space: normal;
+}
+.tdd-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #78716c;
+}
+
+/* 6) الفاصل الرقيق فوق صف المظهر */
+.tdd-sep {
+  height: 1px;
+  background: rgba(148, 163, 184, .28);
+  margin: 10px 24px 6px;
+}
+
+/* 7) سويتش المظهر */
+.tdd-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 42px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  transition: background .2s ease;
+}
+.tdd-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+  transition: transform .2s ease;
+}
+
+/* 8) الوضع الداكن */
+html[data-theme="dark"] .tdd-rowwrap {
+  background: #1f2229 !important;
+  box-shadow: none;
+}
+html[data-theme="dark"] #noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button,
+html[data-theme="dark"] .tdd-row,
+html[data-theme="dark"] .tdd-lbl {
+  color: #f3f4f6 !important;
+}
+html[data-theme="dark"] #noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span:first-child > span:first-child,
+html[data-theme="dark"] .tdd-ic {
+  background: rgba(94, 234, 212, .14) !important;
+  color: #5eead4 !important;
+}
+html[data-theme="dark"] #noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span:last-child,
+html[data-theme="dark"] .tdd-chev {
+  color: #8b93a1 !important;
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 5 8 12 15 19'/%3E%3C/svg%3E") !important;
+}
+html[data-theme="dark"] #noonMenuBody > div:not(.td-drawer-hero):not(.td-drawer-cards):not(#trendabDrawerRecent) > button > span.nm-chev {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b93a1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 9 12 16 19 9'/%3E%3C/svg%3E") !important;
+}
+html[data-theme="dark"] .tdd-sub {
+  color: #9aa3b2;
+}
+html[data-theme="dark"] .tdd-sep {
+  background: rgba(255, 255, 255, .14);
+}
+html[data-theme="dark"] .tdd-switch {
+  background: #0d9488;
+}
+html[data-theme="dark"] .tdd-switch::after {
+  transform: translateX(-18px);
+}
