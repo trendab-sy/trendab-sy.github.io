@@ -3,10 +3,10 @@
    2) شريط الخيارات (الكل / وصل حديثاً / ...): يبقى ثابتاً تحت الهيدر أثناء التمرير.
    ملاحظة: الأشرطة بلا «ضباب» — أُزيل تلميح الحافة من modules/v610-home.js. */
 
-/* ── 1) سطر التوصيل: مجموعة في الوسط بدل طرفين متباعدين ───────────────── */
-body .v41-delivery { justify-content: center !important; gap: 8px !important; }
+/* ── 1) سطر التوصيل: معبّى بين الطرفين بهوامش متساوية (v618) ───────────── */
+body .v41-delivery { justify-content: space-between !important; gap: 8px !important; }
 body .v41-delivery > div { flex: 0 0 auto !important; }
-body #govEtaLabel { flex: 0 1 auto !important; min-width: 0 !important; text-align: center !important; }
+body #govEtaLabel { flex: 0 0 auto !important; min-width: 0 !important; text-align: left !important; }
 
 /* ── 2) شريط الخيارات ثابت تحت الهيدر ─────────────────────────────────── */
 /* --td-chips-top يُحسب من ارتفاع الهيدر بـ modules/v616-fixes.js */

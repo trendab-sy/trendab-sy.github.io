@@ -1,0 +1,34 @@
+/* TrendAB v619 — صف التبويبات (الكل / وصل حديثاً / التخفيضات / محلي سريع / عالمي)
+   يدخل كامل بعرض الشاشة بلا سحب ولا كلمة مقطوعة على 360 و390.
+   الحل: خط أصغر بدرجة (12px بدل 13.5)، مسافات مضبوطة، وتوزيع متساوٍ بين الطرفين.
+   ما تغيّر شي تاني: نفس الأزرار ونفس السلوك ونفس الهوية اللونية. */
+
+#tab-shop #quickFilterChips {
+  gap: 8px !important;
+  padding-inline: 10px !important;
+  justify-content: space-between !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none;
+}
+#tab-shop #quickFilterChips::-webkit-scrollbar { display: none; }
+
+#tab-shop #quickFilterChips .td-shein-tab {
+  flex: 0 0 auto !important;
+  font-size: 12px !important;
+  padding-inline: 2px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+#tab-shop #quickFilterChips .td-shein-tab svg {
+  width: 12px !important;
+  height: 12px !important;
+  margin-inline-end: 3px !important;
+}
+
+/* على 320-345px تصغر درجة إضافية ليبقى الصف كامل بلا قص */
+@media (max-width: 345px) {
+  #tab-shop #quickFilterChips { gap: 5px !important; padding-inline: 8px !important; }
+  #tab-shop #quickFilterChips .td-shein-tab { font-size: 11px !important; padding-inline: 0 !important; }
+  #tab-shop #quickFilterChips .td-shein-tab svg { width: 11px !important; height: 11px !important; margin-inline-end: 2px !important; }
+}

@@ -100,16 +100,19 @@
     /* v616: أُلغي «تلميح الحافة» (التدرّج/الضباب + السهم) نهائياً —
        كان يغطي طرف الكرت فيوهم أنه مقطوع. الشريط الآن يقف على هامش الحاوية (12px) بلا أي غطاء. */
     '.td610-railbox{position:relative;margin:0;padding:0;}',
-    /* v612: صف التوصيل أصغر وأهدأ ولا يُقصّ على 360-400px */
-    '.v41-delivery{padding:3px 9px!important;gap:6px!important;font-size:10.5px!important;border-radius:11px!important;line-height:1.2!important;min-height:0!important;}',
-    '.v41-delivery>div{gap:5px!important;flex:0 0 auto!important;min-width:0!important;}',
+    /* v618: صف التوصيل معبّى بين الطرفين — «التوصيل إلى: حلب» على اليمين ومدة التوصيل على اليسار،
+       بهوامش داخلية متساوية على الطرفين وحدود الشريط على نفس هامش صف التبويبات (بلا فراغ ميت). */
+    '.v41-delivery{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:4px 10px!important;font-size:10.5px!important;border-radius:11px!important;line-height:1.2!important;min-height:0!important;}',
+    '.v41-delivery>div{gap:4px!important;flex:0 0 auto!important;min-width:0!important;align-items:center!important;}',
     '.v41-delivery>div>span{font-size:10.5px!important;white-space:nowrap!important;}',
     '.v41-delivery svg{width:12px!important;height:12px!important;flex:none!important;}',
-    '#govSelect{font-size:10.5px!important;padding:1px 7px!important;height:auto!important;line-height:1.35!important;border-radius:8px!important;flex:0 0 auto!important;max-width:40vw!important;}',
-    '#govEtaLabel{font-size:10px!important;font-weight:800!important;flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;line-height:1.2!important;text-align:start!important;}',
+    '#govSelect{font-size:10.5px!important;padding:1px 6px!important;height:auto!important;line-height:1.35!important;border-radius:8px!important;flex:0 0 auto!important;max-width:40vw!important;margin:0!important;}',
+    '#govEtaLabel{font-size:10.5px!important;font-weight:800!important;flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;line-height:1.2!important;text-align:left!important;}',
     /* v612: مسافة واحدة متساوية بين كل الأقسام (كانت هناك فجوة كبيرة بعد شريط العروض) */
     'body.td610-home #noonDealsSection{height:auto!important;max-height:none!important;overflow:visible!important;margin-bottom:0!important;}',
     'body.td610-home #tdFeedViewport{margin-top:-20px!important;}',
+    /* v618: على الشاشات الضيقة (320-345px) يصغر سطر التوصيل قليلاً ليبقى الطرفين على مسافة واحدة من الحدود */
+    '@media (max-width:345px){body .v41-delivery{padding:4px 8px!important;gap:6px!important;}body .v41-delivery>div>span{font-size:10px!important;}body #govSelect{font-size:10px!important;padding:1px 5px!important;}body #govEtaLabel{font-size:10px!important;}}',
     '.td610-sec:last-child{margin-bottom:0!important;}',
     '@keyframes td610sh{0%{background-position:-200% 0}100%{background-position:200% 0}}'
   ].join('');

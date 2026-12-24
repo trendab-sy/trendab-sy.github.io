@@ -1,4 +1,4 @@
-const TD_VER = '617';
+const TD_VER = '624';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',

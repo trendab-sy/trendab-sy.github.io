@@ -1,0 +1,66 @@
+/* ===== TrendAB v623 — من v619 مباشرة. بس 6 بنود، ولا لمسة على صف الدوائر أو شريط الثقة. ===== */
+
+/* 1) نتائج البحث: عمودان على الموبايل (بدل ثلاثة) */
+@media (max-width: 639px) {
+  #tdFullSearchBody [style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* 2) أسهم الرجوع الدائرية من رؤوس أقسام الرئيسية */
+.td610-head .td610-more { display: none !important; }
+
+/* 3) بانر التطبيق بالوضع الداكن: بلا أي سطح أبيض */
+html[data-theme="dark"] #tdBrowserAppBanner {
+  background: linear-gradient(135deg, #0e2f2c 0%, #0b3d38 100%) !important;
+  border-color: rgba(94, 234, 212, 0.22) !important;
+}
+html[data-theme="dark"] #tdBrowserAppBanner .td-bab-btn {
+  background: rgba(94, 234, 212, 0.16) !important;
+  color: #7ff0dc !important;
+  border: 1px solid rgba(94, 234, 212, 0.38) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] #tdBrowserAppBanner .td-bab-icon {
+  background: #0a2422 !important;
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.28) !important;
+}
+html[data-theme="dark"] #tdBrowserAppBanner .td-bab-text strong { color: #e6fffb !important; }
+html[data-theme="dark"] #tdBrowserAppBanner .td-bab-text span { color: #9fe8db !important; }
+html[data-theme="dark"] #tdBrowserAppBanner .td-bab-close { background: rgba(94, 234, 212, 0.14) !important; color: #b7f5e9 !important; }
+
+/* 5) شارة «أُضيف للسلة»: شريط نحيف تحت، ما بيغطي الكروت ولا بيمنع الضغط */
+#toastBanner {
+  top: auto !important;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 12px !important;
+  right: 12px !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 460px !important;
+  margin: 0 auto !important;
+  border-radius: 12px !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  pointer-events: none !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18) !important;
+}
+html[data-theme="dark"] #toastBanner { background: #1e293b !important; color: #f1f5f9 !important; }
+
+/* 6) أهداف اللمس: طبقة ::after مخفية 44×44 — الشكل الظاهر ما بيتغيّر إطلاقاً */
+.td-hit-a { position: relative; z-index: 30; }
+.td-hit-a::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 44px !important;
+  height: 44px !important;
+  transform: translate(-50%, -50%) !important;
+  background: transparent !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+}
+#hdrChatBtn { z-index: 32 !important; }
