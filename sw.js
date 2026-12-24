@@ -1,4 +1,4 @@
-const TD_VER = '615';
+const TD_VER = '617';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -31,6 +31,8 @@ const SHELL_ASSETS = [
   './modules/img-ratio.js?v=' + TD_VER + '',
   './modules/v609-grid.js?v=' + TD_VER + '',
   './modules/v610-home.js?v=' + TD_VER + '',
+  './modules/v616-fixes.css?v=' + TD_VER + '',
+  './modules/v616-fixes.js?v=' + TD_VER + '',
   './modules/product-ratios.json?v=' + TD_VER + '',
   './modules/site-identity.js?v=' + TD_VER + '',
   './modules/analytics.js?v=' + TD_VER + '',

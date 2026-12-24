@@ -22,6 +22,9 @@
     '.td610-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 8px;}',
     // v614: هيدر واحد لكل قسم — عنوان كبير، وتحته سطر صغير (شو جوا القسم · عدد المنتجات كشارة).
     '.td610-headmain{display:flex;flex-direction:column;gap:3px;min-width:0;}',
+    // v617: هيدر القسم صف واحد — السطر الوصفي + شارة العدد جنبه + السهم بالطرف التاني
+    '.td610-headrow{flex-direction:row!important;align-items:center!important;gap:8px!important;}',
+    '.td610-headrow .td610-title{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}',
     '.td610-title{font-size:17px;font-weight:900;color:#1c1917;letter-spacing:-.2px;line-height:1.25;}',
     '.td610-sub{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:700;color:#57534e;line-height:1.4;}',
     '.td610-subtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
@@ -29,8 +32,8 @@
     'html[data-theme="dark"] .td610-title{color:#f1f5f9;}',
     'html[data-theme="dark"] .td610-sub{color:#94a3b8;}',
     'html[data-theme="dark"] .td610-count{color:#5eead4;background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.30);}',
-    // صف دوائر الأقسام أُلغي من الرئيسية (v614): الأقسام تُفتح من قائمة الهيدر ومن تبويب «الفئات».
-    'body.td610-home #tdCatRail{display:none!important;}',
+    // v617: صف دوائر الأقسام رجع للرئيسية تحت الهيرو مباشرة (كان مخفياً في v614).
+    // الشكل والقياسات النهائية في modules/v617-cats.css.
     '.td610-more{position:relative;flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:999px;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;cursor:pointer;}',
     '.td610-more::after{content:"";position:absolute;inset:-6px;border-radius:999px;}',
     '.td610-more svg{display:block;}',
@@ -59,13 +62,15 @@
     'body.td610-home #heroSlidesBar{margin-top:4px!important;padding-top:0!important;padding-bottom:0!important;height:140px!important;max-height:140px!important;}',
     'body.td610-home #heroSlidesTrack{height:130px!important;max-height:130px!important;}',
     'body.td610-home #heroSlidesBar .hs{height:118px!important;max-height:118px!important;}',
-    'body.td610-home #tdCatRail{height:74px!important;}',
-    'body.td610-home #tdCatRail .td-rail-ico{width:46px!important;height:46px!important;min-height:46px!important;}',
-    'body.td610-home #tdCatRail .td-rail-item{padding:0!important;}',
+    // v617: صف دوائر الأقسام تحت الهيرو — الدوائر كلها بتتسع بعرض الشاشة بلا قص ولا نص مقطوع.
+    'body.td610-home #tdCatRail{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:4px!important;height:auto!important;max-height:none!important;padding:4px 0 2px!important;overflow-x:auto!important;overflow-y:visible!important;scroll-snap-type:none!important;}',
+    'body.td610-home #tdCatRail .td-rail-item{flex:1 1 0!important;width:auto!important;min-width:50px!important;max-width:none!important;gap:5px!important;padding:0!important;scroll-snap-align:none!important;}',
+    'body.td610-home #tdCatRail .td-rail-ico,body.td610-home #tdCatRail .td-rail-ico:has(>.td-rail-img){width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;border-radius:999px!important;}',
+    'body.td610-home #tdCatRail .td-rail-lbl{font-size:10px!important;line-height:1.2!important;max-width:100%!important;white-space:normal!important;text-overflow:clip!important;text-align:center!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;}',
     'body.td610-home #noonDealsSection{height:205px!important;max-height:205px!important;overflow:hidden!important;}',
     'body.td610-home #noonDealsSection .td-deal-hero{height:143px!important;max-height:143px!important;}',
     'body.td610-home #noonDealsRow{max-height:150px!important;}',
-    'body.td610-home #tdCatRail{margin-top:4px!important;padding-top:2px!important;padding-bottom:2px!important;}',
+    'body.td610-home #tdCatRail{margin-top:5px!important;}',
     'body.td610-home #tdFeedViewport{margin-top:4px!important;}',
     'body.td610-home #noonDealsSection{margin-top:2px!important;}',
     'body.td610-home #heroSlidesDots{margin-top:2px!important;}',
@@ -92,12 +97,9 @@
     '.td610-skel{border-radius:14px;overflow:hidden;border:1px solid rgba(28,25,23,.07);background:#fff;}',
     '.td610-skel-img{height:180px;background:linear-gradient(90deg,#f1f0ee 25%,#e7e5e2 50%,#f1f0ee 75%);background-size:200% 100%;animation:td610sh 1.1s linear infinite;}',
     '.td610-skel-line{height:9px;margin:8px 9px;border-radius:6px;background:#eeece9;}',
-    /* v612: حاوية الشريط + تلميح الحافة (يوجد المزيد على اليسار) */
+    /* v616: أُلغي «تلميح الحافة» (التدرّج/الضباب + السهم) نهائياً —
+       كان يغطي طرف الكرت فيوهم أنه مقطوع. الشريط الآن يقف على هامش الحاوية (12px) بلا أي غطاء. */
     '.td610-railbox{position:relative;margin:0;padding:0;}',
-    '.td610-edge{position:absolute;top:0;bottom:6px;left:0;width:58px;pointer-events:none;opacity:0;transition:opacity .18s ease;display:flex;align-items:center;justify-content:flex-start;padding-left:10px;direction:ltr;background:linear-gradient(to right,#111316 0%,rgba(17,19,22,.88) 40%,rgba(17,19,22,0) 100%);}',
-    'html:not([data-theme="dark"]) .td610-edge{background:linear-gradient(to right,#f8f9fa 0%,rgba(248,249,250,.88) 40%,rgba(248,249,250,0) 100%);}',
-    '.td610-railbox.td610-hasmore .td610-edge{opacity:1;}',
-    '.td610-edge svg{display:block;}',
     /* v612: صف التوصيل أصغر وأهدأ ولا يُقصّ على 360-400px */
     '.v41-delivery{padding:3px 9px!important;gap:6px!important;font-size:10.5px!important;border-radius:11px!important;line-height:1.2!important;min-height:0!important;}',
     '.v41-delivery>div{gap:5px!important;flex:0 0 auto!important;min-width:0!important;}',
@@ -328,32 +330,6 @@
     return b;
   }
 
-  function edgeNode() {
-    var e = document.createElement('div');
-    e.className = 'td610-edge';
-    e.setAttribute('aria-hidden', 'true');
-    e.innerHTML = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true"><path d="M7 1.2L1.6 7L7 12.8" stroke="#2dd4bf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
-    return e;
-  }
-
-  function edgeHint(box, rail) {
-    var upd = function () {
-      try {
-        var max = rail.scrollWidth - rail.clientWidth;
-        var pos = Math.abs(rail.scrollLeft || 0);
-        box.classList.toggle('td610-hasmore', max > 8 && pos < max - 8);
-      } catch (e) {}
-    };
-    rail.addEventListener('scroll', function () {
-      if (rail.__td610Raf) return;
-      rail.__td610Raf = requestAnimationFrame(function () { rail.__td610Raf = 0; upd(); });
-    }, { passive: true });
-    upd();
-    setTimeout(upd, 260);
-    setTimeout(upd, 1100);
-    window.addEventListener('resize', upd, { passive: true });
-  }
-
   function build() {
     var grid = document.getElementById('productGrid');
     var box = document.getElementById(HOME);
@@ -395,33 +371,25 @@
       var head = document.createElement('div');
       head.className = 'td610-head';
       var main = document.createElement('div');
-      main.className = 'td610-headmain';
+      main.className = 'td610-headmain td610-headrow';
       var title = document.createElement('div');
       title.className = 'td610-title';
-      title.textContent = sec.label;
-      var sub = document.createElement('div');
-      sub.className = 'td610-sub';
-      var subTxt = document.createElement('span');
-      subTxt.className = 'td610-subtxt';
-      subTxt.textContent = sec.sub || '';
+      // v617: اسم القسم صار بدائرة فوق الهيرو — هون السطر الوصفي بدل تكرار نفس الاسم مرتين
+      title.textContent = sec.sub ? sec.sub : sec.label;
       var cnt = document.createElement('span');
       cnt.className = 'td610-count';
       var totalShown = groups[i].total || shown;
       cnt.textContent = (totalShown > shown ? totalShown : shown) + ' منتج';
-      if (sec.sub) sub.appendChild(subTxt);
-      sub.appendChild(cnt);
       main.appendChild(title);
-      main.appendChild(sub);
+      main.appendChild(cnt);
       head.appendChild(main);
       // v615: السهم في كل قسم دايماً (ما بقي نص يشرح إن في منتجات زيادة)
       head.appendChild(moreBtn(sec));
 
       railbox.appendChild(rail);
-      railbox.appendChild(edgeNode());
       wrap.appendChild(head);
       wrap.appendChild(railbox);
       box.appendChild(wrap);
-      edgeHint(railbox, rail);
     }
     window.__td610Built = true;
   }

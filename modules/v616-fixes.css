@@ -1,0 +1,32 @@
+/* TrendAB v616 — إصلاحان محددان فقط، ولا يلمس أي شيء آخر:
+   1) سطر التوصيل: العناصر مجموعة في وسط السطر، بلا فراغ ميت في النص.
+   2) شريط الخيارات (الكل / وصل حديثاً / ...): يبقى ثابتاً تحت الهيدر أثناء التمرير.
+   ملاحظة: الأشرطة بلا «ضباب» — أُزيل تلميح الحافة من modules/v610-home.js. */
+
+/* ── 1) سطر التوصيل: مجموعة في الوسط بدل طرفين متباعدين ───────────────── */
+body .v41-delivery { justify-content: center !important; gap: 8px !important; }
+body .v41-delivery > div { flex: 0 0 auto !important; }
+body #govEtaLabel { flex: 0 1 auto !important; min-width: 0 !important; text-align: center !important; }
+
+/* ── 2) شريط الخيارات ثابت تحت الهيدر ─────────────────────────────────── */
+/* --td-chips-top يُحسب من ارتفاع الهيدر بـ modules/v616-fixes.js */
+#tab-shop #tdQuickChipsSlot {
+  position: sticky !important;
+  top: var(--td-chips-top, 110px) !important;
+  z-index: 20 !important;
+  background: transparent !important;
+  isolation: isolate;
+}
+/* خلفية الشريط تمتد على عرض الشاشة كله (فوق هوامش main) حتى لا يظهر المحتوى خلفه */
+#tab-shop #tdQuickChipsSlot::before {
+  content: "";
+  position: absolute;
+  inset: 0 -20px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--td-chips-bg, #f8f9fa);
+}
+/* ظل خفيف فقط وهو ملتصق، ليبان أنه ثابت */
+#tab-shop #tdQuickChipsSlot.td-chips-stuck::before {
+  box-shadow: 0 8px 12px -10px rgba(15, 23, 42, 0.45);
+}
