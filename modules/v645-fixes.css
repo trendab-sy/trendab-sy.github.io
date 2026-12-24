@@ -1,0 +1,7 @@
+/* v645 */
+.td-rail-item .td-rail-ico img.td-rail-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+/* v645: شارة التوفر على أقصى يسار صف الثقة */
+#productModal .td-stock-badge.td645-badge{margin-inline-start:auto !important;order:99 !important;flex:0 0 auto !important}
+/* v645: صف فلاتر الصفحة — مساحة فوق وتحت بدل القصّ واللزق */
+.h-scroll.td645-sortbar{height:auto !important;min-height:36px !important;padding:7px 2px !important;margin:8px 0 10px !important;overflow-x:auto !important;overflow-y:hidden !important;box-sizing:border-box !important;align-items:center !important}
+.h-scroll.td645-sortbar .td-cat-sort-pill{flex:0 0 auto !important}

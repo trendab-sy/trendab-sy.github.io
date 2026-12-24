@@ -57,11 +57,14 @@
       b.className = 'td636-all';
       b.textContent = 'عرض الكل';
       b.setAttribute('aria-label', 'عرض كل منتجات القسم');
-      b.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        openSection(sec);
-      });
+      /* v645: كل زر لازم يقفل على قسمه — var sec كان بيخلي كلهم على آخر قسم */
+      (function (s2, btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openSection(s2);
+        });
+      })(sec, b);
       head.appendChild(b);
       var arrow = sec.querySelector('.td610-more');
       if (arrow) arrow.classList.add('td636-arrow-off');
@@ -128,7 +131,7 @@
   function bumpSW() {
     try {
       if (!('serviceWorker' in navigator) || !/^https?:/i.test(location.protocol)) return;
-      navigator.serviceWorker.register('./sw.js?v=644', { updateViaCache: 'none' }).then(function (r) {
+      navigator.serviceWorker.register('./sw.js?v=645', { updateViaCache: 'none' }).then(function (r) {
         try { if (r && r.update) r.update(); } catch (_) {}
       }).catch(function () {});
     } catch (_) {}
@@ -146,12 +149,12 @@
       retryImages();
     } catch (_) {} finally { busy = false; }
   }
-  function soon() { if (t) clearTimeout(t); t = setTimeout(run, 70); }
+  function soon() { if (t) clearTimeout(t); t = setTimeout(run, 180); }
 
   function boot() {
     run();
     try {
-      new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      new MutationObserver(soon).observe(document.body, { childList: true, subtree: true });
     } catch (_) {}
     document.addEventListener('click', function () { setTimeout(run, 140); setTimeout(run, 600); }, true);
     window.addEventListener('resize', soon);
