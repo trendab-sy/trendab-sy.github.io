@@ -1,4 +1,4 @@
-/* TrendAB v610 — الرئيسية بأقسام (12 منتجاً لكل قسم + "شوف الكل")، وسكلتون لصفحة القسم.
+/* TrendAB v615 — الرئيسية بأقسام (20 منتجاً لكل قسم + سهم صغير بلا نص لكل قسم)، وسكلتون لصفحة القسم.
    الفكرة: لا نبني كرتاً جديداً. نأخذ كروت الشبكة التي رسمها renderShop ونستنسخها إلى أشرطة.
    هكذا تبقى الأسعار والشارات والمفضلة كما هي بالحرف، ولا تظهر صورة إضافية واحدة.
    الصور: كل كرت بعد الرابع يبقى data-src، وv609 هو الذي يكشف القريب فقط.
@@ -7,22 +7,35 @@
   'use strict';
 
   var HOME = 'td610Home';
+  // sub: سطر صغير تحت العنوان يوضّح شو جوا القسم (v614) — العدد يُضاف بعده تلقائياً بشارة.
   var SECTIONS = [
-    { id: 'newest', label: 'وصل حديثاً', limit: 12, newest: true, more: { type: 'newest' } },
-    { id: 'women', label: 'نسائي', limit: 12, cats: ['نسائي', 'عبايات'], more: { type: 'cat', value: 'نسائي' } },
-    { id: 'men', label: 'رجالي', limit: 12, cats: ['رجالي'], more: { type: 'cat', value: 'رجالي' } },
-    { id: 'kids', label: 'أطفال', limit: 12, cats: ['أطفال', 'أطفال صبياني', 'أطفال بناتي'], more: { type: 'cat', value: 'أطفال' } },
-    { id: 'acc', label: 'إكسسوارات', limit: 12, cats: ['إكسسوارات', 'حقيبة', 'عدسات'], more: { type: 'cat', value: 'إكسسوارات' } },
-    { id: 'tech', label: 'ساعات وإلكترونيات', limit: 12, cats: ['ساعات وإلكترونيات'], more: { type: 'cat', value: 'ساعات وإلكترونيات' } }
+    { id: 'newest', label: 'وصل حديثاً', sub: 'آخر ما وصل إلى المتجر', limit: 20, newest: true, more: { type: 'newest' } },
+    { id: 'women', label: 'نسائي', sub: 'أزياء نسائية', limit: 20, cats: ['نسائي', 'عبايات'], more: { type: 'cat', value: 'نسائي' } },
+    { id: 'men', label: 'رجالي', sub: 'أزياء رجالية', limit: 20, cats: ['رجالي'], more: { type: 'cat', value: 'رجالي' } },
+    { id: 'kids', label: 'أطفال', sub: 'أزياء أطفال', limit: 20, cats: ['أطفال', 'أطفال صبياني', 'أطفال بناتي'], more: { type: 'cat', value: 'أطفال' } },
+    { id: 'acc', label: 'إكسسوارات', sub: 'حقائب وعدسات وإكسسوارات', limit: 20, cats: ['إكسسوارات', 'حقيبة', 'عدسات'], more: { type: 'cat', value: 'إكسسوارات' } },
+    { id: 'tech', label: 'ساعات وإلكترونيات', sub: 'ساعات وأجهزة إلكترونية', limit: 20, cats: ['ساعات وإلكترونيات'], more: { type: 'cat', value: 'ساعات وإلكترونيات' } }
   ];
 
   var CSS = [
     '.td610-sec{margin:0 0 14px;}',
     '.td610-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 8px;}',
-    '.td610-title{font-size:15px;font-weight:900;color:#1c1917;letter-spacing:-.2px;}',
-    '.td610-count{font-size:11px;font-weight:800;color:#78716c;margin-inline-start:6px;}',
-    '.td610-more{font-size:11.5px;font-weight:800;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;border-radius:999px;padding:5px 11px;white-space:nowrap;}',
-    '.td610-rail{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:0 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}',
+    // v614: هيدر واحد لكل قسم — عنوان كبير، وتحته سطر صغير (شو جوا القسم · عدد المنتجات كشارة).
+    '.td610-headmain{display:flex;flex-direction:column;gap:3px;min-width:0;}',
+    '.td610-title{font-size:17px;font-weight:900;color:#1c1917;letter-spacing:-.2px;line-height:1.25;}',
+    '.td610-sub{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:700;color:#57534e;line-height:1.4;}',
+    '.td610-subtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.td610-count{flex:0 0 auto;font-size:12px;font-weight:900;color:#0b5f58;background:#e7f5f2;border:1px solid #bfe7df;border-radius:999px;padding:1px 9px;white-space:nowrap;letter-spacing:0;}',
+    'html[data-theme="dark"] .td610-title{color:#f1f5f9;}',
+    'html[data-theme="dark"] .td610-sub{color:#94a3b8;}',
+    'html[data-theme="dark"] .td610-count{color:#5eead4;background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.30);}',
+    // صف دوائر الأقسام أُلغي من الرئيسية (v614): الأقسام تُفتح من قائمة الهيدر ومن تبويب «الفئات».
+    'body.td610-home #tdCatRail{display:none!important;}',
+    '.td610-more{position:relative;flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:999px;color:#0f766e;background:#ecfdf5;border:1px solid #99f6e4;cursor:pointer;}',
+    '.td610-more::after{content:"";position:absolute;inset:-6px;border-radius:999px;}',
+    '.td610-more svg{display:block;}',
+    'html[data-theme="dark"] .td610-more{color:#5eead4;background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.30);}',
+    '.td610-rail{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;}',
     '.td610-rail::-webkit-scrollbar{display:none;}',
     '.td610-cell{flex:0 0 calc(50% - 5px);min-width:calc(50% - 5px);max-width:calc(50% - 5px);scroll-snap-align:start;}',
     '.td610-cell>*{width:100%!important;margin:0!important;}',
@@ -79,6 +92,23 @@
     '.td610-skel{border-radius:14px;overflow:hidden;border:1px solid rgba(28,25,23,.07);background:#fff;}',
     '.td610-skel-img{height:180px;background:linear-gradient(90deg,#f1f0ee 25%,#e7e5e2 50%,#f1f0ee 75%);background-size:200% 100%;animation:td610sh 1.1s linear infinite;}',
     '.td610-skel-line{height:9px;margin:8px 9px;border-radius:6px;background:#eeece9;}',
+    /* v612: حاوية الشريط + تلميح الحافة (يوجد المزيد على اليسار) */
+    '.td610-railbox{position:relative;margin:0;padding:0;}',
+    '.td610-edge{position:absolute;top:0;bottom:6px;left:0;width:58px;pointer-events:none;opacity:0;transition:opacity .18s ease;display:flex;align-items:center;justify-content:flex-start;padding-left:10px;direction:ltr;background:linear-gradient(to right,#111316 0%,rgba(17,19,22,.88) 40%,rgba(17,19,22,0) 100%);}',
+    'html:not([data-theme="dark"]) .td610-edge{background:linear-gradient(to right,#f8f9fa 0%,rgba(248,249,250,.88) 40%,rgba(248,249,250,0) 100%);}',
+    '.td610-railbox.td610-hasmore .td610-edge{opacity:1;}',
+    '.td610-edge svg{display:block;}',
+    /* v612: صف التوصيل أصغر وأهدأ ولا يُقصّ على 360-400px */
+    '.v41-delivery{padding:3px 9px!important;gap:6px!important;font-size:10.5px!important;border-radius:11px!important;line-height:1.2!important;min-height:0!important;}',
+    '.v41-delivery>div{gap:5px!important;flex:0 0 auto!important;min-width:0!important;}',
+    '.v41-delivery>div>span{font-size:10.5px!important;white-space:nowrap!important;}',
+    '.v41-delivery svg{width:12px!important;height:12px!important;flex:none!important;}',
+    '#govSelect{font-size:10.5px!important;padding:1px 7px!important;height:auto!important;line-height:1.35!important;border-radius:8px!important;flex:0 0 auto!important;max-width:40vw!important;}',
+    '#govEtaLabel{font-size:10px!important;font-weight:800!important;flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;line-height:1.2!important;text-align:start!important;}',
+    /* v612: مسافة واحدة متساوية بين كل الأقسام (كانت هناك فجوة كبيرة بعد شريط العروض) */
+    'body.td610-home #noonDealsSection{height:auto!important;max-height:none!important;overflow:visible!important;margin-bottom:0!important;}',
+    'body.td610-home #tdFeedViewport{margin-top:-20px!important;}',
+    '.td610-sec:last-child{margin-bottom:0!important;}',
     '@keyframes td610sh{0%{background-position:-200% 0}100%{background-position:200% 0}}'
   ].join('');
 
@@ -215,10 +245,10 @@
 
   function plan() {
     var ps = products().filter(function (p) { return p && p.id != null; });
-    var used = {};
-    var seen = {};
-    var out = [];
     var newest = ps.slice().sort(function (a, b) { return stamp(b) - stamp(a); });
+    var out = [];
+    var covered = {};
+    var shownIds = {};
     for (var s = 0; s < SECTIONS.length; s++) {
       var sec = SECTIONS[s], list = [], total = 0;
       for (var ti = 0; ti < ps.length; ti++) {
@@ -226,28 +256,32 @@
         if (sec.newest) tok = true;
         else if (sec.global) tok = isGlobal(tp);
         else if (sec.cats) tok = sec.cats.some(function (c) { return catHit(tp, c); });
-        if (tok) total++;
+        if (!tok) continue;
+        total++;
+        if (!sec.newest) covered[tp.id] = true;
+        list.push(tp);
       }
-      if (sec.newest) {
-        list = newest;
-        for (var w = 0; w < list.length && w < sec.limit; w++) seen[list[w].id] = true;
-      } else {
-        for (var i = 0; i < ps.length; i++) {
-          var p = ps[i];
-          if (seen[p.id]) continue;
-          if (used[p.id] && !multi(p)) continue;
-          var ok = false;
-          if (sec.global) ok = isGlobal(p);
-          else if (sec.cats) ok = sec.cats.some(function (c) { return catHit(p, c); });
-          if (ok) list.push(p);
-        }
-        if (!sec.global) { for (var k = 0; k < list.length; k++) used[list[k].id] = true; }
+      if (sec.newest) list = newest;
+      else {
+        // v612: داخل الفئة، المنتجات التي لم تظهر في شريط أعلى تُقدَّم أولاً،
+        // فإن كفت الفئة الشريط لا يتكرر شيء؛ وإن لم تكفِ (فئة صغيرة) يُكمَّل
+        // من المنتجات الظاهرة أعلاه حتى لا يبقى الشريط ناقصاً.
+        var fresh = [], again = [];
+        for (var li = 0; li < list.length; li++) (shownIds[list[li].id] ? again : fresh).push(list[li]);
+        list = fresh.concat(again);
       }
       out.push({ sec: sec, all: list, total: total });
+      var mark = Math.min(sec.limit, list.length);
+      for (var mi = 0; mi < mark; mi++) shownIds[list[mi].id] = true;
     }
-    // قاعدة الأمان: أي منتج لم يدخل أي قسم يُضاف لآخر شريط، ولا يظهر شريط فارغ.
-    var rest = ps.filter(function (p) { return !used[p.id]; });
-    if (rest.length) out[out.length - 1].all = out[out.length - 1].all.concat(rest);
+    // v612: كل شريط يعرض منتجات فئته كاملة (بلا استثناء منتجات ظهرت في «وصل حديثاً»)،
+    // والأمان: أي منتج لا ينتمي لأي قسم يُضاف لآخر شريط بدل أن يختفي.
+    var rest = ps.filter(function (p) { return !covered[p.id]; });
+    if (rest.length && out.length) {
+      var last = out[out.length - 1];
+      last.all = last.all.concat(rest);
+      last.total = Math.max(last.total, last.all.length);
+    }
     return out.filter(function (o) { return o.all.length > 0; });
   }
 
@@ -255,14 +289,24 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'td610-more';
-    b.textContent = 'شوف الكل';
+    b.setAttribute('data-td610-more', sec.id);
+    // v615: سهم بلا نص — الكلام العام مرفوض من صاحب المتجر. aria-label للقارئ الشاشي فقط.
+    b.setAttribute('aria-label', sec.label + ' — عرض كل المنتجات');
+    b.setAttribute('title', sec.label);
+    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>';
     b.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
       window.__td610All = false;
       try {
         if (sec.more.type === 'cat') {
-          if (typeof window.__setStoreFilter === 'function') window.__setStoreFilter(sec.more.value, 'الكل', { dealsOnly: false, sort: 'newest', wishlist: false });
+          // v612: نفس مسار دائرة القسم بالضبط (handleCustomButton('cat:...'))،
+          // فلا يفتح «وصل حديثاً» ولا قائمة كل المنتجات.
+          if (typeof window.handleCustomButton === 'function') {
+            window.handleCustomButton('cat:' + sec.more.value);
+          } else if (typeof window.__setStoreFilter === 'function') {
+            window.__setStoreFilter(sec.more.value, 'الكل', { dealsOnly: false, wishlist: false });
+          }
         } else if (sec.more.type === 'newest') {
           if (typeof window.handleCustomButton === 'function') window.handleCustomButton('newest');
         } else if (sec.more.type === 'global') {
@@ -273,9 +317,41 @@
           if (typeof window.renderShop === 'function') window.renderShop();
         }
       } catch (e) {}
-      try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+      try {
+        var toTop = function () { window.scrollTo({ top: 0, behavior: 'auto' }); };
+        toTop();
+        requestAnimationFrame(toTop);
+        setTimeout(toTop, 90);
+        setTimeout(toTop, 260);
+      } catch (e) {}
     });
     return b;
+  }
+
+  function edgeNode() {
+    var e = document.createElement('div');
+    e.className = 'td610-edge';
+    e.setAttribute('aria-hidden', 'true');
+    e.innerHTML = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" aria-hidden="true"><path d="M7 1.2L1.6 7L7 12.8" stroke="#2dd4bf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+    return e;
+  }
+
+  function edgeHint(box, rail) {
+    var upd = function () {
+      try {
+        var max = rail.scrollWidth - rail.clientWidth;
+        var pos = Math.abs(rail.scrollLeft || 0);
+        box.classList.toggle('td610-hasmore', max > 8 && pos < max - 8);
+      } catch (e) {}
+    };
+    rail.addEventListener('scroll', function () {
+      if (rail.__td610Raf) return;
+      rail.__td610Raf = requestAnimationFrame(function () { rail.__td610Raf = 0; upd(); });
+    }, { passive: true });
+    upd();
+    setTimeout(upd, 260);
+    setTimeout(upd, 1100);
+    window.addEventListener('resize', upd, { passive: true });
   }
 
   function build() {
@@ -293,25 +369,13 @@
     box.innerHTML = '';
     for (var i = 0; i < groups.length; i++) {
       var sec = groups[i].sec, all = groups[i].all;
-      var wrap = document.createElement('section');
-      wrap.className = 'td610-sec';
-      wrap.setAttribute('data-sec', sec.id);
 
-      var head = document.createElement('div');
-      head.className = 'td610-head';
-      var title = document.createElement('div');
-      title.className = 'td610-title';
-      title.textContent = sec.label;
-      var cnt = document.createElement('span');
-      cnt.className = 'td610-count';
-      cnt.textContent = (groups[i].total || all.length) + ' منتج';
-      title.appendChild(cnt);
-      head.appendChild(title);
-      if ((groups[i].total || all.length) > sec.limit) head.appendChild(moreBtn(sec));
-      wrap.appendChild(head);
-
+      // الشريط أولاً حتى نعرف كم منتجاً دخل فعلاً (العدّاد والسهم يتبعانه)
+      var railbox = document.createElement('div');
+      railbox.className = 'td610-railbox';
       var rail = document.createElement('div');
-      rail.className = 'td610-rail';
+      rail.className = 'td610-rail h-scroll';
+      rail.setAttribute('data-td610-rail', sec.id);
       var shown = 0;
       for (var k = 0; k < all.length && shown < sec.limit; k++) {
         var card = map[all[k].id];
@@ -322,8 +386,42 @@
         rail.appendChild(cell);
         shown++;
       }
-      wrap.appendChild(rail);
+      if (!shown) continue;
+
+      var wrap = document.createElement('section');
+      wrap.className = 'td610-sec';
+      wrap.setAttribute('data-sec', sec.id);
+
+      var head = document.createElement('div');
+      head.className = 'td610-head';
+      var main = document.createElement('div');
+      main.className = 'td610-headmain';
+      var title = document.createElement('div');
+      title.className = 'td610-title';
+      title.textContent = sec.label;
+      var sub = document.createElement('div');
+      sub.className = 'td610-sub';
+      var subTxt = document.createElement('span');
+      subTxt.className = 'td610-subtxt';
+      subTxt.textContent = sec.sub || '';
+      var cnt = document.createElement('span');
+      cnt.className = 'td610-count';
+      var totalShown = groups[i].total || shown;
+      cnt.textContent = (totalShown > shown ? totalShown : shown) + ' منتج';
+      if (sec.sub) sub.appendChild(subTxt);
+      sub.appendChild(cnt);
+      main.appendChild(title);
+      main.appendChild(sub);
+      head.appendChild(main);
+      // v615: السهم في كل قسم دايماً (ما بقي نص يشرح إن في منتجات زيادة)
+      head.appendChild(moreBtn(sec));
+
+      railbox.appendChild(rail);
+      railbox.appendChild(edgeNode());
+      wrap.appendChild(head);
+      wrap.appendChild(railbox);
       box.appendChild(wrap);
+      edgeHint(railbox, rail);
     }
     window.__td610Built = true;
   }
@@ -333,6 +431,10 @@
     var box = document.getElementById(HOME);
     if (box) box.style.display = on ? '' : 'none';
   }
+
+  // كانت sync() تنادي stripGrid() وهي غير معرّفة، فيتوقف التنفيذ بخطأ صامت.
+  // الشبكة مخفية أصلاً بـ CSS داخل الرئيسية، فلا حاجة لحذف الكروت.
+  function stripGrid() {}
 
   function gridCardCount() {
     var g = document.getElementById('productGrid');

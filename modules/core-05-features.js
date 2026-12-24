@@ -1224,7 +1224,7 @@
     }
   }, 500);
 })();
-/*td_v567_img_err*/!function(){"use strict";document.addEventListener("error",(function(e){var t=e&&e.target;if(t&&"IMG"===t.tagName&&!t.classList.contains("td-img-broken")){if(t.closest&&t.closest(".pc-img,.pc-img-wrap,.tsr-img-wrap,.td-mini-img,.td-deal-card-img,.td-deal-hero-img")){t.classList.add("td-img-broken")}}}),!0)}();
+/*td_v615_img_err*/!function(){"use strict";document.addEventListener("error",(function(e){var t=e&&e.target;if(!t||"IMG"!==t.tagName||t.classList.contains("td-img-broken"))return;if(t.getAttribute("data-orig")&&t.getAttribute("data-fb")!=="2")return;if(t.closest&&t.closest(".pc-img,.pc-img-wrap,.tsr-img-wrap,.td-mini-img,.td-deal-card-img,.td-deal-hero-img")){t.classList.add("td-img-broken")}}),!0)}();
 
 
 ;(function () {
@@ -1322,3 +1322,4 @@
     }
   } catch(_){}
 })();
+/*td_v615_img_recover*/!function(){"use strict";document.addEventListener("load",(function(e){var t=e&&e.target;if(t&&"IMG"===t.tagName&&t.classList&&t.classList.contains("td-img-broken")){t.classList.remove("td-img-broken")}}),!0)}();
