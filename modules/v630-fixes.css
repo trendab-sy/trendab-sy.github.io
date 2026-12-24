@@ -1,0 +1,55 @@
+/* ===== TrendAB v630 — التداخلات + الوضع الداكن + كروت النتائج. مبني على v629. ===== */
+
+/* 1) «عرض الكل» ما يطفو فوق الهيدر: طبقة اللمس 44px ما بتحتاج z-index عالي */
+.td-hit-a { z-index: 1 !important; }
+.td-deals-all.td-hit-a, .td-hub-more.td-hit-a, #hdrChatBtn.td-hit-a { z-index: 1 !important; }
+header { z-index: 45 !important; }
+
+/* 2) كروت نتائج البحث بالصورة: سطح داكن بالنمط الداكن، اسم كامل بسطرين، سعر واضح */
+#tdAliResultsBody [data-vs-pid] { display: flex !important; flex-direction: column !important; }
+#tdAliResultsBody [data-vs-pid] > div:last-child { padding: 8px 9px 10px !important; }
+#tdAliResultsBody [data-vs-pid] div[style*="font-weight:800"] {
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  line-height: 1.35 !important;
+  min-height: 2.7em !important;
+  word-break: break-word !important;
+}
+html[data-theme="dark"] #tdAliResultsBody [data-vs-pid] {
+  background: #111c1b !important;
+  border-color: rgba(94, 234, 212, 0.18) !important;
+}
+html[data-theme="dark"] #tdAliResultsBody [data-vs-pid] > div:first-child { background: #0b1514 !important; }
+html[data-theme="dark"] #tdAliResultsBody [data-vs-pid] div[style*="font-weight:800"] { color: #eaf6f4 !important; }
+html[data-theme="dark"] #tdAliResultsBody [data-vs-pid] .td-price-main { color: #7fe6d3 !important; }
+
+/* 3) كروت البحث النصي: نفس المعالجة */
+#tdFullSearchBody .td-fs-card > div:last-child { padding-bottom: 8px !important; }
+#tdFullSearchBody .td-fs-card .text-xs.font-extrabold { line-height: 1.35 !important; }
+html[data-theme="dark"] #tdFullSearchBody .td-fs-card { background: #1a2029 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+html[data-theme="dark"] #tdFullSearchBody .td-fs-card .td-price-main { color: #7fe6d3 !important; }
+
+/* 4) نصوص باهتة بالوضع الداكن على أسطح داكنة */
+html[data-theme="dark"] #tdAliStatusBar { background: #0f1a19 !important; color: #9fe8db !important; }
+html[data-theme="dark"] #tdAliStatusBar #tdAliCountText { color: #cfdcda !important; }
+html[data-theme="dark"] #tdAliFilterPills .td-vs-pill { background: #0b1514 !important; color: #cfe9e4 !important; border-color: rgba(94, 234, 212, 0.28) !important; }
+html[data-theme="dark"] #tdAliFilterPills .td-vs-pill.on { background: #0f766e !important; color: #fff !important; border-color: #0f766e !important; }
+html[data-theme="dark"] #tdAliSortPills .td-vs-sort { color: #a7b6b3 !important; }
+html[data-theme="dark"] #tdAliSortPills .td-vs-sort.on { color: #7fe6d3 !important; }
+html[data-theme="dark"] .td-fs-card .text-stone-500,
+html[data-theme="dark"] .td-fs-card .text-stone-400,
+html[data-theme="dark"] .td-fs-card .text-stone-600 { color: #a8b3b0 !important; }
+
+/* 5) شريط «جارٍ تحديث المتجر»: يبقى شريطاً نحيفاً فوق شريط التنقل، وما يغطي الكروت */
+#toastBanner { max-width: min(420px, calc(100% - 24px)) !important; pointer-events: none !important; }
+
+/* 6) شريط الفلاتر والترتيب بشيت البحث بالصورة: سطح داكن بالنمط الداكن */
+html[data-theme="dark"] #tdAliVsSheet > div:nth-child(2) { background: #0b1514 !important; }
+html[data-theme="dark"] #tdAliVsSheet > div:nth-child(2) > div:first-child {
+  background: #111c1b !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] #tdAliVsSheet #tdAliStatusBar { background: #0f1a19 !important; }

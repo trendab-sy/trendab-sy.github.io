@@ -1,0 +1,62 @@
+/* ===== TrendAB v633 — قسم «التفاصيل والمواصفات»: مطوي بسطرين + «عرض المزيد» =====
+   - مطوي افتراضياً: بيبان منه سطرين بس، وبينفتح وبينطوي بضغطة.
+   - الزر القديم اللي كان يعرض عدد المواصفات مخفي، وكلاس القصّ القديم ما بيقصّ شي.
+   - بلا أرقام وبلا ذهبي: سهم صغير بيتقلب بس.
+   - إضافي فقط: ولا سطر قديم متعدّل، ولا مكتبة، ولا صورة. */
+
+#tdSpecsToggleBtn {
+  display: none !important;
+}
+
+/* كلاس القصّ القديم (كان يخفي من البند الخامس) ما بيعود يخفي شي —
+   القصّ صار بارتفاع محسوب على قدّ سطرين. */
+#modalSpecsBox #modalSpecsList.td-specs-clamped > * {
+  display: revert !important;
+}
+
+/* الحاوية اللي بتقصّ: نفس الارتفاع لما تكون مطوية، وارتفاع المحتوى لما تنفتح */
+.td633-wrap {
+  overflow: hidden;
+  transition: max-height 0.26s ease;
+}
+
+/* زر «عرض المزيد» / «عرض أقل» */
+.td633-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--brand-primary, #0f766e);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.td633-more:active {
+  opacity: 0.65;
+}
+.td633-more .td633-ch {
+  display: block;
+  transition: transform 0.26s ease;
+}
+.td633-more[aria-expanded="true"] .td633-ch {
+  transform: rotate(180deg);
+}
+
+html[data-theme="dark"] .td633-more,
+html.dark .td633-more,
+body.dark .td633-more {
+  color: #5eead4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .td633-wrap,
+  .td633-more .td633-ch {
+    transition-duration: 0.01s;
+  }
+}
