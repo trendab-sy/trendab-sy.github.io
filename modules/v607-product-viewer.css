@@ -1,0 +1,47 @@
+/* TrendAB v607 — عارض صورة المنتج: الصورة تملأ عرض الشاشة كاملاً بطبيعتها، بلا أشرطة جانبية
+   ولا ارتفاع ثابت. لا يمسّ الشبكة ولا سقف 0.75 ولا مواضع القص (كل المحددات محصورة داخل
+   #modalGalleryWrap). ملف مستقل: حذفه من index.html يرجّع العارض كما كان. */
+
+/* الحاوية: بلا ارتفاع ثابت وبلا سقف 52vh، فتأخذ ارتفاع الصورة الطبيعي. */
+#modalGalleryWrap {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+/* المسار: ارتفاع تلقائي، والشرائح تبدأ من الأعلى. */
+#modalGalleryWrap #modalGalleryTrack {
+  height: auto !important;
+  max-height: none !important;
+  align-items: flex-start !important;
+}
+
+/* الصورة: عرض كامل وارتفاع طبيعي. لا contain داخل صندوق، فلا أشرطة جانبية. */
+#modalGalleryWrap #modalGalleryTrack img,
+#modalGalleryWrap #modalGalleryTrack > img,
+#modalGalleryWrap .td-slide-wrap > img,
+#modalGalleryWrap #modalImg {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  object-position: center top !important;
+  display: block !important;
+}
+
+/* شريحة العرض: ارتفاع تلقائي بدل 100%، فتتبع الصورة. */
+#modalGalleryWrap .td-slide-wrap {
+  height: auto !important;
+  min-height: 0 !important;
+  align-items: flex-start !important;
+  background: transparent !important;
+}
+
+/* قبل تحميل الصورة: ارتفاع مؤقت حتى لا تنكمش الحاوية إلى صفر ثم تقفز.
+   يزول تلقائياً حين يضيف الموقع td-img-loaded على الحاوية. */
+#modalGalleryWrap:not(.td-img-loaded) {
+  min-height: 50vh !important;
+}

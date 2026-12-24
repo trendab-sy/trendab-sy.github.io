@@ -1,0 +1,62 @@
+/* TrendAB v606 — حركة واحدة موحّدة: كروت، أزرار، دخول الصفحة. خفيفة على هاتف متوسط،
+   وتحترم "تقليل الحركة". ملف مستقل: حذفه من index.html يرجّع كل شيء كما كان. */
+
+:root {
+  --td606-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --td606-dur: 0.22s;
+}
+
+/* أزرار: ضغطة واضحة ورجوع سريع. لا تغيير في المقاسات ولا في الترتيب. */
+button,
+[role="button"],
+.nav-btn,
+.td-shein-tab {
+  transition: transform var(--td606-dur) var(--td606-ease),
+              background-color var(--td606-dur) ease,
+              box-shadow var(--td606-dur) ease;
+}
+button:active,
+[role="button"]:active,
+.td-shein-tab:active {
+  transform: scale(0.97);
+}
+
+/* كروت: رفع خفيف 2px عند المرور بالفأرة فقط، على الأجهزة ذات مؤشر حقيقي.
+   على الهاتف لا شيء (لا hover ولا تكلفة). */
+@media (hover: hover) and (pointer: fine) {
+  #productGrid .pc {
+    transition: transform var(--td606-dur) var(--td606-ease),
+                box-shadow var(--td606-dur) var(--td606-ease);
+  }
+  #productGrid .pc:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -16px rgba(28, 25, 23, 0.38);
+  }
+}
+
+/* دخول الصفحة: حركة واحدة على الحاوية فقط، لا على كل كرت (رخيصة على الهاتف). */
+@keyframes td606-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+#productGrid,
+#heroSlidesBar {
+  animation: td606-in 0.34s var(--td606-ease) both;
+}
+
+/* احترام تقليل الحركة: إيقاف كل الحركة والانتقالات. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  #productGrid .pc:hover,
+  button:active,
+  [role="button"]:active,
+  .td-shein-tab:active {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,63 @@
+/* TrendAB v606 — تلميع بصري (سطح كرت موحّد، محاذاة الرأس، سلّم نصف قطر ومسافات).
+   ملف مستقل: حذفه من index.html يرجّع كل شيء كما كان. لا يلمس الصور ولا القص ولا الترتيب. */
+
+/* 1) سطح صورة المنتج: خلفية محايدة خفيفة، حتى تظهر حدود الصور ذات الخلفية البيضاء
+      وتنفصل عن جسم الكرت الأبيض. لا فلتر، لا تغيير على الصورة نفسها. */
+#productGrid .pc-img,
+#productGrid .pc > div:first-child {
+  background-color: #f4f2ef !important;
+  background-image: none !important;
+  border-radius: 13px 13px 0 0 !important;
+}
+html[data-theme="dark"] #productGrid .pc-img,
+html[data-theme="dark"] #productGrid .pc > div:first-child {
+  background-color: #171d27 !important;
+}
+
+/* 2) فاصل شعري بين الصورة ومعلومات الكرت: كل كرت يُقرأ بنفس الشكل مهما كانت خلفية صورته. */
+#productGrid .pc-body {
+  border-top: 1px solid rgba(28, 25, 23, 0.06) !important;
+}
+html[data-theme="dark"] #productGrid .pc-body {
+  border-top-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* 3) نصف قطر موحّد للكروت (14px) وقصّ نظيف لزوايا الصورة. */
+#productGrid .pc {
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+/* 4) عنوان بسطرين بحد أقصى، موزّع، بلا كلمة يتيمة في سطر ثانٍ. */
+#productGrid .pc h3,
+#productGrid .pc .pc-title {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-wrap: pretty;
+  min-height: 2.6em;
+}
+
+/* 5) محاذاة رأس الصفحة مع عمود المحتوى: الهيدر حالياً أوسع من شبكة المنتجات
+      بـ 14px من كل جهة، وهذا سبب الإحساس بأن المسافة الفارغة غير مقصودة. */
+@media (min-width: 1024px) {
+  header .hdr-bar,
+  header .hdr-search {
+    max-width: 1206px;
+    margin-inline: auto;
+  }
+}
+
+/* 6) سلّم نصف قطر واحد: الحبوب 999، الأزرار الصغيرة 12، الأشرطة 18. */
+.td-shein-tab,
+#quickFilterChips button,
+#quickFilterChips .td-shein-tab,
+.td-chip,
+.chip {
+  border-radius: 999px !important;
+}
+#tdOrigSortFilterBar button,
+#tdOrigSortFilterBar .td-sort-btn {
+  border-radius: 12px !important;
+}

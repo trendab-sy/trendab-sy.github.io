@@ -1,0 +1,38 @@
+/* TrendAB v608 — كروت نتائج البحث: الصورة داخل صندوقها، والاسم والسعر تحتها دائماً.
+   السبب المقاس: صندوق الصورة ارتفاعه 100px و overflow:visible، والصورة تأخذ
+   height:auto + max-height:133.3cqw من waterfall.css فتصبح 151px، ومعها
+   position:relative;z-index:1، فتطفو فوق نص الكرت وتغطيه.
+   الإصلاح: الصورة محصورة داخل الصندوق بقصّ، والنص فوقها بطبقة أعلى.
+   كل المحددات داخل #tdFullSearchBody فقط. حذف الملف يرجّع كل شيء كما كان. */
+
+#tdFullSearchBody .td-fs-card {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#tdFullSearchBody .td-fs-card .pc-img-wrap {
+  position: relative !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  max-height: 100px !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+}
+
+#tdFullSearchBody .td-fs-card .pc-img-wrap img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+}
+
+#tdFullSearchBody .td-fs-card > div:last-child {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+  background: inherit !important;
+}

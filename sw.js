@@ -1,4 +1,4 @@
-const TD_VER = '605';
+const TD_VER = '611';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -13,17 +13,25 @@ const SHELL_ASSETS = [
   './modules/theme-polish.css?v=' + TD_VER + '',
   './modules/waterfall.css?v=' + TD_VER + '',
   './modules/img-pos.css?v=' + TD_VER + '',
+  './modules/v606-polish.css?v=' + TD_VER + '',
+  './modules/v606-motion.css?v=' + TD_VER + '',
+  './modules/v607-product-viewer.css?v=' + TD_VER + '',
+  './modules/v608-search-cards.css?v=' + TD_VER + '',
   './modules/native-feel.css?v=' + TD_VER + '','./modules/checkout-flow.css?v=' + TD_VER + '','./modules/checkout-flow.js?v=' + TD_VER + '','./modules/orders-track.css?v=' + TD_VER + '','./modules/orders-track.js?v=' + TD_VER + '','./modules/shamcash-page.css?v=' + TD_VER + '','./modules/shein-loader.css?v=' + TD_VER + '','./modules/shein-loader.js?v=' + TD_VER + '','./modules/shamcash-page.js?v=' + TD_VER + '',
   './modules/inline-head.js?v=' + TD_VER + '',
   './modules/csp-actions.js?v=' + TD_VER + '',
   './modules/inline-body.js?v=' + TD_VER + '',
   './modules/security-shield.js?v=' + TD_VER + '',
+  './modules/td-cats.js?v=' + TD_VER + '',
   './modules/core-01-base.js?v=' + TD_VER + '',
   './modules/core-02-catalog.js?v=' + TD_VER + '',
   './modules/core-03-product-modal.js?v=' + TD_VER + '',
   './modules/core-04-account-orders.js?v=' + TD_VER + '',
   './modules/core-05-features.js?v=' + TD_VER + '',
   './modules/img-ratio.js?v=' + TD_VER + '',
+  './modules/v609-grid.js?v=' + TD_VER + '',
+  './modules/v610-home.js?v=' + TD_VER + '',
+  './modules/product-ratios.json?v=' + TD_VER + '',
   './modules/site-identity.js?v=' + TD_VER + '',
   './modules/analytics.js?v=' + TD_VER + '',
   './trendab-extras.js?v=' + TD_VER + ''
