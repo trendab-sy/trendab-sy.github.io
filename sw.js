@@ -1,4 +1,4 @@
-const TD_VER = '635';
+const TD_VER = '644';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -46,6 +46,22 @@ const SHELL_ASSETS = [
   './modules/v634-fixes.js?v=' + TD_VER + '',
   './modules/v635-fixes.css?v=' + TD_VER + '',
   './modules/v635-fixes.js?v=' + TD_VER + '',
+  './modules/v636-fixes.css?v=' + TD_VER + '',
+  './modules/v636-fixes.js?v=' + TD_VER + '',
+  './modules/v637-fixes.css?v=' + TD_VER + '',
+  './modules/v637-fixes.js?v=' + TD_VER + '',
+  './modules/v638-fixes.css?v=' + TD_VER + '',
+  './modules/v638-fixes.js?v=' + TD_VER + '',
+  './modules/v639-fixes.css?v=' + TD_VER + '',
+  './modules/v639-fixes.js?v=' + TD_VER + '',
+  './modules/v640-fixes.css?v=' + TD_VER + '',
+  './modules/v641-fixes.css?v=' + TD_VER + '',
+  './modules/v641-fixes.js?v=' + TD_VER + '',
+  './modules/v642-fixes.css?v=' + TD_VER + '',
+  './modules/v642-fixes.js?v=' + TD_VER + '',
+  './modules/v643-fixes.css?v=' + TD_VER + '',
+  './modules/v644-fixes.css?v=' + TD_VER + '',
+  './modules/v644-fixes.js?v=' + TD_VER + '',
   './modules/product-ratios.json?v=' + TD_VER + '',
   './modules/site-identity.js?v=' + TD_VER + '',
   './modules/analytics.js?v=' + TD_VER + '',
@@ -99,42 +115,53 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // Versioned JS/CSS (?v=' + TD_VER + '): Cache-First for instant 0ms boot on slow internet
-  if (isCode && url.search.indexOf('v=') !== -1) {
+  // v637: a shared product link (/p/<id>/) must never be answered with a cached
+  // index.html from a nested path - send it to the clean root URL instead.
+  if (req.mode === 'navigate') {
+    const deep = /^\/p\/([^\/]+)\/?$/.exec(path);
+    if (deep) {
+      let id = deep[1];
+      try { id = decodeURIComponent(id); } catch (_) {}
+      e.respondWith(Response.redirect('/?p=' + encodeURIComponent(id), 302));
+      return;
+    }
+  }
+
+  // v637: assets -> stale-while-revalidate (instant boot, always refreshed in background)
+  if (isCode) {
     e.respondWith(
       caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+        const net = fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
           }
           return res;
         }).catch(() => cached);
+        return cached || net;
       })
     );
     return;
   }
 
-  // HTML navigation: fast 1600ms network-first, instant cached fallback + background refresh on slow connections
-  if (isHtml || isCode) {
+  // v637: navigation -> network-first (3.5s) with instant cache fallback + background refresh
+  if (isHtml) {
     e.respondWith(
-      fetchWithTimeout(req, 7000).then((res) => {
+      fetchWithTimeout(req, 3500).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
         }
         return res;
       }).catch(function () {
-        if (isHtml) {
-          e.waitUntil(
-            fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
-              if (res && res.ok) return caches.open(SHELL_CACHE).then((c) => c.put(req, res));
-            }).catch(function () {})
-          );
-          return caches.match(req).then((c) => c || caches.match('./index.html'));
-        }
-        return caches.match(req);
+        e.waitUntil(
+          fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+            if (res && res.ok) return caches.open(SHELL_CACHE).then((c) => c.put(req, res));
+          }).catch(function () {})
+        );
+        return caches.match(req)
+          .then((c) => c || caches.match('/index.html'))
+          .then((c) => c || caches.match('./index.html'));
       })
     );
     return;

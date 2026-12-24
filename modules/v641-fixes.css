@@ -1,0 +1,40 @@
+/* TrendAB v641 — "عرض الكل" as plain header text with a thin left chevron */
+
+/* plain text trigger: no pill, no border, no radius */
+.td636-all,
+.td-deals-all,
+.td610-headmain .td636-all,
+.td610-head .td636-all{
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:6px 2px !important;
+  margin:0 !important;
+  min-height:40px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  color:inherit !important;
+  font-weight:800 !important;
+  font-size:13px !important;
+  text-decoration:none !important;
+}
+/* chevron sits at the far left of the words, same colour, thin and small */
+.td636-all .td641-chev,
+.td-deals-all .td641-chev{
+  display:inline-block !important;
+  width:7px !important;
+  height:12px !important;
+  flex:0 0 auto !important;
+  color:inherit !important;
+  opacity:.95 !important;
+  vertical-align:middle;
+}
+html[data-theme='dark'] .td636-all,
+html[data-theme='dark'] .td-deals-all{
+  background:transparent !important;
+  border:0 !important;
+  color:inherit !important;
+}

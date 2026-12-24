@@ -1,0 +1,51 @@
+/* ===== TrendAB v636 — «عرض الكل» بالترويسة · «عرض المزيد» بلا ظهور غلط · صور الأقسام كاملة داخل الكرت ===== */
+
+/* زر «عرض المزيد» يلي مالو شبكة ظاهرة أو شبكته ١٢ منتج أو أقل */
+.td636-hide {
+  display: none !important;
+}
+
+/* «عرض الكل» بترويسة القسم: نفس مقاس وحدة الترويسة، وبياخد الطرف التاني */
+.td610-headmain .td636-all {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  align-self: center;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f766e;
+  background: #ecfdf5;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  padding: 6px 11px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.td610-headmain .td636-all:active {
+  transform: scale(0.97);
+}
+html[data-theme="dark"] .td610-headmain .td636-all,
+html.dark .td610-headmain .td636-all,
+body.dark .td610-headmain .td636-all {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.30);
+}
+
+/* السهم القديم بيختفي — «عرض الكل» بياخد مكانه */
+.td610-more.td636-arrow-off {
+  display: none !important;
+}
+
+/* كروت الأقسام ما تنخفي أبداً: القسم إله عدّاده الخاص، وعدّاد شبكة المتجر ما بيمشيه */
+.td610-sec .td634-card-off {
+  display: flex !important;
+}
+
+/* صور الساعات والإلكترونيات بالأقسام: كاملة جوّا الكرت بلا قصّ
+   (كان في قاعدة أقوى بـv610 بتفرض cover، فمنغلّبها بخصوصية أعلى). */
+html body .td610-sec .td610-cell .td634-contain img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}

@@ -1,0 +1,22 @@
+/* TrendAB v643 — "عرض الكل" pinned to the far left edge of the section header row */
+
+/* the header row was shrink-to-fit (170px), so the trigger sat next to the title */
+.td610-headmain.td610-headrow,
+.td610-headmain{
+  width:100% !important;
+  box-sizing:border-box !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:8px !important;
+}
+/* RTL: an auto start-margin pushes the trigger to the far left of the row */
+.td610-headmain .td636-all{
+  margin-inline-start:auto !important;
+  margin-inline-end:0 !important;
+  padding-inline-start:0 !important;
+  padding-inline-end:0 !important;
+}
+/* deals header: same rule */
+.td-deals-hdr{width:100% !important;justify-content:space-between !important}
+.td-deals-hdr .td-deals-all{margin-inline-start:auto !important;margin-inline-end:0 !important}

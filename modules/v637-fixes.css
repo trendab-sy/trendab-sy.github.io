@@ -1,0 +1,18 @@
+/* TrendAB v637 — additive polish only. Nothing existing is removed. */
+
+/* 1) ‹ arrow inside the "عرض الكل" pill */
+.td636-all{display:inline-flex;align-items:center;gap:3px}
+.td636-all .td637-arr{font-size:15px;line-height:1;font-weight:900;transform:translateY(-1px);display:inline-block}
+
+/* 4) sparse deals tab: one or two cards must not leave a huge empty column */
+#productGrid.td637-deals-sparse{grid-template-columns:minmax(0,1fr) !important;max-width:340px;margin-inline:auto}
+.td637-deals-note{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:26px 16px;margin:8px auto 18px;max-width:330px;text-align:center;border-radius:16px;
+  background:#fff;border:1px solid #e7e5e4;color:#44403c;font-size:13px;font-weight:700}
+html[data-theme='dark'] .td637-deals-note{background:#1c1917;border-color:#3f3f46;color:#e7e5e4}
+.td637-note-btn{border:0;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;cursor:pointer;
+  background:#0f766e;color:#fff}
+html[data-theme='dark'] .td637-note-btn{background:#2dd4bf;color:#04211f}
+
+/* 8) filter apply button: keep the count readable */
+#tfdApplyBtn{min-width:150px}

@@ -1,0 +1,34 @@
+/* TrendAB v638 — desktop layout + guard styles (additive only) */
+
+/* 3) desktop grid: two columns at 1280-1600 gave 919px tall cards.
+      More columns + a capped image height keeps cards readable on wide screens. */
+@media (min-width:768px){
+  #productGrid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px}
+  #productGrid .pc img,#productGrid>div img{max-height:330px}
+}
+@media (min-width:1024px){
+  #productGrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:14px}
+}
+@media (min-width:1440px){
+  #productGrid{grid-template-columns:repeat(5,minmax(0,1fr)) !important}
+}
+/* sparse deals keeps its single centred column on every width */
+@media (min-width:768px){
+  #productGrid.td637-deals-sparse{grid-template-columns:minmax(0,1fr) !important;max-width:340px;margin-inline:auto}
+}
+
+/* coupon hint */
+.td638-coupon-hint{font-size:11px;font-weight:800;color:#b45309}
+html[data-theme='dark'] .td638-coupon-hint{color:#fbbf24}
+
+/* 3b) home sections at desktop: the rail was a horizontal scroller with 598px cells,
+       so a 1280-1600 screen showed two cards per row. Wrap it into a grid instead. */
+@media (min-width:1024px){
+  .td610-sec .td610-rail{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    overflow:visible !important;gap:12px;padding-bottom:0 !important}
+  .td610-sec .td610-cell{width:auto !important;min-width:0 !important;max-width:100% !important}
+  .td610-sec .td610-cell img{max-height:300px;object-fit:contain}
+}
+@media (min-width:1440px){
+  .td610-sec .td610-rail{grid-template-columns:repeat(5,minmax(0,1fr)) !important}
+}

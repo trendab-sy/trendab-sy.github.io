@@ -1,0 +1,32 @@
+/* TrendAB v639 — deals hero width on desktop + chips polish (additive only) */
+
+/* 1) desktop: the deals hero card stretched to the full row (1180px) with ~300px of
+      content and a huge empty area. Cap it and keep it aligned with the content edge. */
+@media (min-width:1024px){
+  #noonDealsRow.td-deals-row.is-hero .td-deal-hero,
+  .td-deals-row .td-deal-hero{
+    max-width:600px !important;
+    margin-inline-start:0 !important;
+    margin-inline-end:auto !important;
+  }
+  .td-deal-hero-body{min-width:0 !important;flex:1 1 auto !important}
+  .td-deal-hero-name,.td-deal-price-row{max-width:100% !important}
+  .td-deal-hero-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:1440px){
+  .td-deals-row .td-deal-hero{max-width:680px !important}
+}
+
+/* 2) sub-category chips row: keep every chip reachable and scrollable */
+.td639-subs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px}
+.td639-subs::-webkit-scrollbar{display:none}
+.td639-subs>button{flex:0 0 auto}
+
+/* 1b) also cap the deals section box itself so the empty white area disappears */
+@media (min-width:1024px){
+  #noonDealsSection.td-deals-sec{max-width:680px !important;margin-inline-start:0 !important;margin-inline-end:auto !important}
+  #noonDealsSection .td-deals-row{max-width:100% !important}
+}
+@media (min-width:1440px){
+  #noonDealsSection.td-deals-sec{max-width:760px !important}
+}
