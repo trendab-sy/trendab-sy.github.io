@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="450" viewBox="0 0 360 450" role="img" aria-label="TrendAB">
+<rect width="360" height="450" fill="#f6f4f2"/>
+<g fill="none" stroke="#d6d3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<rect x="126" y="176" width="108" height="80" rx="10"/><circle cx="152" cy="200" r="9"/><path d="M132 246l26-26 20 20 14-12 26 26"/>
+</g>
+<text x="180" y="300" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="17" font-weight="700" fill="#a8a29e">TrendAB</text>
+</svg>

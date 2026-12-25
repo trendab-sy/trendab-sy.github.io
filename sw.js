@@ -1,4 +1,4 @@
-const TD_VER = '660';
+const TD_VER = '662';
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -7,79 +7,20 @@ const SHELL_ASSETS = [
   './terms.html',
   './privacy.html',
   './manifest.json',
+  './icon-48.png',
+  './icon-96.png',
   './icon-192.png',
   './icon-512.png',
-  './trendab-core.css?v=' + TD_VER + '',
-  './modules/theme-polish.css?v=' + TD_VER + '',
-  './modules/waterfall.css?v=' + TD_VER + '',
-  './modules/img-pos.css?v=' + TD_VER + '',
-  './modules/v606-polish.css?v=' + TD_VER + '',
-  './modules/v606-motion.css?v=' + TD_VER + '',
-  './modules/v607-product-viewer.css?v=' + TD_VER + '',
-  './modules/v608-search-cards.css?v=' + TD_VER + '',
-  './modules/native-feel.css?v=' + TD_VER + '','./modules/checkout-flow.css?v=' + TD_VER + '','./modules/checkout-flow.js?v=' + TD_VER + '','./modules/orders-track.css?v=' + TD_VER + '','./modules/orders-track.js?v=' + TD_VER + '','./modules/shamcash-page.css?v=' + TD_VER + '','./modules/shein-loader.css?v=' + TD_VER + '','./modules/shein-loader.js?v=' + TD_VER + '','./modules/shamcash-page.js?v=' + TD_VER + '',
-  './modules/inline-head.js?v=' + TD_VER + '',
-  './modules/csp-actions.js?v=' + TD_VER + '',
-  './modules/inline-body.js?v=' + TD_VER + '',
-  './modules/security-shield.js?v=' + TD_VER + '',
-  './modules/td-cats.js?v=' + TD_VER + '',
-  './modules/core-01-base.js?v=' + TD_VER + '',
-  './modules/core-02-catalog.js?v=' + TD_VER + '',
-  './modules/core-03-product-modal.js?v=' + TD_VER + '',
-  './modules/core-04-account-orders.js?v=' + TD_VER + '',
-  './modules/core-05-features.js?v=' + TD_VER + '',
-  './modules/img-ratio.js?v=' + TD_VER + '',
-  './modules/v609-grid.js?v=' + TD_VER + '',
-  './modules/v610-home.js?v=' + TD_VER + '',
-  './modules/v616-fixes.css?v=' + TD_VER + '',
-  './modules/v616-fixes.js?v=' + TD_VER + '',
-  './modules/v624-fixes.css?v=' + TD_VER + '',
-  './modules/v624-fixes.js?v=' + TD_VER + '',
-  './modules/v625-drawer.css?v=' + TD_VER + '',
-  './modules/v625-drawer.js?v=' + TD_VER + '',
-  './modules/v626-specs-gate.js?v=' + TD_VER + '',
-  './modules/v632-cats.css?v=' + TD_VER + '',
-  './modules/v632-cats.js?v=' + TD_VER + '',
-  './modules/v633-specs.css?v=' + TD_VER + '',
-  './modules/v633-specs.js?v=' + TD_VER + '',
-  './modules/v634-fixes.css?v=' + TD_VER + '',
-  './modules/v634-fixes.js?v=' + TD_VER + '',
-  './modules/v635-fixes.css?v=' + TD_VER + '',
-  './modules/v635-fixes.js?v=' + TD_VER + '',
-  './modules/v636-fixes.css?v=' + TD_VER + '',
-  './modules/v636-fixes.js?v=' + TD_VER + '',
-  './modules/v637-fixes.css?v=' + TD_VER + '',
-  './modules/v637-fixes.js?v=' + TD_VER + '',
-  './modules/v638-fixes.css?v=' + TD_VER + '',
-  './modules/v638-fixes.js?v=' + TD_VER + '',
-  './modules/v639-fixes.css?v=' + TD_VER + '',
-  './modules/v639-fixes.js?v=' + TD_VER + '',
-  './modules/v640-fixes.css?v=' + TD_VER + '',
-  './modules/v641-fixes.css?v=' + TD_VER + '',
-  './modules/v641-fixes.js?v=' + TD_VER + '',
-  './modules/v642-fixes.css?v=' + TD_VER + '',
-  './modules/v642-fixes.js?v=' + TD_VER + '',
-  './modules/v643-fixes.css?v=' + TD_VER + '',
-  './modules/v644-fixes.css?v=' + TD_VER + '',
-  './modules/v644-fixes.js?v=' + TD_VER + '',
-  './modules/v645-fixes.css?v=' + TD_VER + '',
-  './modules/v645-fixes.js?v=' + TD_VER + '',
-  './modules/v646-fixes.css?v=' + TD_VER + '',
-  './modules/v646-fixes.js?v=' + TD_VER + '',
-  './modules/v647-fixes.js?v=' + TD_VER + '',
-  './modules/v648-fixes.css?v=' + TD_VER + '',
-  './modules/v648-fixes.js?v=' + TD_VER + '',
-  './modules/v650-fixes.css?v=' + TD_VER + '',
-  './modules/v650-fixes.js?v=' + TD_VER + '',
-  './modules/v655-fixes.css?v=' + TD_VER + '',
-  './modules/v655-fixes.js?v=' + TD_VER + '',
-  './modules/v655-pages.css?v=' + TD_VER + '',
-  './modules/v655-pages.js?v=' + TD_VER + '',
-  './modules/product-ratios.json?v=' + TD_VER + '',
-  './modules/site-identity.js?v=' + TD_VER + '',
-  './modules/analytics.js?v=' + TD_VER + '',
-  './trendab-extras.js?v=' + TD_VER + ''
-];
+  './favicon.ico',
+  './modules/site.css?v=%(v)s',
+  './modules/boot.js?v=%(v)s',
+  './modules/app.js?v=%(v)s',
+  './modules/body2.js?v=%(v)s',
+  './modules/pages.css?v=%(v)s',
+  './modules/pages.js?v=%(v)s',
+  './modules/product-ratios.json?v=%(v)s',
+  './trendab-extras.js?v=%(v)s'
+]
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -158,23 +99,15 @@ self.addEventListener('fetch', (e) => {
   }
 
   // v637: navigation -> network-first (3.5s) with instant cache fallback + background refresh
+  // v662: الصفحات (HTML) ما تنكاش أبداً — دائماً من الشبكة، والكاش بس للعمل بلا إنترنت.
   if (isHtml) {
     e.respondWith(
-      fetchWithTimeout(req, 3500).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
-        }
+      fetchWithTimeout(req, 3500).then(function (res) {
         return res;
       }).catch(function () {
-        e.waitUntil(
-          fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
-            if (res && res.ok) return caches.open(SHELL_CACHE).then((c) => c.put(req, res));
-          }).catch(function () {})
-        );
         return caches.match(req)
-          .then((c) => c || caches.match('/index.html'))
-          .then((c) => c || caches.match('./index.html'));
+          .then((c) => c || caches.match('./index.html'))
+          .then((c) => c || caches.match('./'));
       })
     );
     return;
