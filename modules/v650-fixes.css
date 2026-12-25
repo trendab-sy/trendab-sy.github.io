@@ -1,0 +1,148 @@
+/* TrendAB v650 — إصلاحات تخطيط السلة والأزرار العائمة والبانر والبحث والمعرض */
+
+/* 1) القائمة الجانبية: منع قص آخر تصنيف خلف الجزء الثابت السفلي */
+#noonMenuBody {
+  padding-bottom: 108px !important;
+  scroll-padding-bottom: 108px !important;
+}
+
+/* 2) توحيد ارتفاع صور بطاقات نتائج البحث */
+.tsr-img-wrap,
+#tsrGrid .pc-img-wrap,
+#tdFullSearchBody .td-fs-card .pc-img-wrap {
+  aspect-ratio: 3 / 4 !important;
+  height: auto !important;
+  max-height: 280px !important;
+  min-height: 120px !important;
+  overflow: hidden !important;
+}
+.tsr-img-wrap img,
+#tsrGrid .pc-img-wrap img,
+#tdFullSearchBody .td-fs-card .pc-img-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: top center !important;
+}
+
+/* 3) تباعد الأزرار داخل نموذج إتمام الطلب لمنع تغطية الشروط والخصوصية */
+body.td-tab-cart.td-co-open #checkoutCard {
+  padding-bottom: 132px !important;
+}
+#tdCartTermsWrap {
+  position: relative !important;
+  z-index: 2 !important;
+  margin-bottom: 20px !important;
+}
+
+/* 4) توازن توزيع عينات الألوان داخل تفاصيل المنتج */
+#modalColors {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+/* 5) سطح المكتب (900px فأكثر): البانر، شريط السلة، الأزرار العائمة، وصورة المنتج */
+@media (min-width: 900px) {
+  /* منع تشويه وقص صور البانر الرئيسي */
+  #heroSlidesBar.hero16x7,
+  .hero16x7 {
+    max-width: 980px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .hero16x7 .hs {
+    aspect-ratio: 16 / 7 !important;
+    min-height: 240px !important;
+    max-height: 360px !important;
+  }
+  .hero16x7 .hs img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+
+  /* تثبيت شريط السلة بأسفل الشاشة بدون طفو وبدون تداخل مع أزرار الحذف */
+  #tdCartProceedBar {
+    bottom: 16px !important;
+    max-width: 680px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  #tab-cart {
+    padding-bottom: 120px !important;
+  }
+  #tab-cart #cartItemsContainer {
+    padding-bottom: 24px !important;
+  }
+
+  /* إبعاد الأزرار العائمة عن البطاقات وزر عرض الكل */
+  main {
+    padding-bottom: 96px !important;
+  }
+  #floatingAiWrap {
+    left: 16px !important;
+    bottom: 18px !important;
+  }
+  #floatingWaBtn,
+  a#floatingWaBtn.floating-wa-btn {
+    left: 16px !important;
+  }
+  #aiPromptBubble {
+    max-width: 210px !important;
+  }
+
+  /* إبقاء اسم المنتج والسعر والمقاسات وزر الإضافة ظاهرين بالشاشة الأولى */
+  #productModal #modalGalleryWrap {
+    max-height: 440px !important;
+    overflow: hidden !important;
+  }
+  #productModal #modalImg,
+  #productModal #modalGalleryTrack img {
+    max-height: 440px !important;
+    object-fit: contain !important;
+  }
+}
+
+/* 6) الجوال: منع تداخل شريط الشروط مع زر تأكيد الطلب الثابت */
+@media (max-width: 899px) {
+  body.td-tab-cart.td-co-open #checkoutCard {
+    padding-bottom: 140px !important;
+  }
+  #tab-cart {
+    padding-bottom: 108px !important;
+  }
+}
+
+/* 7) تمييز خطأ التحقق من حقل الهاتف */
+.td650-phone-err {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16) !important;
+}
+
+/* v651: إخفاء شريط التنقل السفلي الخاص بالجوال على سطح المكتب */
+@media (min-width: 900px) {
+  .souq-nav.td-stp-nav {
+    display: none !important;
+  }
+}
+
+/* v652: إخفاء زر العملة USD / محوّل العملة لأن التسعير الرسمي حصراً بالليرة السورية (ل.س) */
+#currBtnUsd,
+#currencySwitchGroup {
+  display: none !important;
+}
+
+/* v653: توحيد اتجاه المعرض والنقاط والمصغرات LTR ليطابق #modalGalleryTrack ويُظهر الأسهم بوضوح */
+#modalGalleryWrap,
+#modalImgDots,
+#modalThumbsRow {
+  direction: ltr !important;
+}
+#modalPrevImgBtn,
+#modalNextImgBtn {
+  z-index: 25 !important;
+  cursor: pointer !important;
+}
