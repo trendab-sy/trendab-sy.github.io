@@ -236,9 +236,21 @@
     } catch (e) { return false; }
   }
 
+  /* v649: السحب للتحديث بالرئيسية بس */
+  function onHomeTab() {
+    try {
+      var el = document.querySelector('.tab-panel.active');
+      var id = el ? (el.id || '') : '';
+      if (id !== 'tab-shop') return false;
+      if (typeof window.__td630OnHome === 'function' && !window.__td630OnHome()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
   function blocked() {
     try { if (window.__td630OverlayOpen && window.__td630OverlayOpen()) return true; } catch (e) {}
     try { if (document.body.classList.contains('td-checkout-open')) return true; } catch (e) {}
+    if (!onHomeTab()) return true;
     return false;
   }
 
@@ -262,6 +274,12 @@
   function moveContent(v, smooth) {
     var c = contentEl();
     if (!c) return;
+    /* v649: ممنوع أي transform على main برّا الرئيسية — transform بيكسر position:fixed
+       لكل عنصر جوّاته (شريط السلة الطاير). */
+    if (!onHomeTab()) {
+      try { c.style.transition = ''; c.style.transform = ''; c.style.willChange = ''; } catch (e) {}
+      return;
+    }
     try {
       if (smooth) {
         c.style.transition = 'transform .3s cubic-bezier(.22,.9,.28,1)';
@@ -313,6 +331,11 @@
 
   function reset(smooth) {
     ptr.active = 0; ptr.decided = 0; ptr.busy = 0;
+    /* v649: نضمن ما يضل ولا transform معلّق على main بأي مسار */
+    try {
+      var _c = contentEl();
+      if (_c) { _c.style.transition = ''; _c.style.transform = ''; _c.style.willChange = ''; }
+    } catch (e) {}
     if (!ptr.el) { moveContent(0, smooth); return; }
     var el = ptr.el;
     el.classList.remove('run');

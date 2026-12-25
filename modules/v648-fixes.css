@@ -1,0 +1,15 @@
+/* v648: منع سحب-للتحديث بكل الصفحات غير الرئيسية */
+html[data-td-not-home],
+html[data-td-not-home] body{
+  overscroll-behavior-y: contain !important;
+  overscroll-behavior-x: contain !important;
+}
+html[data-td-not-home] body{
+  touch-action: pan-y !important;
+}
+html[data-td-not-home] .tab-panel,
+html[data-td-not-home] #productModal,
+html[data-td-not-home] .td632,
+html[data-td-not-home] #allCatsModal{
+  overscroll-behavior-y: contain !important;
+}

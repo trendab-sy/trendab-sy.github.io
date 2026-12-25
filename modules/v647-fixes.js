@@ -108,6 +108,7 @@
   }
 
   function boot() {
+    installFetch();
     installReloadGuard();
     healLocks();
     try {
