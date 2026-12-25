@@ -1,5 +1,5 @@
 /* TrendAB Head Init (extracted from index.html for strict CSP v507) */
-window.TD_VERSION = '629';
+window.TD_VERSION = '660';
 (function () {
     try {
       if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return;
@@ -20,7 +20,7 @@ window.TD_VERSION = '629';
         done = true;
         try { if (ctrl) ctrl.abort(); } catch (_) {}
         showBackup();
-      }, 3000);
+      }, 6000);
       fetch('https://trendab.web.app/manifest.json?ping=' + Date.now(), {
         mode: 'no-cors',
         cache: 'no-store',

@@ -113,10 +113,11 @@
     }
 
     if (eta) {
+      var cleanEta = String(eta).replace(/^\s*(للمحلي\s*:?|توصيل)\s*/i, "").replace(/\s*للمحافظات\s*$/i, "").trim();
       var tb = document.getElementById("tdTbDeliveryText");
-      if (tb) tb.textContent = "توصيل " + eta;
+      if (tb) tb.textContent = "للمحلي: " + cleanEta;
       var ge = document.getElementById("govEtaLabel");
-      if (ge) ge.textContent = "توصيل " + eta + " للمحافظات";
+      if (ge) ge.textContent = "للمحلي: " + cleanEta;
     }
 
     if (sla) {

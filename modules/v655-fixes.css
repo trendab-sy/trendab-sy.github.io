@@ -46,11 +46,9 @@
 
 /* ============ 2) الأزرار العائمة: مسار محجوز فما تغطي أي نص أو سعر أو زر ============ */
 /* بنحجز شريط بعرض الزرّين على طرف الصفحة (يسار)، والمحتوى كله ما بيدخل تحته. */
+/* v660: removed body padding-inline-end (was creating a dead white column on the left edge) */
 body {
-  padding-inline-end: 46px !important;
-}
-@media (min-width: 900px) {
-  body { padding-inline-end: 104px !important; }
+  padding-inline-end: 0 !important;
 }
 #floatingAiWrap {
   left: 4px !important;
@@ -339,4 +337,21 @@ body.td610-home #tdBrowserAppBanner {
 #tdBrowserAppBanner .td-bab-text strong {
   line-height: 1.4 !important;
   overflow: visible !important;
+}
+
+/* v660: banner full-wrap without horizontal clipping */
+#tdBrowserAppBanner .td-bab-info {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+#tdBrowserAppBanner .td-bab-text {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+#tdBrowserAppBanner .td-bab-text strong,
+#tdBrowserAppBanner .td-bab-text span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: break-word !important;
 }
