@@ -190,7 +190,7 @@
   function bumpSW() {
     try {
       if (!('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.register('/sw.js?v=653', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('/sw.js?v=654', { updateViaCache: 'none' })
         .then(function (r) { try { r.update(); } catch (_) {} })
         .catch(function () {});
     } catch (_) {}

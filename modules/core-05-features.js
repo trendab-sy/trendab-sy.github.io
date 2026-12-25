@@ -886,8 +886,8 @@
     var tok = "";
     try { tok = await window.tdGetGoogleIdToken(); } catch(_){}
     if (tok) hdrs["Authorization"] = "Bearer " + tok;
-    var p = String(phoneHint || "").replace(/\D/g, "").slice(-4);
-    if (!p) {
+    var p = String(phoneHint == null ? "" : phoneHint).replace(/\D/g, "").slice(-4);
+    if (phoneHint == null) {
       try {
         var prof = JSON.parse(localStorage.getItem("trendab_profile_v1") || "null");
         if (prof && prof.phone) p = String(prof.phone).replace(/\D/g, "").slice(-4);
@@ -907,6 +907,10 @@
       if (r && r.ok) {
         var d = await r.json();
         if (d && d.ok && d.status) return d;
+      } else if (r) {
+        var ej = null;
+        try { ej = await r.json(); } catch(_) {}
+        if (ej && ej.error) return { ok: false, error: String(ej.error) };
       }
     } catch(_){}
     // Fallback: read own order directly from Firebase RTDB when signed in
