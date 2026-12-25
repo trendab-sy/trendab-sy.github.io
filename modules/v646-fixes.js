@@ -82,7 +82,7 @@
     hook();
     run();
     var n = 0;
-    var iv = setInterval(function () { hook(); run(); if (++n > 40) clearInterval(iv); }, 500);
+    var iv = setInterval(function () { hook(); run(); if (++n > 8) clearInterval(iv); }, 500);
     try {
       if (window.MutationObserver && document.body) {
         var t = null;

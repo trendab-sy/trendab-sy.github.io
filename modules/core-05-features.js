@@ -881,7 +881,7 @@
   window.tdFetchOrderStatusSafe = async function(orderId, phoneHint){
     var id = String(orderId || "").trim().toUpperCase();
     if (!id) return null;
-    var api = (location.hostname && location.hostname.endsWith(".pages.dev")) ? "/api/order-status" : "https://trendab.pages.dev/api/order-status";
+    var api = (window.TD_API_BASE || "https://trendab-ai.trendab-store.workers.dev") + "/api/order-status";
     var hdrs = { "Content-Type": "application/json" };
     var tok = "";
     try { tok = await window.tdGetGoogleIdToken(); } catch(_){}

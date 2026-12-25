@@ -124,7 +124,7 @@
     if (!ok) return;
 
     // الإلغاء يمر عبر العامل: يتحقق من صاحب الطلب ويكتب الحالة على السيرفر
-    var apiBase = (typeof window.TD_API_BASE === "string" && window.TD_API_BASE) ? window.TD_API_BASE : "https://trendab.pages.dev";
+    var apiBase = (typeof window.TD_API_BASE === "string" && window.TD_API_BASE) ? window.TD_API_BASE : "https://trendab-ai.trendab-store.workers.dev";
     var phoneSrc = String(ord.phone || "");
     if (!phoneSrc) {
       try {

@@ -86,21 +86,18 @@
 
   /* ---------- 3) شارة التوفر: على اليسار، ونص «بالطلب» للمنتج العالمي ---------- */
   function badge() {
-    var pm = document.getElementById('productModal');
-    if (!pm || pm.classList.contains('hidden')) return;
-    var b = pm.querySelector('.td-stock-badge');
+    /* v647: النقل واللون صار مسؤولية v646-fixes.js — هون بنحدّث النص بس
+       حتى ما تتنازع الوحدتين على مكان الشارة (كانت الرجفة من هون). */
+    var p = window.selectedModalProduct;
+    var glob = false;
+    try {
+      glob = (p && typeof window.tdIsGlobalProd === 'function') ? !!window.tdIsGlobalProd(p) : !!(p && (p.origin === 'global' || p.isGlobal || p.imported));
+    } catch (_) {}
+    var b = document.getElementById('tdModalStockBadge') || document.querySelector('#productModal .td-stock-badge');
     if (!b) return;
-    var trust = pm.querySelector('.td-trust-rows');
-    var txt = trust ? String(trust.textContent || '') : '';
-    var isGlobal = /عالمي|دولي|بالطلب/.test(txt);
-    var want = isGlobal ? 'بالطلب' : '\u2713 متوفر';
+    var want = glob ? 'بالطلب' : (p && p.inStock === false ? '\u2715 غير متوفر' : '\u2713 متوفر');
     if (b.textContent.trim() !== want) b.textContent = want;
-    b.classList.toggle('td645-badge-global', isGlobal);
-    if (trust && b.parentElement !== trust.firstElementChild) {
-      var line = trust.firstElementChild || trust;
-      line.appendChild(b);
-      b.classList.add('td645-badge');
-    }
+    b.classList.toggle('td645-badge-global', glob);
   }
 
   /* ---------- 4) صف فلاتر الصفحة: كان مقصوص من فوق وملزوق بالبطاقات ---------- */
