@@ -6908,6 +6908,7 @@ html.td662-lock, html.td662-lock body{overflow:hidden !important}
 img[data-td662]{background:#f1efed}
 img[data-td662-f]{object-fit:contain !important; background:#f6f4f2 !important}
 .td662-off{display:none !important}
+.td662-hide{display:none !important}
 
 @media (min-width:768px){
   .td662-panel{left:50%; right:auto; width:480px; transform:translate(-50%,100%); border-radius:20px 20px 0 0}
@@ -6915,3 +6916,6 @@ img[data-td662-f]{object-fit:contain !important; background:#f6f4f2 !important}
   .td662-bar{padding-top:10px}
 }
 
+
+/* صف ترتيب/تصفية قديم مكرّر: بيختفي كلياً لما شريطنا ظاهر */
+body:has(#td662Bar:not(.hidden)) .td645-sortbar{display:none !important}
