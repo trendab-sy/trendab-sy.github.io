@@ -2787,7 +2787,7 @@ window.__tdSetRealWishlist=function(arr){try{if(!Array.isArray(arr))return;var c
 
   var _tdNetCache = { ok: null, ts: 0, inflight: null };
   var NET_PING_URL = "https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store_version.json";
-  var OFFLINE_MSG = "لا يوجد اتصال بالإنترنت — تحقق من اتصالك بالشبكة لإتمام الطلب والدفع.";
+  var OFFLINE_MSG = "تحقق من الاتصال بالإنترنت وأعد المحاولة.";
 
   function tdToastOffline(msg) {
     if (typeof window.showToast === "function") {
@@ -2805,7 +2805,7 @@ window.__tdSetRealWishlist=function(arr){try{if(!Array.isArray(arr))return;var c
       box.id = "tdTurnstileOfflineBox";
       box.className = "td-ts-offline hidden";
       box.innerHTML =
-        '<div class="td-ts-off-msg">لا يوجد اتصال بالإنترنت — تحقق من اتصالك بالشبكة لإتمام التحقق والطلب.</div>' +
+        '<div class="td-ts-off-msg">تحقق من الاتصال بالإنترنت وأعد المحاولة.</div>' +
         '<button type="button" id="tdTurnstileRetryBtn" class="td-ts-off-btn">إعادة المحاولة</button>';
       wrap.parentNode.insertBefore(box, wrap.nextSibling);
       var rBtn = box.querySelector("#tdTurnstileRetryBtn");

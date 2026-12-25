@@ -6919,3 +6919,75 @@ img[data-td662-f]{object-fit:contain !important; background:#f6f4f2 !important}
 
 /* صف ترتيب/تصفية قديم مكرّر: بيختفي كلياً لما شريطنا ظاهر */
 body:has(#td662Bar:not(.hidden)) .td645-sortbar{display:none !important}
+
+/* v664: unify floating buttons (exact same 38x38 size & vertical alignment) */
+#floatingAiWrap,
+div#floatingAiWrap.floating-ai-wrap {
+  left: 8px !important;
+  right: auto !important;
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 38px !important;
+  max-width: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+#floatingAiWrap #openAiAssistBtn,
+#floatingAiWrap .floating-ai-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#floatingWaBtn,
+a#floatingWaBtn.floating-wa-btn {
+  left: 8px !important;
+  right: auto !important;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  max-width: 38px !important;
+  max-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#floatingWaBtn svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+@media (min-width: 900px) {
+  #floatingAiWrap,
+  div#floatingAiWrap.floating-ai-wrap {
+    left: 16px !important;
+    bottom: 68px !important;
+  }
+  #floatingWaBtn,
+  a#floatingWaBtn.floating-wa-btn {
+    left: 16px !important;
+    bottom: 20px !important;
+  }
+}
+
+/* v664: never show legacy brown offline checkout box */
+#tdTurnstileOfflineBox,
+.td-ts-offline {
+  display: none !important;
+}
