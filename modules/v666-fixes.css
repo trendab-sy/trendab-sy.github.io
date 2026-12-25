@@ -1,0 +1,144 @@
+/* ===== TrendAB v666 — layout stability (no jumping) + single-column drawer =====
+   Additive only. Nothing here removes an existing rule; every block either
+   reserves space that the page already needs or overrides a toggle that made
+   the page jump. Loaded after modules/site.css.
+   ------------------------------------------------------------------------- */
+
+/* 1) Product feed: reserve its area before the products arrive.
+      Before: page height jumped 1730px -> 4029px at ~1.1s and pushed the
+      footer (and everything under the hero) down by 2299px. */
+#tdFeedViewport:empty,
+#tdFeedViewport.td-v669-reserve {
+  min-height: 2000px !important;
+}
+#productGrid:empty {
+  min-height: 55vh !important;
+}
+
+/* 2) Hero slides: the boot skeleton was 197px, the real slides are 140px.
+      Pin one height so the swap cannot move the page. */
+#heroSlidesBar {
+  height: 140px !important;
+  min-height: 140px !important;
+  max-height: 140px !important;
+}
+#heroSlidesBar .hs-skel,
+#heroSlidesBar .trendab-skel-hero {
+  height: 140px !important;
+  min-height: 140px !important;
+}
+
+/* 3) Skeleton cards must be exactly as tall as the real card
+      (4:5 image + the text block), otherwise the first grid paint and the
+      final grid paint disagree and every card below moves. */
+#productGrid .td-skel-card .td-skel-img,
+#tdCatPageGrid .td-skel-card .td-skel-img {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+  width: 100% !important;
+}
+#productGrid .td-skel-card,
+#tdCatPageGrid .td-skel-card {
+  min-height: 268px !important;
+}
+
+/* 4) The store footer was hidden for a moment while a view loaded
+      (body.td-in-cat flicker) and the whole page jumped up ~70px.
+      In a category/list view the footer belongs under the grid, so keep it. */
+body.td-in-cat #storeFooter {
+  display: block !important;
+}
+
+/* 5) "اطلب لنا من الخارج" hub: reserve its height so it cannot push the grid
+      down when it is revealed on the global tab. */
+#tdExtOrderHub {
+  min-height: 108px;
+}
+
+/* ============================ Drawer ==================================== */
+/* group headings inside the same column */
+#noonMenuBody .td-drawer-sec {
+  margin: 16px 20px 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em;
+  color: #78716c !important;
+  text-align: right;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+html[data-theme="dark"] #noonMenuBody .td-drawer-sec {
+  color: #9ca3af !important;
+}
+
+/* soft bottom fade = "there is more below", no arrows, no gestures */
+#noonMenuPanel::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 22px !important;
+  pointer-events: none !important;
+  background: linear-gradient(to top, rgba(246, 246, 246, 0.95), rgba(246, 246, 246, 0)) !important;
+  z-index: 4 !important;
+}
+html[data-theme="dark"] #noonMenuPanel::after {
+  background: linear-gradient(to top, rgba(23, 25, 31, 0.95), rgba(23, 25, 31, 0)) !important;
+}
+
+/* the official-site button is the last row of the column */
+#noonMenuBody #tdDrawerSiteLink {
+  margin: 10px 14px 2px !important;
+}
+
+/* 6) v667: every product card gets the same height.
+      The waterfall grid measures card heights and re-distributes; when one
+      card is 344px and its neighbour 291px (1-line vs 3-line title) the
+      second pass moves cards ~220px. Equal heights make the second pass a
+      no-op. */
+#tdCatPageGrid article > div:nth-child(2) {
+  min-height: 104px !important;
+}
+
+/* 7) v668: one drawer column - the footer block (theme switch, socials,
+      store links) is moved inside #noonMenuBody by v666-fixes.js and must
+      stay in the flow there. */
+#noonMenuBody #tdDrawerFooter {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 8) v668: equal card geometry in the category grid, so the waterfall's
+      second pass has nothing to move. */
+#tdCatPageGrid article > div:first-child,
+#tdCatPageGrid .pc > div:first-child {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+}
+
+/* 9) v670: freeze the card geometry - one aspect ratio for every card in the
+      category grid, and a 2-line title clamp so the text block cannot grow. */
+:root { --td-card-ar: 4 / 5; }
+#tdCatPageGrid article > div:first-child,
+#tdCatPageGrid .pc > div:first-child {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+#tdCatPageGrid article > div:nth-child(2) > *:first-child {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  max-height: 3.1em !important;
+}
+/* reserve the footer's own height so a hide cannot move the page */
+#storeFooter { min-height: 700px; }

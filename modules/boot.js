@@ -2,7 +2,7 @@
 
 /* ==== modules/inline-head.js ==== */
 /* TrendAB Head Init (extracted from index.html for strict CSP v507) */
-window.TD_VERSION = '663';
+window.TD_VERSION = '672';
 (function () {
     try {
       if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return;
