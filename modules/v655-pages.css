@@ -1,0 +1,151 @@
+/* TrendAB v655 — الصفحات الثابتة (من نحن / الشروط / الخصوصية):
+   زر رجوع موحّد، بلا أزرق افتراضي للروابط، وضع داكن، وهوية المتجر بهيدر وفوتر بسيطين. */
+
+:root {
+  --td-p-bg: #faf8f5;
+  --td-p-card: #ffffff;
+  --td-p-ink: #18181b;
+  --td-p-mute: #52525b;
+  --td-p-brand: #0f766e;
+  --td-p-brand-soft: #f0fdfa;
+  --td-p-line: #e4e4e7;
+}
+
+html[data-theme="dark"] {
+  --td-p-bg: #0b0f14;
+  --td-p-card: #131a22;
+  --td-p-ink: #f1f5f9;
+  --td-p-mute: #a8b3c1;
+  --td-p-brand: #2dd4bf;
+  --td-p-brand-soft: #0f2b2a;
+  --td-p-line: #24303c;
+}
+
+html[data-theme="dark"] body {
+  background: var(--td-p-bg) !important;
+  color: var(--td-p-ink) !important;
+}
+html[data-theme="dark"] .wrap {
+  background: var(--td-p-card) !important;
+  border-color: var(--td-p-line) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] .brand {
+  color: var(--td-p-ink) !important;
+}
+html[data-theme="dark"] h2 { color: var(--td-p-brand) !important; }
+html[data-theme="dark"] p,
+html[data-theme="dark"] li,
+html[data-theme="dark"] .meta,
+html[data-theme="dark"] .stat span,
+html[data-theme="dark"] .note {
+  color: var(--td-p-mute) !important;
+}
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .note {
+  background: #17212b !important;
+  border-color: var(--td-p-line) !important;
+}
+html[data-theme="dark"] .box {
+  background: var(--td-p-brand-soft) !important;
+  border-color: #1f4f4b !important;
+  color: var(--td-p-ink) !important;
+}
+html[data-theme="dark"] .links a { color: var(--td-p-mute) !important; }
+html[data-theme="dark"] .links a:hover { color: var(--td-p-brand) !important; }
+
+/* هوية المتجر: هيدر بسيط */
+.wrap > .top {
+  border-bottom: 1px solid var(--td-p-line) !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 18px !important;
+}
+.wrap > .top .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  color: var(--td-p-brand) !important;
+  text-decoration: none !important;
+}
+.wrap > .top .brand::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--td-p-brand);
+  opacity: 0.92;
+  flex: 0 0 26px;
+}
+
+/* زر رجوع موحّد بكل الصفحات الثلاث (شكل واحد: كبسولة بحدود + سهم) */
+.wrap > .top .back,
+.wrap > .top a.back {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 7px 15px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--td-p-line) !important;
+  background: var(--td-p-card) !important;
+  color: var(--td-p-brand) !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+.wrap > .top .back::before {
+  content: "\2192";
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+}
+.wrap > .top .back:hover { background: var(--td-p-brand-soft) !important; }
+.wrap > .top .back:active { transform: scale(0.98); }
+
+/* ما في أزرق افتراضي: كل روابط المحتوى بلون المتجر */
+.wrap a,
+.wrap a:visited {
+  color: var(--td-p-brand) !important;
+  text-decoration-color: rgba(15, 118, 110, 0.4);
+}
+.wrap a:hover { color: #115e59 !important; }
+html[data-theme="dark"] .wrap a,
+html[data-theme="dark"] .wrap a:visited { color: var(--td-p-brand) !important; }
+.wrap .links a,
+.wrap .links a:visited {
+  color: var(--td-p-mute) !important;
+  text-decoration: none !important;
+}
+.wrap .links a:hover { color: var(--td-p-brand) !important; }
+
+/* فوتر بسيط */
+.wrap > .links {
+  margin-top: 26px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--td-p-line) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px 16px !important;
+  font-size: 12.5px !important;
+  justify-content: center;
+}
+.td655-pfoot {
+  margin: 16px auto 0;
+  max-width: 780px;
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--td-p-mute);
+  border-top: 1px solid var(--td-p-line);
+}
+.td655-pfoot a { color: var(--td-p-brand) !important; text-decoration: none; font-weight: 800; }
+

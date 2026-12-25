@@ -1,0 +1,342 @@
+/* TrendAB v655 — إصلاحات مؤكدة من الفحص الشامل (معرض الصور، الأزرار العائمة، العروض،
+   البانر، البحث، عدّادات السلة، الشريط السفلي، زر التأكيد، الإشعارات، مودال النجاح).
+   إضافي فقط: ما في أي حذف لميزة ولا تغيير لأسماء الفئات. */
+
+/* ============ 1) أسهم معرض الصور داخل نافذة المنتج ============ */
+/* الزرّين كانوا display:none !important بالـ HTML فما كانوا يبينوا أبداً (0×0).
+   هون منعطيهم مقاس صريح وشكل واضح، والظهور/الإخفاء بيضل بيد الـ JS (صورة واحدة = مخفيين). */
+#productModal #modalGalleryWrap {
+  position: relative !important;
+}
+#modalPrevImgBtn,
+#modalNextImgBtn {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(15, 23, 42, 0.55) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  z-index: 40 !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+}
+#modalPrevImgBtn { left: 10px !important; right: auto !important; }
+#modalNextImgBtn { right: 10px !important; left: auto !important; }
+#modalPrevImgBtn::before { content: "\2039"; display: block; line-height: 1; }
+#modalNextImgBtn::before { content: "\203A"; display: block; line-height: 1; }
+#modalPrevImgBtn:active,
+#modalNextImgBtn:active { transform: translateY(-50%) scale(0.94) !important; }
+
+/* ============ 2) الأزرار العائمة: مسار محجوز فما تغطي أي نص أو سعر أو زر ============ */
+/* بنحجز شريط بعرض الزرّين على طرف الصفحة (يسار)، والمحتوى كله ما بيدخل تحته. */
+body {
+  padding-inline-end: 46px !important;
+}
+@media (min-width: 900px) {
+  body { padding-inline-end: 104px !important; }
+}
+#floatingAiWrap {
+  left: 4px !important;
+  right: auto !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  max-width: 40px !important;
+}
+#floatingAiWrap #openAiAssistBtn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+#floatingAiWrap #openAiAssistBtn > .ai-assist-icon {
+  width: 20px !important;
+  height: 20px !important;
+}
+#floatingWaBtn,
+a#floatingWaBtn.floating-wa-btn {
+  left: 4px !important;
+  right: auto !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+@media (min-width: 900px) {
+  #floatingAiWrap { left: 14px !important; }
+  #floatingWaBtn,
+  a#floatingWaBtn.floating-wa-btn { left: 14px !important; }
+}
+/* فقاعة الاقتراح الدوّارة كانت تنزل فوق النص تلقائياً — صارت تظهر عند المرور/التركيز على الزر فقط */
+#floatingAiWrap #aiPromptBubble {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(6px) !important;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+@media (hover: hover) {
+  #floatingAiWrap:hover #aiPromptBubble,
+  #floatingAiWrap:focus-within #aiPromptBubble {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+  }
+}
+
+/* ============ 3) قسم العروض: متجاوب بعرض الحاوية بدل 680px ثابتة ============ */
+@media (min-width: 768px) {
+  html body #noonDealsSection.td-deals-sec {
+    max-width: none !important;
+    width: 100% !important;
+    margin-inline: 0 !important;
+  }
+  html body #noonDealsSection .td-deals-row,
+  html body #noonDealsSection .td-deals-row.is-hero {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-hero {
+    max-width: 100% !important;
+    width: 100% !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-hero-img {
+    width: 240px !important;
+    height: auto !important;
+    min-height: 150px !important;
+    flex: 0 0 240px !important;
+    align-self: stretch !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-hero {
+    min-height: 168px !important;
+  }
+  /* جسم الكرت: النص على جهة البداية والزر على الطرف الثاني — بلا فراغ ميت */
+  html body #noonDealsSection #noonDealsRow .td-deal-hero-body {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    column-gap: 18px !important;
+    row-gap: 5px !important;
+    padding: 4px 0 !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-brand {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-hero-name {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: 2 !important;
+    text-align: start !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-price-row {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    justify-content: flex-start !important;
+  }
+  html body #noonDealsSection #noonDealsRow .td-deal-hero-foot {
+    grid-column: 2 !important;
+    grid-row: 1 / span 3 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (min-width: 1280px) {
+  html body #noonDealsSection #noonDealsRow .td-deal-hero-img {
+    width: 300px !important;
+    flex: 0 0 300px !important;
+  }
+}
+
+/* ============ 4) بانر الرئيسية على الديسكتوب: بلا قص ولا تشويه ============ */
+/* كان الإطار 140px مقصوص على صورة نسبتھا 520×223، فالصورة بتنقص من فوق وتحت. */
+@media (min-width: 900px) {
+  html body.td610-home #heroSlidesBar.hero16x7 {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html body.td610-home #heroSlidesBar.hero16x7 #heroSlidesTrack {
+    height: auto !important;
+    max-height: none !important;
+  }
+  html body.td610-home #heroSlidesBar.hero16x7 .hs {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    aspect-ratio: 520 / 223 !important;
+  }
+  html body.td610-home #heroSlidesBar.hero16x7 .hs img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+}
+
+/* ============ 5) صفحة البحث: صور بطاقات بارتفاع واحد ============ */
+#tsrGrid .tsr-img-wrap,
+#tdFullSearchBody .td-fs-card .pc-img-wrap,
+#tdFullSearchBody .td-fs-card > div:first-child {
+  aspect-ratio: 3 / 4 !important;
+  height: auto !important;
+  max-height: 300px !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+#tsrGrid .tsr-img-wrap img,
+#tdFullSearchBody .td-fs-card .pc-img-wrap img,
+#tdFullSearchBody .td-fs-card > div:first-child img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: top center !important;
+  display: block !important;
+}
+#tsrGrid .tsr-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+
+/* ============ 6) السلة: عدّاد واحد + ما في شريط بيغطي آخر الصفوف ============ */
+/* مساحة سفلية كافية فوق الشريط السفلي الثابت وأيقونة الحذف */
+body.td-tab-cart #tab-cart {
+  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.td-tab-cart #cartItemsContainer {
+  padding-bottom: 18px !important;
+}
+body.td-tab-cart #tdCartRecsSection {
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (min-width: 900px) {
+  body.td-tab-cart #tab-cart {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+/* زر «إفراغ السلة» ما بيظهر إلا إذا في منتجات فعلاً */
+body.td-cart-empty #clearCartBtn,
+body.td-cart-empty #tdCartSelBar,
+body.td-cart-empty #tdCartTopMetaBar {
+  display: none !important;
+}
+
+/* ============ 7) إتمام الطلب: زر التأكيد الأخضر ما بيغطي الشروط ============ */
+/* مساحة التمرير بتنتهي فوق الزر، فالزر بيقعد بشريط خاص فيه وما بيمرّ نص تحته. */
+body.td-tab-cart.td-co-open #tab-cart {
+  inset: 0 0 78px 0 !important;
+  padding: 0 12px 16px !important;
+}
+body.td-tab-cart.td-co-open #checkoutCard {
+  padding-bottom: 20px !important;
+}
+body.td-tab-cart.td-co-open #submitWhatsappOrderBtn {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (min-width: 900px) {
+  body.td-tab-cart.td-co-open #tab-cart {
+    inset: 0 0 82px 0 !important;
+  }
+}
+/* خانة الهاتف الخاطئة: تمييز واضح بدل ما يطلع الأحمر على الشروط */
+.td655-phone-err {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18) !important;
+  background: #fef2f2 !important;
+}
+
+/* ============ 8) لوحة الإشعارات: مربّع الاختيار ملاصق لنصه ============ */
+label:has(> #tdPrefOrdersChat),
+label:has(> #tdPrefOffers) {
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 2px 0 !important;
+}
+label:has(> #tdPrefOrdersChat) > input,
+label:has(> #tdPrefOffers) > input {
+  order: -1 !important;
+  margin: 0 !important;
+  flex: 0 0 auto !important;
+}
+label:has(> #tdPrefOrdersChat) > span,
+label:has(> #tdPrefOffers) > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: start !important;
+}
+
+/* ============ 9) مودال نجاح الطلب: معتم وواضح (خصوصاً بعد التثبيت) ============ */
+#tdOrderSuccessModal {
+  background: rgba(12, 10, 9, 0.72) !important;
+  opacity: 1 !important;
+}
+#tdOrderSuccessModal.td-open {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#tdOrderSuccessModal .td-succ-sheet {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  opacity: 1 !important;
+  isolation: isolate;
+}
+html[data-theme="dark"] #tdOrderSuccessModal .td-succ-sheet,
+body.dark #tdOrderSuccessModal .td-succ-sheet {
+  background: #111827 !important;
+  color: #f8fafc !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tdOrderSuccessModal.td-open,
+  #tdOrderSuccessModal .td-succ-sheet {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* v659: mobile app banner anti-clip */
+#tdBrowserAppBanner,
+body.td610-home #tdBrowserAppBanner {
+  height: auto !important;
+  min-height: 54px !important;
+  padding: 10px 12px !important;
+  line-height: 1.45 !important;
+  overflow: visible !important;
+  margin-bottom: 6px !important;
+}
+#tdBrowserAppBanner .td-bab-text,
+#tdBrowserAppBanner .td-bab-text span,
+#tdBrowserAppBanner .td-bab-text strong {
+  line-height: 1.4 !important;
+  overflow: visible !important;
+}
