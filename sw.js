@@ -12,14 +12,14 @@ const SHELL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './favicon.ico',
-  './modules/site.css?v=695',
-  './modules/boot.js?v=695',
-  './modules/app.js?v=695',
-  './modules/pages.css?v=695',
-  './modules/pages.js?v=695',
-  './modules/v695.css?v=695',
-  './modules/v695.js?v=695',
-  './trendab-extras.js?v=695'
+  './modules/site.css?v=698',
+  './modules/boot.js?v=698',
+  './modules/app.js?v=698',
+  './modules/pages.css?v=698',
+  './modules/pages.js?v=698',
+  './modules/v698.css?v=698',
+  './modules/v698.js?v=698',
+  './trendab-extras.js?v=698'
 ]
 
 self.addEventListener('install', (e) => {
