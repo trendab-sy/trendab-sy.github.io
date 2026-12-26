@@ -1,19 +1,30 @@
 {
   "hosting": {
+    "site": "trendab",
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "cleanUrls": false,
     "headers": [
       {
         "source": "**/*.@(html)",
         "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=60, stale-while-revalidate=60" }
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, s-maxage=60, stale-while-revalidate=60"
+          }
         ]
       },
       {
         "source": "**/*.@(js|css|json|webp|png|jpg|jpeg|svg|woff2)",
         "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=3600" }
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300, s-maxage=3600"
+          }
         ]
       }
     ]
