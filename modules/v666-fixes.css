@@ -142,3 +142,191 @@ html[data-theme="dark"] #noonMenuPanel::after {
 }
 /* reserve the footer's own height so a hide cannot move the page */
 #storeFooter { min-height: 700px; }
+
+/* ==================== v673: dark mode fixes ==================== */
+
+/* 1) Image boxes flashed white while a product photo was still loading,
+      which reads as a big white hole in the dark grid. */
+html[data-theme="dark"] #tdCatPageGrid article > div,
+html[data-theme="dark"] #productGrid .pc > div,
+html[data-theme="dark"] #tdFeedViewport article > div,
+html[data-theme="dark"] .pc-img-wrap,
+html[data-theme="dark"] .td-fs-card > div:first-child,
+html[data-theme="dark"] .td-rail-item > div:first-child,
+html[data-theme="dark"] #tdFeedViewport article > div:first-child {
+  background: #1e2128 !important;
+}
+html[data-theme="dark"] #productGrid .pc img.td-img-contain,
+html[data-theme="dark"] #tdCatPageGrid article img.td-img-contain,
+html[data-theme="dark"] .td-img-contain {
+  background: #1e2128 !important;
+}
+html[data-theme="dark"] #productGrid .pc img,
+html[data-theme="dark"] #tdCatPageGrid article img {
+  background: transparent !important;
+}
+
+/* 2) Sort/filter bar kept its light border on the dark page. */
+html[data-theme="dark"] #td662Bar {
+  background: #181b22 !important;
+  border: 1px solid #2a2e37 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] #td662Bar .td662-btn,
+html[data-theme="dark"] #td662Bar button {
+  background: #23262e !important;
+  color: #f3f4f6 !important;
+  border-color: #2f333d !important;
+}
+html[data-theme="dark"] #td662Bar select,
+html[data-theme="dark"] #td662Sort {
+  background: #23262e !important;
+  color: #f3f4f6 !important;
+  border-color: #2f333d !important;
+}
+html[data-theme="dark"] #td662Bar .td662-chips > * {
+  background: #23262e !important;
+  color: #e5e7eb !important;
+  border-color: #2f333d !important;
+}
+
+/* 3) Any spinner inside the bar must not sit there when nothing is loading. */
+html[data-theme="dark"] #td662Bar .td662-spin,
+html[data-theme="dark"] #td662Bar .spinner,
+html[data-theme="dark"] #td662Bar [class*="spin"] {
+  border-color: rgba(255,255,255,0.25) !important;
+  border-top-color: #2dd4bf !important;
+}
+
+/* 4) Deals view with a single product: don't leave a dead half-column. */
+#tdCatPageGrid.td-wf-active > .td-wf-col:only-child,
+body.td-deals-view #tdCatPageGrid > .td-wf-col:only-child {
+  flex: 1 1 100% !important;
+  max-width: 100% !important;
+}
+
+/* ============ v673b: block ownership — home-only blocks off list pages ============ */
+/* The footer's trust strip (توصيل المحافظات / خامات فاخرة / خدمة مباشرة) belongs
+   to the home page. On a category / list view it just adds noise at the bottom. */
+body.td-in-cat #storeFooter .td-ft-card > div:first-child,
+body.td-in-cat #storeFooter #temuTrustBar,
+body.td-in-cat #storeFooter #trustRowWrap {
+  display: none !important;
+}
+/* home-only rails and banners must never appear on a category / list view */
+body.td-in-cat #tdBrowserAppBanner,
+body.td-in-cat #circularStoryRow,
+body.td-in-cat #tdRailBootSkel,
+body.td-in-cat #singleHeroBannerBox,
+body.td-in-cat #heroSlidesBar,
+body.td-in-cat #noonDealsSection,
+body.td-in-cat #categoriesGridSection,
+body.td-in-cat #flashDealsSection {
+  display: none !important;
+}
+/* a list view with a single product must not leave a dead half column */
+#tdCatPageGrid > .td-wf-col:only-child {
+  flex: 1 1 100% !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+#tdCatPageGrid > .td-wf-col:only-child > article,
+#tdCatPageGrid > .td-wf-col:only-child > .pc {
+  max-width: 340px !important;
+  margin-inline: auto !important;
+}
+
+/* ============ v673c: pressed feedback + pull-to-refresh ============ */
+/* every primary control answers the finger immediately */
+#modalAddToCartBtn:active,
+#td662Open:active,
+#td662Sort:active,
+#checkoutCard:active,
+#tdStickyGoCheckout:active,
+#bottomNav button:active,
+#bottomNav a:active,
+[data-td-click="switchTab"]:active,
+[data-td-click="openNoonMenu"]:active,
+.td-ext-btn:active,
+.td662-btn:active,
+.pc:active {
+  transform: scale(0.96) !important;
+  filter: brightness(0.94) !important;
+  transition: transform 60ms ease, filter 60ms ease !important;
+}
+
+#tdPtr {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.6);
+  height: 30px;
+  padding: 0 12px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+html[data-theme="dark"] #tdPtr {
+  background: rgba(24, 27, 34, 0.97);
+  border-color: rgba(45, 212, 191, 0.28);
+}
+#tdPtr.on { display: flex; opacity: 1; transform: translateX(-50%) scale(1); }
+#tdPtr i {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid rgba(15, 118, 110, 0.22);
+  border-top-color: #0f766e;
+  display: block;
+}
+html[data-theme="dark"] #tdPtr i { border-color: rgba(45, 212, 191, 0.22); border-top-color: #2dd4bf; }
+#tdPtr.on i { animation: tdPtrSpin 700ms linear infinite; }
+#tdPtr b { font-size: 11px; font-weight: 800; color: #0f766e; }
+html[data-theme="dark"] #tdPtr b { color: #5eead4; }
+@keyframes tdPtrSpin { to { transform: rotate(360deg); } }
+
+/* ============ v675: stop the card grid from re-flowing ============ */
+/* content-visibility:auto with a 300px intrinsic guess made offscreen cards
+   report the wrong height to the waterfall, so the grid re-distributed as
+   cards scrolled in — the biggest layout shift on every list page. */
+#tdCatPageGrid article,
+#tdCatPageGrid .pc,
+#productGrid .pc,
+#productGrid > article {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+}
+/* one geometry for every card: image box 4:5, text block fixed */
+#tdCatPageGrid article > div:first-child,
+#productGrid .pc > div:first-child {
+  aspect-ratio: 4 / 5 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: none !important;
+}
+#tdCatPageGrid article,
+#productGrid .pc {
+  contain: layout style !important;
+}
+
+/* v675b: let the CSS grid own the layout. The waterfall columns become
+   display:contents, so cards sit in the parent grid in DOM order and no
+   re-distribution can move them. */
+#tdCatPageGrid > .td-wf-col,
+#productGrid > .td-wf-col {
+  display: contents !important;
+}
+#tdCatPageGrid,
+#productGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: start !important;
+}

@@ -97,6 +97,85 @@
     } catch (e) {}
   }
 
+
+  /* ---- v673: pull to refresh (data only, no page reload) ---- */
+  function pullToRefresh() {
+    try {
+      if (W.__v673Ptr || !('ontouchstart' in W)) return;
+      W.__v673Ptr = true;
+      var startY = 0, pulling = false, dist = 0, busy = false, ind = null;
+      function pill() {
+        if (ind && ind.parentNode) return ind;
+        ind = D.createElement('div');
+        ind.id = 'tdPtr';
+        ind.innerHTML = '<i></i><b>حدّث</b>';
+        D.body.appendChild(ind);
+        return ind;
+      }
+      function reset() {
+        var el = pill();
+        el.classList.remove('on');
+        el.style.display = 'none';
+      }
+      D.addEventListener('touchstart', function (e) {
+        if (busy || W.scrollY > 0 || e.touches.length !== 1) { pulling = false; return; }
+        if (D.querySelector('#noonMenuDrawer[style*="display: block"], #productModal[style*="display: flex"]')) { pulling = false; return; }
+        startY = e.touches[0].clientY; pulling = true; dist = 0;
+      }, { passive: true });
+      D.addEventListener('touchmove', function (e) {
+        if (!pulling || busy) return;
+        var dy = e.touches[0].clientY - startY;
+        if (dy <= 0 || W.scrollY > 0) { pulling = false; reset(); return; }
+        dist = Math.min(80, dy * 0.55);
+        var el = pill();
+        el.style.display = 'flex';
+        el.style.opacity = String(Math.min(1, dist / 45));
+        el.style.transform = 'translateX(-50%) scale(' + (0.7 + Math.min(0.3, dist / 260)) + ')';
+      }, { passive: true });
+      D.addEventListener('touchend', function () {
+        if (!pulling) return;
+        pulling = false;
+        var el = pill();
+        if (dist < 45) { reset(); dist = 0; return; }
+        busy = true;
+        el.style.display = 'flex';
+        el.classList.add('on');
+        el.style.opacity = '1';
+        el.style.transform = 'translateX(-50%) scale(1)';
+        el.querySelector('b').textContent = 'يحدّث…';
+        var done = function () {
+          try { if (typeof W.renderShop === 'function') W.renderShop(); } catch (e) {}
+          try { if (typeof W.renderCart === 'function') W.renderCart(); } catch (e) {}
+          try { if (typeof W.renderHeroSlides === 'function') W.renderHeroSlides(); } catch (e) {}
+        };
+        var sync = null;
+        try { if (typeof W.syncFromCloud === 'function') sync = W.syncFromCloud(); } catch (e) {}
+        Promise.resolve(sync).then(done, done).then(function () {
+          setTimeout(function () {
+            busy = false;
+            el.querySelector('b').textContent = 'تم التحديث';
+            setTimeout(function () { reset(); el.querySelector('b').textContent = 'حدّث'; }, 450);
+          }, 350);
+        });
+        dist = 0;
+      }, { passive: true });
+    } catch (e) {}
+  }
+
+
+  /* v675: the waterfall re-distributes cards after images load (the single
+     biggest layout shift on list pages). With the CSS grid owning the layout
+     it has nothing to do, so it becomes a no-op. */
+  function stopWaterfall() {
+    try {
+      if (typeof W.tdLayoutWaterfall === 'function' && !W.tdLayoutWaterfall.__v675) {
+        var noop = function () {};
+        noop.__v675 = true;
+        W.tdLayoutWaterfall = noop;
+      }
+    } catch (e) {}
+  }
+
   function hook() {
     try {
       if (typeof W.openNoonMenuDrawer === 'function' && !W.__v666DrawerHooked) {
@@ -108,7 +187,8 @@
   }
 
   function boot() {
-    hook(); siteLast(); footerGuard(); feedReserve(); cartTabFix();
+    hook(); siteLast(); footerGuard(); feedReserve(); cartTabFix(); pullToRefresh(); stopWaterfall();
+    [200, 800, 2000, 4000].forEach(function (ms) { setTimeout(stopWaterfall, ms); });
     [300, 1000, 2500].forEach(function (ms) { setTimeout(cartTabFix, ms); });
     [300, 900, 2000, 4000, 8000].forEach(function (ms) { setTimeout(function(){ hook(); footerGuard(); feedReserve(); }, ms); });
     try {
