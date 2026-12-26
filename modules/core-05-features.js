@@ -1003,7 +1003,10 @@
           else if (window.state) window.state.wishlist = merged;
         } catch(_){}
       }
-      if (Array.isArray(p.cart) && p.cart.length) {
+      var _le699 = Number(localStorage.getItem('td_cart_edited_at') || 0);
+      if (Number(p.cartClearedAt || 0) >= _le699 && Number(p.cartClearedAt || 0) > 0) {
+        try { if (typeof window.__tdSetRealCart === "function") window.__tdSetRealCart([]); else if (window.state) window.state.cart = []; if (typeof window.updateBadges === "function") window.updateBadges(); if (typeof window.renderCart === "function") window.renderCart(); } catch(_){}
+      } else if (Array.isArray(p.cart) && p.cart.length && Number(p.updatedAt || 0) > _le699) {
         try {
           var localCart = [];
           if (typeof window.__tdGetRealCart === "function") {
@@ -1180,6 +1183,7 @@
           var payload = {
             updatedAt: Date.now(),
             cart: lightCart.length ? lightCart : null,
+            cartClearedAt: lightCart.length ? null : (Number(localStorage.getItem('td_cart_cleared_at')||0)||Number(localStorage.getItem('td_cart_edited_at')||0)||Date.now()),
             wishlist: wl.length ? wl.slice(0, 200) : null
           };
           if (profLocal && typeof profLocal === "object") {
@@ -1188,7 +1192,7 @@
             if (profLocal.address) payload.address = String(profLocal.address).trim().slice(0, 300);
           }
           if (/^c_[a-f0-9]{32,64}$/i.test(cid)) payload.clientId = cid;
-          var hash = JSON.stringify({ n: payload.name, ph: payload.phone, ad: payload.address, c: payload.cart, w: payload.wishlist, i: payload.clientId });
+          var hash = JSON.stringify({ n: payload.name, ph: payload.phone, ad: payload.address, c: payload.cart, cc: payload.cartClearedAt, w: payload.wishlist, i: payload.clientId });
           if (!immediate && hash === _tdLastSyncHash) return;
           _tdLastSyncHash = hash;
           var base = (typeof CLOUD_DB_URL !== "undefined" && CLOUD_DB_URL ? CLOUD_DB_URL : "https://bushra-online-4f2d7-default-rtdb.firebaseio.com").replace(/\/$/, "");
