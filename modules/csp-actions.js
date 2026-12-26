@@ -498,7 +498,7 @@
     imgBrandFallback: function (e, el) {
       if (el.getAttribute('data-td-fb-done')) return;
       el.setAttribute('data-td-fb-done', '1');
-      el.src = 'img/a-7cc340a026.jpg?v=507';
+      el.src = 'img/a-7cc340a026.jpg?v=686';
     },
     imgRetryMark: function (e, el) {
       if (el.getAttribute('data-td-fb-done')) return;

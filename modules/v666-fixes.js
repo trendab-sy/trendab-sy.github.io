@@ -33,36 +33,15 @@
   }
 
 
-  /* ---- v669: footer must never be hidden after its first paint ---- */
-  function footerGuard() {
-    try {
-      var f = byId('storeFooter');
-      if (!f) return;
-      var un = function () {
-        try {
-          if (document.body.classList.contains('td-allcats-open')) return;
-          if (f.style && f.style.display === 'none') f.style.display = '';
-          var cs = W.getComputedStyle ? W.getComputedStyle(f) : null;
-          if (cs && cs.display === 'none') { f.style.setProperty('display', 'block', 'important'); }
-        } catch (e) {}
-      };
-      un();
-      if (W.MutationObserver && !f.__v669) {
-        f.__v669 = true;
-        new W.MutationObserver(un).observe(f, { attributes: true, attributeFilter: ['style', 'class'] });
-      }
-    } catch (e) {}
-  }
+  /* v686: footerGuard removed. Footer visibility is owned by v686 CSS
+     (home only, display:none elsewhere). The old guard forced display:block
+     and fought that rule on every mutation. No-op kept for call sites. */
+  function footerGuard() {}
 
-  /* ---- v669: keep the feed area reserved until real cards exist ---- */
+  /* v686: no giant feed reserve (was min-height:2000px). Clear any stale
+     reserve class; v686 CSS caps empty-state heights. */
   function feedReserve() {
-    try {
-      var vp = byId('tdFeedViewport');
-      if (!vp) return;
-      var has = vp.querySelector('article,.pc,.td-fs-card');
-      if (!has) vp.classList.add('td-v669-reserve');
-      else vp.classList.remove('td-v669-reserve');
-    } catch (e) {}
+    try { var vp = byId('tdFeedViewport'); if (vp) vp.classList.remove('td-v669-reserve'); } catch (e) {}
   }
 
 
@@ -98,70 +77,10 @@
   }
 
 
-  /* ---- v673: pull to refresh (data only, no page reload) ---- */
-  function pullToRefresh() {
-    try {
-      if (W.__v673Ptr || !('ontouchstart' in W)) return;
-      W.__v673Ptr = true;
-      var startY = 0, pulling = false, dist = 0, busy = false, ind = null;
-      function pill() {
-        if (ind && ind.parentNode) return ind;
-        ind = D.createElement('div');
-        ind.id = 'tdPtr';
-        ind.innerHTML = '<i></i><b>حدّث</b>';
-        D.body.appendChild(ind);
-        return ind;
-      }
-      function reset() {
-        var el = pill();
-        el.classList.remove('on');
-        el.style.display = 'none';
-      }
-      D.addEventListener('touchstart', function (e) {
-        if (busy || W.scrollY > 0 || e.touches.length !== 1) { pulling = false; return; }
-        if (D.querySelector('#noonMenuDrawer[style*="display: block"], #productModal[style*="display: flex"]')) { pulling = false; return; }
-        startY = e.touches[0].clientY; pulling = true; dist = 0;
-      }, { passive: true });
-      D.addEventListener('touchmove', function (e) {
-        if (!pulling || busy) return;
-        var dy = e.touches[0].clientY - startY;
-        if (dy <= 0 || W.scrollY > 0) { pulling = false; reset(); return; }
-        dist = Math.min(80, dy * 0.55);
-        var el = pill();
-        el.style.display = 'flex';
-        el.style.opacity = String(Math.min(1, dist / 45));
-        el.style.transform = 'translateX(-50%) scale(' + (0.7 + Math.min(0.3, dist / 260)) + ')';
-      }, { passive: true });
-      D.addEventListener('touchend', function () {
-        if (!pulling) return;
-        pulling = false;
-        var el = pill();
-        if (dist < 45) { reset(); dist = 0; return; }
-        busy = true;
-        el.style.display = 'flex';
-        el.classList.add('on');
-        el.style.opacity = '1';
-        el.style.transform = 'translateX(-50%) scale(1)';
-        el.querySelector('b').textContent = 'يحدّث…';
-        var done = function () {
-          try { if (typeof W.renderShop === 'function') W.renderShop(); } catch (e) {}
-          try { if (typeof W.renderCart === 'function') W.renderCart(); } catch (e) {}
-          try { if (typeof W.renderHeroSlides === 'function') W.renderHeroSlides(); } catch (e) {}
-        };
-        var sync = null;
-        try { if (typeof W.syncFromCloud === 'function') sync = W.syncFromCloud(); } catch (e) {}
-        Promise.resolve(sync).then(done, done).then(function () {
-          setTimeout(function () {
-            busy = false;
-            el.querySelector('b').textContent = 'تم التحديث';
-            setTimeout(function () { reset(); el.querySelector('b').textContent = 'حدّث'; }, 450);
-          }, 350);
-        });
-        dist = 0;
-      }, { passive: true });
-    } catch (e) {}
-  }
-
+  /* v686: pull-to-refresh disabled here. Single PTR owner is v631
+     (bundled in body2.js) which caps spin at MAX_SPIN=3200ms and dedupes
+     syncFromCloud. Two owners caused the stuck double spinner. */
+  function pullToRefresh() {}
 
   /* v675: the waterfall re-distributes cards after images load (the single
      biggest layout shift on list pages). With the CSS grid owning the layout

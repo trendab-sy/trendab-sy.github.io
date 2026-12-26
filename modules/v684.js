@@ -214,45 +214,39 @@
   setInterval(staggerCards, 700);
 
 
-  /* ---------- حارس المقاس (souqaz): يمنع الإضافة ويقول اختر المقاس أولاً ---------- */
-  function guardMsg(msg) {
-    if (!tEl) { tEl = doc.createElement('div'); tEl.id = 'tdAddToast'; doc.body.appendChild(tEl); }
-    tEl.textContent = msg;
-    tEl.className = 'show off';
-    clearTimeout(tTimer);
-    tTimer = setTimeout(function () { tEl.className = 'off'; }, 1400);
-    var row = doc.querySelector('#modalSizesRow, .modal-sz-btn');
-    if (row) {
-      var box = row.closest ? (row.closest('[id*="Size"], [class*="size"]') || row) : row;
-      try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
-      box.style.animation = 'none'; void box.offsetWidth;
-      box.style.animation = 'tdShake 220ms ease-in-out 1';
-    }
-  }
-  function needsSize() {
-    var btns = doc.querySelectorAll('.modal-sz-btn');
-    if (!btns.length) return false;
-    return !(window.selectedModalSize || '');
-  }
-  doc.addEventListener('click', function (ev) {
-    var t = ev.target && ev.target.closest ? ev.target.closest('#modalAddToCartBtn,#tdPsbBtn') : null;
-    if (!t) return;
-    if (t.id === 'tdPsbBtn' && t.getAttribute('data-done') === '1') return;
-    if (needsSize()) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-      guardMsg('اختر المقاس أولاً');
-    }
-  }, true);
+  /* ---------- حارس المتغيرات موحّد في v686 ----------
+     كان هنا حارس مقاس قديم (capture) يُسجَّل قبل v686 فيسبقه:
+     عند غياب المقاس (وحده أو مع اللون) يوقف الحدث بـ
+     stopImmediatePropagation ويكتفي بتوست/اهتزاز، فلا يصل النقر
+     أبدًا لمعالج v686 الموحّد ولا يظهر الإطار الأحمر ولا صندوق
+     الرسالة لزرَّي الإضافة (اللاصق والأسود)، بينما زر إتمام الطلب
+     غير المشمول بالحارس كان يظهرهما. أُزيل الحارس: v686 وحده
+     يعالج كل أزرار الإضافة/الطلب (مقاس+لون/مقاس/لون). */
 
-  /* ---------- الشريط الثابت يعرض المقاس واللون المختارين ---------- */
+  /* ---------- الشريط الثابت يقول الناقص الفعلي، لا المقاس دائمًا ---------- */
   function selLine() {
     var sz = window.selectedModalSize || '';
     var cl = window.selectedModalColor || '';
+    var pr = window.selectedModalProduct || null;
+    function hasOpts(list) {
+      return Array.isArray(list) && list.some(function (x) {
+        return String((x && typeof x === 'object') ? (x.name || x.label || '') : (x || '')).trim();
+      });
+    }
+    var cw = el('modalColorsWrap');
+    var hasSize = hasOpts(pr && pr.sizes) ||
+      !!doc.querySelector('#modalSizes button, .modal-sz-btn');
+    var hasColor = hasOpts(pr && pr.colors) ||
+      !!(cw && !cw.classList.contains('hidden') &&
+         cw.querySelector('button[data-color]'));
+    var missSize = hasSize && !sz, missColor = hasColor && !cl;
+    if (missSize && missColor) return 'اختر المقاس واللون أولاً';
+    if (missSize) return 'اختر المقاس أولاً';
+    if (missColor) return 'اختر اللون أولاً';
     if (sz && cl) return 'المقاس: ' + sz + ' · اللون: ' + cl;
     if (sz) return 'المقاس: ' + sz;
     if (cl) return 'اللون: ' + cl;
-    return 'اختر المقاس أولاً';
+    return 'الدفع عند الاستلام';
   }
 
 
@@ -307,13 +301,21 @@
     Object.keys(MIN).forEach(function(k){
       var b=chipFor(k); if(!b) return;
       var n=measured[k];
-      if(n===undefined||n<0||n<MIN[k]) b.setAttribute('data-td-hidden','1');
+      /* v686 مالك: تبويبات كاملة — لا إخفاء قبل قياس فعلي */
+      if(n!==undefined&&n>=0&&n<MIN[k]) b.setAttribute('data-td-hidden','1');
       else b.removeAttribute('data-td-hidden');
     });
   }
   function measure(){
     var grid=document.getElementById('productGrid');
     if(!grid||!window.__setStoreFilter) return false;
+    /* v686: لا تبديل فلاتر أثناء صفحة مستقلة/بحث/مفضلة — كان يفرغ
+       شبكة البحث والمفضلة ويومض الأداة والبطاقات. القياس على الرئيسية فقط. */
+    var h=String(location.hash||'');
+    if(h && h!=='#/' && h!=='#') return false;
+    var si=document.getElementById('searchInput');
+    if(si && String(si.value||'').trim()) return false;
+    if(document.body.classList.contains('td686-page')) return false;
     var cur=window._quickFilter||'all';
     Object.keys(OPTS).forEach(function(k){
       try{ window.__setStoreFilter('الكل','الكل',OPTS[k]); measured[k]=grid.querySelectorAll('.pc').length; }

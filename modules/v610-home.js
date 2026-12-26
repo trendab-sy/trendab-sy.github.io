@@ -181,7 +181,7 @@
     if (TOPS || topsTried) return;
     topsTried = true;
     try {
-      fetch('./modules/product-tops.json?v=610').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { TOPS = j || {}; }).catch(function () { TOPS = {}; });
+      fetch('./modules/product-tops.json?v=686').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { TOPS = j || {}; }).catch(function () { TOPS = {}; });
     } catch (e) { TOPS = {}; }
   }
   function applyTop(card, im, box) {

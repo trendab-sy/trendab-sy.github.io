@@ -34,7 +34,7 @@ window.switchAboutTab = function(tab) {
       if (loaded) return;
       loaded = true;
       var s = document.createElement('script');
-      s.src = './trendab-extras.js?v=' + (window.TD_VERSION || '609');
+      s.src = './trendab-extras.js?v=' + (window.TD_VERSION || '686');
       s.defer = true;
       s.onload = function(){ window.__tdExtrasIn = 1; flush(); };
       s.onerror = function(){ loaded = false; waiters = []; };

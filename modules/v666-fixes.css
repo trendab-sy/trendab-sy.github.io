@@ -7,12 +7,14 @@
 /* 1) Product feed: reserve its area before the products arrive.
       Before: page height jumped 1730px -> 4029px at ~1.1s and pushed the
       footer (and everything under the hero) down by 2299px. */
+/* v686: giant reserves removed (2000px feed / 55vh grid caused huge blank
+   gaps + early-looking footer). Small capped reserve only, CLS-safe. */
 #tdFeedViewport:empty,
 #tdFeedViewport.td-v669-reserve {
-  min-height: 2000px !important;
+  min-height: 240px !important;
 }
 #productGrid:empty {
-  min-height: 55vh !important;
+  min-height: 240px !important;
 }
 
 /* 2) Hero slides: the boot skeleton was 197px, the real slides are 140px.
@@ -45,9 +47,8 @@
 /* 4) The store footer was hidden for a moment while a view loaded
       (body.td-in-cat flicker) and the whole page jumped up ~70px.
       In a category/list view the footer belongs under the grid, so keep it. */
-body.td-in-cat #storeFooter {
-  display: block !important;
-}
+/* v686: td-in-cat footer force-show removed; v686 CSS owns footer
+   visibility (home only). */
 
 /* 5) "اطلب لنا من الخارج" hub: reserve its height so it cannot push the grid
       down when it is revealed on the global tab. */
@@ -141,7 +142,8 @@ html[data-theme="dark"] #noonMenuPanel::after {
   max-height: 3.1em !important;
 }
 /* reserve the footer's own height so a hide cannot move the page */
-#storeFooter { min-height: 700px; }
+/* v686: footer min-height:700px removed (giant blank block). */
+#storeFooter { min-height: 0; }
 
 /* ==================== v673: dark mode fixes ==================== */
 

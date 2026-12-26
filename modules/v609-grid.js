@@ -12,7 +12,7 @@
 
   function loadRatios() {
     if (RATIOS) return Promise.resolve(RATIOS);
-    return fetch('./modules/product-ratios.json?v=610', { cache: 'force-cache' })
+    return fetch('./modules/product-ratios.json?v=686', { cache: 'force-cache' })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (j) { RATIOS = j || {}; return RATIOS; })
       .catch(function () { RATIOS = {}; return RATIOS; });

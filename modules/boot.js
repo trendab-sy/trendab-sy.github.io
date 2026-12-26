@@ -2,7 +2,7 @@
 
 /* ==== modules/inline-head.js ==== */
 /* TrendAB Head Init (extracted from index.html for strict CSP v507) */
-window.TD_VERSION = '685';
+window.TD_VERSION = '686';
 (function () {
     try {
       if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return;
@@ -47,7 +47,7 @@ window.TD_VERSION = '685';
 /* Version marker only. Cache lifecycle is owned by sw.js so app updates
        never erase the offline shell before the replacement has been cached. */
     (function(){
-      try { localStorage.setItem('td_app_ver', window.TD_VERSION || '609'); } catch(_) {}
+      try { localStorage.setItem('td_app_ver', window.TD_VERSION || '686'); } catch(_) {}
     })();
 ;
 /* ===== محسّن الصور: يحافظ على مقاسات وجودة الطلب نفسها مهما كانت سرعة الشبكة، ويرجع للأصل إن فشل التحويل. ===== */
@@ -772,7 +772,7 @@ window.tdGoHome = function() {
     imgBrandFallback: function (e, el) {
       if (el.getAttribute('data-td-fb-done')) return;
       el.setAttribute('data-td-fb-done', '1');
-      el.src = 'img/a-7cc340a026.jpg?v=507';
+      el.src = 'img/a-7cc340a026.jpg?v=686';
     },
     imgRetryMark: function (e, el) {
       if (el.getAttribute('data-td-fb-done')) return;
