@@ -1,0 +1,90 @@
+/* v676 — إشعار الإضافة للسلة، شريط سلة ثابت بصفحة المنتج، شاشة لا يوجد اتصال */
+#tdAddToast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(8px);z-index:10050;background:#0f766e;color:#fff;font:800 12.5px/1.2 'Cairo',system-ui,sans-serif;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(15,118,110,.28);opacity:0;transition:opacity .16s ease,transform .16s ease;pointer-events:none;white-space:nowrap;max-width:92vw;text-align:center}
+#tdAddToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#tdAddToast.off{background:#b91c1c;box-shadow:0 8px 24px rgba(185,28,28,.26)}
+.td-added-flash{background:#0f766e !important;color:#fff !important;border-color:#0f766e !important}
+@keyframes tdBadgePulse{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+.td-badge-pulse{animation:tdBadgePulse .55s ease-out 1}
+#tdProdStickyBar{position:fixed;left:0;right:0;bottom:0;height:64px;z-index:9997;display:none;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:#fff;border-top:1px solid rgba(15,118,110,.14);box-shadow:0 -6px 20px rgba(15,23,42,.10);direction:rtl}
+#tdProdStickyBar.on{display:flex}
+#tdProdStickyBar .td-psb-price{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+#tdProdStickyBar .td-psb-price b{font:900 15px/1.15 'Cairo',system-ui,sans-serif;color:#0f766e;white-space:nowrap}
+#tdProdStickyBar .td-psb-price small{font:700 10px/1.2 'Cairo',system-ui,sans-serif;color:#78716c;margin-top:2px;white-space:nowrap}
+#tdProdStickyBar button{flex:0 0 auto;min-width:152px;height:44px;border-radius:14px;border:0;background:#0f766e;color:#fff;font:900 13.5px/1 'Cairo',system-ui,sans-serif;cursor:pointer}
+#tdProdStickyBar button.go{background:#115e59}
+html[data-theme="dark"] #tdProdStickyBar{background:#0f1720;border-top-color:rgba(45,212,191,.22)}
+html[data-theme="dark"] #tdProdStickyBar .td-psb-price b{color:#5eead4}
+html[data-theme="dark"] #tdProdStickyBar .td-psb-price small{color:#94a3b8}
+#tdOfflineScreen{position:fixed;inset:0;z-index:10060;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#f8f9fa;text-align:center;direction:rtl}
+#tdOfflineScreen.on{display:flex}
+#tdOfflineScreen .td-off-ico{width:64px;height:64px;border-radius:999px;background:rgba(15,118,110,.10);display:flex;align-items:center;justify-content:center;color:#0f766e}
+#tdOfflineScreen h2{font:900 17px/1.3 'Cairo',system-ui,sans-serif;color:#1c1917;margin:0}
+#tdOfflineScreen p{font:700 12.5px/1.7 'Cairo',system-ui,sans-serif;color:#78716c;margin:0;max-width:280px}
+#tdOfflineScreen button{margin-top:6px;height:44px;padding:0 26px;border-radius:14px;border:0;background:#0f766e;color:#fff;font:900 13.5px/1 'Cairo',system-ui,sans-serif;cursor:pointer}
+html[data-theme="dark"] #tdOfflineScreen{background:#0b1220}
+html[data-theme="dark"] #tdOfflineScreen h2{color:#f1f5f9}
+html[data-theme="dark"] #tdOfflineScreen p{color:#94a3b8}
+html[data-theme="dark"] #tdOfflineScreen .td-off-ico{background:rgba(45,212,191,.14);color:#5eead4}
+
+/* ---- 5. سلّم z-index موحّد ---- */
+header.sticky{z-index:40 !important}
+#bottomNavBar,nav.souq-nav{z-index:50 !important}
+#tdBrowserAppBanner{z-index:60}
+#toastBanner{z-index:70 !important}
+body.td-modal-open #floatingWaBtn,body.td-cart-open #floatingWaBtn,
+body.td-modal-open #floatingAiWrap,body.td-cart-open #floatingAiWrap{display:none !important}
+
+/* ---- 6. حالة ضغط محسوسة ---- */
+.pc,.td-add,#modalAddToCartBtn,#tdPsbBtn,.td-shein-tab,.td-deals-all,#bottomNavBar button,header button,header a,.td-rail-item,#quickFilterChips button{transition:transform 120ms ease,filter 120ms ease}
+.pc:active,.td-add:active,#modalAddToCartBtn:active,#tdPsbBtn:active,.td-shein-tab:active,.td-deals-all:active,#bottomNavBar button:active,header button:active,header a:active,.td-rail-item:active,#quickFilterChips button:active{transform:scale(.98)}
+
+/* ---- 4. صندوق صورة محجوز لكل كرت ---- */
+.pc-img{aspect-ratio:4 / 5;overflow:hidden;position:relative}
+.pc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.td-skel-card .td-skel-img{aspect-ratio:4 / 5;height:auto !important}
+
+/* ---- 9. لا قفزة عند تبديل التصنيف ---- */
+#productGrid{min-height:420px}
+#tdCatPageGrid{min-height:520px}
+
+/* ---- نظام الحركة الموحّد (v676) ---- */
+:root{--td-ease:cubic-bezier(.2,.8,.2,1);--td-press:120ms;--td-overlay:180ms;--td-page:240ms}
+*,*::before,*::after{transition-timing-function:var(--td-ease) !important;animation-timing-function:var(--td-ease)}
+.pc,.td-add,#modalAddToCartBtn,#tdPsbBtn,.td-shein-tab,.td-deals-all,#bottomNavBar button,header button,header a,.td-rail-item,#quickFilterChips button{transition-duration:var(--td-press) !important}
+#productModal{transition:opacity var(--td-overlay) var(--td-ease) !important}
+#productModal > div{transition:transform var(--td-overlay) var(--td-ease),opacity var(--td-overlay) var(--td-ease) !important}
+.tab-panel.active{animation:tdPageIn var(--td-page) var(--td-ease) both}
+@keyframes tdPageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tdCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.td-skel-img,.td-skel-line,.td-rail-skel-box,.td-rail-skel-lbl,.hs-skel{animation-duration:1.6s !important;animation-timing-function:ease-in-out !important}
+@media (prefers-reduced-motion: reduce){
+  .pc:active,.td-add:active,#modalAddToCartBtn:active,#tdPsbBtn:active,.td-shein-tab:active,.td-deals-all:active,#bottomNavBar button:active,header button:active,header a:active,.td-rail-item:active,#quickFilterChips button:active{transform:none !important}
+  .tab-panel.active,.pc{animation:none !important}
+  *{transition-duration:1ms !important;animation-duration:1ms !important}
+}
+@keyframes tdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---- v677: رِيل التصنيفات يثبت تحت الهيدر (نمط SHEIN) ---- */
+#tdCatRail{position:sticky !important;top:110px;z-index:35;background:#f8f9fa;padding-top:2px;padding-bottom:2px;box-shadow:0 6px 10px -8px rgba(15,23,42,.35)}
+html[data-theme="dark"] #tdCatRail{background:#0b1220;box-shadow:0 6px 10px -8px rgba(0,0,0,.7)}
+/* ---- v677: سكيليتون صفوف ثابت قبل بيانات التصنيف ---- */
+.td-row-skel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 0}
+/* v677: صندوق الصورة ما يبيضّ بالداكن قبل ما تحمّل الصورة */
+.pc-img{background:#f1f5f9}
+html[data-theme="dark"] .pc-img{background:#141b23}
+
+/* ---- v681: التوست ما يغطي الفورم ---- */
+#toastBanner{position:fixed !important;left:50% !important;right:auto !important;top:118px !important;bottom:auto !important;transform:translateX(-50%) !important;max-width:min(360px,92vw) !important;text-align:center !important;z-index:70 !important;pointer-events:none !important;border-radius:14px !important;box-shadow:0 8px 24px rgba(15,23,42,.18) !important}
+#tdAddToast{top:118px !important;bottom:auto !important}
+@media (min-width:900px){#toastBanner{top:84px !important}#tdAddToast{top:84px !important}}
+/* ---- v681: سهم واضح لزر الرجوع بصفحة البحث ---- */
+.tsr-back-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;font-size:0 !important;line-height:0 !important}
+.tsr-back-btn svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- v682: كروت الرِيل ما تقصّ العنوان (كانت height:100% من حاوية 300px والمحتوى 330) ---- */
+.td610-cell .pc.pc, .td610-rail .pc.pc { height: auto !important; min-height: 352px !important; max-height: none !important; overflow: visible !important; }
+.td610-cell { height: auto !important; min-height: 352px !important; }
+.td610-rail { align-items: flex-start !important; }
+/* ---- v682: مسافة بين زر واتساب وزر المساعد ---- */
+#floatingAiWrap#floatingAiWrap { bottom: 112px !important; }
+#floatingWaBtn#floatingWaBtn { bottom: 56px !important; }

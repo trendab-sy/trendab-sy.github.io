@@ -5688,7 +5688,7 @@ window.__tdSetRealWishlist=function(arr){try{if(!Array.isArray(arr))return;var c
   function bumpSW() {
     try {
       if (!('serviceWorker' in navigator) || !/^https?:/i.test(location.protocol)) return;
-      navigator.serviceWorker.register('./sw.js?v=680', { updateViaCache: 'none' }).then(function (r) {
+      navigator.serviceWorker.register('./sw.js?v=682', { updateViaCache: 'none' }).then(function (r) {
         try { if (r && r.update) r.update(); } catch (_) {}
       }).catch(function () {});
     } catch (_) {}
@@ -5921,7 +5921,7 @@ window.__tdSetRealWishlist=function(arr){try{if(!Array.isArray(arr))return;var c
   function bumpSW() {
     try {
       if (!('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.register('/sw.js?v=680', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('/sw.js?v=682', { updateViaCache: 'none' })
         .then(function (r) { try { r.update(); } catch (_) {} })
         .catch(function () {});
     } catch (_) {}
