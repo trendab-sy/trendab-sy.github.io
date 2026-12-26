@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "trendab",
     "public": ".",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "cleanUrls": false,
