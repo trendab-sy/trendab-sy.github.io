@@ -1,0 +1,104 @@
+/* TrendAB v685 — إصلاحات تجربة التصفح: شريط نصي موحّد لاصق، دوائر غير لاصقة،
+   تذييل رئيسية فقط، صور محجوزة الأبعاد، شبكات سطح مكتب، لا تداخلات.
+   تُحمَّل أخيرًا وتعمل كطبقة تجاوز فوق v684 دون لمس النواة. */
+:root{--td685-header-h:118px;--td685-tabs-h:42px}
+@media (max-width:899px){:root{--td685-header-h:110px}}
+
+/* 1) الأيقونات الدائرية: عنصر عادي يمرّ ويختفي، لا لصق ولا تغطية */
+#tdCatRail{position:static !important;top:auto !important;z-index:1 !important;box-shadow:none !important}
+
+/* 2) الشريط النصي الموحّد: اللاصق الوحيد أسفل الترويسة/البحث */
+#tdQuickChipsSlot{position:sticky !important;top:var(--td685-header-h) !important;z-index:36 !important;
+  background:rgba(250,249,246,.97) !important;border-bottom:1px solid rgba(15,118,110,.10);
+  box-shadow:0 8px 14px -12px rgba(15,23,42,.35)}
+html[data-theme="dark"] #tdQuickChipsSlot{background:rgba(11,18,32,.97) !important;border-bottom-color:rgba(45,212,191,.16)}
+#tdQuickChipsSlot #quickFilterChips{display:flex !important;align-items:center !important;gap:18px !important;
+  height:var(--td685-tabs-h) !important;min-height:var(--td685-tabs-h) !important;max-height:var(--td685-tabs-h) !important;
+  overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;padding-inline:2px !important}
+#quickFilterChips::-webkit-scrollbar{display:none;width:0;height:0}
+#quickFilterChips .td-shein-tab{flex:0 0 auto !important;white-space:nowrap !important}
+button.td-shein-tab[data-td-hidden="1"]{display:inline-flex !important} /* التخفيضات ظاهرة دائمًا في الشريط الموحّد */
+.td685-tab{position:relative;flex:0 0 auto;padding:9px 2px 10px;background:transparent;border:none;
+  font-size:13.5px;font-weight:700;color:#78716c;white-space:nowrap;cursor:pointer;font-family:inherit}
+.td685-tab.active{color:#0f766e;font-weight:900}
+.td685-tab.active::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:999px;
+  background:linear-gradient(90deg,#0f766e,#14b8a6)}
+html[data-theme="dark"] .td685-tab{color:#9ca3af}
+html[data-theme="dark"] .td685-tab.active{color:#1ca88a}
+
+/* 3) التذييل بالرئيسية فقط */
+html body:not(.td685-home) #storeFooter#storeFooter{display:none !important}
+/* صفحات مستقلة: لا أقسام رئيسية فوق القائمة */
+body.td685-page #heroSlidesBar,body.td685-page #singleHeroBannerBox,body.td685-page #heroSlidesDots,
+body.td685-page #tdCatRail,body.td685-page #tdRailBootSkel,body.td685-page #temuTrustBar,
+body.td685-page #tdCuratedRails,body.td685-page #noonDealsSection,body.td685-page #flashDealsSection,
+body.td685-page #categoriesGridSection,body.td685-page #featuredCarouselSection,body.td685-page #tdRecentlyViewedSec,
+body.td685-page #tdBrowserAppBanner{display:none !important}
+
+/* 4) رأس صفحة مستقلة (تصنيف/بحث/مفضلة/قسم): عنوان + عدد + رجوع */
+#v685PageHead{display:none;align-items:center;gap:10px;margin:10px 0 2px;padding:12px 14px;
+  background:#fff;border:1px solid rgba(15,118,110,.12);border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+body.td685-page #v685PageHead{display:flex}
+html[data-theme="dark"] #v685PageHead{background:#141b23;border-color:rgba(45,212,191,.18)}
+#v685PageHead .v685-back{flex:0 0 auto;width:38px;height:38px;border-radius:999px;border:1px solid rgba(15,118,110,.18);
+  background:transparent;color:#0f766e;font-size:18px;font-weight:900;cursor:pointer;line-height:1}
+#v685PageHead h1{margin:0;font-size:17px;font-weight:900;color:#1c1917;line-height:1.3}
+html[data-theme="dark"] #v685PageHead h1{color:#f1f5f9}
+#v685PageHead .v685-meta{font-size:11.5px;font-weight:800;color:#0f766e;background:rgba(15,118,110,.08);
+  padding:3px 10px;border-radius:999px;white-space:nowrap}
+#v685Empty{display:none;text-align:center;padding:38px 18px;background:#fff;border:1px dashed rgba(15,118,110,.25);
+  border-radius:18px;margin:14px 0}
+body.td685-empty #v685Empty{display:block}
+body.td685-empty #emptyProducts{display:none !important}
+html[data-theme="dark"] #v685Empty{background:#141b23}
+#v685Empty .v685-empty-ico{font-size:34px;line-height:1}
+#v685Empty h2{margin:10px 0 4px;font-size:15px;font-weight:900;color:#1c1917}
+html[data-theme="dark"] #v685Empty h2{color:#f1f5f9}
+#v685Empty p{margin:0 0 14px;font-size:12px;font-weight:700;color:#78716c}
+#v685Empty button{height:42px;padding:0 22px;border:0;border-radius:13px;background:#0f766e;color:#fff;
+  font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
+
+/* 5) الصور: صندوق محجوز 4/5 دائمًا، لا بيج فارغ ولا إخفاء */
+.pc-img{aspect-ratio:4 / 5 !important;overflow:hidden !important;position:relative !important;background:#eef2f1 !important}
+html[data-theme="dark"] .pc-img{background:#141b23 !important}
+.pc-img img{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;
+  object-fit:cover !important;display:block !important;opacity:1 !important;visibility:visible !important}
+.pc-img img.td-img-hidden,.pc-img.td631-broken img{opacity:1 !important;visibility:visible !important}
+.pc-img .td631-ph{pointer-events:none}
+img[data-v685-loading="1"]{background:linear-gradient(90deg,#eef2f1 25%,#e3e8e6 50%,#eef2f1 75%);background-size:200% 100%}
+
+/* 6) سطح المكتب: شبكات طبيعية لا بطاقات عملاقة */
+@media (min-width:900px){
+  #productGrid{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(205px,1fr)) !important;gap:14px !important}
+  #tdCatPageGrid{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(205px,1fr)) !important;gap:14px !important}
+  #noonDealsRow{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(220px,280px)) !important;gap:14px !important;justify-content:start !important}
+  #noonDealsRow > *{max-width:280px !important;width:100% !important}
+  #productModal > div{width:min(720px,94vw) !important;max-width:min(720px,94vw) !important}
+  #myAccountModal > div{width:min(560px,94vw) !important;max-width:min(560px,94vw) !important}
+  #trendabSearchDropdown{width:min(680px,100%) !important;margin-inline-start:auto !important;max-height:min(70vh,560px);overflow-y:auto}
+  .td-rail-item .td-rail-ico{width:64px !important;height:64px !important}
+}
+/* شريط أضف للسلة: بعرض نافذة المنتج ومتمركز، لا يمتد خارجها */
+#tdProdStickyBar{left:50% !important;right:auto !important;transform:translateX(-50%);
+  width:min(720px,100%) !important;border-radius:18px 18px 0 0}
+@media (max-width:899px){#tdProdStickyBar{width:100% !important;border-radius:0}}
+
+/* 7) درج القائمة: لا قص لعناصر التيليجرام/التحميل */
+#noonMenuDrawer button,#noonMenuDrawer a{box-sizing:border-box !important;max-width:calc(100% - 28px) !important}
+#noonMenuDrawer .tdd-row,#noonMenuDrawer .td-drawer-card{max-width:100% !important}
+#noonMenuBody{overflow-x:hidden !important}
+
+/* 8) الحساب قبل الدخول: لا طلبات/عنوان (يُفعَّل من JS عند تسجيل الدخول) */
+body:not(.td685-signed-in) #myAccountModal .td685-guest-hidden{display:none !important}
+
+/* 9) أسعار موحّدة الاتجاه */
+.pc .td-price,.pc [class*="price" i],#modalPricePrimary,#tdPsbPrice{unicode-bidi:plaintext}
+
+/* 10) فشل التحقق لا يظهر أثناء التصفح العادي (العنصر يبقى وظيفيًا) */
+.td685-turnstile-quiet{position:absolute !important;width:1px !important;height:1px !important;
+  overflow:hidden !important;opacity:0 !important;pointer-events:none !important}
+
+body.td685-search-results #trendabSearchDropdown{display:none !important}
+
+#noonMenuDrawer .td685-drawer-wide{width:min(264px,calc(100vw - 126px)) !important;max-width:min(264px,calc(100vw - 126px)) !important;margin-inline:auto !important;box-sizing:border-box !important}
