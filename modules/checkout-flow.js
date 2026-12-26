@@ -56,6 +56,8 @@
     { name: "قبرص", code: "+357", flag: "🇨🇾", ph: "9xxxxxxx" }
   ];
   var selectedCountry = COUNTRIES[0];
+  var TD_SY_FLAG = '<svg class="td-sy-flag" viewBox="0 0 30 20" width="20" height="14" aria-label="علم سوريا" role="img" style="display:inline-block;vertical-align:-2px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.18)"><rect width="30" height="6.67" fill="#007a3d"/><rect y="6.67" width="30" height="6.67" fill="#ffffff"/><rect y="13.33" width="30" height="6.67" fill="#000000"/><g fill="#ce1126"><path d="M8 8.2l.62 1.28 1.38.2-1 .97.24 1.37L8 11.37l-1.24.65.24-1.37-1-.97 1.38-.2z"/><path d="M15 8.2l.62 1.28 1.38.2-1 .97.24 1.37L15 11.37l-1.24.65.24-1.37-1-.97 1.38-.2z"/><path d="M22 8.2l.62 1.28 1.38.2-1 .97.24 1.37L22 11.37l-1.24.65.24-1.37-1-.97 1.38-.2z"/></g></svg>';
+  function tdFlagHtml(c){ return (c && c.code === "+963") ? TD_SY_FLAG : (c ? c.flag : ""); }
   var checkoutOpen = false;
   var pushedState = false;
 
@@ -106,9 +108,10 @@
     if (subBtn) {
       var span = subBtn.querySelector("span");
       if (span) {
-        span.textContent = (info.count > 0 && info.totalTxt && info.totalTxt !== "0 ل.س")
+        var wantTxt = (info.count > 0 && info.totalTxt && info.totalTxt !== "0 ل.س")
           ? ("تأكيد الطلب • " + info.totalTxt)
           : "تأكيد الطلب";
+        if (span.textContent !== wantTxt) span.textContent = wantTxt;
       }
     }
 
@@ -306,7 +309,7 @@
     var chip = document.getElementById("tdPhoneCodeChip");
     var toggle = document.getElementById("tdNonSyrianBtn");
     var inp = document.getElementById("custPhone");
-    if (chip) chip.textContent = selectedCountry.flag + " " + selectedCountry.code + " ▾";
+    if (chip) chip.innerHTML = tdFlagHtml(selectedCountry) + " " + selectedCountry.code + " ▾";
     if (toggle) {
       toggle.textContent = (selectedCountry.code === "+963") ? "رقمي غير سوري" : "رجوع لرقم سوري (+963)";
     }
@@ -323,7 +326,7 @@
     list.innerHTML = items.map(function (c) {
       var act = c.code === selectedCountry.code && c.name === selectedCountry.name ? " is-active" : "";
       return '<button type="button" class="td-cs-item' + act + '" data-cc="' + c.code + '" data-cn="' + c.name + '">' +
-        '<span>' + c.flag + " " + c.name + '</span>' +
+        '<span>' + tdFlagHtml(c) + " " + c.name + '</span>' +
         '<span dir="ltr" style="font-weight:900;opacity:.85;">' + c.code + '</span>' +
       '</button>';
     }).join("");

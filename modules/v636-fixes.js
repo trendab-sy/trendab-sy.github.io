@@ -126,12 +126,12 @@
   }
 
   /* ================= ٥) تسجيل الـservice worker برقم النسخة الجديد =================
-     كان مسجّل ثابت على sw.js?v=686، فملف الـSW بيضل قديم والكاش بيخلط نسخ.
+     كان مسجّل ثابت على sw.js?v=687، فملف الـSW بيضل قديم والكاش بيخلط نسخ.
      منسجّله مرة تانية برقم v636 — نفس الـscope، فبيستبدل التسجيل القديم. */
   function bumpSW() {
     try {
       if (!('serviceWorker' in navigator) || !/^https?:/i.test(location.protocol)) return;
-      navigator.serviceWorker.register('./sw.js?v=686', { updateViaCache: 'none' }).then(function (r) {
+      navigator.serviceWorker.register('./sw.js?v=687', { updateViaCache: 'none' }).then(function (r) {
         try { if (r && r.update) r.update(); } catch (_) {}
       }).catch(function () {});
     } catch (_) {}
