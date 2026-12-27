@@ -1,3 +1,4 @@
+/* v732 theme */try{var __t=localStorage.getItem('trendab_theme_v1');if(__t==='dark'||(!__t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}
 /* TrendAB v662 — سكربت الصفحات الثابتة */
 
 /* ==== modules/site-identity.js ==== */

@@ -101,6 +101,16 @@
       "**/node_modules/**"
     ],
     "public": ".",
-    "site": "trendab"
+    "site": "trendab",
+    "rewrites": [
+      {
+        "source": "/p/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/c/**",
+        "destination": "/index.html"
+      }
+    ]
   }
 }
