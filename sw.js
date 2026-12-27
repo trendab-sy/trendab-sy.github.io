@@ -4,14 +4,17 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './about.html',
+  './privacy.html',
+  './terms.html',
   './icon-48.png',
   './icon-192.png',
   './favicon.ico',
-  './modules/site.css?v=734',
-  './modules/boot.js?v=734',
-  './modules/app.js?v=734',
-  './modules/ui.css?v=734',
-  './modules/ui.js?v=734'
+  './modules/site.css?v=745',
+  './modules/boot.js?v=745',
+  './modules/app.js?v=745',
+  './modules/ui.css?v=745',
+  './modules/ui.js?v=745'
 ]
 
 self.addEventListener('install', (e) => {
@@ -39,8 +42,9 @@ self.addEventListener('activate', (e) => {
 
 function fetchWithTimeout(req, ms) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), ms);
-    fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+    const ctrl = ('AbortController' in self) ? new AbortController() : null;
+    const timer = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} reject(new Error('timeout')); }, ms);
+    fetch(new Request(req.url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })).then((res) => {
       clearTimeout(timer);
       resolve(res);
     }, (err) => {
@@ -98,8 +102,8 @@ self.addEventListener('fetch', (e) => {
         return res;
       }).catch(function () {
         return caches.match(req)
-          .then((c) => c || caches.match('./index.html'))
-          .then((c) => c || caches.match('./'));
+          .then((c) => c || ((path === '/' || path.endsWith('/index.html')) ? caches.match('./index.html') : null))
+          .then((c) => c || ((path === '/' || path.endsWith('/index.html')) ? caches.match('./') : new Response('غير متاح دون اتصال', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
       })
     );
     return;
@@ -130,7 +134,7 @@ self.addEventListener('notificationclick', (event) => {
     targetUrl = '/?tab=' + encodeURIComponent(String(data.targetTab));
   }
   if (!targetUrl) targetUrl = '/';
-  const fullUrl = new URL(targetUrl, self.location.origin).href;
+  let fullUrl = new URL(targetUrl, self.location.origin); if (fullUrl.origin !== self.location.origin) fullUrl = new URL('/', self.location.origin); fullUrl = fullUrl.href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
       for (const client of clientsList) {
