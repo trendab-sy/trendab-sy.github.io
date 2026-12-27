@@ -1,4 +1,4 @@
-const TD_VER="745";
+const TD_VER="746";
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -10,17 +10,40 @@ const SHELL_ASSETS = [
   './icon-48.png',
   './icon-192.png',
   './favicon.ico',
-  './modules/site.css?v=745',
-  './modules/boot.js?v=745',
-  './modules/app.js?v=745',
-  './modules/ui.css?v=745',
-  './modules/ui.js?v=745'
-]
+  './modules/site.css?v=746',
+  './modules/boot.js?v=746',
+  './modules/app.js?v=746',
+  './modules/ui.css?v=746',
+  './modules/ui.js?v=746'
+];
+
+// v746 cache transition hardening:
+// - precache each shell asset independently from the network (no-store), so one
+//   failed asset cannot abort the whole shell and stale HTTP copies are not baked in;
+// - read/write only this version's cache, never an older version's cache, so an
+//   unversioned asset cannot be served mixed from a previous release;
+// - activate immediately, delete every older cache, and claim open clients.
+// User data (cart, wishlist, account, sync) lives outside Cache Storage and is
+// never touched here, so upgrading needs no data clearing.
+function shellMatch(req) {
+  return caches.open(SHELL_CACHE).then((c) => c.match(req));
+}
+function shellPut(req, res) {
+  if (!res || !res.ok) return Promise.resolve();
+  const copy = res.clone();
+  return caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
+}
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL_ASSETS).catch(function () {}))
+    caches.open(SHELL_CACHE).then((cache) =>
+      Promise.all(SHELL_ASSETS.map((asset) =>
+        fetch(new Request(asset, { cache: 'no-store' }))
+          .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+          .catch(function () { return null; })
+      ))
+    )
   );
 });
 
@@ -65,8 +88,6 @@ self.addEventListener('fetch', (e) => {
   const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
   const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
 
-  // v637: a shared product link (/p/<id>/) must never be answered with a cached
-  // index.html from a nested path - send it to the clean root URL instead.
   if (req.mode === 'navigate') {
     const deep = /^\/p\/([^\/]+)\/?$/.exec(path);
     if (deep) {
@@ -77,15 +98,19 @@ self.addEventListener('fetch', (e) => {
     }
   }
 
-  // v637: assets -> stale-while-revalidate (instant boot, always refreshed in background)
+  // Versioned code: stale-while-revalidate inside this version's cache only.
+  // A ?v=746 URL can only ever hold v746 bytes; an older query string is never
+  // answered from, or written into, the v746 shell.
   if (isCode) {
+    const reqVer = url.searchParams.get('v');
+    if (reqVer && reqVer !== TD_VER) {
+      e.respondWith(fetch(new Request(req.url, { cache: 'no-store' })).catch(() => shellMatch(req)));
+      return;
+    }
     e.respondWith(
-      caches.match(req).then((cached) => {
+      shellMatch(req).then((cached) => {
         const net = fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
-          }
+          shellPut(req, res);
           return res;
         }).catch(() => cached);
         return cached || net;
@@ -94,16 +119,21 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // v637: navigation -> network-first (3.5s) with instant cache fallback + background refresh
-  // v662: الصفحات (HTML) ما تنكاش أبداً — دائماً من الشبكة، والكاش بس للعمل بلا إنترنت.
+  // Navigation: network-first (3.5s) so a new release is picked up without
+  // clearing data; the fresh HTML refreshes this version's offline shell, and
+  // the shell is only the offline fallback.
   if (isHtml) {
     e.respondWith(
       fetchWithTimeout(req, 3500).then(function (res) {
+        if (res && res.ok && (path === '/' || path.endsWith('/index.html') ||
+            path.endsWith('/about.html') || path.endsWith('/privacy.html') || path.endsWith('/terms.html'))) {
+          shellPut(req, res);
+        }
         return res;
       }).catch(function () {
-        return caches.match(req)
-          .then((c) => c || ((path === '/' || path.endsWith('/index.html')) ? caches.match('./index.html') : null))
-          .then((c) => c || ((path === '/' || path.endsWith('/index.html')) ? caches.match('./') : new Response('غير متاح دون اتصال', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
+        return shellMatch(req)
+          .then((c) => c || ((path === '/' || path.endsWith('/index.html')) ? shellMatch('./index.html') : null))
+          .then((c) => c || ((path === '/' || path.endsWith('/index.html')) ? shellMatch('./') : new Response('غير متاح دون اتصال', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
       })
     );
     return;
@@ -111,11 +141,8 @@ self.addEventListener('fetch', (e) => {
 
   if (/\.(?:png|jpg|jpeg|webp|svg|json)$/i.test(path) && !path.includes('/img/')) {
     e.respondWith(
-      caches.match(req).then((c) => c || fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(function () {});
-        }
+      shellMatch(req).then((c) => c || fetch(new Request(req.url, { cache: 'no-store' })).then((res) => {
+        shellPut(req, res);
         return res;
       }).catch(function () { return c; }))
     );

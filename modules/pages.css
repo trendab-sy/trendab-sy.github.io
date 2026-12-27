@@ -157,8 +157,33 @@ html[data-theme="dark"] body{background:#0b0f14 !important;color:#f3f4f6 !import
 html[data-theme="dark"] .wrap{background:#141b23 !important;border-color:rgba(255,255,255,.12) !important}
 html[data-theme="dark"] .box{background:rgba(15,118,110,.16) !important;border-color:rgba(45,212,191,.28) !important}
 
-/* v736: delivery range Arabic reading order — 3 on the right, read before 5 */
-.td686-eta-range{direction:rtl;unicode-bidi:bidi-override;display:inline-block}
+/* v737: delivery range physical flex order — 3 right, 5 left, bidi-proof */
+.td686-eta-range{display:inline-flex;flex-direction:row-reverse;direction:ltr;unicode-bidi:isolate;align-items:center}
 
-html body #govEtaLabel .td686-eta-range,html body #tdTbDeliveryText .td686-eta-range,html body #tdModalDeliveryText .td686-eta-range,html body .td686-eta-range.td686-eta-range{direction:rtl !important;unicode-bidi:bidi-override !important;display:inline-block !important}
+html body #govEtaLabel .td686-eta-range,html body #tdTbDeliveryText .td686-eta-range,html body #tdModalDeliveryText .td686-eta-range,html body .td686-eta-range.td686-eta-range{display:inline-flex !important;flex-direction:row-reverse !important;direction:ltr !important;unicode-bidi:isolate !important;align-items:center !important}
 html body .td-eta-num{direction:ltr !important;unicode-bidi:isolate !important;display:inline-block !important}
+
+/* v740: نفس لوحة TrendAB الداكنة للصفحات الثابتة */
+html[data-theme="dark"]{
+  --td-p-bg:#0d1719;--td-p-card:#172629;--td-p-ink:#f2f7f5;
+  --td-p-mute:#b9cbc6;--td-p-brand:#2dd4bf;--td-p-brand-soft:#12302e;
+  --td-p-line:rgba(94,234,212,.16);--bg:#0d1719;--card:#172629;
+  --ink:#f2f7f5;--mute:#b9cbc6;--line:rgba(94,234,212,.16);color-scheme:dark}
+html[data-theme="dark"] body{background:#0d1719 !important;color:#f2f7f5 !important}
+html[data-theme="dark"] .wrap{background:#172629 !important;border-color:rgba(94,234,212,.16) !important}
+html[data-theme="dark"] :is(.stat,.note){background:#1d3033 !important;border-color:rgba(94,234,212,.16) !important}
+html[data-theme="dark"] .box{background:rgba(15,118,110,.16) !important;border-color:rgba(94,234,212,.28) !important}
+
+/* v741: صفحات ثابتة بنفس اللوحة المحايدة الاحترافية */
+html[data-theme="dark"]{
+  --td-p-bg:#0f1214;--td-p-card:#191e21;--td-p-ink:#f4f6f6;
+  --td-p-mute:#b7bfc4;--td-p-brand:#63d8c9;--td-p-brand-soft:#1e2428;
+  --td-p-line:rgba(255,255,255,.08);--bg:#0f1214;--card:#191e21;
+  --ink:#f4f6f6;--mute:#b7bfc4;--line:rgba(255,255,255,.08);color-scheme:dark}
+html[data-theme="dark"] body{background:#0f1214 !important;color:#f4f6f6 !important}
+html[data-theme="dark"] .wrap{background:#191e21 !important;
+  border-color:rgba(255,255,255,.08) !important;box-shadow:none !important}
+html[data-theme="dark"] :is(.stat,.note){background:#1e2428 !important;
+  border-color:rgba(255,255,255,.08) !important}
+html[data-theme="dark"] .box{background:rgba(46,196,182,.08) !important;
+  border-color:rgba(255,255,255,.10) !important}
