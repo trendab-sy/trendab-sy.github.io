@@ -1,4 +1,4 @@
-const TD_VER="701";
+const TD_VER="708";
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -12,14 +12,14 @@ const SHELL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './favicon.ico',
-  './modules/site.css?v=701',
-  './modules/boot.js?v=701',
-  './modules/app.js?v=701',
-  './modules/pages.css?v=701',
-  './modules/pages.js?v=701',
-  './modules/v701.css?v=701',
-  './modules/v701.js?v=701',
-  './trendab-extras.js?v=701'
+  './modules/site.css?v=708',
+  './modules/boot.js?v=708',
+  './modules/app.js?v=708',
+  './modules/pages.css?v=708',
+  './modules/pages.js?v=708',
+  './modules/ui.css?v=708',
+  './modules/ui.js?v=708',
+  './trendab-extras.js?v=708'
 ]
 
 self.addEventListener('install', (e) => {

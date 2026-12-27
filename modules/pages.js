@@ -117,10 +117,12 @@
 
     if (eta) {
       var cleanEta = String(eta).replace(/^\s*(للمحلي\s*:?|توصيل)\s*/i, "").replace(/\s*للمحافظات\s*$/i, "").trim();
+      var etaRangeMatch = cleanEta.match(/^(?:من\s*)?(\d+)\s*(?:[–\-—]|إلى)\s*(\d+)\s*(أيام|يوم)(.*)$/);
+      var etaLabel = etaRangeMatch ? ("محلي · \u200f" + etaRangeMatch[1] + "\u200f–\u200f" + etaRangeMatch[2] + "\u200f " + etaRangeMatch[3] + etaRangeMatch[4]) : ("للمحلي: " + cleanEta.replace(/من\s*(\d+)\s*إلى\s*(\d+)/, "\u200f$1\u200f–\u200f$2\u200f"));
       var tb = document.getElementById("tdTbDeliveryText");
-      if (tb) tb.textContent = "للمحلي: " + cleanEta;
+      if (tb) tb.textContent = etaLabel;
       var ge = document.getElementById("govEtaLabel");
-      if (ge) ge.textContent = "للمحلي: " + cleanEta;
+      if (ge) ge.textContent = etaLabel;
     }
 
     if (sla) {
