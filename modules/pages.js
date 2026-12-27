@@ -1,3 +1,4 @@
+/* v732 theme */try{var __t=localStorage.getItem('trendab_theme_v1');if(__t==='dark'||(!__t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}
 /* TrendAB v662 — سكربت الصفحات الثابتة */
 
 /* ==== modules/site-identity.js ==== */
@@ -120,9 +121,9 @@
       var etaRangeMatch = cleanEta.match(/^(?:من\s*)?(\d+)\s*(?:[–\-—]|إلى)\s*(\d+)\s*(أيام|يوم)(.*)$/);
       var etaLabel = etaRangeMatch ? ("محلي · \u200f" + etaRangeMatch[1] + "\u200f–\u200f" + etaRangeMatch[2] + "\u200f " + etaRangeMatch[3] + etaRangeMatch[4]) : ("للمحلي: " + cleanEta.replace(/من\s*(\d+)\s*إلى\s*(\d+)/, "\u200f$1\u200f–\u200f$2\u200f"));
       var tb = document.getElementById("tdTbDeliveryText");
-      if (tb) tb.textContent = etaLabel;
+      if (tb) tb.innerHTML = window.tdEtaHtml ? window.tdEtaHtml(etaLabel) : etaLabel;
       var ge = document.getElementById("govEtaLabel");
-      if (ge) ge.textContent = etaLabel;
+      if (ge) ge.innerHTML = window.tdEtaHtml ? window.tdEtaHtml(etaLabel) : etaLabel;
     }
 
     if (sla) {
