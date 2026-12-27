@@ -150,15 +150,3 @@ html[data-theme="dark"] .wrap a:visited { color: var(--td-p-brand) !important; }
 }
 .td655-pfoot a { color: var(--td-p-brand) !important; text-decoration: none; font-weight: 800; }
 
-
-/* v732: static pages follow store theme */
-html[data-theme="dark"]{--bg:#0b0f14 !important;--card:#141b23 !important;--ink:#f3f4f6 !important;--mute:#cbd5e1 !important;--line:rgba(255,255,255,.12) !important;color-scheme:dark}
-html[data-theme="dark"] body{background:#0b0f14 !important;color:#f3f4f6 !important}
-html[data-theme="dark"] .wrap{background:#141b23 !important;border-color:rgba(255,255,255,.12) !important}
-html[data-theme="dark"] .box{background:rgba(15,118,110,.16) !important;border-color:rgba(45,212,191,.28) !important}
-
-/* v736: delivery range Arabic reading order — 3 on the right, read before 5 */
-.td686-eta-range{direction:rtl;unicode-bidi:bidi-override;display:inline-block}
-
-html body #govEtaLabel .td686-eta-range,html body #tdTbDeliveryText .td686-eta-range,html body #tdModalDeliveryText .td686-eta-range,html body .td686-eta-range.td686-eta-range{direction:rtl !important;unicode-bidi:bidi-override !important;display:inline-block !important}
-html body .td-eta-num{direction:ltr !important;unicode-bidi:isolate !important;display:inline-block !important}
