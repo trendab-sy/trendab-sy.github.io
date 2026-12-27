@@ -1,14 +1,14 @@
-const TD_VER="766";
+const TD_VER="767";
 const SHELL_CACHE = 'trendab-shell-v=' + TD_VER;
 const SHELL_ASSETS = [
   './',
   './manifest.json',
   './icon-48.png',
-  './modules/site.css?v=766',
-  './modules/boot.js?v=766',
-  './modules/app.js?v=766',
-  './modules/ui.css?v=766',
-  './modules/ui.js?v=766'
+  './modules/site.css?v=767',
+  './modules/boot.js?v=767',
+  './modules/app.js?v=767',
+  './modules/ui.css?v=767',
+  './modules/ui.js?v=767'
 ];
 
 // v765: precache للهيكل اللازم فقط — الصفحات الثابتة والأيقونات
@@ -97,7 +97,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Versioned code: stale-while-revalidate inside this version's cache only.
-  // A ?v=766 URL can only ever hold v747 bytes; an older query string is never
+  // A ?v=767 URL can only ever hold v747 bytes; an older query string is never
   // answered from, or written into, the v747 shell.
   if (isCode) {
     const reqVer = url.searchParams.get('v');
