@@ -1,0 +1,87 @@
+/* TrendAB v825 — طبقة الحركة والفخامة. ملف مستقل تماماً:
+   حذفه من index.html يرجّع كل شيء كما كان بالحرف. لا تغيير بأي لون أو خط أو مقاس. */
+
+:root{
+  --tdm-ease: cubic-bezier(.22,1,.36,1);
+  --tdm-ease-soft: cubic-bezier(.4,0,.2,1);
+  --tdm-d1: .28s; --tdm-d2: .55s; --tdm-d3: .8s;
+}
+
+/* كل ما تحتويه هذه الطبقة يعمل فقط إذا اشتغل الجافاسكربت (html.tdm) */
+html.tdm .tdm-rv{
+  opacity:0;
+  transform: translate3d(0, 16px, 0) scale(.995);
+  transition: opacity var(--tdm-d2) var(--tdm-ease-soft),
+              transform var(--tdm-d2) var(--tdm-ease);
+  transition-delay: var(--tdm-delay, 0ms);
+  will-change: opacity, transform;
+}
+html.tdm .tdm-rv.tdm-in{
+  opacity:1;
+  transform:none;
+}
+html.tdm .tdm-rv.tdm-done{ will-change:auto; }
+
+/* الهيرو: ظهور ناعم + زوم بطيء جداً داخل الصورة (فخامة بلا ثقل) */
+html.tdm .hero16x7{ overflow:hidden; }
+html.tdm .hero16x7 img{
+  animation: tdm-ken 20s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+  backface-visibility:hidden;
+}
+@keyframes tdm-ken{
+  from{ transform: scale(1) translateZ(0); }
+  to  { transform: scale(1.028) translateZ(0); }
+}
+html.tdm .hero16x7{ animation: tdm-fadein .7s var(--tdm-ease-soft) both; }
+@keyframes tdm-fadein{ from{opacity:0} to{opacity:1} }
+
+/* دوّات الهيرو: انتقال أنعم */
+.hero-dots > *{ transition: transform var(--tdm-d1) var(--tdm-ease), opacity var(--tdm-d1) ease; }
+
+/* عنوان كل قسم: خط صغير ينمو تحته */
+html.tdm .tdm-sec{ position:relative; }
+html.tdm .tdm-sec::after{
+  content:""; position:absolute; inset-inline-start:0; bottom:-6px; height:2px; width:0;
+  background: currentColor; opacity:.35; border-radius:2px;
+  transition: width .7s var(--tdm-ease);
+}
+html.tdm .tdm-sec.tdm-in::after{ width:38px; }
+
+/* الكروت: دخول متتالٍ + ضغطة واضحة + لمعة خفيفة على الصورة عند اللمس */
+html.tdm .pc{ transition: transform var(--tdm-d1) var(--tdm-ease), box-shadow var(--tdm-d1) var(--tdm-ease); }
+html.tdm .pc:active{ transform: scale(.985); }
+html.tdm .pc img{ transition: transform .6s var(--tdm-ease), filter .4s ease; }
+html.tdm .pc:active img{ transform: scale(1.02); }
+
+/* أزرار الشراء: نبضة ضوء واحدة عند الإضافة */
+@keyframes tdm-pop{ 0%{transform:scale(1)} 40%{transform:scale(1.06)} 100%{transform:scale(1)} }
+html.tdm .tdm-pop{ animation: tdm-pop .45s var(--tdm-ease); }
+
+/* الشريط السفلي: الأيقونة النشطة تنبض نبضة صغيرة */
+@keyframes tdm-nav{ 0%{transform:translateY(0)} 45%{transform:translateY(-3px)} 100%{transform:translateY(0)} }
+html.tdm .nav-btn.tdm-on svg, html.tdm .nav-btn.tdm-on i{ animation: tdm-nav .42s var(--tdm-ease); }
+
+/* هيكل تحميل بدل الفراغ الرمادي: لمعة ناعمة */
+html.tdm .tdm-skel{
+  position:relative; overflow:hidden; background:rgba(120,120,120,.10);
+}
+html.tdm .tdm-skel::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.28) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: tdm-sh 1.25s linear infinite;
+}
+@keyframes tdm-sh{ to{ transform: translateX(100%); } }
+
+/* دخول الصفحة عند التنقل */
+html.tdm body{ animation: tdm-page .45s var(--tdm-ease-soft) both; }
+@keyframes tdm-page{ from{ opacity:0; transform: translateY(6px);} to{ opacity:1; transform:none;} }
+
+/* لو المستخدم طالب تقليل الحركة: كل شيء يرجع فوراً بلا أي حركة */
+@media (prefers-reduced-motion: reduce){
+  html.tdm .tdm-rv{ opacity:1 !important; transform:none !important; transition:none !important; }
+  html.tdm .hero16x7 img{ animation:none !important; }
+  html.tdm body{ animation:none !important; }
+  html.tdm .tdm-skel::after{ animation:none !important; }
+}

@@ -48,7 +48,7 @@
       "name": "أحدث المنتجات",
       "short_name": "جديد",
       "description": "تصفح أحدث الإضافات",
-      "url": "./#/cat/newest",
+      "url": "./index.html?view=newest",
       "icons": [
         {
           "src": "icon-192.png",
@@ -61,7 +61,7 @@
       "name": "السلة",
       "short_name": "السلة",
       "description": "عرض سلة التسوق",
-      "url": "./#/cart",
+      "url": "./index.html?view=cart",
       "icons": [
         {
           "src": "icon-192.png",
