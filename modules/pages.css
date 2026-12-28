@@ -189,7 +189,7 @@ html[data-theme="dark"] .box{background:rgba(46,196,182,.08) !important;
   border-color:rgba(255,255,255,.10) !important}
 
 /* v767 — Cairo bundled locally (no external font request) */
-@font-face{font-family:'Cairo';font-style:normal;font-weight:400 900;font-display:swap;src:url('./fonts/cairo-ar.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:400 900;font-display:swap;src:url('../fonts/cairo-ar.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF}
 html,body{font-family:'Cairo','Tajawal','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif !important}
 
 /* v767 — image placeholder: grey box with the TrendAB mark only */
