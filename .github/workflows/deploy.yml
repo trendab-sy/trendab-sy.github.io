@@ -1,8 +1,6 @@
 name: Deploy site
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 */2 * * *'
   push:
     branches: [ main ]
     paths:
@@ -20,18 +18,17 @@ jobs:
           if [ -n "$LATEST" ]; then
             mkdir -p _tmp && unzip -oq "$LATEST" -d _tmp
             D=$(dirname "$(find _tmp -name index.html | head -1)")
-            cp -r "$D"/. .
+            if [ -f "$D/index.html" ]; then
+              cp -r "$D"/. .
+            else
+              echo "no index.html in zip"; exit 1
+            fi
             rm -rf _tmp
             find . -maxdepth 3 -name "*.zip" -delete
             rm -f app.js styles.css performance.js trendab-enhancements.js trendab-aipop.js \
                   modules/theme-and-motion.css modules/visual-search.js modules/visual-match.js modules/ui-polish.js
           fi
           touch .nojekyll
-      - name: Generate SEO product pages
-        run: |
-          if [ -f generate_product_pages.mjs ]; then
-            node generate_product_pages.mjs || echo "SEO generation skipped"
-          fi
       - name: Commit
         run: |
           git config user.name bot
@@ -47,4 +44,3 @@ jobs:
           echo "$FIREBASE_SA" > /tmp/sa.json
           export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
           npx --yes firebase-tools@13 deploy --only hosting --project bushra-online-4f2d7 --non-interactive
-          
