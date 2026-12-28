@@ -8,7 +8,7 @@
 
   function isPriority(im) {
     if (!im || !im.closest) return false;
-    return !!im.closest("#heroSlidesBar,#heroSlidesTrack,.hero16x7,#singleHeroBannerBox,#noonDealsSection,#productModal");
+    return !!im.closest("#heroSlidesBar,#heroSlidesTrack,.hero16x7,#singleHeroBannerBox,#noonDealsSection,#productModal,#modalThumbsRow,#modalColors");
   }
 
   function markImg(im) {
