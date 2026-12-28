@@ -1,190 +1,132 @@
-const TD_VER="834";
-const SHELL_CACHE = 'trendab-shell-v' + TD_VER;
-const SHELL_ASSETS = [
-  './',
-  './manifest.json',
-  './icon-48.png',
-  './modules/site.css?v=' + TD_VER,
-  './modules/v830-lite.js?v=' + TD_VER,
-  './modules/boot.js?v=' + TD_VER,
-  './modules/app.js?v=' + TD_VER,
-  './modules/ui.css?v=' + TD_VER,
-  './modules/ui.js?v=' + TD_VER,
-  './modules/v815.css?v=' + TD_VER,
-  './modules/v815.js?v=' + TD_VER,
-  './modules/deeplink-cat.js?v=' + TD_VER,
-  './modules/banner-fix.js?v=' + TD_VER,
-  './modules/v833-motion.css?v=' + TD_VER,
-  './modules/v833-pages.js?v=' + TD_VER,
-  './fonts/cairo-ar.woff2',
-  './catalog.json'
-];
-
-// v765: precache للهيكل اللازم فقط — الصفحات الثابتة والأيقونات
-// الكبيرة تُخزَّن عند زيارتها فعليًا، لا بأول فتح على حساب البيانات.
-// v747 cache transition hardening:
-// - precache each shell asset independently (cache:'default' — versioned URLs
-//   are immutable, so HTTP cache reuse is safe and avoids re-downloading
-//   ~457KB gzip on every release over slow networks), so one failed asset
-//   cannot abort the whole shell;
-// - read/write only this version's cache, never an older version's cache, so an
-//   unversioned asset cannot be served mixed from a previous release;
-// - activate immediately, delete every older cache, and claim open clients.
-// User data (cart, wishlist, account, sync) lives outside Cache Storage and is
-// never touched here, so upgrading needs no data clearing.
-function shellMatch(req) {
-  return caches.open(SHELL_CACHE).then((c) => c.match(req));
-}
-function shellPut(req, res) {
-  if (!res || !res.ok) return Promise.resolve();
-  const copy = res.clone();
-  return caches.open(SHELL_CACHE).then((c) => c.put(req, copy)).catch(function () {});
-}
-
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) =>
-      Promise.all(SHELL_ASSETS.map((asset) =>
-        fetch(new Request(asset, { cache: 'default' }))
-          .then((res) => (res && res.ok ? cache.put(asset, res) : null))
-          .catch(function () { return null; })
-      ))
-    )
-  );
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.map((k) => (k === SHELL_CACHE ? null : caches.delete(k))))
-    ).then(function () {
-      return self.clients.claim();
-    }).then(function () {
-      return self.clients.matchAll({ type: 'window' }).then(function (clients) {
-        clients.forEach(function (client) {
-          try { client.postMessage({ type: 'SW_UPDATED', v: TD_VER }); } catch (_) {}
-        });
-      });
-    })
-  );
-});
-
-function fetchWithTimeout(req, ms) {
-  return new Promise((resolve, reject) => {
-    const ctrl = ('AbortController' in self) ? new AbortController() : null;
-    const timer = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} reject(new Error('timeout')); }, ms);
-    fetch(new Request(req.url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })).then((res) => {
-      clearTimeout(timer);
-      resolve(res);
-    }, (err) => {
-      clearTimeout(timer);
-      reject(err);
-    });
-  });
-}
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  const path = url.pathname || '';
-  if (path.startsWith('/__/')) return;
-  const isHtml = req.mode === 'navigate' || path === '/' || path.endsWith('/') || path.endsWith('.html');
-  const isCode = /\.(js|css)$/i.test(path) || /(?:trendab-core|trendab-extras|security-shield|sw)\.js/i.test(path);
-
-  if (req.mode === 'navigate') {
-    const deep = /^\/p\/([^\/]+)\/?$/.exec(path);
-    if (deep) {
-      let id = deep[1];
-      try { id = decodeURIComponent(id); } catch (_) {}
-      e.respondWith(Response.redirect('/?p=' + encodeURIComponent(id), 302));
-      return;
-    }
-  }
-
-  // Versioned code: stale-while-revalidate inside this version's cache only.
-  // A ?v=834 URL can only ever hold v747 bytes; an older query string is never
-  // answered from, or written into, the v747 shell.
-  if (isCode) {
-    const reqVer = url.searchParams.get('v');
-    if (reqVer && reqVer !== TD_VER) {
-      e.respondWith(fetch(new Request(req.url, { cache: 'no-store' })).catch(() => shellMatch(req)));
-      return;
-    }
-    // v747: كود مرقّم بالإصدار ثابت المحتوى — كاش أولًا بلا إعادة تحميل
-    // خلفية تنافس البيانات والصور على شبكة بطيئة عند كل فتح.
-    e.respondWith(
-      shellMatch(req).then((cached) => cached || fetch(req).then((res) => {
-        shellPut(req, res);
-        return res;
-      }))
-    );
-    return;
-  }
-
-  // Navigation: network-first (3.5s) so a new release is picked up without
-  // clearing data; the fresh HTML refreshes this version's offline shell, and
-  // the shell is only the offline fallback.
-  if (isHtml) {
-    // v768: navigation is network-first (3s). A fresh release always wins on the
-    // first load; the cached shell is only the fallback when the network fails.
-    e.respondWith((async function () {
-      try {
-        const res = await fetchWithTimeout(req, 3000);
-        if (res && res.ok) {
-          if (path === '/' || path.endsWith('/index.html') || path.endsWith('/about.html') ||
-              path.endsWith('/privacy.html') || path.endsWith('/terms.html')) {
-            shellPut(req, res.clone());
-          }
-          return res;
-        }
-      } catch (_) {}
-      const c = await shellMatch(req);
-      if (c) return c;
-      const idx = (await shellMatch('./index.html')) || (await shellMatch('./'));
-      if (idx) return idx;
-      return new Response('غير متاح دون اتصال', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    })());
-    return;
-  }
-
-  if (/\.(?:png|jpg|jpeg|webp|svg|json)$/i.test(path) && !path.includes('/img/')) {
-    e.respondWith(
-      shellMatch(req).then((c) => c || fetch(req).then((res) => {
-        shellPut(req, res);
-        return res;
-      }).catch(function () { return c; }))
-    );
-  }
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const data = (event.notification && event.notification.data) || {};
-  let targetUrl = data.url || data.targetUrl || data.click_action || '';
-  if (!targetUrl && data.productId) {
-    targetUrl = '/?p=' + encodeURIComponent(String(data.productId));
-  } else if (!targetUrl && data.targetTab === 'ext_order') {
-    targetUrl = '/?open=ext_order';
-  } else if (!targetUrl && data.targetTab) {
-    targetUrl = '/?tab=' + encodeURIComponent(String(data.targetTab));
-  }
-  if (!targetUrl) targetUrl = '/';
-  let fullUrl = new URL(targetUrl, self.location.origin); if (fullUrl.origin !== self.location.origin) fullUrl = new URL('/', self.location.origin); fullUrl = fullUrl.href;
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
-      for (const client of clientsList) {
-        if (client.url && client.url.startsWith(self.location.origin) && 'focus' in client) {
-          if ('navigate' in client) {
-            return client.navigate(fullUrl).then((c) => (c || client).focus()).catch(() => client.focus());
-          }
-          return client.focus();
-        }
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(fullUrl);
-    })
-  );
-});
+'use strict';
+/* TrendAB v845 — Service Worker
+   هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
+   اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
+const TD_VER='845';
+const SHELL='trendab-shell-v'+TD_VER;
+const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
+const IMG_LIMIT=260;
+const CORE=['./','./index.html','./assets/app.css?v='+TD_VER,'./assets/app.js?v='+TD_VER];
+const OPTIONAL=['./fonts/cairo-ar.woff2','./manifest.json?v='+TD_VER,'./icon-48.png',
+ './icon-96.png','./icon-192.png','./icon-512.png','./favicon.ico',
+ './img/cat-women.webp','./img/cat-men.webp','./img/cat-kids.webp','./img/cat-acc.webp',
+ './img/cat-watches.webp','./img/cat-all.webp','./img/ai-logo.png',
+ './img/shamcash-logo.jpg','./about.html','./privacy.html','./terms.html','./404.html'];
+self.addEventListener('install',e=>{
+ e.waitUntil((async()=>{const cache=await caches.open(SHELL);
+  /* ذري: فشل أي ملف نواة يُفشل التثبيت ويبقى الإصدار القديم يعمل */
+  await cache.addAll(CORE);
+  await self.skipWaiting()})())});
+self.addEventListener('message',e=>{
+ if(e.data&&e.data.type==='precache-optional'){
+  e.waitUntil((async()=>{const cache=await caches.open(SHELL);
+   await Promise.allSettled(OPTIONAL.map(async u=>{
+    if(await cache.match(u))return;await cache.add(u)}))})())}});
+self.addEventListener('activate',e=>{
+ e.waitUntil((async()=>{
+  const keys=await caches.keys();
+  /* ترحيل صور النسخ القديمة للكاش الثابت بدل مسحها وإعادة تنزيلها */
+  const imgCache=await caches.open(IMAGES);
+  for(const k of keys.filter(k=>k.startsWith('trendab-images-')&&k!==IMAGES)){
+   try{const old=await caches.open(k);
+    for(const req of await old.keys()){
+     if(!(await imgCache.match(req))){
+      const res=await old.match(req);if(res)await imgCache.put(req,res)}}}
+   catch(err){}}
+  /* إبقاء هيكل النسخة الحالية والسابقة فقط: صفحة قديمة مفتوحة لا تنكسر */
+  const shells=keys.filter(k=>k.startsWith('trendab-shell-')&&k!==SHELL);
+  const keepShell=shells[shells.length-1];
+  await Promise.all(keys.filter(k=>k.startsWith('trendab-')&&k!==SHELL&&
+   k!==IMAGES&&k!==keepShell).map(k=>caches.delete(k)));
+  await self.clients.claim()})())});
+async function trimImages(cache){const keys=await cache.keys();
+ if(keys.length>IMG_LIMIT)
+  await Promise.all(keys.slice(0,keys.length-IMG_LIMIT).map(k=>cache.delete(k)))}
+self.addEventListener('fetch',e=>{
+ const req=e.request;if(req.method!=='GET')return;
+ const url=new URL(req.url);
+ /* بيانات وطلبات وملفات تحقق: شبكة فقط، لا كاش أبدًا */
+ if(url.hostname.endsWith('firebaseio.com')||url.pathname.includes('/api/')||
+    url.pathname==='/.well-known/assetlinks.json'||url.pathname==='/robots.txt'||
+    url.pathname==='/sitemap.xml')return;
+ if(req.mode==='navigate'){
+  e.respondWith((async()=>{
+   const cache=await caches.open(SHELL);
+   const isPolicy=/^\/(about|privacy|terms)\.html$/.test(url.pathname);
+   const cacheKey=isPolicy?url.pathname:'./index.html';
+   const cached=await cache.match(cacheKey);
+   const net=fetch(req).then(async fresh=>{
+     if(fresh.ok&&(isPolicy||url.pathname==='/'||url.pathname==='/index.html'))
+       cache.put(cacheKey,fresh.clone());
+     return fresh});
+   if(!cached){
+    try{const fresh=await net;
+     if(!fresh.ok&&isPolicy)return offlinePage();
+     return fresh}
+    catch(err){return offlinePage()}}
+   /* كاش فورًا وتحديث بالخلفية: الفتح الدافئ لا ينتظر الشبكة أبدًا */
+   e.waitUntil(net.catch(()=>null));
+   return cached})());
+  return}
+ const isImage=req.destination==='image'||
+  /\.(webp|png|jpe?g|svg|ico)$/i.test(url.pathname)||url.hostname==='wsrv.nl';
+ if(isImage){
+  e.respondWith((async()=>{
+   const shell=await caches.open(SHELL);const inShell=await shell.match(req);
+   if(inShell)return inShell;
+   const cache=await caches.open(IMAGES);
+   const hit=await cache.match(req);
+   if(hit){ /* تحديث ترتيب الاستخدام: تقليم الأقل استخدامًا لا الأقدم */
+    cache.delete(req).then(()=>cache.put(req,hit.clone())).catch(()=>{});
+    return hit}
+   const fresh=await fetch(req);
+   if(fresh.ok||fresh.type==='opaque')
+    cache.put(req,fresh.clone()).then(()=>trimImages(cache));
+   return fresh})());
+  return}
+ /* أصول ثابتة معروفة فقط من نفس الأصل */
+ if(url.origin===location.origin&&
+    /\.(css|js|woff2|json)$/i.test(url.pathname)){
+  e.respondWith((async()=>{const cache=await caches.open(SHELL);
+   const hit=await cache.match(req,{ignoreSearch:false});if(hit)return hit;
+   const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());
+   return fresh})())}});
+/* نقر إشعار (اشتراكات قديمة من نسخ سابقة على نفس الأصل): وجهة من نفس
+   الأصل فقط، والروابط القديمة /?p= و/?tab= تُترجم لراوتر المتجر الحالي
+   /p/<id>/ وصفحات hash المعروفة، وما عداها يعود للرئيسية. لا معالج push
+   هنا: الاشتراك والإرسال يحتاجان لوحة/خادمًا وسياسة خصوصية محدثة. */
+self.addEventListener('notificationclick',e=>{
+ e.notification.close();
+ const d=(e.notification&&e.notification.data)||{};
+ const tabs={cart:'#/cart',checkout:'#/checkout',fav:'#/fav',
+  account:'#/account',track:'#/track',ext_order:'#/track'};
+ let target='/';
+ const raw=d.url||d.targetUrl||d.click_action||'';
+ if(raw){
+  try{const u=new URL(raw,self.location.origin);
+   if(u.origin===self.location.origin){
+    const p=u.searchParams.get('p'),tab=u.searchParams.get('tab');
+    if(p)target='/p/'+encodeURIComponent(p)+'/';
+    else if(tab&&tabs[tab])target='/'+tabs[tab];
+    else target=u.pathname+u.search+u.hash}}
+  catch(err){}}
+ else if(d.productId)target='/p/'+encodeURIComponent(String(d.productId))+'/';
+ else if(d.targetTab&&tabs[d.targetTab])target='/'+tabs[d.targetTab];
+ const full=new URL(target,self.location.origin).href;
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true})
+  .then(list=>{
+   for(const c of list){
+    if(c.url&&c.url.startsWith(self.location.origin)&&'focus'in c){
+     if('navigate'in c)
+      return c.navigate(full).then(n=>(n||c).focus()).catch(()=>c.focus());
+     return c.focus()}}
+   if(self.clients.openWindow)return self.clients.openWindow(full)}))});
+function offlinePage(){
+ return new Response('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+
+  '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<title>TrendAB | تريند أَب</title></head>'+
+  '<body style="font-family:system-ui,sans-serif;text-align:center;padding:48px 20px">'+
+  '<h1 style="font-size:20px">لا اتصال بالإنترنت</h1>'+
+  '<p>تحقق من الاتصال ثم أعد المحاولة.</p>'+
+  '<p><a href="/" style="color:#0f766e;font-weight:800">العودة للمتجر</a></p>'+
+  '</body></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}})}
