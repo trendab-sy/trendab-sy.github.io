@@ -1,0 +1,272 @@
+/* TrendAB v833 — True independent subpages (#td725HomeSections hidden!),
+   SHEIN/Taswouk-inspired progressive shimmer & smooth 60fps micro-interactions.
+   Zero stray scroll line. Zero opacity:0 hiding cards during scroll. */
+
+:root {
+  --td833-teal: #0d7a6d;
+  --td833-teal-hi: #14b8a6;
+  --td833-ease: cubic-bezier(.22, 1, .36, 1);
+  --td833-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* 1. Independent subpage lock: hide EVERY homepage-only block (including #td725HomeSections!) */
+body.td831-subpage #td725HomeSections,
+body.td831-subpage #td610Home,
+body.td831-subpage #heroSlidesBar,
+body.td831-subpage #heroSlidesDots,
+body.td831-subpage #singleHeroBannerBox,
+body.td831-subpage #noonDealsSection,
+body.td831-subpage #tdCuratedRails,
+body.td831-subpage #tdRecentlyViewedSec,
+body.td831-subpage #tdCategoryHero,
+body.td831-subpage #tdCatRail,
+body.td831-subpage #temuTrustBar,
+body.td831-subpage #featuredCarouselSection,
+body.td831-subpage #flashDealsSection,
+body.td831-subpage #categoriesGridSection,
+body.td831-subpage #customButtonsStrip,
+body.td831-subpage #circularStoryRow,
+body.td831-subpage #tdExtOrderHub,
+body.td831-subpage #tdRailBootSkel,
+body.td831-subpage #tdBrowserAppBanner {
+  display: none !important;
+}
+
+/* Dedicated independent page container for #/section/* and #/category/* */
+#td831SecPage {
+  display: none;
+  padding: 10px 12px 96px;
+  min-height: 60vh;
+  animation: td833SlideUp .24s var(--td833-ease);
+}
+body.td831-sec-on #td831SecPage { display: block !important; }
+body.td831-sec-on #tdCategoryPage,
+body.td831-sec-on #productGrid,
+body.td831-sec-on #emptyProducts,
+body.td831-sec-on #td725HomeSections { display: none !important; }
+
+/* Quick sort pill strip inside independent page */
+.td832-sort-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 12px;
+  scrollbar-width: none;
+}
+.td832-sort-strip::-webkit-scrollbar { display: none; }
+.td832-sort-pill {
+  flex: 0 0 auto;
+  border: 1px solid rgba(15, 23, 42, .12);
+  background: var(--card-bg, #fff);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .15s var(--td833-ease), background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+[data-theme="dark"] .td832-sort-pill {
+  background: #131c26;
+  border-color: rgba(255, 255, 255, .12);
+}
+.td832-sort-pill.is-active {
+  background: var(--td833-teal);
+  color: #fff;
+  border-color: var(--td833-teal);
+  box-shadow: 0 4px 12px rgba(13, 122, 109, .26);
+}
+.td832-sort-pill:active { transform: scale(.94); }
+
+.td831-sec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .td831-sec-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Cards with progressive shimmer placeholder while image downloads */
+@keyframes td833Shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.td831-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg, #fff);
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform .18s var(--td833-ease), box-shadow .2s var(--td833-ease), border-color .18s ease;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+}
+[data-theme="dark"] .td831-card {
+  background: #111820;
+  border-color: rgba(255, 255, 255, .08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+.td831-card:active { transform: scale(.968); }
+@media (hover: hover) {
+  .td831-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(13, 122, 109, .12);
+    border-color: rgba(13, 122, 109, .24);
+  }
+  .td831-card:hover .td831-card-img img { transform: scale(1.045); }
+}
+.td831-card-img {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(100deg, #eeece9 30%, #f7f6f4 50%, #eeece9 70%);
+  background-size: 200% 100%;
+  animation: td833Shimmer 1.5s linear infinite;
+  overflow: hidden;
+}
+[data-theme="dark"] .td831-card-img {
+  background: linear-gradient(100deg, #161f29 30%, #1f2b38 50%, #161f29 70%);
+  background-size: 200% 100%;
+}
+.td831-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s var(--td833-ease);
+}
+.td831-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(13, 122, 109, .92);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+}
+.td831-badge.disc {
+  background: linear-gradient(135deg, #e11d48, #f43f5e);
+}
+.td831-card-body {
+  padding: 9px 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.td831-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.td831-card-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--td833-teal);
+}
+[data-theme="dark"] .td831-card-price { color: #2dd4bf; }
+.td831-card-old {
+  font-size: 11px;
+  opacity: .55;
+  text-decoration: line-through;
+  margin-right: 6px;
+}
+
+/* Shimmer skeleton card while products are loading from network (SHEIN style) */
+.td833-skel-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, .06);
+  background: var(--card-bg, #fff);
+}
+[data-theme="dark"] .td833-skel-card { background: #111820; border-color: rgba(255,255,255,.06); }
+.td833-skel-img {
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(100deg, #eeece9 30%, #f7f6f4 50%, #eeece9 70%);
+  background-size: 200% 100%;
+  animation: td833Shimmer 1.4s linear infinite;
+}
+[data-theme="dark"] .td833-skel-img {
+  background: linear-gradient(100deg, #161f29 30%, #22303f 50%, #161f29 70%);
+  background-size: 200% 100%;
+}
+.td833-skel-line {
+  height: 12px;
+  margin: 10px 10px 6px;
+  border-radius: 6px;
+  background: #e7e5e4;
+}
+.td833-skel-line.short { width: 52%; margin-bottom: 12px; }
+[data-theme="dark"] .td833-skel-line { background: #1e293b; }
+
+/* 2. Smooth 60fps micro-animations (ZERO opacity:0 on scroll!) */
+@keyframes td833SlideUp {
+  from { opacity: .01; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes td833PopIn {
+  from { opacity: .01; transform: translate3d(0, 16px, 0) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes td833HeartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.32); }
+  70% { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+@keyframes td833BadgePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.36); }
+  100% { transform: scale(1); }
+}
+#productModal:not(.hidden) > div { animation: td833PopIn .24s var(--td833-ease); }
+.td832-heart-pop { animation: td833HeartPop .36s var(--td833-spring); }
+.td832-badge-pop { animation: td833BadgePop .38s var(--td833-spring); }
+
+.pc, #tdCatPageGrid article, .td-deal-card, .td-deal-hero, #tdQuickChipsSlot button, #tdCatRail a, #tdCatRail button, #tdPsbBtn, #modalAddToCartBtn {
+  transition: transform .16s var(--td833-ease), box-shadow .2s ease, border-color .16s ease, background-color .16s ease;
+}
+.pc:active, #tdCatPageGrid article:active, .td-deal-card:active, #tdQuickChipsSlot button:active, #tdPsbBtn:active, #modalAddToCartBtn:active {
+  transform: scale(.965);
+}
+
+/* 3. Modal images always visible & color swatch ring snap */
+#modalGalleryTrack img, #modalThumbsRow img, #modalColors img {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#modalColors button { transition: transform .16s var(--td833-spring), border-color .16s ease, box-shadow .16s ease; }
+#modalColors button[aria-pressed="true"] {
+  border-color: var(--td833-teal) !important;
+  box-shadow: 0 0 0 2.5px rgba(13, 122, 109, .34) !important;
+  transform: scale(1.04);
+}
+#modalColors button[aria-pressed="false"] { box-shadow: none !important; }
+
+/* 4. Single crisp add-to-cart toast */
+body.td831-has-upsell #toastBanner,
+body.td831-has-upsell #tdAddToast,
+body.td831-has-upsell #tdMiniCartToast { display: none !important; }
+
+/* 5. Make sure stray #td832ScrollBar can NEVER appear */
+#td832ScrollBar { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .td831-card-img, .td833-skel-img { animation: none; }
+}

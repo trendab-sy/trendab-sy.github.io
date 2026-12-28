@@ -1,4 +1,4 @@
-const TD_VER="832";
+const TD_VER="834";
 const SHELL_CACHE = 'trendab-shell-v' + TD_VER;
 const SHELL_ASSETS = [
   './',
@@ -14,8 +14,8 @@ const SHELL_ASSETS = [
   './modules/v815.js?v=' + TD_VER,
   './modules/deeplink-cat.js?v=' + TD_VER,
   './modules/banner-fix.js?v=' + TD_VER,
-  './modules/v832-motion.css?v=' + TD_VER,
-  './modules/v832-pages.js?v=' + TD_VER,
+  './modules/v833-motion.css?v=' + TD_VER,
+  './modules/v833-pages.js?v=' + TD_VER,
   './fonts/cairo-ar.woff2',
   './catalog.json'
 ];
@@ -106,7 +106,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Versioned code: stale-while-revalidate inside this version's cache only.
-  // A ?v=832 URL can only ever hold v747 bytes; an older query string is never
+  // A ?v=834 URL can only ever hold v747 bytes; an older query string is never
   // answered from, or written into, the v747 shell.
   if (isCode) {
     const reqVer = url.searchParams.get('v');
