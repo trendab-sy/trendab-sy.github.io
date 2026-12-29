@@ -117,7 +117,7 @@ html[data-theme=dark] .tab.on{color:#63d8c9}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .slide img.ld{opacity:1}
 .slide .ph-logo{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-weight:300;letter-spacing:.22em;font-size:13px;opacity:.16;pointer-events:none;transition:opacity .3s}
-.slide:has(img.ld) .ph-logo{opacity:0}
+.slide:has(img.ld) .ph-logo,.slide.img-ready .ph-logo{opacity:0}
 .slide-txt{position:absolute;bottom:14px;inset-inline-start:16px;inset-inline-end:16px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45);z-index:2}
 .slide-badge{display:inline-block;background:var(--brand-deep);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:6px}
 .slide-title{font-size:19px;font-weight:900;line-height:1.35}
@@ -253,7 +253,7 @@ html[data-theme=dark] .prod-tabs button.on{color:#63d8c9}
 .gallery img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 .gallery img.main.ld{opacity:1}
 .gallery .ph-logo{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-weight:300;letter-spacing:.22em;font-size:13px;opacity:.16;pointer-events:none;transition:opacity .3s}
-.gallery:has(img.main.ld) .ph-logo{opacity:0}
+.gallery:has(img.main.ld) .ph-logo,.gallery.img-ready .ph-logo{opacity:0}
 .gallery .fav-btn{top:10px;inset-inline-start:10px;inset-inline-end:auto;width:36px;height:36px;background:rgba(90,100,105,.38);color:#fff}
 .gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;z-index:3;color:#333}
 .gal-prev{inset-inline-start:10px}.gal-next{inset-inline-end:10px}
@@ -444,7 +444,8 @@ html[data-theme=dark] .app-card .t2{color:#9fc9c2}
 .sec-head h2{font-size:17px}
 .card .nm{height:2.75em}
 .price-row{gap:5px}.origin-chip{padding:2px 6px}
-.floaters{inset-inline-end:8px;bottom:calc(var(--bottom-h) + 10px + env(safe-area-inset-bottom));gap:8px}
+.floaters{inset-inline-end:8px;bottom:calc(var(--bottom-h) + 18px + env(safe-area-inset-bottom));gap:8px}
+@media(min-width:900px){.floaters{bottom:calc(var(--bottom-h) + 10px + env(safe-area-inset-bottom))}}
 .float-btn{width:41px;height:41px}.float-btn.wa{width:43px;height:43px}.float-btn.top{width:35px;height:35px}
 .drawer{width:min(86vw,340px)}
 .dlink{padding:10px}
@@ -561,7 +562,7 @@ html[data-theme=dark] .footer .tag{color:var(--muted)}
 .prod-trust{flex-wrap:wrap;gap:6px 10px;font-size:11.5px;white-space:normal;line-height:1.5}
 .bottom-nav{box-shadow:0 -4px 18px rgba(0,0,0,.06);border-radius:14px 14px 0 0}
 .btn-global-start{padding:12px;font-weight:900;font-size:14px;border-radius:12px}
-.page:has(>.footer){padding-bottom:0}
+.page:has(>.footer),.page.has-footer{padding-bottom:0}
 .tab.deals{color:#78716c}.tab.deals.on{color:var(--red)}
 .gov-select{width:104px}
 .circles{gap:8px}.circle{flex:0 0 64px;min-width:64px;width:64px}
@@ -1400,8 +1401,8 @@ body.drawer-open .floaters,body.overlay-open .floaters{display:none}
 .pdetails summary::-webkit-details-marker{display:none}
 .pdetails summary::after{content:"‹";font-size:20px;color:var(--muted);transition:transform .25s}
 .pdetails[open] summary::after{transform:rotate(-90deg)}
-.chat-box,.ai-box{padding-bottom:96px}
-.quick-prompts{margin-bottom:84px}
+.chat-box,.ai-box{padding-bottom:14px}
+.quick-prompts{margin-bottom:10px}
 .composer{bottom:calc(64px + env(safe-area-inset-bottom))}
 
 /* v871 — إرجاع تصميم التذييل المعتمد v842 تحت أزرار الطلب العالمي:

@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v886 (مزامنة حساب موحّدة: دمج لا يمسح، محادثة وطلبات بالحساب) — محرك نظيف: حالة واحدة، راوتر hash + روابط /p/ و/c/، صفحات مستقلة.
+/* TrendAB v887 (إصلاحات تدقيق v886: أقسام فارغة، canonical، :has، totalUsd، prerender) — محرك نظيف: حالة واحدة، راوتر hash + روابط /p/ و/c/، صفحات مستقلة.
    صفر مراقبين ومؤقتات دائمة وإعادة تحميل ذاتية. */
-const VER='886';
-const LEGAL=Object.freeze({version:'2026-12-29-v886',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
+const VER='887';
+const LEGAL=Object.freeze({version:'2026-12-29-v887',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
 const RTDB='https://bushra-online-4f2d7-default-rtdb.firebaseio.com';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,7 +91,7 @@ const state={
  prod:{id:null,color:'',size:'',qty:1,img:0,tab:'product',reviews:null},
  draft:Object.assign({name:'',phone:'',gov:'',address:'',notes:'',coupon:'',consent:false,method:'direct',shamRef:'',intl:false,countryCode:'+963'},lsGet(K.draft,{})),
  couponApplied:null,tsToken:'',tsState:'idle',tsWidgetId:null,placing:false,more:{},pendingOrderId:null,lastRouteKey:null,
- partial:false,missingCount:0,navDepth:0,userMoved:false,configFresh:false,aiMsgs:[],aiBusy:false,aiFallback:'',aiDraft:'',chatMsgs:[],chatBusy:false,chatStatus:'',chatDraft:'',notifs:lsGet('bushra_notifs_v1',[]),notifUnread:0,visual:{url:'',results:null,ranked:[],sim:{},busy:false,progress:'',pct:0,seq:0,phase:'idle',crop:null,sort:'best',ar:0,regions:[],regionIdx:-1},globalStore:'shein',catsOpen:'',heavyIdxs:[],heavyLoading:false};
+ partial:false,missingCount:0,catalogComplete:false,navDepth:0,userMoved:false,configFresh:false,aiMsgs:[],aiBusy:false,aiFallback:'',aiDraft:'',chatMsgs:[],chatBusy:false,chatStatus:'',chatDraft:'',notifs:lsGet('bushra_notifs_v1',[]),notifUnread:0,visual:{url:'',results:null,ranked:[],sim:{},busy:false,progress:'',pct:0,seq:0,phase:'idle',crop:null,sort:'best',ar:0,regions:[],regionIdx:-1},globalStore:'shein',catsOpen:'',heavyIdxs:[],heavyLoading:false};
 
 function migrateCart(items){ /* ترحيل صيغة قديمة size:"مقاس • لون" */
  if(!Array.isArray(items))return[];
@@ -217,14 +217,15 @@ function observeImgs(root=document){
   else if(im.dataset.defer){ /* شرائح بانر جارة: بعد استقرار أول شاشة */
    setTimeout(()=>{if(im.isConnected&&!im.classList.contains('ld'))queueImg(im)},1200)}
   else imgIO.observe(im)})}
+const markReady=im=>{im.classList.add('ld');try{im.closest('.slide,.gallery')?.classList.add('img-ready')}catch(e){}};
 function startImg(im,done){
  const finish=()=>{if(!im.dataset.done){im.dataset.done='1';done()}};
  setTimeout(finish,9000); /* صورة عالقة لا تحبس الطابور كله */
  if(im.dataset.imgkey){const src=dataImgs.get(im.dataset.imgkey);
-  im.onload=()=>{if(im.naturalWidth)im.classList.add('ld');finish()};
+  im.onload=()=>{if(im.naturalWidth)markReady(im);finish()};
   im.onerror=()=>{im.remove();finish()};
   if(src)im.src=src;else{im.remove();finish()}
-  if(im.complete&&im.naturalWidth)im.classList.add('ld');
+  if(im.complete&&im.naturalWidth)markReady(im);
   return}
  const src=im.dataset.src;if(!src){finish();return}
  const raw=im.dataset.raw||'';
@@ -251,7 +252,7 @@ function startImg(im,done){
    if(!pre.naturalWidth){tryLoad(idx+1);return}
    if(!im.isConnected){finish();return}
    im.removeAttribute('srcset');im.src=pre.currentSrc||tries[idx];
-   im.classList.add('ld');finish()};
+   markReady(im);finish()};
   pre.onerror=fail;
   pre.src=tries[idx];
   if(pre.complete&&pre.naturalWidth)pre.onload()};
@@ -358,7 +359,7 @@ function transformConfig(c){
  config.promoEnabled=boolish(config.promoEnabled);
  return config}
 /* نسخة التخزين: بلا صور data: وبلا كود/نسبة كوبون على الجهاز */
-const lightForStore=t=>({version:t.version,config:(()=>{const c={...t.config};
+const lightForStore=t=>({version:t.version,complete:t.complete!==undefined?!!t.complete:('missing' in t?(t.missing||0)===0:false),config:(()=>{const c={...t.config};
    delete c.promoCouponCode;delete c.promoCouponPercent;return c})(),
  products:sanitizePricing(t.products.filter(p=>!productHasData(p)))});
 const productHasData=p=>p.image.startsWith('data:')||
@@ -367,7 +368,7 @@ const productHasData=p=>p.image.startsWith('data:')||
 function sanitizePricing(list){for(const p of list||[]){if(!p)continue;
   if(+p.sourceSar>0&&!(+p.fixedSyp>0))p.fixedSyp=(+p.sourceSar+sarFee())*sarRate()+(+p.profitSyp||0);
   delete p.sourceSar;delete p.profitSyp;if(p.priceMode==='SAR')p.priceMode='SYP'}return list}
-function applyData(t){state.config=t.config||{}; /* قبل التسعير: sarFee/sarRate من نفس الإعدادات */
+function applyData(t){state.catalogComplete=t.complete!==undefined?!!t.complete:('missing' in t?(t.missing||0)===0:false);state.config=t.config||{}; /* قبل التسعير: sarFee/sarRate من نفس الإعدادات */
  sanitizePricing(t.products);t.products.forEach(p=>{p.sizes=cleanSizes(p)});state.products=t.products;
  if(state.route.name==='checkout')setTimeout(()=>mountTurnstile(),0);state.byId=new Map(t.products.map(p=>[p.id,p]));state.configFresh=!!t.freshConfig;state.version=t.version;state.loaded=true;
  if(!state.couponApplied&&state.draft.coupon&&state.config.promoEnabled&&
@@ -494,8 +495,8 @@ async function loadHeavy(){
   catch(e){state.heavyIdxs.push(ix)}}
  state.products.sort((a,b)=>(a._ix??1e9)-(b._ix??1e9));
  state.partial=state.heavyIdxs.length>0;state.missingCount=state.heavyIdxs.length;
- state.heavyLoading=false;
- if(added){const t={products:state.products,config:state.config,version:state.version};
+ state.heavyLoading=false;if(!state.partial){state.catalogComplete=true;rebuildCats()}
+ if(added){const t={products:state.products,config:state.config,version:state.version,complete:state.catalogComplete};
   idbSet('catalog',lightForStore(t));
   const heavy=state.products.filter(productHasData);
   if(heavy.length)idbSet('catalog-heavy',{version:state.version,products:heavy});
@@ -516,7 +517,7 @@ async function loadData(force=false){
     const ids=new Set(products.map(p=>p.id));
     products=[...products,...heavyCached.products.filter(p=>!ids.has(p.id))]
      .sort((a,b)=>(a._ix??1e9)-(b._ix??1e9))}
-   applyData({products,config:cached.config||{},version:cached.version});
+   applyData({products,config:cached.config||{},version:cached.version,complete:!!cached.complete});
    render()}
   /* فحص نسخة رخيص أولًا: إن لم تتغير لا تنزيل إطلاقًا */
   let ver=null;
@@ -530,11 +531,21 @@ async function loadData(force=false){
     const c=transformConfig(rawCfg);state.config=c;state.configFresh=true;
     scheduleAppUpdatePrompt();
     idbSet('catalog',lightForStore({products:state.products.filter(x=>!productHasData(x)),
-     config:c,version:cached.version}));
+     config:c,version:cached.version,complete:state.catalogComplete}));
     /* تغيّر sarFee/sarRate وحده: أسعار SAR المشتقة والمحفوظة صارت قديمة
        والووركر يحسب بالجديد — إعادة تحميل الكتالوج حتى لا يختلف السعر
        المعروض عن إجمالي الطلب الخادمي فيُرفض الشراء. */
-    if(sarFee()===prevFee&&sarRate()===prevRate)return}
+    if(sarFee()===prevFee&&sarRate()===prevRate){
+     /* كاش قديم بلا علم اكتمال: عدّ مفاتيح فقط يثبت أن الكتالوج المحفوظ كامل،
+        فيُخفى القسم الفارغ بلا مسح بيانات وبلا تنزيل الكتالوج من جديد */
+     if(!state.catalogComplete){try{
+       const keys=await fetchStall(RTDB+'/store/products.json?shallow=true',{stallMs:12000});
+       if(gen===loadGen&&keys&&typeof keys==='object'&&Object.keys(keys).length===state.products.length){
+        state.catalogComplete=true;rebuildCats();
+        idbSet('catalog',lightForStore({products:state.products.filter(x=>!productHasData(x)),
+         config:c,version:cached.version,complete:true}));
+        if(!state.overlay&&scrollY<10&&!state.userMoved)render()}}catch(e){}}
+     return}}
    else return}
   if(!navigator.onLine&&cachedOk)return;
   const t=await fetchCatalog(gen,partial=>{
@@ -575,7 +586,9 @@ function mainCatLabels(){const removed=new Set(cleanList(cfg().removedCategories
  ['نسائي','رجالي','أطفال','إكسسوارات','ساعات وإلكترونيات'].forEach(add);
  cleanList(cfg().dynamicCategories).forEach(add);cleanList(cfg().customCategories).forEach(add);
  state.products.forEach(p=>{add(p.category);(p.alsoIn||[]).forEach(add)});
- return labels}
+ /* قسم بلا منتجات (مكملات غذائية) لا يظهر تبويبًا فارغًا — فقط بعد اكتمال الكتالوج
+    حتى لا تختفي الأقسام وتعود أثناء التحميل التدريجي */
+ return state.catalogComplete?labels.filter(l=>state.products.some(p=>p.category===l||(p.alsoIn||[]).includes(l))):labels}
 function rebuildCats(){const fixed={all:CATS[0],new:CATS.find(c=>c.key==='new'),deals:CATS.find(c=>c.key==='deals'),
   local:CATS.find(c=>c.key==='local'),global:CATS.find(c=>c.key==='global')};
  const old=new Map(CATS.map(c=>[c.key,c]));
@@ -604,16 +617,18 @@ function subsOf(key){const c=catOf(key);if(!c.cat)return[];
  Object.keys(cfg().categoryImages||{}).forEach(k=>{const i=k.indexOf('--');
   if(i>0&&k.slice(0,i)===c.cat)add(k.slice(i+2))});
  /* فرعيات الإدارة المسطّحة التي يدلّ اسمها على قسمها بوضوح */
- const inferred={'ساعات':'ساعات وإلكترونيات','نضارة':'إكسسوارات','نظارات':'إكسسوارات',
-  'فيتامينات':'مكملات غذائية','مكملات غذائية':'مكملات غذائية'};
+ const inferred={'ساعات':'ساعات وإلكترونيات','نظارات':'إكسسوارات',
+  'فيتامينات':'مكملات غذائية'};
  order.forEach(x=>{if(inferred[x]===c.cat)add(x)});
- return[...found.keys()].sort((a,b)=>{
+ const keys=state.catalogComplete?[...found.keys()].filter(x=>productsFor(key).some(p=>renamedSub(p.subCategory)===x)):[...found.keys()];
+ return keys.sort((a,b)=>{
   const ia=order.indexOf(a),ib=order.indexOf(b);
   return(ia<0?999:ia)-(ib<0?999:ib)||found.get(a)-found.get(b)})}
 function unassignedSubs(){const removed=new Set(cleanList(cfg().removedSubCategories).map(renamedSub));
  const assigned=new Set(mainCats().flatMap(c=>subsOf(c.key)));
  return[...new Set([...cleanList(cfg().dynamicSubCategories),...cleanList(cfg().customSubCategories)].map(renamedSub))]
-  .filter(x=>x&&x!=='الكل'&&!removed.has(x)&&!assigned.has(x))}
+  .filter(x=>x&&x!=='الكل'&&!removed.has(x)&&!assigned.has(x)&&
+   (!state.catalogComplete||state.products.some(p=>renamedSub(p.subCategory)===x)))}
 const subHash=(key,sub)=>'#/cat/'+key+(sub?'/'+encodeURIComponent(sub):'');
 function sorted(list){const l=[...list];
  if(state.sort==='new')l.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
@@ -866,7 +881,7 @@ const appTopBarHtml=()=>isApp()||lsGet(K.appDismissed,false)?'':
   <span class="at-copy"><b>حمّل تطبيق TrendAB</b><small>تجربة أسرع على أندرويد</small></span>
   <a class="at-btn" href="/app">تنزيل</a>
   <button class="at-x" data-act="dismiss-app" aria-label="إغلاق شريط تنزيل التطبيق">${I.x}</button></section>`;
-const shell=(inner,active,extra='',searchMode='',tabKey='')=>`${headerHtml()}${tabKey?tabsHtml(tabKey):''}<main class="wrap page">${searchMode==='home'?appTopBarHtml():''}${searchHtml(searchMode)}${inner}</main>${extra}${active==='home'&&state.route.name==='home'?floatersHtml():''}${bottomNavHtml(active)}`;
+const shell=(inner,active,extra='',searchMode='',tabKey='')=>`${headerHtml()}${tabKey?tabsHtml(tabKey):''}<main class="wrap page${inner.includes('<footer class="footer">')?' has-footer':''}">${searchMode==='home'?appTopBarHtml():''}${searchHtml(searchMode)}${inner}</main>${extra}${active==='home'&&state.route.name==='home'?floatersHtml():''}${bottomNavHtml(active)}`;
 const routeTabKey=()=>state.route.name==='home'?'all':state.route.name==='cat'?(state.route.key==='sub'?'all':state.route.key):'';
 const loadingHtml=()=>shell(`<div class="sk card-sk"></div><div class="sk banner-sk"></div>
  <div class="grid"><div class="sk prod-sk"></div><div class="sk prod-sk"></div>
@@ -906,7 +921,7 @@ function catHtml(key,sub=''){
  </section>`,'','','',anySub?'all':key)}
 function catImg(c){const live=(cfg().categoryImages||{})[c.cat||c.label];
  return live||c.img||'/img/cat-all.webp'}
-function subImg(c,sub){return (cfg().categoryImages||{})[c.cat+'--'+sub]||''}
+function subImg(c,sub){const ci=cfg().categoryImages||{};return ci[c.cat+'--'+sub]||ci[c.cat]||''}
 function allCatsHtml(){
  const cats=mainCats(),quick=['new','deals','local','global'].map(catOf),orphans=unassignedSubs();
  const subBtn=(c,x)=>{const im=subImg(c,x);return`<button class="cat-sub" data-act="go-cat" data-key="${c.key}" data-sub="${esc(x)}" aria-label="${esc(c.label)} — ${esc(x)}">
@@ -1346,15 +1361,24 @@ const aiCatalog=(q,ids=[])=>{const toks=normSearch(q).replace(/[؟?!.,،؛:()\[\
   ...[...pool].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6)];
  return[...new Map(union.map(p=>[p.id,p])).values()].slice(0,42).map(aiProductLite)};
 /* منتجات محلية دائمًا مع رد المساعد، حتى لو الووركر ما رجّع أرقام منتجات */
-const aiLocalProducts=q=>{const stop=new Set(['بدي','اريد','أريد','شو','عندكم','اقترح','لي','المنتجات','منتج','ارخص','أرخص','رخيص','سعر','اسعار','أسعار','في','من','على','هل','يوجد','عرض','عروض','تخفيضات','اطلاله','إطلالة']);
- const toks=normSearch(q).replace(/[؟?!.,،؛:()\[\]{}'"«»]/g,' ').split(/\s+/).filter(x=>x.length>1&&!stop.has(x));
- const cheap=/ارخص|رخيص|تخفيض|عرض/.test(normSearch(q));
- const scored=state.products.filter(p=>p.inStock!==false).map(p=>({p,score:toks.reduce((a,t)=>
+const aiGenericSuggest=q=>/اقترح|تقترح|بتقترح|رشح|ارخص|رخيص|عرض|تخفيض|جديد|وصل حديثا|هديه|شي حلو|بدي شي|شو عندك|عندك شي|ورجيني|فرجيني|اعرض|اطلاله|منتجات/.test(normSearch(q));
+const aiLocalProducts=q=>{const stop=new Set(['بدي','اريد','شو','عندكم','عندك','اقترح','تقترح','بتقترح','رشح','لي','علي','المنتجات','منتج','ارخص','رخيص','سعر','اسعار','في','من','على','هل','يوجد','عرض','عروض','تخفيضات','اطلاله','شي','حلو','هديه','ورجيني','فرجيني','اعرض']);
+ const alias={'فستان':'فساتين','عبايه':'عبايه','جاكيت':'جاكيتات','بلوزه':'بلوزات','قميص':'قمصان','بيجامه':'بيجاما','حقيبه':'حقيبه','نظاره':'نظارات','ساعه':'ساعات','طقم':'اطقم','بنطلون':'بناطيل','قرط':'اقراط','خاتم':'خواتم','عدسه':'عدسات','نسائيه':'نسائي','رجاليه':'رجالي'};
+ const toks=normSearch(q).replace(/[؟?!.,،؛:()[\]{}'"«»]/g,' ').split(/\s+/).filter(x=>x.length>1&&!stop.has(x));
+ const expanded=[...new Set([...toks,...toks.map(t=>alias[t]).filter(Boolean)])];
+ const pool=state.products.filter(p=>p.inStock!==false);
+ const scored=pool.map(p=>({p,score:expanded.reduce((a,t)=>
   a+(normSearch(p.name+' '+p.category+' '+(p.subCategory||'')+' '+(p.brand||'')+' '+(p.desc||'')).includes(t)?1:0),0)}));
  const hits=scored.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||priceOf(a.p).cur-priceOf(b.p).cur);
  if(hits.length)return hits.slice(0,4).map(x=>x.p);
- if(cheap||/اقترح|اطلاله/.test(normSearch(q)))
-  return[...scored].sort((a,b)=>priceOf(a.p).cur-priceOf(b.p).cur).slice(0,4).map(x=>x.p);
+ /* طلب اقتراح عام صريح: منتجات حقيقية من الكتالوج دائمًا، حتى لو الووركر
+    ما اختار أرقامًا — تخفيضات أولًا ثم الأرخص، و«أرخص» بالأرخص مباشرة */
+ if(aiGenericSuggest(q)){
+  if(/ارخص|رخيص/.test(normSearch(q)))
+   return[...pool].sort((a,b)=>priceOf(a).cur-priceOf(b).cur).slice(0,4);
+  const deals=[...pool].filter(p=>priceOf(p).disc>0).sort((a,b)=>priceOf(b).disc-priceOf(a).disc);
+  const cheap=[...pool].sort((a,b)=>priceOf(a).cur-priceOf(b).cur);
+  return[...new Map([...deals,...cheap].map(p=>[p.id,p])).values()].slice(0,4)}
  return[]};
 /* تحية وكلام ودود: رد قصير ودود فورًا، بلا منتجات وبلا أزرار تواصل وبلا ووركر.
    «مرحبا بدي فستان» ليست تحية فقط، فلا تُبتلع هنا ويكمل طلب المنتج طريقه. */
@@ -1377,7 +1401,13 @@ function aiSmallTalk(q){const t=normSearch(q).replace(/[^\p{L}\p{N} ]/gu,' ').re
  if(/^(تمام|اوكي|ماشي|حاضر|طيب|اوك|ok|okay)$/.test(t))
   return'تمام، أنا معك. قلّي شو بتحتاج وبساعدك فورًا.';
  return''}
-const aiProductIntent=q=>/بدي|اريد|ابحث|عندكم|اقترح|ارخص|رخيص|سعر|اسعار|عرض|تخفيض|فستان|عبايه|جاكيت|ساعه|منتج|اطلاله|مقاس|لون|جديد|وصل|نسائي|رجالي|اطفال|اكسسوار/.test(normSearch(q));
+const aiProductIntent=q=>{const nq=normSearch(q);
+ if(/ارجاع|استرجاع|استبدال|توصيل|شحن|شام كاش|خصوصيه|حذف بيانات|تتبع|حاله الطلب|كفاله|ضمان|تقييم|تسجيل|حساب|دخول/.test(nq)&&
+  !/فستان|بيجاما|عبايه|جاكيت|ساعه|منتج|اقترح|تقترح|بتقترح|ارخص|عرض|تخفيض/.test(nq))return false;
+ if(/بدي|اريد|ابحث|عندكم|عندك|اقترح|تقترح|بتقترح|رشح|ارخص|رخيص|سعر|اسعار|عرض|تخفيض|فستان|عبايه|بيجاما|بلوزه|قميص|جاكيت|ساعه|حقيبه|نظاره|عدسات|اقراط|خواتم|اطقم|بناطيل|افرول|منتج|اطلاله|مقاس|لون|جديد|وصل|نسائي|رجالي|اطفال|اكسسوار|هديه|شي حلو|ورجيني|فرجيني|اعرض/.test(nq))return true;
+ /* أي كلمة من اسم قسم/فرع/ماركة بالكتالوج الحي هي طلب منتج، بلا قائمة ثابتة */
+ const toks=nq.replace(/[؟?!.,،؛:()[\]{}'"«»]/g,' ').split(/\s+/).filter(x=>x.length>2);
+ return toks.some(t=>state.products.some(p=>normSearch(p.category+' '+(p.subCategory||'')+' '+(p.brand||'')).includes(t)))};
 /* أزرار التواصل بس عند الطلب: الزبون طلبها، أو طلب معيّن/عالمي، أو المساعد عجز عن طلب منتج */
 const aiWantsContact=q=>/واتساب|تواصل|اداره|الإدارة|موظف|بشري|انسان|إنسان|تواصي|عالمي|شي ان|shein|علي اكسبريس|aliexpress|رابط منتج|طلب خاص|اطلب لي|بدي اطلب|بدي أطلب|وفروا|توفير موديل/.test(normSearch(q));
 /* الاحتياطي المحلي معلن دائمًا: لا يدّعي أنه المساعد الكامل ولا أن بياناته محدّثة */
@@ -2076,7 +2106,7 @@ function syncMeta(r){const origin='https://trendab.web.app';
   else{title='المنتج غير موجود | TrendAB | تريند أَب';robots='noindex,follow';
    path='/p/'+encodeURIComponent(r.id||'')+'/';
    desc='هذا المنتج غير متوفر حاليًا في TrendAB تريند أَب.'}}
- else if(r.name==='cats'){title='جميع الفئات | TrendAB | تريند أَب';path='/c/women/';
+ else if(r.name==='cats'){title='جميع الفئات | TrendAB | تريند أَب';path='/';robots='noindex,follow';
   desc='جميع فئات TrendAB تريند أَب: نسائي، رجالي، أطفال، إكسسوارات، ساعات وإلكترونيات.'}
  else if(['cart','checkout','account','track','fav','search','global','ai','chat','notifications','visual'].includes(r.name)){
   robots='noindex,nofollow';path='/';
@@ -2149,6 +2179,11 @@ function render(){
   if(newMain&&oldMain){
    oldMain.replaceWith(document.importNode(newMain,true));
    const main=app.querySelector('main.page');observeImgs(main);syncMeta(r);
+   /* تغيّرت الأقسام نفسها (اكتمل الكتالوج فاختفى قسم فارغ): الشريط المحفوظ
+      يصير قديمًا، فيُستبدل وحده بلا مساس بباقي الحفاظ على العقد */
+   const oldTabs=app.querySelector('.tabs'),newTabs=doc.querySelector('.tabs');
+   if(oldTabs&&newTabs&&[...oldTabs.querySelectorAll('.tab')].map(t=>t.dataset.key).join()!==CATS.map(c=>c.key).join())
+    oldTabs.replaceWith(document.importNode(newTabs,true));
    syncTabs(toTab,true);
    $$('.bn-item').forEach(b=>b.classList.toggle('on',
     b.dataset.hash===(r.name==='home'?'#/':'#/cats')));
@@ -2182,7 +2217,8 @@ function render(){
    [{transform:`translate3d(${dir*14}px,0,0)`},{transform:'none'}],
    {duration:220,easing:'cubic-bezier(.22,1,.36,1)'})}
  state.lastRouteKey=rk;
- const saved=state.scrollPos.get(routeKey(r))||0;
+ const chatRoute=r.name==='ai'||r.name==='chat';
+ const saved=chatRoute?0:(state.scrollPos.get(routeKey(r))||0);
  state.restoringScroll=true;window.scrollTo(0,saved);
  if(saved>0){const y=saved;requestAnimationFrame(()=>window.scrollTo(0,y));
   setTimeout(()=>{if(routeKey(state.route)===rk)window.scrollTo(0,y);state.restoringScroll=false},220)}
@@ -2190,7 +2226,8 @@ function render(){
  if(r.name==='search'&&state.focusSearch){state.focusSearch=false;
   const inp=app.querySelector('.searchbar-page input[name="q"]');
   if(inp){inp.focus({preventScroll:true});try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}}
- if(r.name==='ai'||r.name==='chat'){requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight))}
+ if(chatRoute){const toBottom=()=>{if(routeKey(state.route)===rk)window.scrollTo(0,document.documentElement.scrollHeight)};
+  requestAnimationFrame(toBottom);setTimeout(toBottom,260)}
  if(r.name==='checkout')mountTurnstile();
  if(r.name==='account'&&authConfigured()&&!fbApp)loadFirebase().catch(()=>{});
  if(state.user?.uid&&['account','cart','fav','track','chat'].includes(r.name)&&
@@ -2415,7 +2452,7 @@ async function placeOrder(form){
    customer:d.name.trim(),
    customerDetails:{name:d.name.trim(),phone,gov:d.gov||state.gov,address:d.address.trim()},
    name:d.name.trim(),phone,gov:d.gov||state.gov,address:d.address.trim(),notes:d.notes.trim(),
-   items,subtotalSyp:t.sub,discountSyp:t.discount,totalSyp:t.total,totalUsd:+(t.total/(t.allGlobal?rateGlobal():rateLocal())).toFixed(2),
+   items,subtotalSyp:t.sub,discountSyp:t.discount,totalSyp:t.total,totalUsd:+(t.total/rateGlobal()).toFixed(2),
    coupon:state.couponApplied?{code:state.couponApplied.code,percent:state.couponApplied.percent}:null,
    couponCode:state.couponApplied?state.couponApplied.code:'',
    legal:LEGAL,invoiceLegalText:LEGAL.invoiceFooter,
@@ -2734,14 +2771,14 @@ function updateGallery(p,dir,rebuildThumbs){
  if(main&&src){const url=imgUrl(src,900,p.updatedAt);
   if(main.dataset.src!==url&&!src.startsWith('data:')){const pre=new Image();
    pre.onload=()=>{if(!main.isConnected)return;main.dataset.src=url;main.dataset.raw=src;
-    main.removeAttribute('srcset');main.src=url;main.classList.add('ld');
+    main.removeAttribute('srcset');main.src=url;markReady(main);
     if(dir&&!reducedMotion()&&main.animate)main.animate(
      [{transform:`translateX(${dir>0?-16:16}px)`,opacity:.55},{transform:'none',opacity:1}],
      {duration:260,easing:'cubic-bezier(.22,1,.36,1)'})};
    pre.onerror=()=>{main.dataset.src=url;main.dataset.raw=src;imgLoading.delete(main);loadImg(main)};
    pre.src=url}
   else if(src.startsWith('data:')&&main.src!==src){
-   main.onload=()=>main.classList.add('ld');main.src=src;main.classList.add('ld')}}
+   main.onload=()=>markReady(main);main.src=src;markReady(main)}}
  const cnt=$$('.gal-count .range span');if(cnt.length===3){cnt[0].textContent=idx+1;cnt[2].textContent=imgs.length}
  $$('[data-gal-dots] i').forEach((d,i)=>d.classList.toggle('on',i===idx));
  const thumbs=$('.thumbs');
