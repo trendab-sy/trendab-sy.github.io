@@ -1,17 +1,17 @@
 'use strict';
-/* TrendAB v859 — Service Worker
+/* TrendAB v868 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='859';
+const TD_VER='868';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
-const CORE=['./','./index.html','./assets/app.css?v='+TD_VER,'./assets/app.js?v='+TD_VER];
+const CORE=['./','./index.html','./assets/app.css?v='+TD_VER,'./assets/app.js?v='+TD_VER,'./assets/theme.js?v='+TD_VER];
 const OPTIONAL=['./fonts/cairo-ar.woff2','./manifest.json?v='+TD_VER,'./icon-48.png',
  './icon-96.png','./icon-192.png','./icon-512.png','./favicon.ico',
  './img/cat-women.webp','./img/cat-men.webp','./img/cat-kids.webp','./img/cat-acc.webp',
- './img/cat-watches.webp','./img/cat-all.webp','./img/ai-logo.png',
- './legal.json','./img/shamcash-logo.jpg','./about.html','./privacy.html','./terms.html','./404.html'];
+ './img/cat-watches.webp','./img/cat-all.webp','./img/cat-deals.webp',
+ './img/cat-local.webp','./img/cat-newest.webp','./img/ai-logo.png','./img/shamcash-logo.jpg','./about.html','./privacy.html','./terms.html','./404.html'];
 self.addEventListener('install',e=>{
  e.waitUntil((async()=>{const cache=await caches.open(SHELL);
   /* ذري: فشل أي ملف نواة يُفشل التثبيت ويبقى الإصدار القديم يعمل */
@@ -35,7 +35,7 @@ self.addEventListener('activate',e=>{
    catch(err){}}
   /* إبقاء هيكل النسخة الحالية والسابقة فقط: صفحة قديمة مفتوحة لا تنكسر */
   const shells=keys.filter(k=>k.startsWith('trendab-shell-')&&k!==SHELL);
-  const keepShell=shells[shells.length-1];
+  const keepShell=shells.sort((a,b)=>(parseInt(a.split('-v')[1])||0)-(parseInt(b.split('-v')[1])||0))[shells.length-1];
   await Promise.all(keys.filter(k=>k.startsWith('trendab-')&&k!==SHELL&&
    k!==IMAGES&&k!==keepShell).map(k=>caches.delete(k)));
   await self.clients.claim()})())});
@@ -57,7 +57,7 @@ self.addEventListener('fetch',e=>{
    const cached=await cache.match(cacheKey);
    const net=fetch(req).then(async fresh=>{
      if(fresh.ok&&(isPolicy||url.pathname==='/'||url.pathname==='/index.html'))
-       cache.put(cacheKey,fresh.clone());
+       e.waitUntil(cache.put(cacheKey,fresh.clone()).catch(()=>null));
      return fresh});
    if(!cached){
     try{const fresh=await net;
@@ -71,17 +71,18 @@ self.addEventListener('fetch',e=>{
  const isImage=req.destination==='image'||
   /\.(webp|png|jpe?g|svg|ico)$/i.test(url.pathname)||url.hostname==='wsrv.nl';
  if(isImage){
+  /* صور النطاقات الأخرى (ImageKit/Publit/ibb) تمر مباشرة: اعتراضها كان
+     يحجبها بـconnect-src ويمنع كاش المتصفح الطبيعي. wsrv وحده يُخزَّن. */
+  if(url.origin!==location.origin&&url.hostname!=='wsrv.nl')return;
   e.respondWith((async()=>{
    const shell=await caches.open(SHELL);const inShell=await shell.match(req);
    if(inShell)return inShell;
    const cache=await caches.open(IMAGES);
    const hit=await cache.match(req);
-   if(hit){ /* تحديث ترتيب الاستخدام: تقليم الأقل استخدامًا لا الأقدم */
-    cache.delete(req).then(()=>cache.put(req,hit.clone())).catch(()=>{});
-    return hit}
+   if(hit)return hit; /* بلا حذف/إعادة: سباق كان يضيّع الصورة من الكاش */
    const fresh=await fetch(req);
-   if(fresh.ok||fresh.type==='opaque')
-    cache.put(req,fresh.clone()).then(()=>trimImages(cache));
+   if(fresh.ok) /* لا كاش لرد معتم/خاطئ: صورة مكسورة لا تعيش للأبد */
+    e.waitUntil(cache.put(req,fresh.clone()).then(()=>trimImages(cache)).catch(()=>null));
    return fresh})());
   return}
  /* أصول ثابتة معروفة فقط من نفس الأصل */
@@ -89,7 +90,7 @@ self.addEventListener('fetch',e=>{
     /\.(css|js|woff2|json)$/i.test(url.pathname)){
   e.respondWith((async()=>{const cache=await caches.open(SHELL);
    const hit=await cache.match(req,{ignoreSearch:false});if(hit)return hit;
-   const fresh=await fetch(req);if(fresh.ok)cache.put(req,fresh.clone());
+   const fresh=await fetch(req);if(fresh.ok)e.waitUntil(cache.put(req,fresh.clone()).catch(()=>null));
    return fresh})())}});
 /* نقر إشعار (اشتراكات قديمة من نسخ سابقة على نفس الأصل): وجهة من نفس
    الأصل فقط، والروابط القديمة /?p= و/?tab= تُترجم لراوتر المتجر الحالي

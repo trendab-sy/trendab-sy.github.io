@@ -22,7 +22,12 @@
    "**/*.rules.json",
    "ARCHITECTURE.md",
    "CHANGES*.md",
-   "README*.md"
+   "README*.md",
+   ".firebaserc",
+   "**/*.map",
+   "**/*.yml",
+   "**/*.yaml",
+   "**/package*.json"
   ],
   "rewrites": [
    {
@@ -32,6 +37,14 @@
    {
     "source": "/c/**",
     "destination": "/index.html"
+   },
+   {
+    "source": "/app",
+    "destination": "/app.html"
+   },
+   {
+    "source": "/app/",
+    "destination": "/app.html"
    }
   ],
   "headers": [
@@ -90,6 +103,10 @@
      {
       "key": "Cache-Control",
       "value": "public, max-age=3600"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
      }
     ]
    },
@@ -110,7 +127,7 @@
      },
      {
       "key": "Content-Security-Policy",
-      "value": "default-src 'self'; script-src 'self' 'sha256-Mrol2k72JZWfndacjuMTYiJ5Ihj8XgxjuQazIoIb2bI=' https://challenges.cloudflare.com https://www.gstatic.com https://apis.google.com; connect-src 'self' https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://trendab-push.trendab-store.workers.dev https://trendab-ai.trendab-store.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://wsrv.nl; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://challenges.cloudflare.com https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+      "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.gstatic.com https://apis.google.com; connect-src 'self' https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://trendab-push.trendab-store.workers.dev https://trendab-ai.trendab-store.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://wsrv.nl https://ik.imagekit.io https://trendab.publitofiles.com https://media.publit.io; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://challenges.cloudflare.com https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
      },
      {
       "key": "Permissions-Policy",
