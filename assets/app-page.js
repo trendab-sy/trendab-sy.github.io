@@ -4,5 +4,5 @@ fetch("https://bushra-online-4f2d7-default-rtdb.firebaseio.com/store/storeConfig
  if(/^https:\/\//.test(c.apkDownloadUrl||"")){document.getElementById("dl").href=c.apkDownloadUrl;document.getElementById("row-apk").href=c.apkDownloadUrl;
   var ld=document.querySelector('script[type="application/ld+json"]');if(ld){try{var o=JSON.parse(ld.textContent);o.downloadUrl=c.apkDownloadUrl;if(c.latestAppVersion)o.softwareVersion=String(c.latestAppVersion);ld.textContent=JSON.stringify(o)}catch(e){}}}
  if(c.latestAppVersion){var v=document.getElementById("ver");v.querySelector(".num").textContent=String(c.latestAppVersion);v.hidden=false}
- if(/^https:\/\/(t\.me|telegram\.me)\//.test(c.telegramUrl||"")){document.getElementById("row-tg").href=c.telegramUrl;document.getElementById("tg-foot").href=c.telegramUrl}
+ if(/^https:\/\/(t\.me|telegram\.me)\//.test(c.telegramUrl||"")){var r=document.getElementById("row-tg"),f=document.getElementById("tg-foot");r.href=c.telegramUrl;r.hidden=false;f.href=c.telegramUrl;f.hidden=false}
 }).catch(function(){});

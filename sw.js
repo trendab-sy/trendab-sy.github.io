@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v868 — Service Worker
+/* TrendAB v873 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='868';
+const TD_VER='873';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
@@ -11,7 +11,8 @@ const OPTIONAL=['./fonts/cairo-ar.woff2','./manifest.json?v='+TD_VER,'./icon-48.
  './icon-96.png','./icon-192.png','./icon-512.png','./favicon.ico',
  './img/cat-women.webp','./img/cat-men.webp','./img/cat-kids.webp','./img/cat-acc.webp',
  './img/cat-watches.webp','./img/cat-all.webp','./img/cat-deals.webp',
- './img/cat-local.webp','./img/cat-newest.webp','./img/ai-logo.png','./img/shamcash-logo.jpg','./about.html','./privacy.html','./terms.html','./404.html'];
+ './img/cat-local.webp','./img/cat-newest.webp','./img/ai-logo.png','./img/shamcash-logo.jpg','./img/mark-v873.png',
+ './about.html','./privacy.html','./terms.html','./404.html','./app.html','./assets/app-page.js?v='+TD_VER];
 self.addEventListener('install',e=>{
  e.waitUntil((async()=>{const cache=await caches.open(SHELL);
   /* ذري: فشل أي ملف نواة يُفشل التثبيت ويبقى الإصدار القديم يعمل */
@@ -53,15 +54,18 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
    const cache=await caches.open(SHELL);
    const isPolicy=/^\/(about|privacy|terms)\.html$/.test(url.pathname);
-   const cacheKey=isPolicy?url.pathname:'./index.html';
+   /* صفحة التطبيق مستقلة: لا تُحجب أبدًا بهيكل المتجر عند زائر قديم */
+   const isAppPage=url.pathname==='/app'||url.pathname==='/app/'||url.pathname==='/app.html';
+   const isStandalone=isPolicy||isAppPage;
+   const cacheKey=isAppPage?'./app.html':isPolicy?url.pathname:'./index.html';
    const cached=await cache.match(cacheKey);
    const net=fetch(req).then(async fresh=>{
-     if(fresh.ok&&(isPolicy||url.pathname==='/'||url.pathname==='/index.html'))
+     if(fresh.ok&&(isStandalone||url.pathname==='/'||url.pathname==='/index.html'))
        e.waitUntil(cache.put(cacheKey,fresh.clone()).catch(()=>null));
      return fresh});
    if(!cached){
     try{const fresh=await net;
-     if(!fresh.ok&&isPolicy)return offlinePage();
+     if(!fresh.ok&&isStandalone)return offlinePage();
      return fresh}
     catch(err){return offlinePage()}}
    /* كاش فورًا وتحديث بالخلفية: الفتح الدافئ لا ينتظر الشبكة أبدًا */

@@ -1,4 +1,4 @@
-/* TrendAB v868 — أسلوب واحد نظيف بمنظر v814/v766 (DESIGN-SPEC) */
+/* TrendAB v871 — أسلوب واحد نظيف بمنظر v814/v766 (DESIGN-SPEC) */
 @font-face{font-family:Cairo;src:url(../fonts/cairo-ar.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"TrendLatin";src:url(../fonts/latin-400.woff2) format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF}
 @font-face{font-family:"TrendLatin";src:url(../fonts/latin-700.woff2) format("woff2");font-weight:700 900;font-display:swap;unicode-range:U+0000-00FF}
@@ -359,6 +359,7 @@ html[data-theme=dark] .link-btn{color:#63d8c9}
 .sham-box img.qr{width:170px;height:170px;object-fit:contain;margin:10px auto;border-radius:12px;background:#fff}
 .sham-box img.logo{width:86px;margin-inline:auto;border-radius:10px}
 .err{color:var(--red);font-size:12.5px;font-weight:800;line-height:1.7}
+.field input[aria-invalid="true"],.composer input[aria-invalid="true"],input[aria-invalid="true"]{outline:2px solid var(--red);outline-offset:-2px}
 .ts-slot{min-height:78px;display:grid;place-items:center}
 .hp{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 .confirm-bar{position:sticky;bottom:calc(var(--bottom-h) + 10px);z-index:5}
@@ -1312,13 +1313,13 @@ html[data-theme=dark] .ptr-txt{color:#63d8c9}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ptr.spin .ptr-ring{animation:none}}
 
-/* v868 — قائمة مستقلة: الخلفية لا تتحرك أبدًا والقائمة تمرّر وحدها */
+/* v869 — قائمة مستقلة: الخلفية لا تتحرك أبدًا والقائمة تمرّر وحدها */
 html.overlay-open,html.overlay-open body{overflow:hidden;overscroll-behavior:none}
 .scrim{touch-action:none;overscroll-behavior:none}
 .drawer{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .drawer-foot .row small{display:block;color:var(--muted);font-weight:700;font-size:11px;margin-top:1px}
 .drawer-ver{padding:10px 0 2px;color:var(--muted);font-size:11.5px;font-weight:700;text-align:center}
-/* v868 — شريط تنزيل التطبيق فوق البحث، موقع فقط وقابل للإغلاق */
+/* v869 — شريط تنزيل التطبيق فوق البحث، موقع فقط وقابل للإغلاق */
 .app-topbar{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#0d3b34,#128372);
  color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 14px 30px -20px rgba(4,47,40,.8)}
 .app-topbar img{width:38px;height:38px;border-radius:11px;background:#fff;flex:none}
@@ -1330,7 +1331,7 @@ html.overlay-open,html.overlay-open body{overflow:hidden;overscroll-behavior:non
 .at-x{flex:none;width:32px;height:32px;display:grid;place-items:center;color:rgba(255,255,255,.9);border-radius:50%}
 .at-x svg{width:16px;height:16px}
 
-/* v868 — نافذة تحديث التطبيق: داخل التطبيق فقط، أول فتح، هادئة وقابلة للإغلاق */
+/* v869 — نافذة تحديث التطبيق: داخل التطبيق فقط، أول فتح، هادئة وقابلة للإغلاق */
 .app-update{position:fixed;z-index:61;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom));
  max-width:420px;margin-inline:auto;background:var(--surface);color:var(--text);
  border:1px solid var(--border);border-radius:24px;padding:22px 20px 18px;text-align:center;
@@ -1369,3 +1370,85 @@ html[data-theme=dark] .drawer-update-badge{color:#63d8c9}
 @media(min-width:640px){.app-update{bottom:auto;top:50%;translate:0 -50%}}
 @media(prefers-reduced-motion:reduce){.app-update{transition:none;transform:none}}
 .app-update:focus{outline:none}
+
+/* v869 — إصلاحات فيديو أنس: دوائر كاملة، مدى بصري 3-5، شارة بسطرها،
+   بلاطة خصم مدمجة، عائمات نظيفة، تبويبات معتمة، قلب بلا ظل */
+.range{direction:ltr}
+.circles{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;overflow:visible;margin-inline:0;padding-inline:0}
+.circle{width:auto;min-width:0}
+.circle .im{width:min(54px,13vw);height:min(54px,13vw)}
+.circle .lb{font-size:9.5px;white-space:normal;line-height:1.25;min-height:24px}
+.tabs{background:var(--bg);box-shadow:0 1px 0 var(--border)}
+.hdr{background:var(--bg)}
+.price-row{align-items:baseline}
+.price-row::after{content:'';flex-basis:100%;order:2}.origin-chip{flex:0 0 auto;margin-inline-start:auto;width:fit-content;order:3}
+.deal-one{align-items:start}
+.deal-tile{justify-content:flex-start;gap:6px;padding:16px 14px;min-height:0}
+.deal-tile strong{font-size:23px}
+.deal-tile b{margin-top:8px}
+html[data-theme=dark] .deal-tile span,html[data-theme=dark] .deal-tile b{color:#ffb3c2}
+.floaters{gap:8px}
+.float-btn{width:42px;height:42px;border:0!important;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.float-btn:not(.wa){background:#fff;padding:4px}
+.top-btn{width:40px;height:40px}
+.fav-btn svg{filter:none!important}
+.brand img{background:#fff}
+html[data-theme=dark] .brand img{border-color:transparent}
+.chat-box{align-content:start}
+@media(max-width:380px){.circle .lb{font-size:9px}}
+
+/* v869: إصلاحات الفيديوين */
+.tab.deals.on{color:#dc2626}.tab.deals.on::after{background:#dc2626}
+body.drawer-open .floaters,body.overlay-open .floaters{display:none}
+.pdetails summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.pdetails summary::-webkit-details-marker{display:none}
+.pdetails summary::after{content:"‹";font-size:20px;color:var(--muted);transition:transform .25s}
+.pdetails[open] summary::after{transform:rotate(-90deg)}
+.chat-box,.ai-box{padding-bottom:96px}
+.quick-prompts{margin-bottom:84px}
+.composer{bottom:calc(64px + env(safe-area-inset-bottom))}
+
+/* v871 — إرجاع تصميم التذييل المعتمد v842 تحت أزرار الطلب العالمي:
+   بطاقة APK + بطاقات الثقة الثلاث + علامة وروابط تواصل بسطور،
+   مع بقاء إخفاء تيلجرام حتى يضع أنس رابطه وسطر الهاتف ظاهرًا. */
+.apk-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;
+ background:linear-gradient(140deg,var(--brand-dark),var(--brand-deep) 55%,var(--brand));
+ border-radius:22px;padding:22px 20px;color:#fff;margin-top:14px}
+.apk-card::before{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(255,255,255,.16);
+ border-radius:50%;inset-inline-end:-90px;top:-130px;pointer-events:none}
+.apk-phone{position:relative;flex:none;width:104px;border:3px solid #101314;border-radius:24px;
+ background:linear-gradient(180deg,#fff,#e6f4f1);color:var(--brand-deep);padding:20px 8px 14px;
+ display:flex;flex-direction:column;align-items:center;gap:5px;transform:rotate(-4deg);
+ box-shadow:0 18px 30px -18px rgba(0,0,0,.55)}
+.apk-notch{position:absolute;top:7px;width:38px;height:6px;border-radius:99px;background:#101314}
+.apk-phone img{width:46px;height:46px;border-radius:13px;object-fit:cover}
+.apk-phone b{font-size:13px}.apk-phone b span{color:var(--brand)}
+.apk-phone small{font-size:10.5px;font-weight:800;color:var(--brand)}
+.apk-dots{display:flex;gap:5px;margin-top:4px}
+.apk-dots i{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.apk-copy{position:relative;min-width:0}
+.apk-copy .chip{display:inline-block;border:1px solid rgba(255,255,255,.45);border-radius:999px;
+ padding:4px 13px;font-size:11.5px;font-weight:800}
+.apk-copy h2{font-size:21px;white-space:nowrap;font-weight:900;margin:11px 0 6px;line-height:1.35}
+.apk-copy p{font-size:13px;line-height:1.85;opacity:.94;margin:0 0 15px}
+.apk-dl{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;color:var(--brand-deep);
+ font-weight:900;font-size:15px;border-radius:15px;padding:14px 24px;min-height:52px}
+.apk-copy>small{display:block;margin-top:11px;font-size:11.5px;font-weight:700;opacity:.9}
+.trust3{margin-top:14px}
+.footer .foot-brand{display:block}
+.footer .brand-card .bn{font-size:27px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.footer .tag{font-size:13px;margin-top:3px}
+.foot-intro{font-size:13.5px;margin:14px 0 4px}
+.footer .socials{justify-content:center;padding:14px 0 8px}
+.footer .socials a{width:54px;height:54px}
+.foot-lines{display:flex;flex-direction:column;gap:4px;margin:6px 0 14px}
+.foot-lines a{display:flex;align-items:center;gap:9px;direction:ltr;min-height:44px;padding:6px 2px;
+ color:var(--text);font-size:14px}
+.foot-lines a b{font-weight:800;overflow-wrap:anywhere}
+.foot-lines .foot-place{font-weight:800;color:var(--text);font-size:13.5px;margin:8px 0 2px}
+.foot-lines .foot-pay{margin:4px 0 0;line-height:1.95}
+@media(max-width:380px){.apk-card{gap:12px;padding:19px 15px}.apk-phone{width:88px}
+ .apk-copy h2{font-size:20px}.apk-dl{padding:13px 17px;font-size:14px}}
+
+/* v873 — تمرير وإبراز الاختيار الناقص */
+.opt-title{scroll-margin-top:96px}.opt-title.need{color:var(--red)}.opt-row.need{outline:2px solid var(--red);outline-offset:6px;border-radius:12px}

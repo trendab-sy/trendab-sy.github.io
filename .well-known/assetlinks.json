@@ -30,7 +30,27 @@
             "exclude": true
           },
           {
-            "/": "*"
+            "/": "/",
+            "exclude": true
+          },
+          {
+            "/": "/c/*",
+            "exclude": true
+          },
+          {
+            "/": "/terms.html",
+            "exclude": true
+          },
+          {
+            "/": "/privacy.html",
+            "exclude": true
+          },
+          {
+            "/": "/about.html",
+            "exclude": true
+          },
+          {
+            "/": "/p/*"
           }
         ]
       }
