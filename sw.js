@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v887 — Service Worker
+/* TrendAB v891 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='887';
+const TD_VER='891';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
@@ -68,7 +68,12 @@ self.addEventListener('fetch',e=>{
      if(!fresh.ok&&isStandalone)return offlinePage();
      return fresh}
     catch(err){return offlinePage()}}
-   /* كاش فورًا وتحديث بالخلفية: الفتح الدافئ لا ينتظر الشبكة أبدًا */
+   /* شبكة أولًا بمهلة قصيرة: التحديث يظهر من أول فتح بعد الرفع،
+      والكاش احتياط فوري عند ضعف الشبكة أو انقطاعها — لا هيكل قديم
+      يعيش فتحًا كاملًا بعد كل نشر (سبب خلط النسخ عند الزائر العائد) */
+   try{const fresh=await Promise.race([net,
+     new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),2500))]);
+    if(fresh&&fresh.ok)return fresh}catch(err){}
    e.waitUntil(net.catch(()=>null));
    return cached})());
   return}

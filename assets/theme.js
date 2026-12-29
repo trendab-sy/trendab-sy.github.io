@@ -6,6 +6,9 @@ try{var t=(localStorage.getItem('trendab_theme_v1')||'').replace(/"/g,'');
  if(dark)document.documentElement.dataset.theme='dark';
  var ms=document.querySelectorAll('meta[name="theme-color"]');
  for(var i=0;i<ms.length;i++)ms[i].content=dark?'#0f1214':'#0f766e'}catch(e){}
+/* متصفحات داخل التطبيقات (فيسبوك/إنستغرام): شريطها خارج الشاشة أصلًا،
+   فلا تعويض safe-area يصنع فراغًا ضخمًا فوق الهيدر */
+try{if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/.test(navigator.userAgent))document.documentElement.dataset.inapp='1'}catch(e){}
 try{var h=location.hash.replace(/^#\/?/,'').split('?')[0],
  pp=location.pathname.split('/').filter(Boolean);
  if(!((!h&&!pp.length)||h==='search'))document.documentElement.dataset.searchSkeleton='hide'}catch(e){}

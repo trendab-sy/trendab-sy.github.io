@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v887 (إصلاحات تدقيق v886: أقسام فارغة، canonical، :has، totalUsd، prerender) — محرك نظيف: حالة واحدة، راوتر hash + روابط /p/ و/c/، صفحات مستقلة.
+/* TrendAB v891 (إصلاحات كاش وفيسبوك وفرعيات وألوان فوق v887: أقسام فارغة، canonical، :has، totalUsd، prerender) — محرك نظيف: حالة واحدة، راوتر hash + روابط /p/ و/c/، صفحات مستقلة.
    صفر مراقبين ومؤقتات دائمة وإعادة تحميل ذاتية. */
-const VER='887';
-const LEGAL=Object.freeze({version:'2026-12-29-v887',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
+const VER='891';
+const LEGAL=Object.freeze({version:'2026-12-29-v891',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
 const RTDB='https://bushra-online-4f2d7-default-rtdb.firebaseio.com';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -472,7 +472,7 @@ function mergeCatalog(t,{renderIfIdle=true}={}){
  const busy=form&&(form.contains(document.activeElement)||
   form.querySelector('[name=shamReceipt]')?.files?.length);
  /* لا قفزة تحت إصبع الزبون: التحديث الصامت يظهر عند التنقل التالي */
- if(renderIfIdle&&!busy&&!state.overlay&&scrollY<10&&!state.userMoved)render();
+ if(renderIfIdle&&!busy&&!state.overlay&&(scrollY<10&&!state.userMoved||state.route.name==='cats'||state.route.name==='cat')){const y=scrollY;render();if(y>10)scrollTo(0,y)}
  return before!==t.products.length}
 const connGood=()=>{const c=navigator.connection||{};
  return!c.saveData&&(!c.effectiveType||c.effectiveType==='4g')};
@@ -842,7 +842,7 @@ function footerHtml(){const tgUrl=(()=>{const u=safeUrl(cfg().telegramUrl);
   <div><div class="t">خدمة مباشرة</div><div class="s">نحن هنا لمساعدتك</div></div></div>
  <footer class="footer"><div class="wrap">
   <div class="brand-card">
-  <div class="foot-brand"><span class="bn" dir="ltr">Trend<b class="ab">AB</b></span><div class="tag">عالم من الأناقة</div></div>
+  <div class="foot-brand"><span class="bn" dir="ltr">TrendAB</span><div class="tag">عالم من الأناقة</div></div>
   <p class="foot-intro">أناقتك تبدأ من هنا — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك</p>
   <div class="socials">
    <a href="${esc(waLink('مرحبًا تريند أَب، أحتاج مساعدة'))}" rel="noopener" aria-label="واتساب">${I.wa}</a>
@@ -864,7 +864,7 @@ function footerHtml(){const tgUrl=(()=>{const u=safeUrl(cfg().telegramUrl);
    <div><h3>المساعدة</h3><a href="/about.html">من نحن</a>${isApp()?"":'<a href="/app">تطبيق أندرويد</a>'}<a href="/terms.html">الشروط والأحكام</a>
    <a href="/privacy.html">سياسة الخصوصية</a><button data-act="go" data-hash="#/cats">جميع الفئات</button><button data-act="ask">اسأل تريند أَب</button></div>
   </div>
-  <div class="copy">جميع الحقوق محفوظة · © <span class="num">${new Date().getFullYear()}</span> <span dir="ltr">Trend<b class="ab">AB</b></span></div>
+  <div class="copy">جميع الحقوق محفوظة · © <span class="num">${new Date().getFullYear()}</span> <span dir="ltr">TrendAB</span></div>
  </div></footer>`}
 const bottomNavHtml=active=>`<nav class="bottom-nav" aria-label="التنقل"><div class="in">
  ${[['home','الرئيسية',I.home,'#/'],['cats','الفئات',I.grid,'#/cats'],['fav','المفضلة',I.heart,'#/fav'],
@@ -881,7 +881,7 @@ const appTopBarHtml=()=>isApp()||lsGet(K.appDismissed,false)?'':
   <span class="at-copy"><b>حمّل تطبيق TrendAB</b><small>تجربة أسرع على أندرويد</small></span>
   <a class="at-btn" href="/app">تنزيل</a>
   <button class="at-x" data-act="dismiss-app" aria-label="إغلاق شريط تنزيل التطبيق">${I.x}</button></section>`;
-const shell=(inner,active,extra='',searchMode='',tabKey='')=>`${headerHtml()}${tabKey?tabsHtml(tabKey):''}<main class="wrap page${inner.includes('<footer class="footer">')?' has-footer':''}">${searchMode==='home'?appTopBarHtml():''}${searchHtml(searchMode)}${inner}</main>${extra}${active==='home'&&state.route.name==='home'?floatersHtml():''}${bottomNavHtml(active)}`;
+const shell=(inner,active,extra='',searchMode='',tabKey='')=>`<div class="topstack">${headerHtml()}${tabKey?tabsHtml(tabKey):''}</div><main class="wrap page${inner.includes('<footer class="footer">')?' has-footer':''}">${searchMode==='home'?appTopBarHtml():''}${searchHtml(searchMode)}${inner}</main>${extra}${active==='home'&&state.route.name==='home'?floatersHtml():''}${bottomNavHtml(active)}`;
 const routeTabKey=()=>state.route.name==='home'?'all':state.route.name==='cat'?(state.route.key==='sub'?'all':state.route.key):'';
 const loadingHtml=()=>shell(`<div class="sk card-sk"></div><div class="sk banner-sk"></div>
  <div class="grid"><div class="sk prod-sk"></div><div class="sk prod-sk"></div>
@@ -939,7 +939,7 @@ function allCatsHtml(){
     <span class="s">${esc({men:'جاكيتات ومعاطف',kids:'بلوزات وقمصان',acc:'حقيبة نسائية',watches:'ساعات ذكية'}[c.key]||subs[0]||'تصفّح القسم كاملًا')}</span></span>
     <span class="go">${I.chevL}</span>`;
   return`<section class="allcat ${feat?'feat':'tile'} ${open?'open':''}" data-key="${esc(c.key)}" data-cat-group="${esc(c.key)}">
-   <button class="allcat-head" data-act="go-cat" data-key="${esc(c.key)}" aria-label="${esc(c.label)}">${head}</button>
+   <button class="allcat-head" data-act="${subs.length?'cat-toggle':'go-cat'}" data-key="${esc(c.key)}" aria-expanded="${open?'true':'false'}" aria-label="${esc(c.label)}">${head}</button>
    ${subs.length?`<div class="cat-body" ${open?'':'inert'}><div class="cat-body-in">
     ${orphan?'':`<button class="cat-all" data-act="go-cat" data-key="${esc(c.key)}">تصفّح ${esc(c.label)} كاملًا ${I.chevL}</button>`}
     <div class="cat-subs">${subs.map(x=>orphan
@@ -1240,7 +1240,8 @@ async function syncOrders(){if(Date.now()-lastOrderSync<30000||!state.orders.len
    const srvItems=d&&(d.items||d.order?.items);
    if(Array.isArray(srvItems)&&srvItems.length&&!o.items?.length){o.items=srvItems;changed=true}}catch(e){}}
  if(changed){lsSet(K.orders,state.orders);if(state.route.name==='track')render()}}
-function trackHtml(){setTimeout(syncOrders,0);const jo=state.justOrdered;
+const ordersReasonText=r=>({'http-401':'الجلسة انتهت؛ سجّل الدخول من جديد.','http-403':'صلاحية حسابك ما بتسمح بقراءة الطلبات.','http-500':'صار خطأ في الخادم.','empty-response':'الخادم رجّع ردًا فاضيًا بلا طلبات.','network':'تعذّر الاتصال بالخادم.','direct-401':'القراءة المباشرة ممنوعة.','direct-403':'القراءة المباشرة ممنوعة.','direct-network':'تعذّر الاتصال.','no-email':'حسابك بلا بريد إلكتروني.'}[r]||'');
+function trackHtml(){setTimeout(syncOrders,0);const jo=state.justOrdered;const os_=state.ordersSync;
  return shell(`${jo?`<div class="success-hero">
   <span class="success-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37 19"/></svg></span>
   <h1>تم استلام طلبك بنجاح</h1>
@@ -1250,6 +1251,7 @@ function trackHtml(){setTimeout(syncOrders,0);const jo=state.justOrdered;
   <div class="success-btns"><button class="btn" data-act="home">متابعة التسوق</button>
   <button class="btn ghost" data-act="success-dismiss">حسنًا</button></div></div>`:''}
  <div class="page-title"><h1>طلباتي</h1></div>
+ ${os_&&!os_.ok?`<div class="empty" style="text-align:start;padding:14px 16px"><div class="big" style="font-size:14px">تعذّر جلب طلباتك من الخادم الآن</div><span style="font-weight:700;font-size:12.5px;line-height:1.9">${esc(ordersReasonText(os_.reason)||'سبب غير معروف.')} المعروض تحت محفوظ على هذا الجهاز، وبتظهر كل طلباتك لما يرجع الاتصال.</span><button class="btn ghost" data-act="retry-orders" style="margin-top:10px">إعادة المحاولة</button></div>`:''}
  ${state.orders.length?state.orders.slice().reverse().map(o=>`<div class="order-card">
   <div style="display:flex;justify-content:space-between;gap:10px"><b dir="ltr">${esc(o.id)}</b>
   <span class="count-chip">${esc(o.status||'قيد المراجعة')}</span></div>
@@ -1538,7 +1540,11 @@ async function syncChat(force){if(state.route.name!=='chat'||chatSyncBusy)return
   data=await fetchJson(orderBase()+'/api/chat?clientId='+encodeURIComponent(cid)+
    (al.length?'&aliasClientIds='+encodeURIComponent(al.join(',')):''),
    {cache:'no-store',headers:hdrs},8000);fetchOk=true;
-  if(data&&data.canonicalClientId)adoptCanonicalCid(data.canonicalClientId)}catch(e){}
+  if(data&&data.canonicalClientId)adoptCanonicalCid(data.canonicalClientId)}
+ catch(e){if(hdrs.Authorization){try{data=await fetchJson(orderBase()+'/api/chat?clientId='+encodeURIComponent(cid)+
+   (al.length?'&aliasClientIds='+encodeURIComponent(al.join(',')):''),
+   {cache:'no-store'},8000);fetchOk=true;
+  if(data&&data.canonicalClientId)adoptCanonicalCid(data.canonicalClientId)}catch(e2){}}}
  if(fetchOk&&data&&Array.isArray(data.messages)){
   const server=data.messages.filter(m=>m&&m.id&&
    (m.sender==='customer'||m.sender==='admin')).map(m=>({id:String(m.id),
@@ -1589,13 +1595,16 @@ async function sendChat(text,image='',orderData=null,existing=null){const cid=cl
  if(msg.customerName)wire.customerName=msg.customerName;
  if(msg.customerPhone)wire.customerPhone=msg.customerPhone;
  let ok=false,srvTs=0;
- const chatHdrs=await chatAuthHeaders();
- for(let a=0;a<3&&!ok;a++){try{const d=await fetchJson(orderBase()+'/api/chat',
+ let chatHdrs=await chatAuthHeaders();
+ for(let a=0;a<4&&!ok;a++){try{const d=await fetchJson(orderBase()+'/api/chat',
    {method:'POST',headers:{'Content-Type':'application/json',...chatHdrs},
     body:JSON.stringify({clientId:cid,aliasClientIds:chatAliases(),message:wire})},15000);
    ok=!!(d&&d.ok);srvTs=+(d&&d.message&&d.message.ts)||0;
    if(d&&d.canonicalClientId)adoptCanonicalCid(d.canonicalClientId);
    if(d&&d.ok===false)break}catch(e){
+   /* ووركر قديم لا يسمح Authorization في CORS: إعادة بلا توكن (مسار زائر
+      يدعمه الووركر) بنفس id فلا تكرار، بدل إعادة نفس الهيدر المسموم */
+   if(chatHdrs.Authorization){chatHdrs={};continue}
    if(/rate_limited|bad_|image_too_large|origin_not_allowed/.test(String(e&&e.message||'')))break}
   if(!ok)await new Promise(r=>setTimeout(r,900*(a+1)))}
  if(!ok){msg.pending=false;msg.failed=true;
@@ -1607,7 +1616,7 @@ async function sendChat(text,image='',orderData=null,existing=null){const cid=cl
 function notifHtml(){const list=Array.isArray(state.notifs)?state.notifs:[];
  return shell(`${pageHead('التنبيهات','تنبيهات المتجر والطلبات')}
  ${list.length?`<div class="notif-list">${list.map(n=>`<button class="notif-card" data-act="notif-open" data-id="${esc(n.id)}">
- ${n.image?imgTag(n.image,160,n.title||''):''}<span><b>${esc(n.title||'TrendAB')}</b><small>${esc(n.body||'')}</small>
+ ${n.image?`<span class="notif-im">${imgTag(n.image,160,'')}</span>`:''}<span><b>${esc(n.title||'TrendAB')}</b><small>${esc(n.body||'')}</small>
  <small class="num">${n.ts?fmtDate(n.ts):esc(n.time||'')}</small></span></button>`).join('')}</div>
  <button class="btn ghost" data-act="notif-clear" style="width:100%">مسح التنبيهات</button>`
  :'<div class="empty"><div class="big">لا تنبيهات بعد</div>تنبيهات العروض والطلبات ستظهر هنا.</div>'}`,'home')}
@@ -2005,7 +2014,7 @@ const CAT_ICON={
 const drawerLinks=()=>mainCats().map(c=>[c.key,c.label]);
 function drawerHtml(){const u=state.user;const dark=document.documentElement.dataset.theme==='dark';
  return`<div class="scrim" data-act="close-overlay"></div><aside class="drawer" role="dialog" aria-label="القائمة">
- <div class="drawer-head"><span class="brand-ar">تريند أَب</span>
+ <div class="drawer-head"><span class="drawer-logo"><img src="/img/ai-logo.png" alt=""></span><span class="drawer-brand"><span class="brand-ar">تريند <span class="ab">أَب</span></span><small>عالم من الأناقة</small></span>
   <button class="icon-btn round x" data-act="close-overlay" aria-label="إغلاق">${I.x}</button></div>
  <div class="drawer-account">${u?`<div class="hello">${esc(u.name||u.email||'حسابي')}</div>
    <button class="white-btn" data-act="drawer-go" data-hash="#/account">إدارة حسابي</button>`
@@ -2048,8 +2057,56 @@ const confirmHtml=()=>{const c=pendingConfirm||{};return`<div class="scrim" data
    <button class="confirm-no" data-act="confirm-no">${esc(c.no||'إلغاء')}</button>
   </div></section>`};
 function askConfirm(opts){pendingConfirm=opts;openOverlay('confirm')}
+
+/* سحب القائمة الجانبية بالإصبع لتسكيرها: تتبع الإصبع 1:1 لليمين (جهة حافتها في RTL)،
+   التمرير العمودي داخلها يبقى كما هو، والترك بعد حد أو بسرعة يسكّرها وإلا ترجع مكانها. */
+function bindDrawerSwipe(box){
+ const drawer=$('.drawer',box),scrim=$('.scrim',box);if(!drawer)return;
+ let drag=null,suppressClick=false;
+ box.addEventListener('click',e=>{if(suppressClick){suppressClick=false;e.preventDefault();e.stopPropagation()}},true);
+ const start=e=>{
+  if(drag||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),dx:0,active:false,dead:false,w:drawer.offsetWidth||320};
+ };
+ const move=e=>{
+  if(!drag||e.pointerId!==drag.id||drag.dead)return;
+  const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.active){
+   if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){drag.dead=true;return}
+   if(dx>8&&dx>Math.abs(dy)*1.15){drag.active=true;drawer.classList.add('dragging');
+    try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}
+   else return;
+  }
+  e.preventDefault();
+  drag.dx=Math.max(0,Math.min(drag.w,dx));
+  drawer.style.transform=`translateX(${drag.dx}px)`;
+  if(scrim)scrim.style.opacity=String(Math.max(0,1-drag.dx/drag.w));
+ };
+ const end=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.active)return;
+  suppressClick=true;setTimeout(()=>{suppressClick=false},350);
+  drawer.classList.remove('dragging');
+  const vel=d.dx/Math.max(1,performance.now()-d.t0);
+  if(d.dx>70||(d.dx>28&&vel>.45)){
+   drawer.style.transform='translateX(105%)';
+   if(scrim)scrim.style.opacity='0';
+   closeOverlay();
+  }else{
+   drawer.style.transform='';if(scrim)scrim.style.opacity='';
+  }
+ };
+ [drawer,scrim].filter(Boolean).forEach(el=>{
+  el.addEventListener('pointerdown',start);
+  el.addEventListener('pointermove',move);
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+ });
+}
 function openOverlay(kind){state.overlay=kind;document.documentElement.classList.add('overlay-open');
  const box=$('#overlay');box.innerHTML=kind==='drawer'?drawerHtml():kind==='app-update'?appUpdateHtml():kind==='confirm'?confirmHtml():'';
+ if(kind==='drawer')bindDrawerSwipe(box);
  requestAnimationFrame(()=>{$$('.scrim,.drawer,.sheet,.app-update,.confirm-sheet',box).forEach(el=>el.classList.add('show'));
   if(kind==='app-update')$('.app-update',box)?.focus({preventScroll:true});
   if(kind==='confirm')$('.confirm-sheet',box)?.focus({preventScroll:true})});
@@ -2228,7 +2285,7 @@ function render(){
   if(inp){inp.focus({preventScroll:true});try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}}
  if(chatRoute){const toBottom=()=>{if(routeKey(state.route)===rk)window.scrollTo(0,document.documentElement.scrollHeight)};
   requestAnimationFrame(toBottom);setTimeout(toBottom,260)}
- if(r.name==='checkout')mountTurnstile();
+ if(r.name==='checkout'){if(prevKey!=='checkout'||!state.checkoutAt)state.checkoutAt=Date.now();mountTurnstile()}
  if(r.name==='account'&&authConfigured()&&!fbApp)loadFirebase().catch(()=>{});
  if(state.user?.uid&&['account','cart','fav','track','chat'].includes(r.name)&&
   typeof pullAccountSync==='function')setTimeout(()=>pullAccountSync(state.user).catch(()=>{}),0);
@@ -2427,7 +2484,9 @@ async function placeOrder(form){
  ],err))return;
  if(d.notes.trim().length>600)
   return fail('الملاحظات طويلة جدًا؛ اختصرها وحاول مجددًا.');
- if(tsConfigured()&&!state.tsToken){mountTurnstile();
+ const fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()));
+ const tsFallback=tsConfigured()&&!state.tsToken&&fillMs>=9000;
+ if(tsConfigured()&&!state.tsToken&&!tsFallback){mountTurnstile();
   return fail('التحقق الأمني لم يكتمل بعد؛ انتظر لحظة ثم أعد التأكيد.')}
  if(receiptFile&&receiptFile.type&&!receiptFile.type.startsWith('image/'))
   return fail('صورة إشعار شام كاش يجب أن تكون ملف صورة.');
@@ -2457,7 +2516,7 @@ async function placeOrder(form){
    couponCode:state.couponApplied?state.couponApplied.code:'',
    legal:LEGAL,invoiceLegalText:LEGAL.invoiceFooter,
    termsUrl:LEGAL.termsUrl,privacyUrl:LEGAL.privacyUrl,
-   paymentMethod:method,turnstileToken:state.tsToken||'',
+   paymentMethod:method,turnstileToken:state.tsToken||'',verify:state.tsToken?{mode:'turnstile',fillMs}:(tsFallback?{mode:'fallback',fillMs,reason:'ts-timeout',honeypot:form.querySelector('[name=company_website]').value||''}:{mode:'turnstile',fillMs}),
    /* clientId نفسه الخاص بالدردشة: به يصل إشعار حالة الطلب لهذا الجهاز؛
       الووركر يتحقق من صيغته ويحفظه بالطلب وorderStatus. */
    clientId:clientId(),
@@ -2476,12 +2535,17 @@ async function placeOrder(form){
   const ordHdrs={'Content-Type':'application/json'};
   if(state.user?.uid){try{const tok=await accountToken();
    if(tok)ordHdrs.Authorization='Bearer '+tok}catch(e){}}
-  let res;try{res=await fetch(base+'/api/create-order',{method:'POST',signal:ctl.signal,
+  let res;try{try{res=await fetch(base+'/api/create-order',{method:'POST',signal:ctl.signal,
    headers:ordHdrs,body:JSON.stringify(payload)})}
+  catch(netErr){if(!ordHdrs.Authorization)throw netErr;
+   /* ووركر قديم يرفض Authorization في preflight: نفس رقم الطلب بلا توكن */
+   delete ordHdrs.Authorization;
+   res=await fetch(base+'/api/create-order',{method:'POST',signal:ctl.signal,
+    headers:ordHdrs,body:JSON.stringify(payload)})}}
   finally{clearTimeout(timer)}
   const out=await res.json().catch(()=>({}));
   if(!res.ok||out.ok===false){const code=String(out.error||'');
-   throw new Error({turnstile_failed:'التحقق الأمني لم يكتمل؛ انتظر لحظة ثم أعد التأكيد.',
+   throw new Error({turnstile_failed:'التحقق الأمني لم يكتمل؛ انتظر لحظة ثم أعد التأكيد.',bot_detected:'تعذّر إرسال الطلب؛ تحقق من البيانات وحاول مجددًا.',
     rate_limited:'محاولات كثيرة خلال وقت قصير؛ انتظر دقيقة ثم أعد المحاولة.',
     origin_not_allowed:'تعذّر إرسال الطلب من هذا الرابط؛ افتح المتجر من رابطه الرسمي.',
     missing_fields:'أكمل الاسم ورقم الهاتف والعنوان.',
@@ -2707,24 +2771,29 @@ async function pullAccountSync(u,force){
       ...p.orderIds.map(String)])].slice(-100))}}}
   /* الطلبات عبر الووركر بتوكن موثّق (uid + إيميل قديم)، لا استعلام
      RTDB مباشر يفتح /orders. الاحتياط المباشر فقط إن كان الووركر قديمًا. */
-  let ordersOk=false;
+  let ordersOk=false,ordersReason='';
   try{const r2=await fetch(orderBase()+'/api/account-orders',{method:'POST',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
     body:'{}',cache:'no-store'});
    if(r2.ok){const d2=await r2.json().catch(()=>null);
-    if(d2&&Array.isArray(d2.orders)){mergeCloudOrders(d2.orders);ordersOk=true}}
-   else if(r2.status!==404)ordersOk=true; /* خطأ عابر: لا نرجع للمسار المباشر */
-  }catch(e){}
+    if(d2&&Array.isArray(d2.orders)){mergeCloudOrders(d2.orders);ordersOk=true}
+    else ordersReason='empty-response'}
+   else ordersReason='http-'+r2.status;
+  }catch(e){ordersReason='network'}
   if(!ordersOk){
    const email=String(u.email||'').trim().toLowerCase();
-   if(email){try{const r3=await fetch(RTDB+'/orders.json?orderBy='+
+   if(!email)ordersReason=ordersReason||'no-email';
+   else try{const r3=await fetch(RTDB+'/orders.json?orderBy='+
      encodeURIComponent('"userEmail"')+'&equalTo='+
      encodeURIComponent(JSON.stringify(email))+'&auth='+
      encodeURIComponent(tok)+'&t='+Date.now(),{cache:'no-store'});
     if(r3.ok){const data=await r3.json();
-     if(data&&typeof data==='object')
+     if(data&&typeof data==='object'){
       mergeCloudOrders(Object.values(data).filter(e=>e&&e.id&&
-       String(e.userEmail||'').trim().toLowerCase()===email))}}catch(e){}}}
+       String(e.userEmail||'').trim().toLowerCase()===email));ordersOk=true}}
+    else ordersReason=ordersReason||('direct-'+r3.status);
+   }catch(e){ordersReason=ordersReason||'direct-network'}}
+  state.ordersSync={ok:ordersOk,reason:ordersReason,at:Date.now()};
   syncPullDoneFor=u.uid;syncPullAt=Date.now();syncHash='';
   scheduleAccountSync(true);
   if(['account','cart','fav','track'].includes(state.route.name))render();
@@ -2932,6 +3001,9 @@ document.addEventListener('click',async e=>{
  if(act==='theme'){applyTheme(document.documentElement.dataset.theme!=='dark',true);scheduleAccountSync(true);return}
  if(act==='retry-load'){state.loadError=false;
 render();loadData();setTimeout(()=>syncNotifs(false),2500);startPolling();return}
+ if(act==='retry-orders'){state.ordersSync=null;syncPullDoneFor='';render();
+  if(state.user?.uid)setTimeout(()=>pullAccountSync(state.user,true).catch(()=>{}),0);
+  else toast('سجّل الدخول ليظهر لك كل طلباتك');return}
  /* منتج */
  const p=state.byId.get(state.prod.id);
  if(act==='prod-tab'){state.prod.tab=el.dataset.v;render();return}
@@ -3115,11 +3187,12 @@ window.addEventListener('scroll',()=>{if(state.restoringScroll)return;if(scrollT
  requestAnimationFrame(()=>{scrollTick=false;const y=scrollY;if(y>10)state.userMoved=true;
   state.scrollPos.set(routeKey(state.route),y);
   const f=$('[data-floaters]'),top=$('[data-top-btn]');
-  if(top&&top.hidden!==(y<700))top.hidden=y<700;
+  const foot=$('.footer'),overFoot=!!foot&&foot.getBoundingClientRect().top<innerHeight-40;
+  if(top)top.hidden=y<700||overFoot;
   if(f&&!f.classList.contains('hide'))f.classList.add('hide');
   if(f){clearTimeout(floatTimer);
-   floatTimer=setTimeout(()=>{const f2=$('[data-floaters]');
-    if(f2&&state.overlay===null)f2.classList.remove('hide')},650)}})},{passive:true});
+   floatTimer=setTimeout(()=>{const f2=$('[data-floaters]'),ft=$('.footer');
+    if(f2&&state.overlay===null&&!(ft&&ft.getBoundingClientRect().top<innerHeight-40))f2.classList.remove('hide')},650)}})},{passive:true});
 let lastNavAt=0,lastNavHash=null;
 const onNav=()=>{const now=Date.now();
  if(location.hash===lastNavHash&&now-lastNavAt<80)return;
@@ -3336,13 +3409,12 @@ addEventListener('pageshow',()=>applyTheme(storedTheme()));
 (()=>{let startY=0,startX=0,pull=0,active=false,refreshing=false,el=null;
  const ensure=()=>{if(el&&el.isConnected)return el;
   el=document.createElement('div');el.className='ptr';el.setAttribute('aria-hidden','true');
-  el.innerHTML='<span class="ptr-ring"><img src="/img/ai-logo.png" alt=""></span><span class="ptr-txt">اسحب للتحديث</span>';
+  el.innerHTML='<span class="ptr-ring"></span>';
   document.body.appendChild(el);return el};
  const paint=()=>{const e=ensure(),ready=pull>=72;
   e.style.transform=`translate(-50%,${Math.min(pull,118)-58}px)`;
   e.style.opacity=pull>4||refreshing?'1':'0';
   e.classList.toggle('ready',ready);e.classList.toggle('spin',refreshing);
-  e.querySelector('.ptr-txt').textContent=refreshing?'جارٍ التحديث…':ready?'اترك للتحديث':'اسحب للتحديث';
   e.querySelector('.ptr-ring').style.transform=`rotate(${Math.min(pull,120)*.35}deg)`};
  const reset=()=>{pull=0;active=false;if(el){el.style.transition='transform .32s cubic-bezier(.22,1,.36,1),opacity .25s';paint();
    setTimeout(()=>{if(el&&!refreshing)el.style.transition=''},340)}};
@@ -3363,12 +3435,33 @@ addEventListener('pageshow',()=>applyTheme(storedTheme()));
   refreshing=false;reset()};
  document.addEventListener('touchend',end,{passive:true});
  document.addEventListener('touchcancel',()=>{if(!refreshing)reset()},{passive:true})})();
+/* v891 توافق ويب فيو: --vv-gap فرق نافذة التخطيط عن المرئية فلا يهبط الشريط السفلي تحت شريط المتصفح، وكشف gap داخل flex للنسخ القديمة */
+let lastVP='';
+function syncViewport(){try{const vv=window.visualViewport,de=document.documentElement;
+ let gap=(vv&&vv.height&&window.innerHeight)?Math.round(window.innerHeight-vv.height-(vv.offsetTop||0)):0;
+ const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))gap=0;
+ if(!(gap>0))gap=0;if(gap>160)gap=160;
+ const h=(vv&&vv.height)||window.innerHeight||de.clientHeight||0,sig=h+':'+gap;
+ if(sig===lastVP)return;lastVP=sig;
+ de.style.setProperty('--vh',(h/100).toFixed(3)+'px');
+ de.style.setProperty('--vv-gap',gap+'px')}catch(e){}}
+function detectFlexGap(){try{const d=document.createElement('div');d.setAttribute('aria-hidden','true');
+ d.style.cssText='position:absolute;left:-9999px;top:0;display:flex;gap:9px;width:auto;height:0;overflow:hidden';
+ d.innerHTML='<i style="width:1px;height:1px;flex:none;display:block"></i><i style="width:1px;height:1px;flex:none;display:block"></i>';
+ document.body.appendChild(d);const ok=d.scrollWidth>=10;d.parentNode.removeChild(d);
+ document.documentElement.classList.toggle('no-flexgap',!ok)}catch(e){}}
+syncViewport();detectFlexGap();
+addEventListener('resize',syncViewport,{passive:true});
+addEventListener('orientationchange',()=>setTimeout(syncViewport,240));
+try{if(window.visualViewport)visualViewport.addEventListener('resize',syncViewport,{passive:true})}catch(e){}
 render();loadData();
 /* مستخدم عائد: استعادة الجلسة والمزامنة بالخلفية، بلا إزعاج ولا انتظار */
 if(state.user?.uid)setTimeout(()=>loadFirebase().catch(()=>{}),1200);setTimeout(()=>syncNotifs(false),2500);startPolling();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))
  window.addEventListener('load',async()=>{try{
   const reg=await navigator.serviceWorker.register('/sw.js?v='+VER,{scope:'/'});
+  reg.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
   /* الاختياريات بعد استقرار أول شاشة: لا تنافس المنتجات على النت الضعيف */
   const ask=()=>{const w=reg&&(reg.active||reg.waiting||reg.installing);
    if(w)w.postMessage({type:'precache-optional'})};
