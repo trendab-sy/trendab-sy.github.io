@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v845 — Service Worker
+/* TrendAB v859 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='845';
+const TD_VER='859';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
@@ -11,7 +11,7 @@ const OPTIONAL=['./fonts/cairo-ar.woff2','./manifest.json?v='+TD_VER,'./icon-48.
  './icon-96.png','./icon-192.png','./icon-512.png','./favicon.ico',
  './img/cat-women.webp','./img/cat-men.webp','./img/cat-kids.webp','./img/cat-acc.webp',
  './img/cat-watches.webp','./img/cat-all.webp','./img/ai-logo.png',
- './img/shamcash-logo.jpg','./about.html','./privacy.html','./terms.html','./404.html'];
+ './legal.json','./img/shamcash-logo.jpg','./about.html','./privacy.html','./terms.html','./404.html'];
 self.addEventListener('install',e=>{
  e.waitUntil((async()=>{const cache=await caches.open(SHELL);
   /* ذري: فشل أي ملف نواة يُفشل التثبيت ويبقى الإصدار القديم يعمل */
@@ -48,7 +48,7 @@ self.addEventListener('fetch',e=>{
  /* بيانات وطلبات وملفات تحقق: شبكة فقط، لا كاش أبدًا */
  if(url.hostname.endsWith('firebaseio.com')||url.pathname.includes('/api/')||
     url.pathname==='/.well-known/assetlinks.json'||url.pathname==='/robots.txt'||
-    url.pathname==='/sitemap.xml')return;
+    url.pathname==='/sitemap.xml'||url.pathname==='/legal.json')return;
  if(req.mode==='navigate'){
   e.respondWith((async()=>{
    const cache=await caches.open(SHELL);

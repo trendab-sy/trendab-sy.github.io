@@ -32,5 +32,37 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
+ ],
+ "id": "/",
+ "categories": [
+  "shopping",
+  "lifestyle",
+  "fashion"
+ ],
+ "shortcuts": [
+  {
+   "name": "وصل حديثًا",
+   "short_name": "جديد",
+   "url": "./index.html#/cat/new",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "السلة",
+   "short_name": "السلة",
+   "url": "./index.html#/cart",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
  ]
 }
