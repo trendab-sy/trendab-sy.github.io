@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v873 — Service Worker
+/* TrendAB v886 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='873';
+const TD_VER='886';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
@@ -11,7 +11,7 @@ const OPTIONAL=['./fonts/cairo-ar.woff2','./manifest.json?v='+TD_VER,'./icon-48.
  './icon-96.png','./icon-192.png','./icon-512.png','./favicon.ico',
  './img/cat-women.webp','./img/cat-men.webp','./img/cat-kids.webp','./img/cat-acc.webp',
  './img/cat-watches.webp','./img/cat-all.webp','./img/cat-deals.webp',
- './img/cat-local.webp','./img/cat-newest.webp','./img/ai-logo.png','./img/shamcash-logo.jpg','./img/mark-v873.png',
+ './img/cat-local.webp','./img/cat-newest.webp','./img/ai-logo.png','./img/shamcash-logo.jpg',
  './about.html','./privacy.html','./terms.html','./404.html','./app.html','./assets/app-page.js?v='+TD_VER];
 self.addEventListener('install',e=>{
  e.waitUntil((async()=>{const cache=await caches.open(SHELL);
