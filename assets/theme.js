@@ -1,1 +1,14 @@
-"use strict";try{"/index.html"===location.pathname&&history.replaceState(null,"","/"+location.search+location.hash)}catch(e){}try{var t=(localStorage.getItem("trendab_theme_v1")||"").replace(/"/g,""),dark="dark"===t||!t&&matchMedia("(prefers-color-scheme: dark)").matches;dark&&(document.documentElement.dataset.theme="dark");for(var ms=document.querySelectorAll('meta[name="theme-color"]'),i=0;i<ms.length;i++)ms[i].content=dark?"#0f1214":"#0f766e"}catch(e){}try{/FBAN|FBAV|FB_IAB|Instagram|Messenger/.test(navigator.userAgent)&&(document.documentElement.dataset.inapp="1")}catch(e){}try{var h=location.hash.replace(/^#\/?/,"").split("?")[0],pp=location.pathname.split("/").filter(Boolean);(h||pp.length)&&"search"!==h&&(document.documentElement.dataset.searchSkeleton="hide")}catch(e){}
+'use strict';
+try{if(location.pathname==='/index.html')history.replaceState(null,'','/'+location.search+location.hash)}catch(e){}
+/* مظهر محفوظ قبل أول رسم، بملف خارجي: لا هاش CSP ينكسر مع أي تعديل */
+try{var t=(localStorage.getItem('trendab_theme_v1')||'').replace(/"/g,'');
+ var dark=t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches);
+ if(dark)document.documentElement.dataset.theme='dark';
+ var ms=document.querySelectorAll('meta[name="theme-color"]');
+ for(var i=0;i<ms.length;i++)ms[i].content=dark?'#0f1214':'#0f766e'}catch(e){}
+/* متصفحات داخل التطبيقات (فيسبوك/إنستغرام): شريطها خارج الشاشة أصلًا،
+   فلا تعويض safe-area يصنع فراغًا ضخمًا فوق الهيدر */
+try{if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/.test(navigator.userAgent))document.documentElement.dataset.inapp='1'}catch(e){}
+try{var h=location.hash.replace(/^#\/?/,'').split('?')[0],
+ pp=location.pathname.split('/').filter(Boolean);
+ if(!((!h&&!pp.length)||h==='search'))document.documentElement.dataset.searchSkeleton='hide'}catch(e){}
