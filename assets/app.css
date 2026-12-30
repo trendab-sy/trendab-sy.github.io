@@ -1,4 +1,4 @@
-/* TrendAB v933 — أسلوب واحد نظيف بمنظر v814/v766، تعريفات موحّدة للقلب والمدى والتوصيل */
+/* TrendAB v935 — أسلوب واحد نظيف بمنظر v814/v766، تعريفات موحّدة للقلب والمدى والتوصيل */
 @font-face{font-family:Cairo;src:url(../fonts/cairo-ar.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"TrendLatin";src:url(../fonts/latin-400.woff2) format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF}
 @font-face{font-family:"TrendLatin";src:url(../fonts/latin-700.woff2) format("woff2");font-weight:700 900;font-display:swap;unicode-range:U+0000-00FF}
@@ -19,7 +19,7 @@ img{display:block;max-width:100%}input,select,textarea{font:inherit;color:var(--
 .wrap{max-width:1024px;margin-inline:auto;padding-inline:16px}
 .page{padding-top:10px;padding-bottom:110px}
 .page>*{margin-bottom:16px}
-.num{direction:ltr;unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
 .range{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 /* هياكل */
 .sk{background:linear-gradient(100deg,var(--ph) 40%,var(--surface2) 50%,var(--ph) 60%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:14px}
@@ -1938,7 +1938,7 @@ html[data-theme=dark] .coupon-row button{background:var(--brand);color:var(--on-
 .order-support{width:100%;margin-top:12px}
 
 
-/* v933: مساعد ورسائل وزوم */
+/* v934: مساعد ورسائل وزوم */
 .ai-thumb{width:54px;height:54px;flex:none;border-radius:11px;overflow:hidden;background:var(--ph);position:relative;display:block}
 .ai-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 .ai-thumb img.ld{opacity:1}
@@ -1967,7 +1967,7 @@ html.kb-open .composer{bottom:calc(var(--kb,0px) + 10px)}
 .trust svg{width:16px;height:16px}
 @media(max-width:380px){.trust{grid-template-columns:repeat(3,1fr);min-height:60px;padding:8px 4px}.trust div{font-size:9.8px;padding:2px 4px}}
 
-/* v933 تصحيح رئيسية أنس + ربط إدارة: بحث أنيق، ثقة سطر واحد، شريط تخفيضات متحرك */
+/* v934 تصحيح رئيسية أنس + ربط إدارة: بحث أنيق، ثقة سطر واحد، شريط تخفيضات متحرك */
 .searchbar{height:50px;border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 10px color-mix(in srgb,var(--shadow-tint) 125%,transparent);padding-inline:14px 8px;gap:10px}
 .searchbar .s-ico{width:22px;height:22px;color:var(--brand)}
 .searchbar .s-ico svg{width:22px;height:22px}
@@ -2008,3 +2008,23 @@ html[data-theme="dark"] .trust-item{color:var(--dark-accent)}
 .country-wrap .sy-flag[hidden]{display:none}
 .country-select.has-sy{padding-left:40px}
 .top-btn{right:11px;left:auto}
+
+.top-btn{transition:opacity .22s ease,transform .22s ease,visibility .22s}
+.top-btn.hide{opacity:0!important;visibility:hidden;pointer-events:none;transform:translateY(8px)}
+
+/* فصل واضح للهيدر اللاصق عن المحتوى المارّ تحته (سعر/ألوان/عناوين):
+   حدّ فاصل وظلّ ناعم تحت الهيدر، فلا يبدو النص متداخلًا مع التبويبات */
+.topstack{box-shadow:0 10px 22px -16px rgba(0,0,0,.35)}
+.prod-top{box-shadow:0 10px 22px -16px rgba(0,0,0,.35)}
+.buy-bar{box-shadow:0 -10px 22px -16px rgba(0,0,0,.35)}
+.prod-body,.prod-media{scroll-margin-top:64px}
+
+/* ضغطة لا تهز غيرها: البطاقة ثابتة تمامًا، القلب وحده ينبض */
+.card,.card:active,.card.pressing,.card:hover{transform:none!important}
+.card:hover .im img.ld{transform:none!important}
+.fav-btn:active{transform:none!important}
+
+/* v935 performance: عزل رسم الأقسام البعيدة بلا تغيير الشكل */
+.section,.rail-wrap{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.card img,.slide img{transform:translateZ(0)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
