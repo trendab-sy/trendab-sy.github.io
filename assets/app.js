@@ -1,6 +1,6 @@
 'use strict';
-/* TrendAB v935 — إصلاح جذري لبنود تدقيق v932 والفيديو: صور ببديل فوري ودقة حسب كثافة الشاشة، بحث صورة بكل صور الألوان/المعرض، رجوع لنفس المنتج والموضع، درج بلا إعادة رسم، مساعد بجلسة وسياق، عائمات تعود فورًا. محرك نظيف: حالة واحدة، راوتر hash + روابط /p/ و/c/ و?p= القديمة. */
-const VER='935';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1')}catch(e){}
+/* TrendAB v938 — إصلاح جذري لبنود تدقيق v932 والفيديو: صور ببديل فوري ودقة حسب كثافة الشاشة، بحث صورة بكل صور الألوان/المعرض، رجوع لنفس المنتج والموضع، درج بلا إعادة رسم، مساعد بجلسة وسياق، عائمات تعود فورًا. محرك نظيف: حالة واحدة، راوتر hash + روابط /p/ و/c/ و?p= القديمة. */
+const VER='939';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1')}catch(e){}
 /* الرجوع بيدنا وحدنا: منع استعادة المتصفح التلقائية التي كانت تنزّل الصفحة ثم تخرج */
 try{if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
 const LEGAL=Object.freeze({version:'2026-12-30-v914',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
@@ -10,13 +10,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* عزل اتجاهي لكل رقم مركّب داخل نص عربي: مدى 3–5، تاريخ، هاتف، نسبة،
    سعر، رقم طلب أو رابط — حتى لا تنعكس أجزاؤه بصريًا في RTL. */
 const latinDigits=s=>String(s??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
-const bidiText=s=>esc(latinDigits(s)).replace(/(&#39;|&amp;|&lt;|&gt;|&quot;)|(https?:\/\/[^\s<]+)|([A-Za-z]{2,}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)|(\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?|\d{1,2}:\d{2}(?::\d{2})?)|(-?\d+(?:[.,]\d+)?\s*[-–—]\s*-?\d+(?:[.,]\d+)?%?)|(\+\d[\d\s-]{6,}\d)|(-?\d+(?:[.,]\d+)?%)|(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g,(m,ent,url,oid,range,date,phone,pct,num)=>ent||`<bdi class="num" dir="ltr">${url||oid||range||date||phone||pct||num}</bdi>`);
+const bidiText=s=>esc(latinDigits(s)).replace(/(&#39;|&amp;|&lt;|&gt;|&quot;)|(https?:\/\/[^\s<]+)|([A-Za-z][A-Za-z0-9]*(?: [A-Z][A-Za-z0-9]*| [A-Z]\d+|\d+)?)/g,(m,ent,url,latin)=>ent||`<bdi dir="ltr">${url||latin}</bdi>`);
 const sizeHtml=v=>`<bdi class="num" dir="ltr">${esc(latinDigits(v))}</bdi>`;
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 /* مدى رقمي باتجاه LTR صريح: يُعرض 3–5 دائمًا بلا انعكاس RTL */
-const rangeHtml=(a,b)=>`<bdi class="range num" dir="ltr" role="img" aria-label="${a} إلى ${b}">${a}–${b}</bdi>`;
+const rangeHtml=(a,b)=>`${a} إلى ${b}`;
 const pctHtml=n=>`<span class="num" dir="ltr">${n}%</span>`;
 const safeUrl=u=>{const s=String(u||'').trim();if(!/^https:\/\//i.test(s))return'';
  try{return new URL(s).href}catch(e){return''}};
@@ -78,7 +78,7 @@ function applyTheme(dark,save=false){document.documentElement.dataset.theme=dark
  $$('[data-act="theme"]').forEach(b=>b.setAttribute('aria-pressed',dark));
  try{window.TrendABAndroid?.setSystemTheme?.(dark)}catch(e){} if(_design)applyDesign(_design,{cache:false})}
 
-/* ===== نظام تصميم الإدارة: افتراضي مطابق حرفيًا لشكل v935 الحالي ===== */
+/* ===== نظام تصميم الإدارة: افتراضي مطابق حرفيًا لشكل v937 الحالي ===== */
 const DESIGN_DEFAULT={schema:1,revision:0,preset:'trendab-v933-default',light:{bg:'#f7f7f8',surface:'#ffffff',surface2:'#f1f2f3',text:'#17191a',muted:'#6b7278',faint:'#6f787f',border:'#ececee',brand:'#0f766e',link:'#0f766e',brandAb:'#0f766e',brandInk:'#17191a',brand2:'#14b8a6',red:'#e11d48',old:'#6b7278',mint:'#eef6f4',mintBorder:'#e2efec',mintText:'#3d5a55',localBg:'rgba(15,118,110,.09)',globalBg:'rgba(217,164,65,.14)',globalText:'#96690f',hdr:'rgba(255,255,255,.98)',ph:'#f1f2f3',quietSurface:'#f1f2f3',quiet:'#6b7278',quietStrong:'#4b5157',darkAccent:'#63d8c9',brandBright:'#1db3a0',brandMid:'#12836f',brandGlow:'#15998a',brandGlowDark:'#23b9a7',brandDeepAlt:'#0b5f56',drawerStart:'#083f39',drawerStartDark:'#062f2b',drawerAb:'#7ff0dd',appBarStart:'#0d3b34',appBarEnd:'#128372',promoStart:'#7f1d2d',promoMid:'#b91c3a',promoEnd:'#e11d48',promoText:'#ffffff',onBrand:'#ffffff',whiteSurface:'#ffffff',ink:'#17191a',scrim:'#000000',tabMuted:'#78716c',dot:'#d4d8da',heartStroke:'#374151',heartFill:'rgba(255,255,255,.55)',star:'#f59e0b',delBg:'#fff1f2',featWarm:'#f3ead9',dealSpan:'#8a4652',dealBgStart:'#2a151b',dealBgEnd:'#1d1116',dealBorder:'#5b2633',dealText:'#ffd7de',trustDarkStart:'#1c2225',trustDarkEnd:'#151a1d',switchOff:'#cbd5d1',phLogo:'#9aa3a9',chatRetry:'#ffb4c0',chatRetryMe:'#ffe1e7',cancelText:'#be123c',cancelBorder:'#fecdd3',warnBg:'#fff7ed',warnText:'#9a3412',warnBorder:'#fed7aa',dealCountBg:'#fff7ed',dealCountText:'#9a3412',dealCountBorder:'#fed7aa',cancelledBg:'#fef2f2',cancelledText:'#b91c1c',confirmBg:'#fdecec',confirmText:'#c62828',confirmBtn:'#c62828',aiWarnBg:'rgba(245,158,11,.10)',aiWarnBorder:'rgba(217,119,6,.22)',aiWarnDot:'#d97706',aiBadgeBg:'rgba(217,119,6,.11)',aiBadgeBorder:'rgba(217,119,6,.22)',aiBadgeText:'#92400e',svcOnline:'#4ade80',svcBusy:'#facc15',lightboxBg:'#050a09',visualStageBg:'#101514',apkPhone:'#101314',shadowTint:'rgba(23,25,26,.04)',previewBar:'#b45309'},dark:{bg:'#0f1214',surface:'#191e21',surface2:'#1e2428',text:'#f4f6f6',muted:'#b7bfc4',faint:'#8d979e',border:'rgba(255,255,255,.09)',brand:'#0f766e',link:'#2ec4b6',brandAb:'#23b9a7',brandInk:'#ffffff',brand2:'#2ec4b6',red:'#ff4d6d',old:'#9aa3a9',mint:'#191e21',mintBorder:'rgba(255,255,255,.09)',mintText:'#b7bfc4',localBg:'rgba(46,196,182,.11)',globalBg:'rgba(227,172,69,.13)',globalText:'#e3ac45',hdr:'rgba(15,18,20,.97)',ph:'#1e2428',quietSurface:'#1e2428',quiet:'#9aa3a9',quietStrong:'#c3c9cd',darkAccent:'#63d8c9',brandBright:'#1db3a0',brandMid:'#12836f',brandGlow:'#15998a',brandGlowDark:'#23b9a7',brandDeepAlt:'#0b5f56',drawerStart:'#083f39',drawerStartDark:'#062f2b',drawerAb:'#7ff0dd',appBarStart:'#0d3b34',appBarEnd:'#128372',promoStart:'#6d1220',promoMid:'#9f1239',promoEnd:'#e11d48',promoText:'#ffffff',onBrand:'#ffffff',whiteSurface:'#ffffff',ink:'#17191a',scrim:'#000000',tabMuted:'#b7bfc4',dot:'#d4d8da',heartStroke:'#ffffff',heartFill:'rgba(10,14,16,.42)',star:'#f59e0b',delBg:'rgba(225,29,72,.14)',featWarm:'#2c2618',dealSpan:'#ffb3c2',dealBgStart:'#2a151b',dealBgEnd:'#1d1116',dealBorder:'#5b2633',dealText:'#ffd7de',trustDarkStart:'#1c2225',trustDarkEnd:'#151a1d',switchOff:'#cbd5d1',phLogo:'#9aa3a9',chatRetry:'#ffb4c0',chatRetryMe:'#ffe1e7',cancelText:'#be123c',cancelBorder:'#fecdd3',warnBg:'#fff7ed',warnText:'#9a3412',warnBorder:'#fed7aa',dealCountBg:'#2b1a0d',dealCountText:'#fdba74',dealCountBorder:'#7c4a1e',cancelledBg:'#3b1111',cancelledText:'#fca5a5',confirmBg:'rgba(198,40,40,.18)',confirmText:'#ff8a80',confirmBtn:'#c62828',aiWarnBg:'rgba(245,158,11,.12)',aiWarnBorder:'rgba(251,191,36,.24)',aiWarnDot:'#d97706',aiBadgeBg:'rgba(245,158,11,.14)',aiBadgeBorder:'rgba(251,191,36,.26)',aiBadgeText:'#fbbf24',svcOnline:'#4ade80',svcBusy:'#facc15',lightboxBg:'#050a09',visualStageBg:'#101514',apkPhone:'#101314',shadowTint:'rgba(23,25,26,.04)',previewBar:'#b45309'},shared:{brandDeep:'#0c635c',brandDark:'#064e3b',radiusCard:'12px',glass1:'rgba(255,255,255,.28)',glass2:'rgba(255,255,255,.22)'}};
 const DESIGN_VAR={bg:'--bg',surface:'--surface',surface2:'--surface2',text:'--text',muted:'--muted',faint:'--faint',border:'--border',brand:'--brand',link:'--link',brandAb:'--brand-ab',brandInk:'--brand-ink',brand2:'--brand2',red:'--red',old:'--old',mint:'--mint',mintBorder:'--mint-border',mintText:'--mint-text',localBg:'--local-bg',globalBg:'--global-bg',globalText:'--global-text',hdr:'--hdr',ph:'--ph',quietSurface:'--quiet-surface',quiet:'--quiet',quietStrong:'--quiet-strong',darkAccent:'--dark-accent',brandBright:'--brand-bright',brandMid:'--brand-mid',brandGlow:'--brand-glow',brandGlowDark:'--brand-glow-dark',brandDeepAlt:'--brand-deep-alt',drawerStart:'--drawer-start',drawerStartDark:'--drawer-start-dark',drawerAb:'--drawer-ab',appBarStart:'--appbar-start',appBarEnd:'--appbar-end',promoStart:'--promo-start',promoMid:'--promo-mid',promoEnd:'--promo-end',promoText:'--promo-text',onBrand:'--on-brand',whiteSurface:'--white-surface',ink:'--ink',scrim:'--scrim',tabMuted:'--tab-muted',dot:'--dot',heartStroke:'--heart-stroke',heartFill:'--heart-fill',star:'--star',delBg:'--del-bg',featWarm:'--feat-warm',dealSpan:'--deal-span',dealBgStart:'--deal-bg-start',dealBgEnd:'--deal-bg-end',dealBorder:'--deal-border',dealText:'--deal-text',trustDarkStart:'--trust-dark-start',trustDarkEnd:'--trust-dark-end',switchOff:'--switch-off',phLogo:'--ph-logo',chatRetry:'--chat-retry',chatRetryMe:'--chat-retry-me',cancelText:'--cancel-text',cancelBorder:'--cancel-border',warnBg:'--warn-bg',warnText:'--warn-text',warnBorder:'--warn-border',dealCountBg:'--deal-count-bg',dealCountText:'--deal-count-text',dealCountBorder:'--deal-count-border',cancelledBg:'--cancelled-bg',cancelledText:'--cancelled-text',confirmBg:'--confirm-bg',confirmText:'--confirm-text',confirmBtn:'--confirm-btn',aiWarnBg:'--ai-warn-bg',aiWarnBorder:'--ai-warn-border',aiWarnDot:'--ai-warn-dot',aiBadgeBg:'--ai-badge-bg',aiBadgeBorder:'--ai-badge-border',aiBadgeText:'--ai-badge-text',svcOnline:'--svc-online',svcBusy:'--svc-busy',lightboxBg:'--lightbox-bg',visualStageBg:'--visual-stage-bg',apkPhone:'--apk-phone',shadowTint:'--shadow-tint',previewBar:'--preview-bar',brandDeep:'--brand-deep',brandDark:'--brand-dark',radiusCard:'--radius'};
 const designColorOk=v=>typeof v==='string'&&(/^(#[0-9a-f]{6}|#[0-9a-f]{3})$/i.test(v.trim())||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i.test(v.trim()));
@@ -1176,7 +1176,7 @@ const deliverHtml=()=>`<div class="deliver-card"><span class="pin">${I.pin}</spa
   `<option ${state.gov===g?'selected':''}>${g}</option>`).join('')}</select>
  <span class="ship-chip">محلي · ${rangeHtml(3,5)} أيام</span></div>`;
 function bannerHtml(){const seen=new Set();const slides=(cfg().heroSlides||[]).filter(s=>s&&s.image&&!seen.has(s.image)&&(seen.add(s.image),true));
- const list=slides.length?slides:[{image:cfg().heroImage||'',title:cfg().heroTitle||'',badge:cfg().heroBadge||'',sub:cfg().heroSub||''}];
+ const list=slides.length?slides:(cfg().heroImage?[{image:cfg().heroImage,title:cfg().heroTitle||'',badge:cfg().heroBadge||'',sub:cfg().heroSub||''}]:[]); if(!list.length)return'';
  /* نسختا طرفين حتى تظهر أطراف الجارين يمينًا ويسارًا من أول لحظة */
  const ext=list.length>1?[{...list[list.length-1],clone:1,i:list.length-1},
   ...list.map((x,i)=>({...x,i})),{...list[0],clone:1,i:0}]:list.map((x,i)=>({...x,i}));
@@ -1203,7 +1203,7 @@ const circlesHtml=()=>`<div class="circles">${mainCats().slice(0,5).map(c=>`
  <span class="lb">${c.key==='watches'?'ساعات<br>وإلكترونيات':esc(c.label)}</span></button>`).join('')}
  <button class="circle all" data-act="go" data-hash="#/cats"><span class="im">${I.layers}</span>
  <span class="lb">جميع الفئات</span></button></div>`;
-const trustHtml=()=>`<div class="trust" role="list" aria-label="مزايا المتجر"><span class="trust-item">${I.shield}<b>${bidiText(cfg().trust1||'تأكيد المقاس واللون')}</b></span><span class="trust-sep" aria-hidden="true"></span><span class="trust-item">${I.card}<b>${bidiText(cfg().trust2||'تأكيد قبل التنفيذ')}</b></span><span class="trust-sep" aria-hidden="true"></span><span class="trust-item">${I.truck}<b>${cfg().trust3?bidiText(cfg().trust3):`توصيل محلي ${rangeHtml(3,5)} أيام`}</b></span></div>`;
+const trustHtml=()=>`<div class="trust" role="list" aria-label="مزايا المتجر"><span class="trust-item">${I.shield}<b>${bidiText(cfg().trust1||'تأكيد المقاس واللون')}</b></span><span class="trust-item trust-center">${I.truck}<b>${esc(String(cfg().trust3||'').replace(/3\s*[-–—]\s*5/g,'3 إلى 5')||`توصيل محلي ${rangeHtml(3,5)} أيام`)}</b></span><span class="trust-item">${I.card}<b>${bidiText(cfg().trust2||'تأكيد قبل التنفيذ')}</b></span></div>`;
 function footerHtml(){const tgUrl=(()=>{const u=safeUrl(cfg().telegramUrl);
   try{return u&&/^(t\.me|telegram\.me)$/i.test(new URL(u).hostname)?u:'https://t.me/TrendAB_Store'}catch(e){return'https://t.me/TrendAB_Store'}})();
  const col=(t,items)=>`<div><h3>${t}</h3>${items.map(([label,act,extra=''])=>
@@ -1356,7 +1356,7 @@ function applySearchFilters(list){const f=state.searchFilters||SEARCH_FILTER_DEF
 const FILTER_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
 function filterGroup(kind,f,key,label,opts){
  if(!opts.length)return'';
- const chip=(v,txt)=>`<button type="button" class="f-chip ${String(f[key]||'')===String(v)?'on':''}" data-act="${kind}-filter-chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${String(f[key]||'')===String(v)}">${bidiText(txt)}</button>`;
+ const chip=(v,txt)=>`<button type="button" class="f-chip ${String(f[key]||'')===String(v)?'on':''}" data-act="${kind}-filter-chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${String(f[key]||'')===String(v)}">${key==='size'?sizeHtml(txt):bidiText(txt)}</button>`;
  return`<div class="f-group"><div class="f-label">${label}</div><div class="f-chips">${chip('','الكل')}${opts.map(o=>chip(Array.isArray(o)?o[0]:o,Array.isArray(o)?o[1]:o)).join('')}</div></div>`}
 /* v905: شريط سعر يتحرك من 0 حتى 25,000 ل.س كما طلب صاحب المتجر
    (نحو 161 دولارًا بسعر صرف المتجر 155)، ويكبر تلقائيًا إن نزل
@@ -1508,7 +1508,7 @@ function productHtml(p){queueReviewSummaries([p.id]);if(state.prod.tab==='review
    <button class="fav-btn ${state.wish.has(p.id)?'on':''}" data-act="fav" data-id="${esc(p.id)}" aria-label="حفظ في المفضلة" aria-pressed="${state.wish.has(p.id)}">${I.heart}</button>
    ${imgs.length>1?`<button class="gal-nav gal-prev" data-act="gal" data-dir="-1" aria-label="الصورة السابقة">${I.chevR}</button>
    <button class="gal-nav gal-next" data-act="gal" data-dir="1" aria-label="الصورة التالية">${I.chevL}</button>
-   <span class="gal-count">صورة <span class="num" dir="ltr" data-gal-count>${idx+1} / ${imgs.length}</span></span>
+   <span class="gal-count">صورة <span data-gal-count>${idx+1} من ${imgs.length}</span></span>
    <span class="gal-dots" data-gal-dots>${imgs.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('')}</span>`:''}</div>
   ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<button class="thumb ${i===idx?'on':''}" data-act="thumb" data-i="${i}" aria-label="صورة ${i+1}">${imgTag(im,160,'',p.updatedAt)}</button>`).join('')}</div>`:''}</div>
   <div class="prod-body">
@@ -3183,8 +3183,8 @@ function restoreScroll(rk){
     if(rail&&e.anchor.rail!=null&&Math.abs(rail.scrollLeft-e.anchor.rail)>2)rail.scrollLeft=e.anchor.rail;
     done=true}}
   if(!done&&Math.abs(scrollY-(e.y||0))>2)window.scrollTo(0,e.y||0)};
- place();requestAnimationFrame(place);
- setTimeout(()=>{state.restoringScroll=false},90)}
+ place();requestAnimationFrame(place);setTimeout(place,140);setTimeout(place,380);
+ setTimeout(()=>{state.restoringScroll=false},460)}
 const routeKey=r=>r.name+(r.key?':'+r.key:'')+(r.sub?':'+r.sub:'')+(r.id?':'+r.id:'')+(r.ids?':'+r.ids:'');
 function render(){
  clearSwipeCache();
@@ -3309,9 +3309,10 @@ let homeBarrierDepth=null;
 const armHomeBarrier=()=>{homeBarrierDepth=state.navDepth};
 function navigate(hash,replace){const _t=$('#toast');if(_t)_t.classList.remove('show');saveScrollPos();state.userMoved=false;
  if(state.heavyIdxs.length&&/#\/(cat|search|ai|p\b)/.test(hash))loadHeavy();
- if(location.hash===hash&&!replace){if(hash==='#/'||hash==='#')armHomeBarrier();render();return}
+ if(location.hash===hash&&!replace){lastNavHash=hash;lastNavAt=Date.now();if(hash==='#/'||hash==='#')armHomeBarrier();render();return}
  if(replace)history.replaceState({td:state.navDepth},'',hash);
  else{state.navDepth++;history.pushState({td:state.navDepth},'',hash)}
+ lastNavHash=hash;lastNavAt=Date.now();
  if(hash==='#/'||hash==='#')armHomeBarrier();else homeBarrierDepth=null;
  navStore();render()}
 let homeResetPending=false;
@@ -3341,8 +3342,26 @@ function bindBanner(){const track=$('[data-banner]');if(!track)return;
   track.style.transition=animate&&!reducedMotion()?`transform ${dur}ms cubic-bezier(.22,1,.36,1)`:'none';
   track.style.transform=`translate3d(${offset}px,0,0)`;window.__tdBannerIdx=Math.max(1,Math.min(n,idx));paint()};
  apply(false); /* متزامن قبل أول رسم: لا إطار بموضع خاطئ ثم نطوطة */
+ /* v938: تقليب تلقائي هادئ كل 4.5 ثوانٍ، يوقف عند اللمس/الوقوف ويرجع بعده */
+ let autoTimer=null,autoPaused=false;
+ const autoStep=()=>{if(drag||autoPaused||document.hidden||!track.isConnected)return;
+  idx++;apply(true);
+  if(idx===slides.length-1)setTimeout(()=>{if(!track.isConnected||drag)return;idx=1;apply(false)},430)};
+ const autoSchedule=()=>{clearTimeout(autoTimer);if(reducedMotion())return;
+  autoTimer=setTimeout(()=>{if(!track.isConnected)return;autoStep();autoSchedule()},4500)};
+ const autoPause=()=>{autoPaused=true;clearTimeout(autoTimer)};
+ const autoResume=()=>{autoPaused=false;autoSchedule()};
+ if(window.__tdBannerTimer)clearTimeout(window.__tdBannerTimer);
+ autoSchedule();window.__tdBannerTimer=autoTimer;
+ let lastTouch=0;
+ track.addEventListener('touchstart',()=>{lastTouch=Date.now()},{passive:true});
+ track.addEventListener('mouseenter',e=>{if(Date.now()-lastTouch<900)return;autoPause()},{passive:true});
+ track.addEventListener('mouseleave',autoResume,{passive:true});
+ track.addEventListener('focusin',autoPause,{passive:true});
+ track.addEventListener('focusout',autoResume,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!track.isConnected){clearTimeout(autoTimer);return}if(document.hidden)clearTimeout(autoTimer);else if(!autoPaused)autoSchedule()});
  addEventListener('resize',()=>{if(track.isConnected)apply(false)},{passive:true});
- const start=x=>{drag={x,t:Date.now(),off:offset,idx};moved=false;track.style.transition='none'};
+ const start=x=>{autoPause();drag={x,t:Date.now(),off:offset,idx};moved=false;track.style.transition='none'};
  const move=x=>{if(!drag)return;const dx=x-drag.x;
   if(Math.abs(dx)>6)moved=true;
   const limit=slides[0].offsetWidth*.72;
@@ -3354,7 +3373,8 @@ function bindBanner(){const track=$('[data-banner]');if(!track)return;
   idx=Math.max(0,Math.min(slides.length-1,idx));drag=null;
   apply(true,Math.abs(dx)/dt);
   if(idx===0||idx===slides.length-1)setTimeout(()=>{if(!track.isConnected||drag)return;
-   idx=idx===0?n:1;apply(false)},430)};
+   idx=idx===0?n:1;apply(false)},430);
+  autoResume()};
  track.addEventListener('touchstart',e=>start(e.touches[0].clientX),{passive:true});
  track.addEventListener('touchmove',e=>{move(e.touches[0].clientX);
   if(moved&&e.cancelable)e.preventDefault()},{passive:false});
@@ -4357,8 +4377,8 @@ const footerOverlaps=el=>{const f=$('.footer');if(!f||!el)return false;
  const fr=f.getBoundingClientRect(),r=el.getBoundingClientRect();
  return fr.top<r.bottom&&fr.bottom>r.top};
 const headingUnder=(el,wide=false)=>{if(!el)return false;const r=el.getBoundingClientRect();
- return $$(wide?'h1,h2,.sec-head,.cat-h1,.fav-btn,.trust,.circle,.custom-btns,.banner,.card,.card .media,.card img,.card .nm,.card .price,.card .old-price,.card .price-row,.deal-tile':
-  'h1,h2,.sec-head,.cat-h1,.fav-btn,.trust,.circle,.custom-btns,.card .nm,.card .price,.card .old-price,.card .price-row,.deal-tile').some(h=>{const hr=h.getBoundingClientRect();
+ return $$(wide?'h1,h2,.sec-head,.cat-h1,.fav-btn,.trust,.circle,.custom-btns,.banner,.app-topbar,.app-card,.apk-card,.deliver-card,.global-card,.trust3>div,.footer .brand-card,.footer a,.footer button,.footer p,.footer h3,.searchbar,.promo-ticker,.card,.card .media,.card img,.card .nm,.card .price,.card .old-price,.card .price-row,.deal-tile':
+  'h1,h2,.sec-head,.cat-h1,.fav-btn,.trust,.circle,.custom-btns,.app-topbar,.app-card,.apk-card,.deliver-card,.global-card,.searchbar,.promo-ticker,.card .nm,.card .price,.card .old-price,.card .price-row,.deal-tile').some(h=>{const hr=h.getBoundingClientRect();
   return hr.bottom>0&&hr.top<innerHeight&&hr.left<r.right&&hr.right>r.left&&
    hr.top<r.bottom&&hr.bottom>r.top})};
 let pageScrolling=false,scrollStopTimer=null;
@@ -4367,7 +4387,7 @@ let pageScrolling=false,scrollStopTimer=null;
 const syncFloaters=()=>requestAnimationFrame(()=>{
  const f=$('[data-floaters]'),top=$('[data-top-btn]');
  if(f)f.classList.toggle('hide',!!state.overlay||footerOverlaps(f)||headingUnder(f));
- if(top){top.hidden=false;const hideTop=pageScrolling||scrollY<700||!!state.overlay||footerOverlaps(top)||headingUnder(top,true);
+ if(top){top.hidden=false;const hideTop=pageScrolling||scrollY<700||!!state.overlay||headingUnder(top,true);
   top.classList.toggle('hide',hideTop);top.setAttribute('aria-hidden',hideTop?'true':'false');top.tabIndex=hideTop?-1:0}});
 window.addEventListener('scroll',()=>{if(state.restoringScroll)return;
  pageScrolling=true;const top=$('[data-top-btn]');if(top)top.classList.add('hide');
@@ -4397,7 +4417,7 @@ const onNav=e=>{const now=Date.now();
  else if(e&&e.type==='hashchange'&&location.hash!==lastNavHash){
   /* رابط hash مباشر بلا navigate: مدخل جديد في السجل فيُحسب ويُختم */
   state.navDepth++;history.replaceState({td:state.navDepth},'',location.href);navStore()}
- const sameHash=location.hash===lastNavHash;
+ const sameHash=location.hash===lastNavHash&&routeKey(parseRoute())===routeKey(state.route);
  if(sameHash&&now-lastNavAt<80&&!state.overlay)return;
  lastNavHash=location.hash;lastNavAt=now;
  /* رجوع أندرويد أثناء درج/عارض: يغلقه فقط، بلا render للصفحة خلفه */
@@ -4518,7 +4538,7 @@ function settleSwipe(go){
     preview.removeAttribute('data-side');main.replaceWith(preview)}
    cleanup();
    const hash=next==='all'?'#/':'#/cat/'+next;
-   state.navDepth++;history.pushState({td:state.navDepth},'',hash);
+   state.navDepth++;history.pushState({td:state.navDepth},'',hash);lastNavHash=hash;lastNavAt=Date.now();
    if(next==='all')armHomeBarrier();else homeBarrierDepth=null;navStore();
    saveScrollPos(sw.cur==='all'?'home':'cat:'+sw.cur);
    state.route=parseRoute();state.lastRouteKey=routeKey(state.route);
@@ -4726,7 +4746,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))
   if('requestIdleCallback'in window)requestIdleCallback(ask,{timeout:6000});
   else setTimeout(ask,4000)}catch(e){}});
 
-/* v935: نية لمس — تجهيز صورة المنتج المضغوط فقط، لا تنزيل صور الكتالوج كلها */
+/* v937: نية لمس — تجهيز صورة المنتج المضغوط فقط، لا تنزيل صور الكتالوج كلها */
 document.addEventListener('pointerdown',e=>{
  const fav=e.target.closest?.('[data-act="fav"],[data-act="add"],[data-act="buy-now"]');
  if(fav)tdHaptic(7);
