@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v897 — Service Worker
+/* TrendAB v912 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='897';
+const TD_VER='911';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
@@ -57,6 +57,11 @@ self.addEventListener('fetch',e=>{
    /* صفحة التطبيق مستقلة: لا تُحجب أبدًا بهيكل المتجر عند زائر قديم */
    const isAppPage=url.pathname==='/app'||url.pathname==='/app/'||url.pathname==='/app.html';
    const isStandalone=isPolicy||isAppPage;
+   const knownSpa=url.pathname==='/'||url.pathname==='/index.html'||
+    /^\/(p|c)\/[^/]+\/?$/.test(url.pathname);
+   if(!isStandalone&&!knownSpa){
+    try{return await fetch(req)}catch(err){
+     const c404=await cache.match('./404.html');return c404||offlinePage()}}
    const cacheKey=isAppPage?'./app.html':isPolicy?url.pathname:'./index.html';
    const cached=await cache.match(cacheKey);
    const net=fetch(req).then(async fresh=>{
@@ -73,7 +78,7 @@ self.addEventListener('fetch',e=>{
       يعيش فتحًا كاملًا بعد كل نشر (سبب خلط النسخ عند الزائر العائد) */
    try{const fresh=await Promise.race([net,
      new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),2500))]);
-    if(fresh&&fresh.ok)return fresh}catch(err){}
+    if(fresh&&(fresh.ok||fresh.status===404))return fresh}catch(err){}
    e.waitUntil(net.catch(()=>null));
    return cached})());
   return}

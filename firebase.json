@@ -35,7 +35,75 @@
     "destination": "/index.html"
    },
    {
-    "source": "/c/**",
+    "source": "/c/women",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/men",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/kids",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/acc",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/watches",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/new",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/deals",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/local",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/global",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/women/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/men/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/kids/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/acc/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/watches/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/new/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/deals/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/local/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/global/",
     "destination": "/index.html"
    },
    {
@@ -226,7 +294,7 @@
      },
      {
       "key": "Content-Security-Policy",
-      "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.gstatic.com https://apis.google.com; connect-src 'self' https://challenges.cloudflare.com https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://trendab-push.trendab-store.workers.dev https://trendab-ai.trendab-store.workers.dev https://identitytoolkit.googleapis.com https://www.googleapis.com https://securetoken.googleapis.com https://wsrv.nl https://ik.imagekit.io https://trendab.publitofiles.com https://media.publit.io; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://challenges.cloudflare.com https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+      "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.gstatic.com https://apis.google.com; connect-src 'self' https://challenges.cloudflare.com https://bushra-online-4f2d7-default-rtdb.firebaseio.com https://trendab-push.trendab-store.workers.dev https://trendab-ai.trendab-store.workers.dev https://identitytoolkit.googleapis.com https://www.googleapis.com https://securetoken.googleapis.com https://wsrv.nl https://ik.imagekit.io https://trendab.publitofiles.com https://media.publit.io; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://challenges.cloudflare.com https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
      },
      {
       "key": "Permissions-Policy",
@@ -235,6 +303,10 @@
      {
       "key": "Cross-Origin-Opener-Policy",
       "value": "same-origin-allow-popups"
+     },
+     {
+      "key": "Strict-Transport-Security",
+      "value": "max-age=31536000; includeSubDomains"
      }
     ]
    }
