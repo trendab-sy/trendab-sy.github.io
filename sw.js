@@ -2,7 +2,7 @@
 /* TrendAB v946 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='954';
+const TD_VER='957';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
