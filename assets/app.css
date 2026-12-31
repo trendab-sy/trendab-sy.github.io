@@ -1,16 +1,26 @@
 /* TrendAB v935 — أسلوب واحد نظيف بمنظر v814/v766، تعريفات موحّدة للقلب والمدى والتوصيل */
 @font-face{font-family:Cairo;src:url(../fonts/cairo-ar.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-arabic-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-arabic-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-arabic-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-arabic-800.woff2) format("woff2");font-weight:800 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-latin-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-latin-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-latin-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:Tajawal;src:url(../fonts/tajawal-latin-800.woff2) format("woff2");font-weight:800 900;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:"Noto Sans Arabic";src:url(../fonts/noto-arabic-ar.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Noto Sans Arabic";src:url(../fonts/noto-arabic-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF}
 @font-face{font-family:"TrendLatin";src:url(../fonts/latin-400.woff2) format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF}
 @font-face{font-family:"TrendLatin";src:url(../fonts/latin-700.woff2) format("woff2");font-weight:700 900;font-display:swap;unicode-range:U+0000-00FF}
 :root{color-scheme:light;
---bg:#f7f7f8;--surface:#ffffff;--surface2:#f1f2f3;--text:#17191a;--muted:#525a60;--faint:#5b646b;--border:#ececee;--brand:#0f766e;--link:#0f766e;--brand-ab:#0f766e;--brand-ink:#17191a;--brand2:#14b8a6;--red:#e11d48;--old:#525a60;--mint:#eef6f4;--mint-border:#e2efec;--mint-text:#3d5a55;--local-bg:rgba(15,118,110,.09);--global-bg:rgba(217,164,65,.14);--global-text:#7c5508;--hdr:rgba(255,255,255,.98);--ph:#f1f2f3;--quiet-surface:#f1f2f3;--quiet:#525a60;--quiet-strong:#4b5157;--dark-accent:#63d8c9;--brand-bright:#1db3a0;--brand-mid:#12836f;--brand-glow:#15998a;--brand-glow-dark:#23b9a7;--brand-deep-alt:#0b5f56;--drawer-start:#083f39;--drawer-start-dark:#062f2b;--drawer-ab:#7ff0dd;--appbar-start:#0d3b34;--appbar-end:#128372;--promo-start:#7f1d2d;--promo-mid:#b91c3a;--promo-end:#e11d48;--promo-text:#ffffff;--on-brand:#ffffff;--white-surface:#ffffff;--ink:#17191a;--scrim:#000000;--tab-muted:#57534e;--dot:#d4d8da;--heart-stroke:#374151;--heart-fill:rgba(255,255,255,.55);--star:#f59e0b;--del-bg:#fff1f2;--feat-warm:#f3ead9;--deal-span:#8a4652;--deal-bg-start:#2a151b;--deal-bg-end:#1d1116;--deal-border:#5b2633;--deal-text:#ffd7de;--trust-dark-start:#1c2225;--trust-dark-end:#151a1d;--switch-off:#cbd5d1;--ph-logo:#9aa3a9;--chat-retry:#ffb4c0;--chat-retry-me:#ffe1e7;--cancel-text:#be123c;--cancel-border:#fecdd3;--warn-bg:#fff7ed;--warn-text:#9a3412;--warn-border:#fed7aa;--deal-count-bg:#fff7ed;--deal-count-text:#9a3412;--deal-count-border:#fed7aa;--cancelled-bg:#fef2f2;--cancelled-text:#b91c1c;--confirm-bg:#fdecec;--confirm-text:#c62828;--confirm-btn:#c62828;--ai-warn-bg:rgba(245,158,11,.10);--ai-warn-border:rgba(217,119,6,.22);--ai-warn-dot:#d97706;--ai-badge-bg:rgba(217,119,6,.11);--ai-badge-border:rgba(217,119,6,.22);--ai-badge-text:#92400e;--svc-online:#4ade80;--svc-busy:#facc15;--lightbox-bg:#050a09;--visual-stage-bg:#101514;--apk-phone:#101314;--shadow-tint:rgba(23,25,26,.04);--preview-bar:#b45309;--brand-deep:#0c635c;--brand-dark:#064e3b;--radius:12px;--glass-lines:radial-gradient(circle at calc(100% - 64px) 34px,transparent 0 97px,rgba(255,255,255,.28) 98px,transparent 99px),radial-gradient(circle at 14px 14px,transparent 0 65px,rgba(255,255,255,.22) 66px,transparent 67px);--shadow:0 1px 2px var(--shadow-tint);--sat:min(env(safe-area-inset-top,0px),32px);--bottom-h:62px}
+--font:Cairo,TrendLatin,Tajawal,"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;--bg:#f7f7f8;--surface:#ffffff;--surface2:#f1f2f3;--text:#17191a;--muted:#525a60;--faint:#5b646b;--border:#ececee;--brand:#0f766e;--link:#0f766e;--brand-ab:#0f766e;--brand-ink:#17191a;--brand2:#14b8a6;--red:#e11d48;--old:#525a60;--mint:#eef6f4;--mint-border:#e2efec;--mint-text:#3d5a55;--local-bg:rgba(15,118,110,.09);--global-bg:rgba(217,164,65,.14);--global-text:#7c5508;--hdr:rgba(255,255,255,.98);--ph:#f1f2f3;--quiet-surface:#f1f2f3;--quiet:#525a60;--quiet-strong:#4b5157;--dark-accent:#63d8c9;--brand-bright:#1db3a0;--brand-mid:#12836f;--brand-glow:#15998a;--brand-glow-dark:#23b9a7;--brand-deep-alt:#0b5f56;--drawer-start:#083f39;--drawer-start-dark:#062f2b;--drawer-ab:#7ff0dd;--appbar-start:#0d3b34;--appbar-end:#128372;--promo-start:#7f1d2d;--promo-mid:#b91c3a;--promo-end:#e11d48;--promo-text:#ffffff;--on-brand:#ffffff;--white-surface:#ffffff;--ink:#17191a;--scrim:#000000;--tab-muted:#57534e;--dot:#d4d8da;--heart-stroke:#374151;--heart-fill:rgba(255,255,255,.55);--star:#f59e0b;--del-bg:#fff1f2;--feat-warm:#f3ead9;--deal-span:#8a4652;--deal-bg-start:#2a151b;--deal-bg-end:#1d1116;--deal-border:#5b2633;--deal-text:#ffd7de;--trust-dark-start:#1c2225;--trust-dark-end:#151a1d;--switch-off:#cbd5d1;--ph-logo:#9aa3a9;--chat-retry:#ffb4c0;--chat-retry-me:#ffe1e7;--cancel-text:#be123c;--cancel-border:#fecdd3;--warn-bg:#fff7ed;--warn-text:#9a3412;--warn-border:#fed7aa;--deal-count-bg:#fff7ed;--deal-count-text:#9a3412;--deal-count-border:#fed7aa;--cancelled-bg:#fef2f2;--cancelled-text:#b91c1c;--confirm-bg:#fdecec;--confirm-text:#c62828;--confirm-btn:#c62828;--ai-warn-bg:rgba(245,158,11,.10);--ai-warn-border:rgba(217,119,6,.22);--ai-warn-dot:#d97706;--ai-badge-bg:rgba(217,119,6,.11);--ai-badge-border:rgba(217,119,6,.22);--ai-badge-text:#92400e;--svc-online:#4ade80;--svc-busy:#facc15;--lightbox-bg:#050a09;--visual-stage-bg:#101514;--apk-phone:#101314;--shadow-tint:rgba(23,25,26,.04);--preview-bar:#b45309;--brand-deep:#0c635c;--brand-dark:#064e3b;--radius:12px;--glass-lines:radial-gradient(circle at calc(100% - 64px) 34px,transparent 0 97px,rgba(255,255,255,.28) 98px,transparent 99px),radial-gradient(circle at 14px 14px,transparent 0 65px,rgba(255,255,255,.22) 66px,transparent 67px);--shadow:0 1px 2px var(--shadow-tint);--sat:min(env(safe-area-inset-top,0px),32px);--bottom-h:62px}
 html[data-theme=dark]{color-scheme:dark;
 --bg:#0f1214;--surface:#191e21;--surface2:#1e2428;--text:#f4f6f6;--muted:#b7bfc4;--faint:#8d979e;--border:rgba(255,255,255,.09);--brand:#0f766e;--link:#2ec4b6;--brand-ab:#23b9a7;--brand-ink:#ffffff;--brand2:#2ec4b6;--red:#ff4d6d;--old:#9aa3a9;--mint:#191e21;--mint-border:rgba(255,255,255,.09);--mint-text:#b7bfc4;--local-bg:rgba(46,196,182,.11);--global-bg:rgba(227,172,69,.13);--global-text:#e3ac45;--hdr:rgba(15,18,20,.97);--ph:#1e2428;--quiet-surface:#1e2428;--quiet:#9aa3a9;--quiet-strong:#c3c9cd;--dark-accent:#63d8c9;--brand-bright:#1db3a0;--brand-mid:#12836f;--brand-glow:#15998a;--brand-glow-dark:#23b9a7;--brand-deep-alt:#0b5f56;--drawer-start:#083f39;--drawer-start-dark:#062f2b;--drawer-ab:#7ff0dd;--appbar-start:#0d3b34;--appbar-end:#128372;--promo-start:#6d1220;--promo-mid:#9f1239;--promo-end:#e11d48;--promo-text:#ffffff;--on-brand:#ffffff;--white-surface:#ffffff;--ink:#17191a;--scrim:#000000;--tab-muted:#b7bfc4;--dot:#d4d8da;--heart-stroke:#ffffff;--heart-fill:rgba(10,14,16,.42);--star:#f59e0b;--del-bg:rgba(225,29,72,.14);--feat-warm:#2c2618;--deal-span:#ffb3c2;--deal-bg-start:#2a151b;--deal-bg-end:#1d1116;--deal-border:#5b2633;--deal-text:#ffd7de;--trust-dark-start:#1c2225;--trust-dark-end:#151a1d;--switch-off:#cbd5d1;--ph-logo:#9aa3a9;--chat-retry:#ffb4c0;--chat-retry-me:#ffe1e7;--cancel-text:#be123c;--cancel-border:#fecdd3;--warn-bg:#fff7ed;--warn-text:#9a3412;--warn-border:#fed7aa;--deal-count-bg:#2b1a0d;--deal-count-text:#fdba74;--deal-count-border:#7c4a1e;--cancelled-bg:#3b1111;--cancelled-text:#fca5a5;--confirm-bg:rgba(198,40,40,.18);--confirm-text:#ff8a80;--confirm-btn:#c62828;--ai-warn-bg:rgba(245,158,11,.12);--ai-warn-border:rgba(251,191,36,.24);--ai-warn-dot:#d97706;--ai-badge-bg:rgba(245,158,11,.14);--ai-badge-border:rgba(251,191,36,.26);--ai-badge-text:#fbbf24;--svc-online:#4ade80;--svc-busy:#facc15;--lightbox-bg:#050a09;--visual-stage-bg:#101514;--apk-phone:#101314;--shadow-tint:rgba(23,25,26,.04);--preview-bar:#b45309;--brand-deep:#0c635c;--brand-dark:#064e3b;--radius:12px;--glass-lines:radial-gradient(circle at calc(100% - 64px) 34px,transparent 0 97px,rgba(255,255,255,.28) 98px,transparent 99px),radial-gradient(circle at 14px 14px,transparent 0 65px,rgba(255,255,255,.22) 66px,transparent 67px);--shadow:none}
 html[data-inapp]{--sat:0px}
 *{box-sizing:border-box}
 html{overflow-x:clip;overscroll-behavior:contain}
 body{margin:0;overflow-x:clip;overscroll-behavior:auto;background:var(--bg);color:var(--text);
-font-family:Cairo,TrendLatin,Tajawal,"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+font-family:var(--font);
 letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;
 -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable="true"],.select-all{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -103,6 +113,8 @@ html[data-theme=dark] .ship-chip{color:var(--dark-accent)}
 display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;font-size:13.5px;font-weight:700;color:var(--tab-muted);padding:9px 6px 10px;position:relative;white-space:nowrap}
+/* أهداف لمس 44 بكسل في شريط الأقسام (معتمد من المالك) */
+.tabs .tab{min-width:44px;padding-inline:9px}
 html[data-theme=dark] .tab{color:var(--muted)}
 .tab.on{color:var(--brand);font-weight:900}
 html[data-theme=dark] .tab.on{color:var(--dark-accent)}
@@ -148,23 +160,29 @@ html[data-theme=dark] .trust div{color:var(--dark-accent)}
 .rail::-webkit-scrollbar{display:none}
 .rail .card{flex:0 0 calc((100% - 10px)/2.18)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.card{content-visibility:auto;contain-intrinsic-height:auto 365px}
+/* v944: بلا content-visibility للبطاقة — تقدير 365px كان أصغر من فعليها (374/385) فينزاح زر «عرض المزيد» 66–78px عند التمرير السريع ويقع النقر على منتج */
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}.rail .card{flex-basis:calc((100% - 40px)/4.4)}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;position:relative;text-align:start;padding:0;width:100%}
-.card .im{position:relative;aspect-ratio:4/5;background:var(--ph);overflow:hidden}
+.card .im{position:relative;aspect-ratio:3/4;background:var(--ph);overflow:hidden}
 .card .im img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .card .im img.ld{opacity:1}
 /* قلب واحد موحّد: على الصورة، واضح، بلا إطار/خلفية، أحمر عند الحفظ */
 .fav-btn{position:absolute;top:2px;left:2px;right:auto;width:44px;height:44px;display:grid;place-items:center;z-index:4;background:transparent;border:0;box-shadow:none;backdrop-filter:none;color:var(--heart-stroke);padding:0}
 .fav-btn svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.30))}
 .fav-btn svg path{fill:var(--heart-fill);stroke:var(--heart-stroke);stroke-width:2;stroke-linejoin:round;transition:fill .2s,stroke .2s}
-html[data-theme=dark] .fav-btn{color:var(--heart-stroke)}
-html[data-theme=dark] .fav-btn svg path{fill:var(--heart-fill);stroke:var(--heart-stroke)}
+html[data-theme=dark] .fav-btn:not(.on){color:var(--heart-stroke)}
+html[data-theme=dark] .fav-btn:not(.on) svg path{fill:var(--heart-fill);stroke:var(--heart-stroke)}
 .fav-btn.on{color:var(--promo-end)}
 .fav-btn.on svg path{fill:var(--promo-end);stroke:var(--promo-mid)}
 .gallery .fav-btn{top:5px;left:5px;width:46px;height:46px}
 .gallery .fav-btn svg{width:25px;height:25px}
+/* داخل التطبيق: خلفية دائرية للقلب فوق الصور الفاتحة والغامقة */
+html[data-app] .gallery .fav-btn{background:rgba(255,255,255,.88);box-shadow:0 2px 10px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.06);border-radius:50%;width:40px;height:40px;top:10px;left:10px}
+html[data-app] .gallery .fav-btn svg path{fill:transparent;stroke:#1f2937;stroke-width:2.1}
+html[data-app][data-theme=dark] .gallery .fav-btn{background:rgba(20,24,26,.78);border-color:rgba(255,255,255,.16)}
+html[data-app][data-theme=dark] .gallery .fav-btn svg path{fill:transparent;stroke:#f3f4f6}
+html[data-app] .gallery .fav-btn.on svg path{fill:var(--promo-end);stroke:var(--promo-end)}
 .match-color{position:absolute;bottom:8px;inset-inline-start:8px;z-index:3;background:color-mix(in srgb,var(--drawer-start) 78%,transparent);color:var(--on-brand);font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;backdrop-filter:blur(4px)}
 /* فشل صورة: بديل هادئ بمقاسها نفسه، بلا اسم منتج وبلا أيقونة مكسورة */
 .img-failed{position:relative;background:var(--ph)}
@@ -175,10 +193,10 @@ img.img-broken{opacity:0!important}
 .card .bd{padding:9px 10px 10px}
 .card .cat{font-size:10px;color:var(--muted);font-weight:600}
 .card .nm{font-size:12px;font-weight:700;line-height:1.45;height:2.9em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
-.price-row{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+.price-row{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
 .price{font-size:15px;font-weight:900}
 .price.sale{color:var(--red)}
-.old-price{font-size:12px;font-weight:500;color:var(--old);text-decoration:line-through;text-decoration-thickness:1px}
+.old-price{font-size:12px;font-weight:500;color:var(--old)}
 .origin-chip{margin-inline-start:auto;font-size:10px;font-weight:800;border-radius:4px;padding:2px 7px}
 .origin-chip.local{color:var(--brand);background:var(--local-bg)}
 html[data-theme=dark] .origin-chip.local{color:var(--dark-accent)}
@@ -400,7 +418,7 @@ html[data-theme=dark] .footer-cols a,html[data-theme=dark] .footer-cols button{c
 .copy{text-align:center;font-size:11.5px;color:var(--muted);margin-top:22px}
 /* عائمات وشريط سفلي */
 .float-btn[hidden]{display:none!important}
-.floaters{position:fixed;inset-inline-end:8px;bottom:calc(var(--bottom-h) + 14px + env(safe-area-inset-bottom));z-index:43;display:flex;flex-direction:column;gap:8px;transition:opacity .25s,transform .38s cubic-bezier(.22,1,.36,1)}
+.floaters{position:fixed;inset-inline-end:0;bottom:calc(var(--bottom-h) + 6px + env(safe-area-inset-bottom));z-index:43;display:flex;flex-direction:column;gap:6px;transition:opacity .25s,transform .38s cubic-bezier(.22,1,.36,1)}
 .floaters.hide{opacity:0;pointer-events:none;transform:translateY(8px)}
 .float-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.13);overflow:hidden}
 .float-btn img{width:34px;height:34px;object-fit:contain}
@@ -454,9 +472,9 @@ html[data-theme=dark] .app-card .t2{color:var(--dark-accent)}
 .trust div{gap:3px;line-height:1.2;white-space:nowrap}
 .trust svg{width:13px;height:13px}
 .sec-head h2{font-size:17px}
-.card .nm{height:2.75em}
+.card .nm{height:2.45em}
 .price-row{gap:5px}.origin-chip{padding:2px 6px}
-.floaters{inset-inline-end:8px;bottom:calc(var(--bottom-h) + 18px + env(safe-area-inset-bottom));gap:8px}
+.floaters{inset-inline-end:0;bottom:calc(var(--bottom-h) + 6px + env(safe-area-inset-bottom));gap:6px}
 @media(min-width:900px){.floaters{bottom:24px}.top-btn{bottom:24px}}
 .float-btn{width:41px;height:41px}.float-btn.wa{width:43px;height:43px}.float-btn.top{width:35px;height:35px}
 .drawer{width:min(86vw,340px)}
@@ -572,7 +590,7 @@ html[data-theme=dark] .footer .tag{color:var(--muted)}
 .btn-global-start{padding:12px;font-weight:900;font-size:14px;border-radius:12px}
 .page.has-footer{padding-bottom:0}
 .tab.deals{color:var(--tab-muted)}.tab.deals.on{color:var(--red)}
-.gov-select{width:104px}
+.gov-select{width:auto}
 .circles{gap:8px}.circle{flex:0 0 64px;min-width:64px;width:64px}
 .circle .im{width:min(54px,100%);height:auto;min-width:0;min-height:0;aspect-ratio:1}
 html[data-theme=dark] .prod-trust svg,html[data-theme=dark] .dlink .ic,html[data-theme=dark] .drawer-tiles svg,html[data-theme=dark] .steps b,html[data-theme=dark] .dlink .arr{color:var(--dark-accent)}
@@ -814,7 +832,7 @@ html[data-theme=dark] .allcat.feat::after{border-color:color-mix(in srgb,var(--b
 .allcat.feat .feat-txt,.allcat.feat .im{position:relative;z-index:1}
 /* هيدر: الشعار والاسم أقرب لليمين وزر قائمة أصغر */
 .hdr-row{gap:10px}
-.hdr .menu-btn{width:38px;height:38px;border-radius:11px;font-size:14px}
+.hdr .menu-btn{width:44px;height:44px;border-radius:12px;font-size:14px}
 .brand{gap:3px;margin-inline-start:0}
 .brand img{width:33px;height:33px}
 .brand-name{font-size:16px}
@@ -898,12 +916,12 @@ html[data-theme=dark] .foot-policy{background:transparent;border-color:var(--bor
 .search-head .icon-btn .chev{width:19px;height:19px}
 /* سهم داخل صورة المنتج: صغير وبلا إطار — لا دائرة ولا خلفية ولا حد ولا ظل صندوقي.
    هدف اللمس يبقى 44 شفافًا، والمرئي هو السهم فقط مع هالة ظل خفيفة للقراءة. */
-.gal-nav{width:40px;height:40px;background:rgba(255,255,255,.92);border:1px solid rgba(23,25,26,.08);box-shadow:0 4px 14px rgba(23,25,26,.18);border-radius:50%;color:var(--ink);backdrop-filter:blur(6px)}
+.gal-nav{width:40px;height:40px;background:transparent;border:0;box-shadow:none;border-radius:50%;color:var(--on-brand);backdrop-filter:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.40))}
 .gal-nav .chev{width:20px;height:20px;stroke-width:2.4}
 .gal-prev{inset-inline-start:10px}.gal-next{inset-inline-end:10px}
 .gal-nav:active{transform:translateY(-50%) scale(.9)}
 /* كلام مقطوش: شريط التوصيل شبكة مرنة، المحدد ينكمش والشارة لا تُقص أبدًا */
-.gov-select{width:118px;min-width:0;text-align:center;text-align-last:center;padding-inline:12px 26px;text-overflow:ellipsis}
+.gov-select{width:auto;min-width:0;text-align:center;text-align-last:center;padding-inline:10px 22px;text-overflow:ellipsis}
 .ship-chip{white-space:nowrap;padding-inline:8px;font-size:clamp(10px,2.8vw,11px)}
 /* شريط الثقة: البنود كاملة بلا قص ولا لزق، بخط يتسع للشاشة */
 .trust{grid-template-columns:1.02fr 1.3fr .98fr;padding-inline:2px}
@@ -1530,11 +1548,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .footer{padding-bottom:calc(104px + var(--vv-gap,0px))}
  .cart-bar{bottom:calc(var(--bottom-h) + 4px + var(--vv-gap,0px) + env(safe-area-inset-bottom))}
  .top-btn{bottom:calc(var(--bottom-h) + 18px + var(--vv-gap,0px) + env(safe-area-inset-bottom))}
- .floaters{bottom:calc(var(--bottom-h) + 18px + var(--vv-gap,0px) + env(safe-area-inset-bottom))}
+ .floaters{bottom:calc(var(--bottom-h) + 6px + var(--vv-gap,0px) + env(safe-area-inset-bottom))}
+ html[data-app] .floaters{bottom:calc(var(--bottom-h) + 14px + var(--vv-gap,0px) + env(safe-area-inset-bottom));gap:10px;pointer-events:none}
+ html[data-app] .floaters .float-btn{pointer-events:auto}
  #toast{bottom:calc(var(--bottom-h) + 22px + var(--vv-gap,0px))}
 }
 @supports not (aspect-ratio:1/1){
- .card .im{height:0;padding-top:125%}
+ .card .im{height:0;padding-top:133.34%}
  .slide{height:0;padding-top:calc((100% - 44px)*.5128)}
  .gallery{height:0;padding-top:110%}
  .allcat .im{height:0;padding-top:62.5%}
@@ -1567,7 +1587,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .stars.sm .star{font-size:12px}.stars.lg .star{font-size:24px}
 .stars .star.on{color:var(--star)}
 .stars .star.half{background:linear-gradient(90deg,var(--star) 50%,var(--border) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card-rating{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;color:var(--muted)}
+.card-rating{display:flex;align-items:center;gap:4px;margin-top:3px;height:15px;font-size:11.5px;color:var(--muted)}
+.card-rating-slot{margin-top:3px;height:15px} /* v944: حجز ارتفاع شارة التقييم قبل وصول ملخصها فلا تقفز البطاقة */
 .card-rating b{color:var(--text)}
 .prod-rating{display:flex;align-items:center;gap:6px;margin:6px 0 2px;padding:6px 0;background:none;border:0;color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:start}
 .prod-rating .muted{color:var(--muted)}
@@ -1959,7 +1980,7 @@ html.kb-open .composer{bottom:calc(var(--kb,0px) + 10px)}
 .card{position:relative}
 
 /* شريط الخريطة/التوصيل مرتب: دبوس واسم ثم محافظة مضغوطة ثم شارة، بلا فراغ واسع */
-@media(max-width:430px){.gov-select{width:100%;min-width:0}}
+@media(max-width:430px){.gov-select{width:auto;min-width:0}}
 @media(max-width:350px){.deliver-card{grid-template-columns:auto auto 82px auto;gap:4px;padding-inline:8px}.gov-select{width:100%}}
 
 /* شريط الثقة تحت الفئات: ثلاث خانات متساوية، أيقونة فوق نص مركزي، بلا كسر ولا ازدحام */
@@ -2031,7 +2052,7 @@ html[data-theme="dark"] .trust-item{color:var(--dark-accent)}
 .trust-item+.trust-item{border-inline-start:1px solid var(--mint-border)}
 .trust-item svg{width:15px;height:15px;flex:0 0 auto;color:var(--brand)}
 .trust-item b{font-size:clamp(10px,2.9vw,11.5px);line-height:1.45;font-weight:800;white-space:normal;overflow-wrap:anywhere}
-.deliver-card{grid-template-columns:auto auto minmax(0,1fr) auto!important}
+.deliver-card{grid-template-columns:auto auto auto auto!important}
 .ship-chip{white-space:nowrap;font-size:clamp(10px,2.9vw,11.5px)}
 /* تباين أسهم المعرض ونقاط البانر وقلب واضح بلا تداخل */
 .lb-nav{background:rgba(10,18,16,.58);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.28)}
@@ -2040,7 +2061,7 @@ html[data-theme="dark"] .trust-item{color:var(--dark-accent)}
 .fav-btn{top:4px;left:4px}
 .bottom-nav{padding-bottom:env(safe-area-inset-bottom)}
 main.page{padding-bottom:calc(var(--bottom-h) + 28px + env(safe-area-inset-bottom))!important}
-.old-price{text-decoration-line:line-through;text-decoration-thickness:1px;text-decoration-color:var(--old)}
+.old-price{text-decoration-line:none}
 
 /* v938: شريط ثقة سطر واحد تمامًا، والتوصيل بالنص بالضبط */
 .trust{display:grid!important;grid-template-columns:.95fr 1.15fr .95fr!important;align-items:center!important;gap:0!important;padding:9px 2px!important;min-height:0!important;flex-wrap:nowrap!important}
@@ -2083,9 +2104,20 @@ body:has(.cart-bar) main.page{padding-bottom:calc(var(--bottom-h) + 128px + env(
 ::placeholder{color:var(--faint);opacity:1}
 .gal-count{font-weight:800;letter-spacing:.04em;padding:4px 11px}
 .buy-bar .hint .money{font-weight:800}
-@media(max-width:380px){.deliver-card{gap:4px;padding-inline:8px}.ship-chip{font-size:9.5px;padding-inline:6px}.gov-select{width:104px;font-size:12.5px}.deliver-card .lbl{font-size:11px}}
+@media(max-width:380px){.deliver-card{gap:4px;padding-inline:8px}.ship-chip{font-size:9.5px;padding-inline:6px}.gov-select{width:auto;font-size:12.5px}.deliver-card .lbl{font-size:11px}}
 
-.old-price .money,.old-price .num{text-decoration-line:line-through;text-decoration-thickness:1px;text-decoration-color:var(--old)}
+.old-price .num{text-decoration-line:line-through;text-decoration-thickness:1px;text-decoration-color:var(--old)}
+/* داخل التطبيق فقط (WebView): ترتيب «س.ل7,600» ينقلب هناك، والشرطة تُرسم يدويًا
+   بدل text-decoration لأن WebView القديم يرتّب النص المختلط خطأً عند الشطب. */
+html[data-app] .old-price .money{display:inline-flex;flex-direction:row;align-items:baseline;gap:3px;direction:rtl;unicode-bidi:isolate;position:relative;line-height:1.15}
+html[data-app] .old-price .money::after{content:"";position:absolute;inset-inline:-1px;top:53%;height:1px;background:var(--old);pointer-events:none}
+html[data-app] .old-price .money .num{text-decoration-line:none}
+html[data-app] .old-price .money>span:not(.num){unicode-bidi:isolate}
+html[data-app] .disc-line .old-price .num{display:inline-block;position:relative;text-decoration-line:none}
+html[data-app] .disc-line .old-price .num::after{content:"";position:absolute;inset-inline:-1px;top:53%;height:1px;background:var(--old)}
+.disc-line{color:var(--muted);font-size:12.5px;line-height:1.9;margin:8px 0 0}
+.disc-line .old-price{font-size:12px;font-weight:600}
+.disc-line b{color:var(--quiet-strong);font-weight:800}
 .order-item{align-items:flex-start;text-align:start}
 .order-item>span{flex:1;min-width:0;text-align:start;justify-items:start}
 .order-item b{font-size:13.5px;text-align:start}

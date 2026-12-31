@@ -1,4 +1,7 @@
 'use strict';
+/* v952: نفس سطر index.html، هنا ليصل إلى كل الصفحات (المنتج/القسم/السياسات) لا الرئيسية وحدها،
+   فتعمل قواعد html[data-app] الخاصة بالتطبيق حيث يراها الزبون فعلاً. */
+try{if(window.TrendABAndroid||window.TrendABNative||/;\s*wv\)|TrendABApp/i.test(navigator.userAgent))document.documentElement.setAttribute('data-app','1')}catch(e){}
 try{if(location.pathname==='/index.html')history.replaceState(null,'','/'+location.search+location.hash)}catch(e){}
 /* مظهر وتصميم الإدارة المحفوظ قبل أول رسم وقبل CSS: بلا وميض */
 try{var t=(localStorage.getItem('trendab_theme_v1')||'').replace(/"/g,'');

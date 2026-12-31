@@ -1,9 +1,65 @@
 'use strict';
-/* TrendAB v943 — أربعة إصلاحات معزولة فقط: مرساة رجوع على .card-link، حذف تحميل صورة مكرر عند اللمس، بحث يفهم الأرقام العربية والتطويل، وسمات وصول لأزرار السلة. بلا تغيير تصميم أو سياسات أو أسعار. */
-const VER='943';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1')}catch(e){}
+/* TrendAB v946 — إصلاح عيوب النسخة السابقة فقط بلا أي تغيير تصميم: السعر القديم مشطوب بكل صيغه، لا خانة تقييم فارغة تحت البطاقات، الأزرار العائمة والأسهم والقلب ترجع كالموقع الحيّ، حذف طبقة !important المتراكمة من app.css، ارتفاع البطاقة كما في الموقع، مهلة Firebase تغطي السكربت المحمّل سابقًا، والمصغرات المباشرة متسلسلة بلا انفجار طلبات. */
+const VER='954';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1')}catch(e){}
 /* الرجوع بيدنا وحدنا: منع استعادة المتصفح التلقائية التي كانت تنزّل الصفحة ثم تخرج */
 try{if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
-const LEGAL=Object.freeze({version:'2026-12-30-v914',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
+/* هوية المتجر ونصوصه: كل اسم أو نص يراه الزبون يُقرأ من storeConfig/siteIdentity.
+   ترتيب القراءة: siteIdentity ثم مفتاح الإعداد المسطّح ثم قيمة المتجر الحالية حرفيًا،
+   فغياب الهوية لا يغيّر شيئًا مما هو معروض اليوم. */
+const IDENT={
+ brandName:'TrendAB',brandNameAr:'تريند أَب',brandSub:'عالم من الأناقة',
+ footerBrandTag:'عالم من الأناقة',
+ footerTagline:'أناقتك تبدأ من هنا — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك',
+ email:'Trendab.store.help@outlook.com',siteUrl:'trendab.web.app',place:'سوريا · حلب — توصيل لجميع المحافظات',
+ pay1:'دفع مرن وآمن · اختيارات منتقاة بعناية',
+ pay2:'الأسعار بالليرة السورية (ل.س) · الشحن الداخلي غير مجاني ويُؤكَّد قبل تثبيت الطلب',
+ policyTitle:'تأكيد المقاس واللون والشحن قبل التنفيذ',
+ policyBody:'المحلي بالليرة السورية حصرًا. أسعار العالمي والاستيراد بالليرة السورية (ل.س)، شاملة الوصول إلى سوريا (حلب) فقط، وأجور الشحن الداخلي غير مشمولة.',
+ colShop:'التسوق',colAccount:'حسابي',colHelp:'المساعدة',
+ copyrightText:'',copyrightStartYear:'2026',copyrightMode:'single',
+ trustFooter1Title:'توصيل المحافظات',trustFooter1Sub:'محلي · {eta} أيام',
+ trustFooter2Title:'اختيارات منتقاة بعناية',trustFooter2Sub:'تأكيد المقاس واللون',
+ trustFooter3Title:'خدمة مباشرة',trustFooter3Sub:'نحن هنا لمساعدتك',
+ globalChip:'تسوق عالمي وتواصي',globalTitle:'طلبك العالمي… بعنايتنا',
+ globalBody:'اطلب من المتاجر العالمية وخلّي علينا الوصول إلى سوريا — تأكيد المقاس واللون قبل الشراء.',
+ globalCta:'ابدأ طلبك العالمي',
+ apkChip:'تطبيق أندرويد',apkTitle:'المتجر كله... بجيبك',
+ apkBody:'تصفح أسرع · تتبع طلبك لحظة بلحظة · إشعارات الطلبات فورًا',
+ apkCta:'تنزيل التطبيق (APK)',apkNote:'لأجهزة أندرويد · ملف APK مباشر',
+ qqDelivery:'كم التوصيل؟',qqReturn:'الإرجاع والاستبدال؟',qqSize:'الخامة والمقاسات؟',
+ emptySearchTitle:'لا نتائج مطابقة',emptySearchHint:'جرّب كلمة أقصر أو تصفّح الفئات',
+ emptySearchPrompt:'اكتب كلمة للبحث',
+ emptyFavTitle:'مفضلتك فارغة',emptyFavHint:'احفظ أي منتج يعجبك وسيظهر هنا.',
+ emptyCartTitle:'سلتك فارغة',emptyCartHint:'أضف قطعك المفضلة وارجع هنا لإتمام الطلب.',
+ emptyLoadTitle:'تعذّر تحميل المنتجات',emptyLoadHint:'تحقق من الاتصال ثم أعد المحاولة.',
+ btnRetry:'إعادة المحاولة',btnBrowse:'تصفح المتجر',
+ qqPrompt1:'أرخص المنتجات',qqPrompt2:'اقترح لي إطلالة',qqPrompt3:'بدي أرخص فستان',qqPrompt4:'شو عندكم ساعات؟',
+ navHomeLabel:'الرئيسية',navCatsLabel:'الفئات',navFavLabel:'المفضلة',navCartLabel:'السلة',navAccLabel:'حسابي',
+ drawerAboutLabel:'حول المتجر والخصوصية',
+ deliveryEta:'3 إلى 5',shippingFrom:'150',shippingTo:'180',
+ railDeals:'التخفيضات',railWomen:'نسائي',railMen:'رجالي',railKids:'أطفال',railAcc:'إكسسوارات',railWatches:'ساعات وإلكترونيات',
+ railSeen:'شاهدتها مؤخرًا',railForYou:'مختارة لك',railAll:'الكل',
+ assistantName:'مساعد تريند أَب',assistantTagline:'رفيقك بالتسوق · اختيار ومقاس وسعر',
+ assistantGreeting:'أهلًا وسهلًا فيك بمتجر',
+};
+function ident(k,flat){
+ const si=(state&&state.config&&state.config.siteIdentity)||null;
+ let v=si?si[k]:undefined;
+ if((v===undefined||v===null||v==='')&&flat)v=state.config[flat];
+ if(v===undefined||v===null||v==='')v=IDENT[k];
+ return v===undefined?'':String(v);
+}
+const identYear=()=>{const y=new Date().getFullYear();
+ const mode=ident('copyrightMode'),start=+ident('copyrightStartYear')||y;
+ if(mode==='custom')return ident('copyrightText');
+ if(mode==='range'&&start<y)return start+'–'+y;
+ return String(start||y)};
+/* نصوص السياسات: تُقرأ من إعدادات المتجر إن وُجدت، وإلا فالنص الحالي حرفيًا. */
+const LEGAL_DEFAULT=Object.freeze({version:'2026-12-30-v914',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
+const LEGAL={version:LEGAL_DEFAULT.version,termsUrl:LEGAL_DEFAULT.termsUrl,privacyUrl:LEGAL_DEFAULT.privacyUrl,
+ get returnPolicy(){return String(cfg().legalReturnPolicy||LEGAL_DEFAULT.returnPolicy)},
+ get assistantPrivacy(){return String(cfg().legalAssistantPrivacy||LEGAL_DEFAULT.assistantPrivacy)},
+ get invoiceFooter(){return String(cfg().legalInvoiceFooter||LEGAL_DEFAULT.invoiceFooter)}};
 const RTDB='https://bushra-online-4f2d7-default-rtdb.firebaseio.com';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,6 +75,9 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const moneyHtml=n=>`<span class="money"><span class="num">${fmt(n)}</span><span>ل.س</span></span>`;
 /* مدى رقمي باتجاه LTR صريح: يُعرض 3–5 دائمًا بلا انعكاس RTL */
 const rangeHtml=(a,b)=>`${a} إلى ${b}`;
+/* الشحن الداخلي ومدة التوصيل: من الهوية، وبغيابها القيم الحالية حرفيًا */
+const shipRange=()=>rangeHtml(+ident('shippingFrom')||150,+ident('shippingTo')||180);
+const etaRange=()=>String(ident('deliveryEta')||'3 إلى 5');
 const pctHtml=n=>`<span class="num" dir="ltr">${n}%</span>`;
 const safeUrl=u=>{const s=String(u||'').trim();if(!/^https:\/\//i.test(s))return'';
  try{return new URL(s).href}catch(e){return''}};
@@ -72,6 +131,10 @@ const K={cart:'bushra_cart_v1',wish:'bushra_wishlist_v1',orders:'td_my_orders_v1
  draft:'td_checkout_draft_v1',user:'td_google_user',auth:'trendab_auth_v1',myRev:'td_my_rev_ids_v1'};
 
 function applyTheme(dark,save=false){document.documentElement.dataset.theme=dark?'dark':'';
+ /* v946: خلفية html المضمنة (يضعها theme.js قبل أول رسم) كانت تبقى داكنة بعد تبديل المظهر
+    فيظهر نصف أسفل أسود في الصفحات القصيرة (سلة فارغة، 404). نحدّثها من نفس مصدر applyDesign
+    وبنفس الخاصية background، فلا تتصارع الطريقتان على خلفية الجذر. */
+ try{document.documentElement.style.background=designNow()[dark?'dark':'light'].bg}catch(e){}
  $$('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',dark?designNow().dark.bg:designNow().light.brand));
  if(save){try{localStorage.setItem(K.theme,dark?'dark':'light')}catch(e){}
   lsSet('td_theme_edited_at',Date.now())}
@@ -94,6 +157,23 @@ function sanitizeDesign(d){
  for(const k of['glass1','glass2']){const v=d.shared&&d.shared[k];out.shared[k]=designColorOk(v)?v.trim():DESIGN_DEFAULT.shared[k]}
  return out}
 let _design=null;
+/* الخطوط: أربعة خيارات فقط، كل خيار مكدّس ثابت — لا تُحقن قيمة من الإعدادات في CSS.
+   الافتراضي هو مكدّس اليوم نفسه، فغياب الإعداد لا يغيّر شكل النص. */
+const FONT_STACKS={
+ cairo:'Cairo,TrendLatin,Tajawal,"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif',
+ tajawal:'Tajawal,TrendLatin,Cairo,"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif',
+ noto:'"Noto Sans Arabic",TrendLatin,Cairo,Tajawal,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif',
+ system:'system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif'};
+function fontChoice(raw){
+ const v=String(raw||'').toLowerCase();
+ if(/tajawal/.test(v))return'tajawal';
+ if(/noto/.test(v))return'noto';
+ if(/system/.test(v))return'system';
+ return'cairo'}
+/* القيمة القديمة fontFamily في الإعدادات تقول Tajawal بينما المتجر ظهر دائمًا بـ Cairo،
+   لأن الموقع لم يقرأها يومًا. لا نكسر شكل اليوم: نقرأ اختيارًا جديدًا صريحًا fontChoice،
+   وغيابه = Cairo، وهو ما يراه الزبون الآن. */
+function applyFont(){document.documentElement.style.setProperty('--font',FONT_STACKS[fontChoice(cfg().fontChoice)])}
 function applyDesign(d,{cache=true}={}){
  const clean=sanitizeDesign(d);if(!clean)return false;
  if(_design&&clean.revision<_design.revision&&!window.__tdPreviewDesign)return false;
@@ -105,6 +185,7 @@ function applyDesign(d,{cache=true}={}){
  document.documentElement.style.background=vals.bg;
  $$('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',dark?vals.bg:vals.brand));
  if(cache&&!window.__tdPreviewDesign)lsSet('td_design_v1',clean);
+ applyFont();
  return true}
 const designNow=()=>_design||sanitizeDesign(lsGet('td_design_v1',null))||DESIGN_DEFAULT;
 /* معاينة الإدارة: أصل موثوق + preview=1 فقط، بالذاكرة بلا حفظ ولا نشر */
@@ -160,7 +241,7 @@ const state={
  prod:{id:null,color:'',size:'',qty:1,img:0,tab:'product',reviews:null},
  draft:Object.assign({name:'',phone:'',gov:'',address:'',notes:'',coupon:'',consent:false,method:'direct',shamRef:'',intl:false,countryCode:'+963'},lsGet(K.draft,{})),
  couponApplied:null,tsToken:'',tsState:'idle',tsWidgetId:null,placing:false,more:{},pendingOrderId:null,lastRouteKey:null,
-partial:false,missingCount:0,catalogComplete:false,navDepth:0,userMoved:false,configFresh:false,aiMsgs:[],aiBusy:false,aiFallback:'',aiDegraded:false,aiDraft:'',chatMsgs:[],chatBusy:false,chatStatus:'',chatDraft:'',notifs:lsGet('bushra_notifs_v1',[]),notifUnread:0,visual:{url:'',results:null,ranked:[],sim:{},busy:false,progress:'',pct:0,seq:0,phase:'idle',crop:null,sort:'best',ar:0,regions:[],regionIdx:-1},globalStore:'shein',catsOpen:'',heavyIdxs:[],heavyLoading:false,reviewSummaries:{},reviewLists:{},reviewLoading:new Set(),reviewForm:null,myReviewStatus:{}};
+partial:false,missingCount:0,catalogComplete:false,navDepth:0,userMoved:false,configFresh:false,aiMsgs:[],aiBusy:false,aiFallback:'',aiDegraded:false,aiDraft:'',chatMsgs:[],chatBusy:false,chatStatus:'',chatDraft:'',notifs:lsGet('bushra_notifs_v1',[]),notifUnread:0,visual:{url:'',results:null,ranked:[],sim:{},busy:false,progress:'',pct:0,seq:0,phase:'idle',crop:null,sort:'best',ar:0,regions:[],regionIdx:-1},globalStore:'shein',catsOpen:'',heavyIdxs:[],heavyLoading:false,reviewSummaries:{},reviewDown:false,reviewLists:{},reviewLoading:new Set(),reviewForm:null,myReviewStatus:{}};
 
 function migrateCart(items){ /* ترحيل صيغة قديمة size:"مقاس • لون" */
  if(!Array.isArray(items))return[];
@@ -177,7 +258,9 @@ function saveWish(){lsSet(K.wish,[...state.wish]);lsSet('td_wish_edited_at',Date
 setInterval(()=>{$$('[data-promo-end]').forEach(el=>{const left=+el.dataset.promoEnd-Date.now();if(left<=0){el.closest('.promo-ticker')?.remove();return}el.textContent=String(Math.floor(left/3600000)).padStart(2,'0')+':'+String(Math.floor(left/60000)%60).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0')})},1000);
 /* ---------- تسعير: سعر نهائي بالليرة فقط في العميل ---------- */
 const cfg=()=>state.config||{};
-const rateGlobal=()=>+cfg().exchangeRate||156, rateLocal=()=>+cfg().localExchangeRate||+cfg().exchangeRate||156;
+/* سعر الصرف: لا رقم مُخمَّن إطلاقًا. إذا لم يصل من الإعدادات نعيد 0،
+   وكل عرض سعر يعتمد عليه يرجع إلى حالة «السعر عند التأكيد» الموجودة أصلًا. */
+const rateGlobal=()=>{const r=+cfg().exchangeRate;return r>0?r:0}, rateLocal=()=>{const r=+cfg().localExchangeRate||+cfg().exchangeRate;return r>0?r:0};
 const isGlobal=p=>p&&(p.origin==='global'||p.origin==='عالمي');
 function roundSyp(n){if(!(n>0))return 0;const step=n<500?5:10;return Math.ceil(n/step)*step}
 function baseSyp(p){
@@ -199,7 +282,9 @@ const starsHtml=(n,cls='')=>{const v=Math.max(0,Math.min(5,Number(n)||0));
  `<span class="star ${v>=i-.25?'on':v>=i-.75?'half':''}">★</span>`).join('')}</span>`};
 const reviewSummaryOf=id=>state.reviewSummaries[String(id)]||null;
 function reviewBadgeHtml(p){const r=reviewSummaryOf(p.id);
- if(!r||!r.count)return'';
+ /* v946: الخانة تُحجز فقط ما دام التقييم سيصل؛ بعد فشل الشبكة لا شريط فارغ تحت البطاقات */
+ if(!r)return state.reviewDown?'':'<div class="card-rating-slot" aria-hidden="true"></div>';
+ if(!r.count)return'';
  return`<div class="card-rating">${starsHtml(r.average,'sm')}<b class="num">${Number(r.average).toFixed(1)}</b><span>(<span class="num">${r.count}</span>)</span></div>`}
 let reviewSummaryTimer=0;const reviewSummaryQueue=new Set();
 function queueReviewSummaries(ids){let added=false;
@@ -209,16 +294,28 @@ function queueReviewSummaries(ids){let added=false;
   const batch=[...reviewSummaryQueue].slice(0,60);batch.forEach(x=>reviewSummaryQueue.delete(x));
   if(!batch.length)return;
   try{const d=await fetchJson(orderBase()+'/api/reviews?ids='+encodeURIComponent(batch.join(',')),{},9000);
+   state.reviewDown=false;
    for(const id of batch)state.reviewSummaries[id]=(d.summaries&&d.summaries[id])||{count:0,average:0};
    /* تحديث النجوم بمكانها فقط: لا render كاملة ولا قفزة تمرير */
    for(const id of batch){const prod=state.byId.get(id);if(!prod)continue;
-    document.querySelectorAll('.card[data-id="'+CSS.escape(id)+'"] .bd').forEach(bd=>{
-     const old=bd.querySelector('.card-rating');const html=reviewBadgeHtml(prod);
-     if(old&&html)old.outerHTML=html;else if(old)old.remove();
-     else if(html){const row=bd.querySelector('.price-row');if(row)row.insertAdjacentHTML('afterend',html)}})}
+    /* v944: المعرف على .card-link لا البطاقة؛ الشارة تحل محل خانة محجوزة بنفس الارتفاع فلا قفزة،
+       وبطاقة صفر التقييم تبقي الخانة حتى إعادة الرسم التالية حتى لا تنكمش تحت إصبع الزبون */
+    document.querySelectorAll('.card-link[data-id="'+CSS.escape(id)+'"]').forEach(link=>{
+     const bd=link.closest('.card')?.querySelector('.bd');if(!bd)return;
+     const html=reviewBadgeHtml(prod);if(!html)return;
+     const slot=bd.querySelector('.card-rating-slot,.card-rating');
+     if(slot)slot.outerHTML=html;
+     else{const row=bd.querySelector('.price-row'),card=bd.closest('.card'),
+      cr=card?card.getBoundingClientRect():null;
+      /* v946: بلا خانة محجوزة، الإدراج المتأخر يغيّر ارتفاع البطاقة تحت عين الزبون — يؤجَّل لإعادة الرسم التالية */
+      if(row&&!(cr&&cr.bottom>0&&cr.top<innerHeight))row.insertAdjacentHTML('afterend',html)}})}
    if(state.route.name==='product'){const box=$('[data-review-summary]');const cur=state.byId.get(state.prod.id);
     if(box&&cur)box.innerHTML=productRatingHtml(cur)}
-  }catch(e){/* فشل شبكة لا يُخزّن كأنه صفر تقييمات: يعاد عند التنقل التالي */}
+  }catch(e){/* فشل شبكة لا يُخزّن كأنه صفر تقييمات: يعاد عند التنقل التالي */
+   /* v946: الواجهة فاشلة الآن: تُلغى خانات الحجز فلا يبقى شريط فارغ تحت كل بطاقة،
+      ولا تُحجز خانة جديدة حتى تنجح جولة لاحقة */
+   state.reviewDown=true;
+   document.querySelectorAll('.card-rating-slot').forEach(el=>el.remove())}
   if(reviewSummaryQueue.size)queueReviewSummaries([]);
  },1400)} /* v922: النجوم بعد استقرار أول شاشة، لا تنافس صور المنتجات على النت الضعيف */
 async function ensureProductReviews(id){const k=String(id);
@@ -586,8 +683,8 @@ function transformProduct(p,seenData){
   alsoIn:[...(Array.isArray(p.alsoIn)?p.alsoIn:[]),...(Array.isArray(p.extraCategories)?p.extraCategories:[]),...(Array.isArray(p.categories)?p.categories:[]),...(Array.isArray(p.extraCats)?p.extraCats:[])].filter(Boolean).map(str)}}
 const CONFIG_KEEP=['whatsappNumber','telegramUrl','facebookUrl','apkDownloadUrl','latestAppVersion','aiProxyUrl',
  'pushWorkerUrl','heroSlides','heroTitle','heroSub','heroBadge','heroImage','categoryImages',
- 'apiBase','dynamicCategories','dynamicSubCategories','customCategories','customSubCategories','removedCategories','removedSubCategories','renamedSubCategories','promoCouponCode','promoCouponPercent','promoEnabled','shamCashName',
- 'shamCashNumber','shamCashQr','shamCashName2','shamCashNumber2','shamCashQr2',
+ 'apiBase','dynamicCategories','dynamicSubCategories','customCategories','customSubCategories','removedCategories','removedSubCategories','renamedSubCategories','promoCouponCode','promoCouponPercent','promoEnabled','fontChoice','legalReturnPolicy','legalAssistantPrivacy','legalInvoiceFooter','shamCashName',
+ 'shamCashNumber','shamCashQr','shamCashName2','shamCashNumber2','shamCashQr2','payMethods',
  'exchangeRate','localExchangeRate','sarFee','sarRate','turnstileSiteKey','firebaseConfig','firebaseApiKey',
  'design','brandName','brandSub','footerTagline','footerCredit','trust1','trust2','trust3','logoImage','fontFamily','cardRadius','customButtons','categoryLabels','categoryPhotos','hiddenQuickTabs','promoBarEnabled','promoText','promoTickerEnabled','promoTickerText','promoTickerEnd','couponEnabled','proSettings','proCfg','siteIdentity','usdShip','story1Img','story2Img','story3Img','story4Img','story1Label','story2Label','story3Label','story4Label'];
 const cleanBrand=v=>{v=str(v).trim();return /^(?:TrendAB(?:\s*\|\s*تريند أَب)?|تريند أَب)$/i.test(v)?v:'TrendAB'};
@@ -632,7 +729,7 @@ const productHasData=p=>p.image.startsWith('data:')||
 function sanitizePricing(list){for(const p of list||[]){if(!p)continue;
   if(+p.sourceSar>0&&!(+p.fixedSyp>0))p.fixedSyp=(+p.sourceSar+sarFee())*sarRate()+(+p.profitSyp||0);
   delete p.sourceSar;delete p.profitSyp;if(p.priceMode==='SAR')p.priceMode='SYP'}return list}
-function applyData(t){if(t.config&&t.config.design)applyDesign(t.config.design);state.catalogComplete=t.complete!==undefined?!!t.complete:('missing' in t?(t.missing||0)===0:false);state.config=transformConfig(t.config||{}); /* كاش جهاز قديم يمر بنفس التنقية: لا اسم قديم ولا أزرار قديمة، قبل التسعير */
+function applyData(t){if(t.config&&t.config.design)applyDesign(t.config.design);state.catalogComplete=t.complete!==undefined?!!t.complete:('missing' in t?(t.missing||0)===0:false);state.config=transformConfig(t.config||{});applyFont(); /* كاش جهاز قديم يمر بنفس التنقية: لا اسم قديم ولا أزرار قديمة، قبل التسعير */
  sanitizePricing(t.products);t.products.forEach(p=>{p.sizes=cleanSizes(p)});state.products=t.products;
  if(state.route.name==='checkout')setTimeout(()=>mountTurnstile(),0);state.byId=new Map(t.products.map(p=>[p.id,p]));state.configFresh=!!t.freshConfig;state.version=t.version;state.loaded=true;
  if(!state.couponApplied&&state.draft.coupon&&state.config.couponEnabled){
@@ -816,7 +913,9 @@ async function loadData(force=false){
    const rawCfg=await fetchStoreConfig(12000);
    if(rawCfg&&gen===loadGen){
     const prevFee=sarFee(),prevRate=sarRate();
-    const c=transformConfig(rawCfg);const _prevCfg=JSON.stringify([state.config.design,state.config.brandName,state.config.customButtons,state.config.brandSub,state.config.trust1,state.config.promoTickerEnabled,state.config.promoTickerText,state.config.promoTickerEnd]);state.config=c;state.configFresh=true;if(c.design)applyDesign(c.design);if(JSON.stringify([c.design,c.brandName,c.customButtons,c.brandSub,c.trust1,c.promoTickerEnabled,c.promoTickerText,c.promoTickerEnd])!==_prevCfg&&!state.overlay&&scrollY<10&&!state.userMoved)setTimeout(()=>render(),0);
+    const _prevRates=[+state.config.exchangeRate||0,+state.config.localExchangeRate||0];const c=transformConfig(rawCfg);const _prevCfg=JSON.stringify([state.config.design,state.config.brandName,state.config.customButtons,state.config.brandSub,state.config.trust1,state.config.promoTickerEnabled,state.config.promoTickerText,state.config.promoTickerEnd]);state.config=c;state.configFresh=true;if(c.design)applyDesign(c.design);applyFont();/* سعر الصرف وصل متأخرًا: الأسعار المعروضة تُصحَّح في مكانها بلا إعادة تحميل،
+   وموضع التمرير يبقى كما هو. لا يُترك سعر «عند التأكيد» عالقًا. */
+const _rateChanged=(+c.exchangeRate||0)!==_prevRates[0]||(+c.localExchangeRate||0)!==_prevRates[1];if(_rateChanged){const _y=window.scrollY;setTimeout(()=>{render();window.scrollTo(0,_y)},0)}else if(JSON.stringify([c.design,c.brandName,c.customButtons,c.brandSub,c.trust1,c.promoTickerEnabled,c.promoTickerText,c.promoTickerEnd])!==_prevCfg&&!state.overlay&&scrollY<10&&!state.userMoved)setTimeout(()=>render(),0);
     scheduleAppUpdatePrompt();
     idbSet('catalog',lightForStore({products:state.products.filter(x=>!productHasData(x)),
      config:c,version:cached.version,complete:state.catalogComplete}));
@@ -960,7 +1059,7 @@ const cartCount=()=>state.cart.reduce((s,i)=>s+i.qty,0);
 function headerHtml(){return`<header class="hdr"><div class="wrap hdr-row">
  <button class="icon-btn menu-btn" data-act="drawer" aria-label="القائمة">${I.menu}</button>
  <button class="brand" data-act="home" aria-label="TrendAB الرئيسية">
-  ${safeUrl(cfg().logoImage)?`<img class="brand-logo" src="${esc(safeUrl(cfg().logoImage))}" alt="">`:''}<span><span class="brand-name" dir="ltr">Trend<b>AB</b></span><span class="brand-sub">${esc(cfg().brandSub||'عالم من الأناقة')}</span></span></button>
+  ${safeUrl(cfg().logoImage)?`<img class="brand-logo" src="${esc(safeUrl(cfg().logoImage))}" alt="">`:''}<span><span class="brand-name" dir="ltr">${(()=>{const n=ident('brandName');return n==='TrendAB'?'Trend<b>AB</b>':esc(n)})()}</span><span class="brand-sub">${esc(ident('brandSub','brandSub'))}</span></span></button>
  <div class="hdr-actions">
   <button class="icon-btn round" data-act="go" data-hash="#/chat" aria-label="دردشة الإدارة">${I.chat}</button>
   <button class="icon-btn round bell" data-act="go" data-hash="#/notifications" aria-label="التنبيهات">${I.bell}${state.notifUnread?`<span class="count-badge num">${state.notifUnread}</span>`:''}</button>
@@ -1021,7 +1120,7 @@ const recentSearches=()=>{const r=lsGet('td_recent_searches_v1',[]);return Array
 const seenIds=()=>{const r=lsGet('td_seen_v1',[]);return Array.isArray(r)?r.filter(Boolean).slice(0,12):[]};
 const markSeen=id=>{if(id)lsSet('td_seen_v1',[id,...seenIds().filter(x=>x!==id)].slice(0,12))};
 const seenRailHtml=()=>{const list=seenIds().map(id=>state.products.find(p=>p.id===id)).filter(Boolean);
- return list.length>=2?`<section><div class="sec-head"><h2>شاهدتها مؤخرًا</h2>
+ return list.length>=2?`<section><div class="sec-head"><h2>${esc(ident('railSeen'))}</h2>
   <button class="all-link" data-act="clear-seen">مسح ${I.chevL}</button></div>
   <div class="rail ${list.length<=2?'few':''}">${list.slice(0,10).map(cardHtml).join('')}</div></section>`:''};
 /* v928: توصية محلية على الجهاز من المشاهدة والمفضلة وآخر بحث، بسبب واضح.
@@ -1040,7 +1139,7 @@ const forYouRailHtml=()=>{const seen=new Set(seenIds()),wish=[...state.wish];
   .slice(0,10);
  if(list.length<2)return'';
  const why=lastQ?'لأنك بحثت عن «'+esc(lastQ)+'»':wish.length?'من أقسام مفضلتك':'من أقسام شاهدتها';
- return`<section><div class="sec-head"><h2>مختارة لك</h2><span class="rail-why">${why}</span></div>
+ return`<section><div class="sec-head"><h2>${esc(ident('railForYou'))}</h2><span class="rail-why">${why}</span></div>
   <div class="rail ${list.length<=2?'few':''}">${list.map(cardHtml).join('')}</div></section>`};
 
 /* v929: قياس تجميعي فقط لتحسين المتجر — بحث ومشاهدة وسلة بلا اسم
@@ -1074,7 +1173,7 @@ function saveRecentSearch(q){q=String(q||'').trim();if(!q)return;
 function suggestHtml(q){
  q=String(q||'').trim();
  if(q){const list=searchMatches(q);
-  if(!list.length)return`<div class="ss-empty"><span class="empty-ico">${I.search}</span>لا نتائج مطابقة لـ «${esc(q)}»<small>جرّب كلمة أقصر أو تصفّح الفئات</small></div>`;
+  if(!list.length)return`<div class="ss-empty"><span class="empty-ico">${I.search}</span>${esc(ident('emptySearchTitle'))} لـ «${esc(q)}»<small>${esc(ident('emptySearchHint'))}</small></div>`;
   return list.slice(0,5).map(p=>{const{cur,disc}=priceOf(p);return`<a class="ss-item" href="/p/${esc(encodeURIComponent(p.id))}/"
    data-act="open-product" data-id="${esc(p.id)}" draggable="false"><span class="ss-thumb ${/ساعات|إلكترونيات/.test(p.category||'')?'contain':''}">${imgTag(p.image||(p.images||[])[0]||Object.values(p.colorImages||{})[0]||'',160,p.name,p.updatedAt)}</span>
    <span class="ss-meta"><span class="ss-title">${bidiText(p.name)}</span>
@@ -1090,7 +1189,7 @@ function suggestHtml(q){
   <div class="ss-chips">${recent.map(t=>`<button type="button" class="ss-chip" data-act="search-term" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
  if(trend.length)h+=`<div class="ss-sec"><div class="ss-head"><span>الأكثر توفرًا بالمتجر</span></div>
   <div class="ss-chips">${trend.map(([t,n])=>`<button type="button" class="ss-chip" data-act="search-term" data-q="${esc(t)}">${esc(t)} <b class="num">(${n})</b></button>`).join('')}</div></div>`;
- return h||`<div class="ss-empty">اكتب كلمة للبحث</div>`}
+ return h||`<div class="ss-empty">${esc(ident('emptySearchPrompt'))}</div>`}
 function showSuggest(input){
  if(!state.route||state.route.name!=='search')return;
  const live=document.querySelector('[data-search-live]');if(!live)return;
@@ -1181,10 +1280,10 @@ const appUpdateHtml=()=>{const u=appUpdateInfo();return`<div class="scrim" data-
    <button class="app-update-later" data-act="close-overlay">لاحقًا</button>
   </div></section>`};
 const deliverHtml=()=>`<div class="deliver-card"><span class="pin">${I.pin}</span>
- <span class="lbl">التوصيل إلى:</span>
+ <span class="lbl">التوصيل:</span>
  <select class="gov-select" data-act="gov" aria-label="المحافظة">${GOVS.map(g=>
   `<option ${state.gov===g?'selected':''}>${g}</option>`).join('')}</select>
- <span class="ship-chip">محلي · ${rangeHtml(3,5)} أيام</span></div>`;
+ <span class="ship-chip">محلي - ${etaRange()} أيام</span></div>`;
 function bannerHtml(){const seen=new Set();const slides=(cfg().heroSlides||[]).filter(s=>s&&s.image&&!seen.has(s.image)&&(seen.add(s.image),true));
  const list=slides.length?slides:(cfg().heroImage?[{image:cfg().heroImage,title:cfg().heroTitle||'',badge:cfg().heroBadge||'',sub:cfg().heroSub||''}]:[]); if(!list.length)return'';
  /* نسختا طرفين حتى تظهر أطراف الجارين يمينًا ويسارًا من أول لحظة */
@@ -1213,34 +1312,34 @@ const circlesHtml=()=>`<div class="circles">${mainCats().slice(0,5).map(c=>`
  <span class="lb">${c.key==='watches'?'ساعات<br>وإلكترونيات':esc(c.label)}</span></button>`).join('')}
  <button class="circle all" data-act="go" data-hash="#/cats"><span class="im">${I.layers}</span>
  <span class="lb">جميع الفئات</span></button></div>`;
-const trustHtml=()=>`<div class="trust" role="list" aria-label="مزايا المتجر"><span class="trust-item">${I.shield}<b>${bidiText(cfg().trust1||'تأكيد المقاس واللون')}</b></span><span class="trust-item trust-center">${I.truck}<b>${esc(String(cfg().trust3||'').replace(/3\s*[-–—]\s*5/g,'3 إلى 5')||`توصيل محلي ${rangeHtml(3,5)} أيام`)}</b></span><span class="trust-item">${I.card}<b>${bidiText(cfg().trust2||'تأكيد قبل التنفيذ')}</b></span></div>`;
+const trustHtml=()=>`<div class="trust" role="list" aria-label="مزايا المتجر"><span class="trust-item">${I.shield}<b>${bidiText(ident('trust1','trust1')||'تأكيد المقاس واللون')}</b></span><span class="trust-item trust-center">${I.truck}<b>${esc(String(ident('trust3','trust3')||'').replace(/3\s*[-–—]\s*5/g,'3 إلى 5')||`توصيل محلي ${etaRange()} أيام`)}</b></span><span class="trust-item">${I.card}<b>${bidiText(ident('trust2','trust2')||'تأكيد قبل التنفيذ')}</b></span></div>`;
 function footerHtml(){const tgUrl=(()=>{const u=safeUrl(cfg().telegramUrl);
   try{return u&&/^(t\.me|telegram\.me)$/i.test(new URL(u).hostname)?u:'https://t.me/TrendAB_Store'}catch(e){return'https://t.me/TrendAB_Store'}})();
  const col=(t,items)=>`<div><h3>${t}</h3>${items.map(([label,act,extra=''])=>
   `<button data-act="${act}" ${extra}>${label}</button>`).join('')}</div>`;
- return`<section class="global-card"><span class="chip">تسوق عالمي وتواصي</span>
-  <h2>طلبك العالمي… بعنايتنا</h2>
-  <p>اطلب من المتاجر العالمية وخلّي علينا الوصول إلى سوريا — تأكيد المقاس واللون قبل الشراء.</p>
+ return`<section class="global-card"><span class="chip">${esc(ident('globalChip'))}</span>
+  <h2>${esc(ident('globalTitle'))}</h2>
+  <p>${esc(ident('globalBody'))}</p>
   <div class="store-btns"><button class="btn-shein" data-act="global-store" data-store="SHEIN">SHEIN</button>
   <button class="btn-ali" data-act="global-store" data-store="AliExpress">AliExpress</button></div>
-  <button class="btn-global-start" data-act="go" data-hash="#/global">ابدأ طلبك العالمي</button></section>
+  <button class="btn-global-start" data-act="go" data-hash="#/global">${esc(ident('globalCta'))}</button></section>
  ${isApp()?'':`<section class="apk-card" aria-label="تنزيل تطبيق TrendAB">
   <div class="apk-phone" aria-hidden="true"><span class="apk-notch"></span>
    <img src="/icon-96.png" alt=""><b dir="ltr">Trend<span>AB</span></b>
    <small>عالم من الأناقة</small><span class="apk-dots"><i></i><i></i><i></i></span></div>
-  <div class="apk-copy"><span class="chip">تطبيق أندرويد</span>
-   <h2>المتجر كله... بجيبك</h2>
-   <p>تصفح أسرع · تتبع طلبك لحظة بلحظة · إشعارات الطلبات فورًا</p>
-   <a class="apk-dl" href="${esc(apkUrl())}" rel="noopener">تنزيل التطبيق (APK) <span aria-hidden="true">↓</span></a>
-   <small>لأجهزة أندرويد · ملف APK مباشر</small></div></section>`}
+  <div class="apk-copy"><span class="chip">${esc(ident('apkChip'))}</span>
+   <h2>${esc(ident('apkTitle'))}</h2>
+   <p>${esc(ident('apkBody'))}</p>
+   <a class="apk-dl" href="${esc(apkUrl())}" rel="noopener">${esc(ident('apkCta'))} <span aria-hidden="true">↓</span></a>
+   <small>${esc(ident('apkNote'))}</small></div></section>`}
  <div class="trust3">
-  <div><div class="t">توصيل المحافظات</div><div class="s">محلي · ${rangeHtml(3,5)} أيام</div></div>
-  <div><div class="t">اختيارات منتقاة بعناية</div><div class="s">تأكيد المقاس واللون</div></div>
-  <div><div class="t">خدمة مباشرة</div><div class="s">نحن هنا لمساعدتك</div></div></div>
+  <div><div class="t">${esc(ident('trustFooter1Title'))}</div><div class="s">${esc(String(ident('trustFooter1Sub')).replace('{eta}',etaRange()))}</div></div>
+  <div><div class="t">${esc(ident('trustFooter2Title'))}</div><div class="s">${esc(ident('trustFooter2Sub'))}</div></div>
+  <div><div class="t">${esc(ident('trustFooter3Title'))}</div><div class="s">${esc(ident('trustFooter3Sub'))}</div></div></div>
  <footer class="footer"><div class="wrap">
   <div class="brand-card">
-  <div class="foot-brand"><span class="bn" dir="ltr">Trend<span class="ab">AB</span></span><div class="tag">عالم من الأناقة</div></div>
-  <p class="foot-intro">أناقتك تبدأ من هنا — اختيارات عصرية، تفاصيل أنيقة، وأسعار تناسبك</p>
+  <div class="foot-brand"><span class="bn" dir="ltr">${(()=>{const n=ident('brandName');return n==='TrendAB'?'Trend<span class="ab">AB</span>':esc(n)})()}</span>${ident('footerBrandTag')?`<div class="tag">${esc(ident('footerBrandTag'))}</div>`:''}</div>
+  <p class="foot-intro">${esc(ident('footerTagline'))}</p>
   <div class="socials">
    <a href="${esc(waLink('مرحبًا تريند أَب، أحتاج مساعدة'))}" rel="noopener" aria-label="واتساب">${I.wa}</a>
    ${tgUrl?`<a href="${esc(tgUrl)}" rel="noopener" aria-label="تيلجرام">${I.tg}</a>`:''}
@@ -1248,24 +1347,24 @@ function footerHtml(){const tgUrl=(()=>{const u=safeUrl(cfg().telegramUrl);
   </div>
   <div class="foot-lines">
    <a href="${esc(waLink('مرحبًا تريند أَب، أحتاج مساعدة'))}" rel="noopener"><span aria-hidden="true">${I.phone}</span><b dir="ltr">+${esc(String(cfg().whatsappNumber||'905352939405').replace(/\D/g,''))}</b></a>
-   <a href="mailto:Trendab.store.help@outlook.com"><span aria-hidden="true">${I.mail}</span><b dir="ltr">Trendab.store.help@outlook.com</b></a>
-   <a href="https://trendab.web.app/" data-act="site-home"><span aria-hidden="true">${I.globe}</span><b dir="ltr">trendab.web.app</b></a>
-   <p class="foot-place"><span aria-hidden="true">${I.pin}</span> سوريا · حلب — توصيل لجميع المحافظات</p>
-   <p class="foot-pay">دفع مرن وآمن · اختيارات منتقاة بعناية<br>
-   الأسعار بالليرة السورية (ل.س) · الشحن الداخلي غير مجاني ويُؤكَّد قبل تثبيت الطلب</p></div>
-  <div class="foot-policy"><b>تأكيد المقاس واللون والشحن قبل التنفيذ</b><span>المحلي بالليرة السورية حصرًا. أسعار العالمي والاستيراد بالليرة السورية (ل.س)، شاملة الوصول إلى سوريا (حلب) فقط، وأجور الشحن الداخلي غير مشمولة.</span></div></div>
+   <a href="mailto:${esc(ident('email'))}"><span aria-hidden="true">${I.mail}</span><b dir="ltr">${esc(ident('email'))}</b></a>
+   <a href="https://${esc(ident('siteUrl').replace(/^https?:\/\//,''))}/" data-act="site-home"><span aria-hidden="true">${I.globe}</span><b dir="ltr">${esc(ident('siteUrl').replace(/^https?:\/\//,'').replace(/\/$/,''))}</b></a>
+   <p class="foot-place"><span aria-hidden="true">${I.pin}</span> ${esc(ident('place'))}</p>
+   <p class="foot-pay">${esc(ident('pay1'))}<br>
+   ${esc(ident('pay2'))}</p></div>
+  <div class="foot-policy"><b>${esc(ident('policyTitle'))}</b><span>${esc(ident('policyBody'))}</span></div></div>
   <div class="footer-cols">
-   ${col('التسوق',mainCats().map(c=>[esc(c.label),'go-cat','data-key="'+c.key+'"']))}
-   ${col('حسابي',[['حسابي','go','data-hash="#/account"'],['السلة','go','data-hash="#/cart"'],
+   ${col(esc(ident('colShop')),mainCats().map(c=>[esc(c.label),'go-cat','data-key="'+c.key+'"']))}
+   ${col(esc(ident('colAccount')),[['حسابي','go','data-hash="#/account"'],['السلة','go','data-hash="#/cart"'],
      ['المفضلة','go','data-hash="#/fav"'],['طلباتي','go','data-hash="#/track"']])}
-   <div><h3>المساعدة</h3><a href="/about.html">من نحن</a>${isApp()?"":'<a href="/app">تطبيق أندرويد</a>'}<a href="/terms.html">الشروط والأحكام</a>
+   <div><h3>${esc(ident('colHelp'))}</h3><a href="/about.html">من نحن</a>${isApp()?"":'<a href="/app">تطبيق أندرويد</a>'}<a href="/terms.html">الشروط والأحكام</a>
    <a href="/privacy.html">سياسة الخصوصية</a><button data-act="go" data-hash="#/cats">جميع الفئات</button><button data-act="ask">اسأل تريند أَب</button></div>
   </div>
-  <div class="copy">جميع الحقوق محفوظة · © <span class="num">${new Date().getFullYear()}</span> <span dir="ltr">TrendAB</span></div>
+  <div class="copy">جميع الحقوق محفوظة · © <span class="num">${identYear()}</span> <span dir="ltr">${esc(ident('brandName'))}</span></div>
  </div></footer>`}
 const bottomNavHtml=active=>`<nav class="bottom-nav" aria-label="التنقل"><div class="in">
- ${[['home','الرئيسية',I.home,'#/'],['cats','الفئات',I.grid,'#/cats'],['fav','المفضلة',I.heart,'#/fav'],
- ['cart','السلة',I.cart,'#/cart'],['account','حسابي',I.user,'#/account']]
+ ${[['home',esc(ident('navHomeLabel')),I.home,'#/'],['cats',esc(ident('navCatsLabel')),I.grid,'#/cats'],['fav',esc(ident('navFavLabel')),I.heart,'#/fav'],
+ ['cart',esc(ident('navCartLabel')),I.cart,'#/cart'],['account',esc(ident('navAccLabel')),I.user,'#/account']]
  .map(([k,t,ic,h])=>`<button class="bn-item ${active===k?'on':''}" data-act="${k==='home'?'home':'go'}" data-hash="${h}">${ic}${t}
  ${k==='cart'&&cartCount()?`<span class="count-badge num">${cartCount()}</span>`:''}</button>`).join('')}
  </div></nav>`;
@@ -1283,8 +1382,8 @@ const routeTabKey=()=>state.route.name==='home'?'all':state.route.name==='cat'?(
 const loadingHtml=()=>shell(`<div class="sk card-sk"></div><div class="sk banner-sk"></div>
  <div class="grid"><div class="sk prod-sk"></div><div class="sk prod-sk"></div>
  <div class="sk prod-sk"></div><div class="sk prod-sk"></div></div>`,'home','',state.route.name==='search'?'page':state.route.name==='home'?'home':'',routeTabKey());
-const errorHtml=()=>shell(`<div class="empty"><div class="big">تعذّر تحميل المنتجات</div>
- تحقق من الاتصال ثم أعد المحاولة.<br><br><button class="btn" data-act="retry-load">إعادة المحاولة</button></div>`,'home','',state.route.name==='search'?'page':state.route.name==='home'?'home':'',routeTabKey());
+const errorHtml=()=>shell(`<div class="empty"><div class="big">${esc(ident('emptyLoadTitle'))}</div>
+ ${esc(ident('emptyLoadHint'))}<br><br><button class="btn" data-act="retry-load">${esc(ident('btnRetry'))}</button></div>`,'home','',state.route.name==='search'?'page':state.route.name==='home'?'home':'',routeTabKey());
 
 /* ---------- صفحات المتجر ---------- */
 const moreBtn=(key,total,shown)=>total>shown?
@@ -1294,10 +1393,10 @@ function homeHtml(){
  const deals=productsFor('deals'),women=productsFor('women'),men=productsFor('men'),
  kids=productsFor('kids'),acc=productsFor('acc'),watches=productsFor('watches'),all=sorted(state.products);
  return shell(`<h1 class="sr-only">TrendAB تريند أَب — عالم من الأناقة</h1>${promoTickerHtml()}${deliverHtml()}${bannerHtml()}${circlesHtml()}${customButtonsHtml()}${trustHtml()}
- ${railHtml('التخفيضات',deals,'deals')}${seenRailHtml()}${forYouRailHtml()}
- ${railHtml('نسائي',women,'women')}
- ${railHtml('رجالي',men,'men')}${railHtml('أطفال',kids,'kids')}
- ${railHtml('إكسسوارات',acc,'acc')}${railHtml('ساعات وإلكترونيات',watches,'watches')}
+ ${railHtml(ident('railDeals'),deals,'deals')}${seenRailHtml()}${forYouRailHtml()}
+ ${railHtml(ident('railWomen'),women,'women')}
+ ${railHtml(ident('railMen'),men,'men')}${railHtml(ident('railKids'),kids,'kids')}
+ ${railHtml(ident('railAcc'),acc,'acc')}${railHtml(ident('railWatches'),watches,'watches')}
  ${mainCats().filter(c=>!['women','men','kids','acc','watches'].includes(c.key)).map(c=>railHtml(c.label,productsFor(c.key),c.key)).join('')}
  ${footerHtml()}`,'home','','home','all')}
 function catHtml(key,sub=''){
@@ -1307,7 +1406,7 @@ function catHtml(key,sub=''){
  const list=sorted(applyCatFilters(allList,key,sub));
  const title=sub||c.label;
  const chips=anySub?'':`<div class="subchips" aria-label="الأقسام الفرعية">
-  <button class="subchip ${!sub?'on':''}" data-act="go-cat" data-key="${key}">الكل</button>
+  <button class="subchip ${!sub?'on':''}" data-act="go-cat" data-key="${key}">${esc(ident('railAll'))}</button>
   ${subs.map(x=>`<button class="subchip ${sub===x?'on':''}" data-act="go-cat" data-key="${key}" data-sub="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
  return shell(`${chips}
  <section><div class="sec-head"><div><h1 class="cat-h1">${esc(title)}</h1>
@@ -1468,8 +1567,8 @@ function searchHtmlPage(){
  <div data-search-live>${searchResultsHtml(q)}</div>`,'home','','page')}
 function favHtml(){const list=state.products.filter(p=>state.wish.has(p.id));
  return shell(`<div class="page-title"><h1>المفضلة</h1></div>
- ${list.length?gridHtml(list):`<div class="empty"><div class="big">مفضلتك فارغة</div>
- احفظ أي منتج يعجبك وسيظهر هنا.<br><br><button class="btn" data-act="home">تصفح المتجر</button></div>`}`,'fav')}
+ ${list.length?gridHtml(list):`<div class="empty"><div class="big">${esc(ident('emptyFavTitle'))}</div>
+ ${esc(ident('emptyFavHint'))}<br><br><button class="btn" data-act="home">${esc(ident('btnBrowse'))}</button></div>`}`,'fav')}
 
 /* ---------- صفحة المنتج المستقلة ---------- */
 function prodImages(p){const list=[];
@@ -1520,14 +1619,14 @@ function productHtml(p){queueReviewSummaries([p.id]);if(state.prod.tab==='review
    <button class="gal-nav gal-next" data-act="gal" data-dir="1" aria-label="الصورة التالية">${I.chevL}</button>
    <span class="gal-count" dir="ltr" role="img" aria-label="صورة ${idx+1} من ${imgs.length}"><span data-gal-count>${idx+1} / ${imgs.length}</span></span>
    <span class="gal-dots" data-gal-dots>${imgs.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('')}</span>`:''}</div>
-  ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<button class="thumb ${i===idx?'on':''}" data-act="thumb" data-i="${i}" aria-label="صورة ${i+1}">${imgTag(im,160,p.name+' — صورة '+(i+1),p.updatedAt)}</button>`).join('')}</div>`:''}</div>
+  ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<button class="thumb ${i===idx?'on':''}" data-act="thumb" data-i="${i}" aria-label="صورة ${i+1}">${imgTag(im,160,p.name+' — صورة '+(i+1),p.updatedAt,false,{direct:i<3||i===idx})}</button>`).join('')}</div>`:''}</div>
   <div class="prod-body">
    <h1>${bidiText(p.name)}</h1>
    <div data-review-summary>${productRatingHtml(p)}</div>
    <div class="prod-price">${priceHtml(p)}${disc?`<span class="off-badge" dir="ltr" style="position:static">-${disc}%</span>`:''}
     <span style="margin-inline-start:auto">${originChip(p)}</span></div>
    ${cur?`<div class="old-equiv">(يعادل تقريبًا <span class="num">${fmt(cur*100)}</span> بالليرة القديمة)</div>`:''}
-   <div class="prod-trust"><span>${I.truck}<span><b>${isGlobal(p)?'تواصي عالمية بالطلب':'محلي بالطلب · توصيل إلى '+esc(state.gov||'حلب')}</b><small>${isGlobal(p)?'مدة أطول تُؤكَّد عند التثبيت':rangeHtml(3,5)+' أيام عمل بعد التأكيد'}</small></span></span>
+   <div class="prod-trust"><span>${I.truck}<span><b>${isGlobal(p)?'تواصي عالمية بالطلب':'محلي بالطلب · توصيل إلى '+esc(state.gov||'حلب')}</b><small>${isGlobal(p)?'مدة أطول تُؤكَّد عند التثبيت':etaRange()+' أيام عمل بعد التأكيد'}</small></span></span>
     <span>${I.shield}<span><b>${isGlobal(p)?'تأكيد المقاس واللون قبل الشراء':'تأكيد المقاس واللون قبل التنفيذ'}</b></span></span></div>
    ${sizes.length?`<div class="opt-title" data-opt="size">اختر المقاس:</div><div class="opt-row" data-opt-row="size">${sizes.map(s=>
     `<button class="size-btn ${pr.size===s?'on':''}" data-act="size" data-v="${esc(s)}" aria-pressed="${pr.size===s}">${sizeHtml(s)}</button>`).join('')}</div>`:''}
@@ -1540,16 +1639,16 @@ function productHtml(p){queueReviewSummaries([p.id]);if(state.prod.tab==='review
    <button data-act="qty" data-d="-1" aria-label="إنقاص">−</button></span>
    ${dealLeft(p)?`<div class="deal-count">⏳ ${bidiText(dealLeft(p))}</div>`:''}
    <div class="quick-q" role="group" aria-label="أسئلة سريعة">
-    <button type="button" data-act="quick-q" data-target="delivery">كم التوصيل؟</button>
-    <button type="button" data-act="quick-q" data-target="return">الإرجاع والاستبدال؟</button>
-    ${sizeGuideHtml(p)?'<button type="button" data-act="quick-q" data-target="size">الخامة والمقاسات؟</button>':''}
+    <button type="button" data-act="quick-q" data-target="delivery">${esc(ident('qqDelivery'))}</button>
+    <button type="button" data-act="quick-q" data-target="return">${esc(ident('qqReturn'))}</button>
+    ${sizeGuideHtml(p)?`<button type="button" data-act="quick-q" data-target="size">${esc(ident('qqSize'))}</button>`:''}
    </div>
    ${p.desc?`<details class="acc" open><summary>الوصف</summary><p>${bidiText(p.desc)}</p></details>`:''}
    ${sizeGuideHtml(p)}
    ${(p.specs||p.occasion||p.season||p.care)?`<details class="acc"><summary>التفاصيل والمواصفات</summary>${p.specs?`<p>${bidiText(p.specs)}</p>`:''}${(p.occasion||p.season||p.care)?`<div class="spec-table">${[['المناسبة',p.occasion],['الموسم',p.season],['العناية',p.care]].filter(([,v])=>String(v||'').trim()).map(([k,v])=>`<div class="spec-row"><b>${k}</b><span>${esc(String(v).trim())}</span></div>`).join('')}</div>`:''}</details>`:''}
    <details class="acc" data-acc="delivery"><summary>التوصيل والشحن</summary>
-    <p>${isGlobal(p)?'هذا المنتج تواصي عالمية بالطلب ويستغرق مدة أطول تُؤكَّد عند التثبيت، وسعره يشمل الوصول إلى حلب فقط ولا يشمل الشحن الداخلي.':'هذا المنتج محلي بالطلب. نؤكد معك المقاس واللون قبل التنفيذ، والتوصيل للمحافظات عادة '+rangeHtml(3,5)+' أيام عمل بعد التأكيد.'}
-الشحن الداخلي: غير مجاني، يبدأ عادةً من ${rangeHtml(150,180)} ل.س للطرود الصغيرة عند الاستلام من المكتب، ويزيد بحسب الوزن والحجم أو التوصيل لباب البيت والمحافظة، ونثبّته معك بدقة قبل تأكيد الطلب.</p></details>
+    <p>${isGlobal(p)?'هذا المنتج تواصي عالمية بالطلب ويستغرق مدة أطول تُؤكَّد عند التثبيت، وسعره يشمل الوصول إلى حلب فقط ولا يشمل الشحن الداخلي.':'هذا المنتج محلي بالطلب. نؤكد معك المقاس واللون قبل التنفيذ، والتوصيل للمحافظات عادة '+etaRange()+' أيام عمل بعد التأكيد.'}
+الشحن الداخلي: غير مجاني، يبدأ عادةً من ${shipRange()} ل.س للطرود الصغيرة عند الاستلام من المكتب، ويزيد بحسب الوزن والحجم أو التوصيل لباب البيت والمحافظة، ونثبّته معك بدقة قبل تأكيد الطلب.</p></details>
    <details class="acc" data-acc="return"><summary>سياسة الإرجاع والاستبدال</summary>
     <p>السياسة: ${LEGAL.returnPolicy} التفاصيل الكاملة في <a href="/terms.html" style="color:var(--brand);font-weight:800">الشروط والأحكام</a>.</p></details>
   </div></div>
@@ -1604,7 +1703,7 @@ function cartHtml(){
    ${t.mixed||t.allGlobal?`<span style="margin-inline-start:auto;color:var(--brand);font-size:12px">شحن دولي بالطلب (مدة أطول)</span>`:''}</div>
   ${state.couponApplied?`<div class="panel" style="padding:10px 14px;font-weight:800;font-size:13px;color:var(--brand)">كوبون مطبّق: خصم ${pctHtml(state.couponApplied.percent)} · وفّرت <span class="num">${fmt(t.discount)}</span> ل.س</div>`:''}
   <form class="panel cart-tools" data-form="cart-coupon"><label for="cart-coupon">كود الخصم</label><div class="coupon-row"><input id="cart-coupon" name="coupon" placeholder="كود الخصم (إن وُجد)" value="${esc(state.draft.coupon||'')}"><button type="button" data-act="coupon">تطبيق</button></div>
-  <div class="cart-summary"><span>المجموع قبل الشحن <b><span class="num">${fmt(t.total)}</span> ل.س</b></span>${t.discount?`<span>وفّرت بالكوبون <b><span class="num">${fmt(t.discount)}</span> ل.س</b></span>`:''}<span>الشحن الداخلي غير مشمول؛ يبدأ عادةً من ${rangeHtml(150,180)} ل.س للطرود الصغيرة من المكتب ويُثبَّت قبل تأكيد الطلب.</span></div></form>
+  <div class="cart-summary"><span>المجموع قبل الشحن <b><span class="num">${fmt(t.total)}</span> ل.س</b></span>${t.discount?`<span>وفّرت بالكوبون <b><span class="num">${fmt(t.discount)}</span> ل.س</b></span>`:''}<span>الشحن الداخلي غير مشمول؛ يبدأ عادةً من ${shipRange()} ل.س للطرود الصغيرة من المكتب ويُثبَّت قبل تأكيد الطلب.</span></div></form>
   ${state.cart.map((i,ix)=>{const{p,unit,missing,oos,zero,valid}=cartLine(i);
    const old=p?priceOf(p).old:0,disc=p?priceOf(p).disc:0;
    const flag=missing?'لم يعد مدرجًا في المتجر':(!p?'جارٍ تحميل بيانات هذا الصنف…':oos?'غير متاح للطلب حاليًا':zero?'السعر عند التأكيد':'');
@@ -1621,7 +1720,7 @@ function cartHtml(){
      <button data-act="cart-qty" data-i="${ix}" data-d="-1" aria-label="إنقاص الكمية">−</button></span></div></div>`}).join('')}
   ${maybeHtml(new Set(state.cart.map(i=>i.id)))}
   <div class="cart-spacer" aria-hidden="true"></div>`
- :`<div class="empty cart-empty"><span class="empty-ico">${I.cart}</span><div class="big">سلتك فارغة</div><span>أضف قطعك المفضلة وارجع هنا لإتمام الطلب.</span>
+ :`<div class="empty cart-empty"><span class="empty-ico">${I.cart}</span><div class="big">${esc(ident('emptyCartTitle'))}</div><span>${esc(ident('emptyCartHint'))}</span>
    <button class="btn" data-act="home">تصفح المتجر</button></div>`;
  return shell(`<div class="page-title"><h1>سلة المشتريات</h1>
   ${state.cart.length?'<button class="clear" data-act="clear-cart">إفراغ السلة</button>':''}
@@ -1662,8 +1761,8 @@ function checkoutHtml(){
    <button type="button" data-act="coupon">تطبيق</button></div>
   <div data-coupon-msg>${state.couponApplied?`<p style="color:var(--brand);font-weight:800;font-size:12.5px">طُبّق الكوبون: خصم ${pctHtml(state.couponApplied.percent)}</p>`:''}</div>
   <div class="total-row"><span>الإجمالي المطلوب</span><span>${moneyHtml(t.total)}</span></div>
-  ${t.discount?`<p style="color:var(--muted);font-size:12px;margin:8px 0 0">قبل الخصم: <span class="old-price"><span class="num">${fmt(t.sub)}</span> ل.س</span> · وفّرت <span class="num">${fmt(t.discount)}</span> ل.س</p>`:''}
-  <div class="info-box" style="margin:13px 0">الأسعار بالليرة السورية (ل.س) فقط · الشحن الداخلي غير مجاني — يبدأ عادةً من ${rangeHtml(150,180)} ل.س للطرود الصغيرة عند الاستلام من المكتب (ويزيد بحسب الوزن والحجم أو التوصيل لباب البيت والمحافظة)، ونثبّته معك بدقة قبل تأكيد الطلب.</div>
+  ${t.discount?`<p class="disc-line">قبل الخصم: <span class="old-price"><span class="num">${fmt(t.sub)}</span></span> ل.س · وفّرت <b class="num">${fmt(t.discount)}</b> ل.س</p>`:''}
+  <div class="info-box" style="margin:13px 0">الأسعار بالليرة السورية (ل.س) فقط · الشحن الداخلي غير مجاني — يبدأ عادةً من ${shipRange()} ل.س للطرود الصغيرة عند الاستلام من المكتب (ويزيد بحسب الوزن والحجم أو التوصيل لباب البيت والمحافظة)، ونثبّته معك بدقة قبل تأكيد الطلب.</div>
   ${t.mixed?`<div class="info-box" style="margin-bottom:13px">طلبك فيه منتجات محلية وعالمية معًا؛ شام كاش متاح عندما تكون كل الأصناف المحددة عالمية. يمكنك تثبيت الطلب والتنسيق المباشر، أو فصل العالمي بطلب مستقل للدفع الفوري.</div>`:''}
   <div class="field"><label>الاسم الكامل</label>
    <input name="name" required autocomplete="name" placeholder="الاسم الكامل" value="${esc(d.name||state.profile.name||'')}"></div>
@@ -1686,7 +1785,12 @@ function checkoutHtml(){
    <img class="sham-pay-icon" src="/img/shamcash-logo.jpg" alt="شام كاش">
    <span><span class="t">الدفع الفوري عبر شام كاش (للمنتجات العالمية فقط)</span>
    <span class="s" style="display:block">طلبك عالمي: يمكنك الدفع الفوري عبر شام كاش أو تثبيت الطلب والتنسيق المباشر مع فريق المتجر.</span></span></button>
-  ${d.method==='shamcash'?shamHtml(t):''}`:''}
+  ${d.method==='shamcash'?shamHtml(t):''}
+  ${payMethodList().map(m=>{const mid=String(m.id);return`<button type="button" class="pay-opt ${d.method===mid?'on':''}" data-act="method" data-v="${esc(mid)}">
+   <span class="check ${d.method===mid?'on':''}">${d.method===mid?'✓':''}</span>
+   <span><span class="t">الدفع عبر ${esc(String(m.name))}</span>
+   <span class="s" style="display:block">حوّل المبلغ إلى بيانات الحساب الظاهرة، ثم أرفق صورة الإشعار.</span></span></button>
+   ${d.method===mid?methodBoxHtml(m,t):''}`}).join('')}`:''}
   <label class="consent"><input type="checkbox" name="consent" ${d.consent?'checked':''}>
    <span>قرأتُ وأوافق على <a href="/terms.html" style="color:var(--brand);font-weight:800">الشروط والأحكام</a> و<a href="/privacy.html" style="color:var(--brand);font-weight:800">سياسة الخصوصية</a> قبل تثبيت الطلب</span></label>
   <div class="ts-slot" data-ts></div>
@@ -1705,6 +1809,25 @@ function shamAccount(name,num,qr){num=String(num||'').trim();name=String(name||'
    <div class="sham-id" dir="ltr">${esc(num)}</div>
    <button type="button" class="link-btn sham-copy" data-act="copy-sham" data-v="${esc(num)}">نسخ المعرّف</button>`
   :isPhone?`<div class="num" dir="ltr" style="font-weight:800">${esc(num)}</div>`:''}
+ </div>`}
+/* طرق دفع إضافية: تُعرض فقط إذا كانت مفعّلة، ومُعلَنة الإطلاق، وفيها بيانات حساب.
+   أي طريقة بلا حساب = لا تظهر ولا تُقبل في الإرسال. */
+const payMethodList=()=>{const l=cfg().payMethods;if(!Array.isArray(l))return[];
+ return l.filter(m=>m&&m.enabled===true&&m.live!==false&&String(m.name||'').trim()&&String(m.account||'').trim())};
+const payMethodById=id=>payMethodList().find(m=>String(m.id)===String(id))||null;
+function methodBoxHtml(m,t){
+ return`<div class="sham-box" style="margin-bottom:13px">
+  <p style="font-weight:900;margin:0 0 8px">${esc(String(m.name))}</p>
+  <div class="sham-acc">
+   <div class="sham-id-label">بيانات الحساب</div>
+   <div class="sham-id" dir="ltr">${esc(String(m.account))}</div>
+   <button type="button" class="link-btn sham-copy" data-act="copy-sham" data-v="${esc(String(m.account))}">نسخ البيانات</button>
+  </div>
+  <p style="font-size:12.5px;color:var(--muted);line-height:1.8">حوّل <b><span class="num">${fmt(t.total)}</span> ل.س</b>، وتأكد من اسم المستلم قبل تأكيد التحويل، ثم أرفق صورة إشعار التحويل (إجبارية). رقم العملية اختياري إن توفر.</p>
+  <div class="field" style="text-align:start"><label>رقم العملية (اختياري)</label>
+   <input name="shamRef" inputmode="numeric" placeholder="رقم العملية (اختياري)" value="${esc(state.draft.shamRef)}"></div>
+  <div class="field" style="text-align:start"><label>صورة إشعار التحويل</label>
+   <label class="file-btn">اختر صورة إشعار موجودة<input type="file" name="shamReceipt" accept="image/*" class="file-input"></label></div>
  </div>`}
 function shamHtml(t){
  const acc=shamAccount(cfg().shamCashName,cfg().shamCashNumber,cfg().shamCashQr)
@@ -1886,11 +2009,21 @@ function trackHtml(){setTimeout(syncOrders,0);setTimeout(checkMyReviews,80);cons
 
 
 /* ---------- طلب عالمي / مساعد / دردشة / تنبيهات / بحث صور (عقود الملفات القديمة) ---------- */
-const clientId=()=>{try{let id=localStorage.getItem('bushra_client_id_v1')||'';
- if(!/^c_[a-f0-9]{32,64}$/i.test(id)){const b=new Uint8Array(16);crypto.getRandomValues(b);
-  id='c_'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bushra_client_id_v1',id)}
- return id.toLowerCase()}catch(e){const b=new Uint8Array(16);crypto.getRandomValues(b);
-  return 'c_'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('')}};
+const TD_CID_RE=/^c_[a-f0-9]{32,64}$/;
+const tdNewCid=()=>{const b=new Uint8Array(16);crypto.getRandomValues(b);
+ return 'c_'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const clientId=()=>{try{
+ let raw=String(localStorage.getItem('bushra_client_id_v1')||'').trim();
+ let id=raw.toLowerCase();
+ /* v954 (العيبان 1 و2): المعرّفات القديمة مثل C-0ede أو general لا تطابق قواعد
+    قاعدة البيانات (^c_[a-f0-9]{32,64}$) فيُرفض رمز الإشعار بصمت. نولّد معرّفاً
+    صحيحاً ونكتبه مكان القديم، فلا يبقى أي مسار يكتب تحت معرّف مرفوض. */
+ if(!TD_CID_RE.test(id)){id=tdNewCid()}
+ if(raw!==id){try{localStorage.setItem('bushra_client_id_v1',id)}catch(e){}}
+ /* نسلّم المعرّف للتطبيق فوراً عبر الجسر، فيحفظه ويسجّل رمز إشعاره. */
+ try{if(window.TrendABAndroid&&window.TrendABAndroid.setClientId)window.TrendABAndroid.setClientId(id)}catch(e){}
+ return id
+}catch(e){return tdNewCid()}};
 const apiBase=()=>workerBase(cfg().pushWorkerUrl,'https://trendab-push.trendab-store.workers.dev');
 const apkUrl=()=>safeUrl(cfg().apkDownloadUrl)||'https://trendab-push.trendab-store.workers.dev/TrendAB.apk';
 const workerBase=(u,fallback,rejectHost)=>{try{const x=new URL(String(u||'').trim());
@@ -2113,7 +2246,7 @@ function aiHtml(){saveAiSession();
    const card=(m.productCards||[])[i];
    return card&&(card.image||card.matchedColor)?{...bp,_aiImage:card.image||'',_aiColor:card.matchedColor||''}:bp}).filter(Boolean);
  const msgs=state.aiMsgs.length?state.aiMsgs:[{role:'bot',text:'أهلًا وسهلًا فيك بمتجر TrendAB، معك تريند، رفيقك بالتسوق. كيف بقدر ساعدك اليوم؟',products:[],contact:false}];
- return shell(`${svcHead('/img/ai-logo.png','مساعد تريند أَب','رفيقك بالتسوق · اختيار ومقاس وسعر',state.aiBusy?'تريند يفكّر الآن…':aiFallbackKind()?'وضع احتياطي مؤقت':state.aiDegraded?'متصل — عرض كتالوج مؤقت':'متصل مباشر')}
+ return shell(`${svcHead('/img/ai-logo.png',esc(ident('assistantName')),esc(ident('assistantTagline')),state.aiBusy?'تريند يفكّر الآن…':aiFallbackKind()?'وضع احتياطي مؤقت':state.aiDegraded?'متصل — عرض كتالوج مؤقت':'متصل مباشر')}
  ${aiFallbackHtml()}
  <div class="chat-box" data-ai-box>${msgs.map(m=>m.role==='user'
   ?`<div class="msg-row me"><div class="bubble me">${bidiText(m.text).replace(/\n/g,'<br>')}</div></div>`
@@ -2127,7 +2260,7 @@ function aiHtml(){saveAiSession();
   <button data-act="go" data-hash="#/global">طلب عالمي وتواصي</button></div>`:''}</div></div>`).join('')}
  ${state.aiBusy?'<div class="msg-row"><div class="bubble them typing" role="status" aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span> تريند يفكّر ويدوّر لك بالمتجر…</div></div>':''}</div>
  <p class="err" data-ai-err hidden style="margin:8px 2px 0"></p>
- <div class="quick-prompts">${['أرخص المنتجات','اقترح لي إطلالة','بدي أرخص فستان','شو عندكم ساعات؟'].map(q=>`<button data-act="ai-quick" data-q="${q}">${q}</button>`).join('')}</div>
+ <div class="quick-prompts">${[ident('qqPrompt1'),ident('qqPrompt2'),ident('qqPrompt3'),ident('qqPrompt4')].map(q=>`<button data-act="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <form class="composer" data-form="ai" novalidate><input name="q" required placeholder="اسأل مساعد تريند أَب…" autocomplete="off" value="${esc(state.aiDraft||'')}"><button class="btn" type="submit" ${state.aiBusy?'disabled':''}>إرسال</button></form>`,'home')}
 let lastAiQ='',lastAiAt=0;
 function aiLocalReply(q,kind){const offline=kind==='offline',nq=normSearch(q);
@@ -2867,7 +3000,7 @@ const CAT_ICON={
 const drawerLinks=()=>mainCats().map(c=>[c.key,c.label]);
 function drawerHtml(){const u=state.user;const dark=document.documentElement.dataset.theme==='dark';
  return`<div class="scrim" data-act="close-overlay"></div><aside class="drawer" role="dialog" aria-label="القائمة">
- <div class="drawer-head"><span class="drawer-logo"><img src="/img/ai-logo.png" alt=""></span><span class="drawer-brand"><span class="brand-ar">تريند <span class="ab">أَب</span></span><small>عالم من الأناقة</small></span>
+ <div class="drawer-head"><span class="drawer-logo"><img src="/img/ai-logo.png" alt=""></span><span class="drawer-brand"><span class="brand-ar">${esc(ident('brandNameAr'))}</span><small>${esc(ident('brandSub','brandSub'))}</small></span>
   <button class="icon-btn round x" data-act="close-overlay" aria-label="إغلاق">${I.x}</button></div>
  <div class="drawer-account">${u?`<div class="hello">${esc(u.name||u.email||'حسابي')}</div>
    <button class="white-btn" data-act="drawer-go" data-hash="#/account">إدارة حسابي</button>`
@@ -2894,8 +3027,8 @@ function drawerHtml(){const u=state.user;const dark=document.documentElement.dat
  <div class="drawer-foot">
   ${isApp()?'':`<a class="row drawer-dl" href="/app"><span>تنزيل تطبيق TrendAB <small>أندرويد · APK مباشر</small></span><span>${I.chevL}</span></a>`}
   ${appUpdateInfo().available?`<a class="row drawer-update" href="${esc(apkUrl())}" data-act="update-app" rel="noopener"><span>يتوفر تحديث للتطبيق <small>الإصدار <span class="num">${esc(appUpdateInfo().latest)}</span> جاهز للتنزيل</small></span><span class="drawer-update-badge">جديد</span></a>`:''}
-  <button class="row drawer-site" data-act="site-home"><span>الموقع الرسمي <small dir="ltr">trendab.web.app</small></span><span>${I.chevL}</span></button>
-  <button class="row" data-act="drawer-about">حول المتجر والخصوصية <span>${I.chevL}</span></button>
+  <button class="row drawer-site" data-act="site-home"><span>الموقع الرسمي <small dir="ltr">${esc(ident('siteUrl').replace(/^https?:\/\//,'').replace(/\/$/,''))}</small></span><span>${I.chevL}</span></button>
+  <button class="row" data-act="drawer-about">${esc(ident('drawerAboutLabel'))} <span>${I.chevL}</span></button>
   <button class="row" data-act="theme" aria-pressed="${dark}"><span>تبديل المظهر <small data-theme-label>${dark?'الداكن مفعّل':'الفاتح مفعّل'}</small></span><span class="switch ${dark?'on':''}" data-theme-switch><i></i></span></button>
   ${appVersion()?`<div class="drawer-ver">إصدار التطبيق <span class="num">${esc(appVersion())}</span></div>`:''}
  </div></aside>`}
@@ -3229,7 +3362,7 @@ function render(){
   else if(!p){html=shell(`<div class="empty"><div class="big">المنتج غير موجود</div>
    ربما نفد أو تغيّر رابطه.<br><br><button class="btn" data-act="home">العودة للمتجر</button></div>`,'home')}
   else{if(state.prod.id!==p.id)state.prod={id:p.id,color:'',size:'',qty:1,img:0,tab:'product',reviews:null};
-   html=productHtml(p)}}
+   html=productHtml(p);setTimeout(()=>{try{galPreload(p)}catch(e){}},0)}}
  cardPrioLeft=0; /* بناء المعاينات بالخمول لا يستهلك أولوية أول شاشة */
  const rk=routeKey(r),prevKey=state.lastRouteKey;
  const navAnim=prevKey!==null&&prevKey!==rk&&!reducedMotion()&&!state.skipPageAnim&&!state.fromHistory;
@@ -3267,7 +3400,7 @@ function render(){
    state.lastRouteKey=rk;
    restoreScroll(rk);
    bindBanner();scheduleSwipePrewarm();scheduleAppUpdatePrompt();syncFloaters();return}}
- app.innerHTML=html;observeImgs(app);syncMeta(r);
+ app.innerHTML=html;try{fitGovSelect();setTimeout(fitGovSelect,80)}catch(e){}observeImgs(app);syncMeta(r);
  /* v914: الزر العائم للرئيسية فقط — يُزال نهائيًا من صفحة المساعد
     والدردشة مهما كان مصدره (هيكل قديم بالكاش أو تنقّل) */
  if(r.name==='ai'||r.name==='chat'){app.querySelector('[data-floaters]')?.remove();
@@ -3560,8 +3693,10 @@ async function placeOrder(form){
  if(!sel.length)return fail('لا أصناف متاحة محددة في السلة.');
  if(state.partial&&state.cart.some(i=>i.selected&&!state.byId.get(i.id)))return fail('الكتالوج لم يكتمل تحميله بعد؛ انتظر لحظة ثم أعد التأكيد حتى لا يسقط أي صنف من طلبك.');
  const phone=normalizePhone(d.countryCode||'+963',d.phone);
- const method=(d.method==='shamcash'&&t.allGlobal)?'shamcash':'direct';
- const receiptFile=method==='shamcash'?form.querySelector('[name=shamReceipt]')?.files?.[0]:null;
+ const extra=payMethodById(d.method);
+ const method=(t.allGlobal&&d.method==='shamcash')?'shamcash':(t.allGlobal&&extra?String(extra.id):'direct');
+ const needsReceipt=method==='shamcash'||!!extra;
+ const receiptFile=needsReceipt?form.querySelector('[name=shamReceipt]')?.files?.[0]:null;
  const fName=form.querySelector('[name=name]'),fPhone=form.querySelector('[name=phone]'),
   fAddr=form.querySelector('[name=address]'),fConsent=form.querySelector('[name=consent]'),
   fSham=form.querySelector('[name=shamRef]'),fReceipt=form.querySelector('[name=shamReceipt]');
@@ -3574,7 +3709,7 @@ async function placeOrder(form){
   {el:fAddr,ok:!!d.address.trim(),msg:'أدخل العنوان والتفاصيل.'},
   {el:fAddr,ok:d.address.trim().length<=300,msg:'العنوان طويل جدًا؛ اختصره وحاول مجددًا.'},
   {el:fConsent,ok:!!d.consent,msg:'وافق على الشروط والأحكام وسياسة الخصوصية قبل تثبيت الطلب.'},
-  ...(method==='shamcash'?[
+  ...(needsReceipt?[
    {el:fReceipt,ok:!!receiptFile,msg:'صورة إشعار التحويل إجبارية — أرفقها لإتمام الطلب.'}]:[])
  ],err))return;
  if(d.notes.trim().length>600)
@@ -3592,13 +3727,13 @@ async function placeOrder(form){
   fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()))}
  const tsFallback=tsConfigured()&&!state.tsToken&&(state.tsFailed||fillMs>=9000);
  if(receiptFile&&receiptFile.type&&!receiptFile.type.startsWith('image/'))
-  return fail('صورة إشعار شام كاش يجب أن تكون ملف صورة.');
+  return fail(extra?'صورة إشعار التحويل يجب أن تكون ملف صورة.':'صورة إشعار شام كاش يجب أن تكون ملف صورة.');
  if(receiptFile&&receiptFile.size>3*1024*1024)
   return fail('صورة الإشعار كبيرة؛ اختر صورة أصغر من 3MB.');
  state.placing=true;
  const submitBtn=form.querySelector('[type=submit]');if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='جارٍ تثبيت الطلب…'}
  try{
-  const receipt=method==='shamcash'?await fileToDataUrl(receiptFile):'';
+  const receipt=needsReceipt?await fileToDataUrl(receiptFile):'';
   const items=sel.map(i=>{const p=state.byId.get(i.id),unit=cartLine(i).unit;
    const unitFinal=state.couponApplied?roundSyp(unit*(1-state.couponApplied.percent/100)):unit;
    const img=(i.color&&p&&p.colorImages&&p.colorImages[i.color])||(p?p.image:i.image);
@@ -3614,7 +3749,7 @@ async function placeOrder(form){
    customer:d.name.trim(),
    customerDetails:{name:d.name.trim(),phone,gov:d.gov||state.gov,address:d.address.trim()},
    name:d.name.trim(),phone,gov:d.gov||state.gov,address:d.address.trim(),notes:d.notes.trim(),
-   items,subtotalSyp:t.sub,discountSyp:t.discount,totalSyp:t.total,totalUsd:+(t.total/rateGlobal()).toFixed(2),
+   items,subtotalSyp:t.sub,discountSyp:t.discount,totalSyp:t.total,totalUsd:(rateGlobal()>0?+(t.total/rateGlobal()).toFixed(2):0),
    coupon:state.couponApplied?{code:state.couponApplied.code,percent:state.couponApplied.percent}:null,
    couponCode:state.couponApplied?state.couponApplied.code:'',
    legal:LEGAL,invoiceLegalText:LEGAL.invoiceFooter,
@@ -3628,7 +3763,12 @@ async function placeOrder(form){
    apiBase:orderBase(),aiProxyUrl:aiBase(),
    tracking:{id:null,phoneLast4:phone.slice(-4)}};
   payload.tracking.id=payload.id;
-  if(method==='shamcash'){if(d.shamRef.trim())payload.shamCashTxId=d.shamRef.trim();
+  if(extra){payload.paymentMethod=String(extra.id);payload.payMethodLabel=String(extra.name);
+   payload.payMethodAccount=String(extra.account);
+   if(d.shamRef.trim())payload.payRef=d.shamRef.trim();
+   if(receipt)payload.payReceipt=receipt;
+   payload.notes=(payload.notes?payload.notes+'\n':'')+'دفع '+String(extra.name)+(d.shamRef.trim()?' — رقم العملية: '+d.shamRef.trim():' — صورة الإشعار مرفقة')}
+  else if(method==='shamcash'){if(d.shamRef.trim())payload.shamCashTxId=d.shamRef.trim();
    payload.shamCashAccount=cfg().shamCashName||cfg().shamCashNumber||'';
    payload.shamCashCurrency='SYP';payload.shamCashAmountText=fmt(t.total)+' ل.س';
    if(receipt)payload.shamCashReceipt=receipt;
@@ -3696,13 +3836,24 @@ function firebaseConfig(){let c=cfg().firebaseConfig;
  return out}
 const authConfigured=()=>!!firebaseConfig().apiKey;
 let fbApp=null,fbPromise=null;
+const scriptReady=src=>/firebase-app-compat/.test(src)?!!window.firebase
+ :/firebase-auth-compat/.test(src)?!!(window.firebase&&window.firebase.auth):false;
 function loadScriptOnce(src){return new Promise((res,rej)=>{
- const done=()=>res(),fail=()=>rej(new Error('تعذّر تحميل خدمة تسجيل الدخول؛ تحقق من الاتصال وحاول مجددًا.'));
+ /* v944: مهلة 8 ثوانٍ — سكربت محجوب/عالق بلا load/error كان يعلّق تسجيل الخروج بلا نهاية */
+ let settled=false;
+ const done=()=>{if(!settled){settled=true;clearTimeout(timer);res()}},
+  fail=()=>{if(!settled){settled=true;clearTimeout(timer);
+   rej(new Error('تعذّر تحميل خدمة تسجيل الدخول؛ تحقق من الاتصال وحاول مجددًا.'))}},
+  timer=setTimeout(fail,8000);
  let s=document.querySelector('script[src="'+src+'"]');
- if(s){if(s.dataset.loaded)return res();
-  s.addEventListener('load',done,{once:true});s.addEventListener('error',fail,{once:true});return}
+ if(s){
+  /* v946: وسم موجود أطلق load قبل ربط المستمع — لا حدث يصل، فلا ننتظر المهلة ونفشل الخروج:
+     وجود كائن المكتبة نفسه يعني أنه نُفِّذ، والمهلة تبقى شبكة أمان للسكربت العالق */
+  if(s.dataset.loaded||scriptReady(src))return done();
+  s.addEventListener('load',()=>{s.dataset.loaded='1';done()},{once:true});
+  s.addEventListener('error',fail,{once:true});return}
  s=document.createElement('script');s.src=src;
- s.onload=()=>{s.dataset.loaded='1';res()};s.onerror=fail;
+ s.onload=()=>{s.dataset.loaded='1';done()};s.onerror=fail;
  document.head.appendChild(s)})}
 async function loadFirebase(){if(fbApp)return fbApp;
  if(!authConfigured())
@@ -3988,12 +4139,68 @@ function updateHint(p){const h=$('.buy-bar .hint'),bp=$('[data-buy-price]');if(!
  if(h)h.innerHTML=p.inStock===false?'غير متاح للطلب حاليًا':!cur?'السعر يُؤكَّد مع الإدارة قبل الطلب':
   (qty>1?('سعر القطعة '+moneyHtml(cur)+' × <span class="num">'+qty+'</span>'):
   ((!state.prod.size&&sizes.length)||(!state.prod.color&&cols.length)?'اختر المقاس واللون أولاً':'جاهز للإضافة'))}
+/* معرض الصور: كل صور المنتج (وصور اللون المختار) تُحمَّل وتُفكّ شفرتها قبل
+   الحاجة إليها، بالمقاس الذي يُعرض فعلًا على هذه الشاشة، وبنفس حدود الاتصال
+   التي يستخدمها طابور الصور. التبديل بعدها لا يجلب شيئًا ولا يفرّغ الصورة. */
+const galReady=new Map();      /* url -> صورة مفكوكة الشفرة */
+let galPreloadToken=0;
+function galTargetW(){
+ const g=document.querySelector('.gallery');
+ const w=(g&&g.clientWidth)||innerWidth||390;
+ const dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+ return Math.max(640,Math.min(1400,Math.round(w*dpr/10)*10));
+}
+function galPreload(p){
+ if(!p)return;
+ const token=++galPreloadToken,w=galTargetW();
+ const urls=[...new Set(prodImages(p).filter(u=>u&&typeof u==='string'&&!u.startsWith('data:'))
+  .map(u=>imgUrl(u,w,p.updatedAt)).filter(Boolean))];
+ if(!urls.length)return;
+ const c=navigator.connection||{};
+ const slow=!!c.saveData||/2g/.test(c.effectiveType||'');
+ const list=slow?urls.slice(0,2):urls;
+ const conc=slow?1:(/3g/.test(c.effectiveType||'')?2:3);
+ /* لا نبدأ التحميل المسبق قبل أن تُرسم الصورة الأولى: الصورة الأولى للزبون
+    أهم من الثانية، ولا ننافسها على شبكة ضعيفة */
+ const main=$('.gallery img.main');
+ if(main&&!main.classList.contains('ld')){
+  const go=()=>{clearInterval(iv);clearTimeout(tm);if(token===galPreloadToken)run()};
+  const iv=setInterval(()=>{if(!main.isConnected||main.classList.contains('ld'))go()},120);
+  const tm=setTimeout(go,4000);
+  return;
+ }
+ run();
+ function run(){
+ let i=0;
+ const next=()=>{
+  if(token!==galPreloadToken||i>=list.length)return;
+  const url=list[i++];
+  if(galReady.has(url))return next();
+  const im=new Image();
+  im.decoding='async';
+  const done=()=>{galReady.set(url,im);next()};
+  im.onload=()=>{if(im.decode)im.decode().then(done,done);else done()};
+  im.onerror=()=>next();
+  im.src=url;
+  if(galReady.size>32)galReady.delete(galReady.keys().next().value);
+ };
+ for(let k=0;k<conc;k++)next();
+ }
+}
 function updateGallery(p,dir,rebuildThumbs){
  const imgs=prodImages(p),idx=Math.min(state.prod.img,imgs.length-1),src=imgs[idx];
  const main=$('.gallery img.main');
- if(main&&src){const url=imgUrl(src,900,p.updatedAt);
+ if(main&&src){const url=imgUrl(src,galTargetW(),p.updatedAt);
   if(main.dataset.src!==url&&!src.startsWith('data:')){
    main.dataset.src=url;main.dataset.raw=src;
+   const hit=galReady.get(url);
+   if(hit){ /* جاهزة ومفكوكة: تبديل فوري بلا طلب ولا شاشة فارغة */
+    main.removeAttribute('srcset');main.src=url;markReady(main);
+    if(dir&&!reducedMotion()&&main.animate)main.animate(
+     [{transform:`translateX(${dir>0?-16:16}px)`,opacity:.55},{transform:'none',opacity:1}],
+     {duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
+    galPreload(p);
+    return}
    raceImg(imgCandidates(url,src),u=>{if(!main.isConnected)return;
     main.removeAttribute('srcset');main.src=u;markReady(main);
     if(dir&&!reducedMotion()&&main.animate)main.animate(
@@ -4199,12 +4406,14 @@ render();loadData();setTimeout(()=>syncNotifs(false),2500);startPolling();return
  if(act==='color'&&p){state.prod.color=el.dataset.v;state.prod.img=0;
   $$('.color-opt').forEach(b=>{const on=b.dataset.v===state.prod.color;
    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-opt="color"].need,[data-opt-row="color"].need').forEach(e=>e.classList.remove('need'));
-  updateGallery(p,1,true);updateHint(p);return}
+  updateGallery(p,1,true);galPreload(p);updateHint(p);return}
  if(act==='qty'){state.prod.qty=Math.min(20,Math.max(1,state.prod.qty+(+el.dataset.d)));
   const qb=$('.prod-body .qty b');if(qb){qb.textContent=state.prod.qty;
    if(!reducedMotion()&&qb.animate)qb.animate([{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:240})}
   const pp=state.byId.get(state.prod.id);if(pp)updateHint(pp);return}
  if(act==='add-cart'&&p){if(!validateSelection(p))return;
+  /* صنف بلا سعر محسوب لا يدخل السلة: لا سعر مُخمَّن ولا إجمالي خاطئ */
+  if(!priceOf(p).cur){toast('تعذّر تحديد سعر الصرف الآن — أعد المحاولة بعد لحظات');return}
   addToCart(p,state.prod.color,state.prod.size,state.prod.qty);
   state.pendingOrderId=null;flyToCart();toast('✓ تمت الإضافة');return}
  if(act==='buy-now'&&p){if(!validateSelection(p))return; /* للدفع داخل الموقع، لا واتساب أبدًا */
@@ -4292,9 +4501,10 @@ render();loadData();setTimeout(()=>syncNotifs(false),2500);startPolling();return
  if(act==='signout'){try{const b=window.TrendABAndroid||window.TrendABNative;
     if(b&&typeof b.signOutGoogle==='function')b.signOutGoogle()}catch(e){}
   try{localStorage.removeItem('td_native_auth')}catch(e){}
+  /* v944: مسح الجلسة المحلية دائمًا في finally ولو تعذّر Firebase — الخروج لا يعلّق */
   try{if(authConfigured()&&!isApp()){await loadFirebase();
     await window.firebase.auth().signOut()}}catch(e){}
-  setUser(null);render();return}
+  finally{setUser(null);render()}return}
  if(act==='clear-local'){
   try{if(authConfigured()){await loadFirebase();
     await window.firebase.auth().signOut()}}catch(e){}
@@ -4379,10 +4589,12 @@ document.addEventListener('submit',async e=>{const form=e.target.closest('[data-
    await sendChat(text||'صورة موديل',image)}catch(e){toast(e.message==='big'?'الصورة كبيرة جدًا؛ اختر صورة أصغر':'لم تُرسل الرسالة بعد؛ سنعيد المحاولة تلقائيًا')}
   state.chatBusy=false;if(state.route.name==='chat')render();return}
  if(kind==='profile'){const _cc=String(fd.get('profileCountryCode')||'+963');
+  const _name=String(fd.get('name')||'').trim();
+  const _addr=String(fd.get('address')||'').trim();
   const _phone=String(fd.get('phone')||'').trim()?normalizePhone(_cc,fd.get('phone')):'';
   if(_phone&&!_phone.startsWith(_cc)){toast('اختر دولة الرقم من القائمة أولًا');return}
-  state.profile={name:String(fd.get('name')||'').trim(),countryCode:_cc,
-  phone:_phone,address:String(fd.get('address')||'').trim()};
+  if(!_name&&!_phone&&!_addr){toast('أدخل اسمك أو رقمك أو عنوانك قبل الحفظ');return}
+  state.profile={name:_name,countryCode:_cc,phone:_phone,address:_addr};
   lsSet(K.profile,state.profile);lsSet('td_profile_edited_at',Date.now());
   scheduleAccountSync(true);
   toast(state.user?'حُفظت بياناتك وتزامنت في حسابك':'حُفظت بياناتك');return}
@@ -4422,20 +4634,25 @@ const headingUnder=(el,wide=false)=>{if(!el)return false;const r=el.getBoundingC
 let pageScrolling=false,scrollStopTimer=null;
 /* سهم الصعود يختفي فورًا أثناء التمرير، ولا يعود إلا بعد توقفه
    وفي مكان فارغ لا يغطي منتجًا أو اسمًا أو سعرًا أو عنوانًا أو شريط ثقة. */
+/* عرض مربوط المحافظة على قد الكلمة المختارة + السهم، بلا فراغ ميت (طلب المالك) */
+const fitGovSelect=()=>{const sel=$('.gov-select');if(!sel)return;
+ try{const cs=getComputedStyle(sel);const sp=document.createElement('span');
+  sp.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;font-family:'+cs.fontFamily+';font-size:'+cs.fontSize+';font-weight:'+cs.fontWeight;
+  sp.textContent=(sel.options[sel.selectedIndex]||{}).textContent||sel.value||'';
+  document.body.appendChild(sp);const w=sp.getBoundingClientRect().width;sp.remove();
+  sel.style.width=Math.max(54,Math.ceil(w)+34)+'px'}catch(e){}};
+document.addEventListener('change',e=>{try{if(e.target&&e.target.classList&&e.target.classList.contains('gov-select'))fitGovSelect()}catch(e){}});
+/* أي إعادة رسم تُنشئ المربوط من جديد: نعيد ضبط عرضه بعد استقرار الـDOM */
+let _govFitT=null;
+try{new MutationObserver(()=>{clearTimeout(_govFitT);_govFitT=setTimeout(fitGovSelect,120)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 const syncFloaters=()=>requestAnimationFrame(()=>{
  const f=$('[data-floaters]'),top=$('[data-top-btn]');
  /* واتساب وتريند ثابتان دائمًا بالرئيسية: لا اختفاء عند التمرير أو التذييل.
     إن وقع تحتهما اسم/سعر/عنوان انزاحا عموديًا لأقرب فراغ وبقيا ظاهرين. */
  if(f){f.classList.toggle('hide',!!state.overlay);
-  if(!state.overlay){const base=f.getBoundingClientRect();
-   const curY=+(f.dataset.dodgeY||0),baseTop=base.top-curY,baseBottom=base.bottom-curY;
-   const texts=$$('h1,h2,.circle,.trust,.deliver-card,.sec-head h2,.sec-head a,.sec-head button,.card .nm,.card .price,.card .old-price,.footer a,.footer button,.footer p,.footer h3')
-    .map(t=>t.getBoundingClientRect()).filter(a=>a.bottom>0&&a.top<innerHeight&&a.left<base.right&&a.right>base.left);
-   const hits=y=>texts.some(a=>a.top<baseBottom+y&&a.bottom>baseTop+y);
-   let chosen=null;
-   for(const y of[0,-56,-112,-168,-224,-280,56]){if(baseTop+y<70)continue;if(!hits(y)){chosen=y;break}}
-   if(chosen===null)chosen=curY;
-   if(chosen!==curY){f.dataset.dodgeY=chosen;f.style.transform=chosen?`translateY(${chosen}px)`:''}}}
+  /* مثبّتان تمامًا: لا انزياح مع التمرير ولا مطاردة للعناصر (طلب المالك) */
+  if(f.dataset.dodgeY){delete f.dataset.dodgeY}
+  if(f.style.transform)f.style.transform=''}
  if(top){top.hidden=false;const hideTop=pageScrolling||scrollY<700||!!state.overlay||headingUnder(top,true);
   top.classList.toggle('hide',hideTop);top.setAttribute('aria-hidden',hideTop?'true':'false');top.tabIndex=hideTop?-1:0}});
 window.addEventListener('scroll',()=>{if(state.restoringScroll)return;
@@ -4622,7 +4839,7 @@ function settleSwipe(go){
  a.onfinish=once;a.oncancel=once;setTimeout(once,dur+60)}
 document.addEventListener('touchstart',e=>{
  if(state.overlay||swipe||!curCatKey()||e.touches.length!==1)return;
- if(e.target.closest('.tabs,.banner-track,.thumbs,.gallery,input,textarea,select'))return;
+ if(e.target.closest('.tabs,.banner-track,.thumbs,.gallery,.rail,.circles,.subchips,.swatches,.prod-media,input,textarea,select'))return;
  const main=document.querySelector('main.page:not(.page-preview)');if(!main)return;
  const t=e.touches[0],now=performance.now();
  const railEl=e.target.closest('.rail,.circles,.subchips');
@@ -4658,7 +4875,7 @@ document.addEventListener('touchmove',e=>{
  if(swipe.locked&&e.cancelable)e.preventDefault();
  swipe.rawDx=rawDx;
  /* عند الطرف بلا جار: مقاومة مطاطية خفيفة بدل الجمود */
- swipe.dx=swipe.next?rawDx:rawDx*.28;
+ swipe.dx=swipe.next?rawDx:0;
  queueSwipePaint()},{passive:false});
 document.addEventListener('touchcancel',()=>{if(swipe)settleSwipe(false)},{passive:true});
 document.addEventListener('touchend',()=>{
@@ -4676,15 +4893,27 @@ document.addEventListener('touchend',()=>{
  settleSwipe(go)},{passive:true});
 /* سحب صورة المنتج بالإصبع: يسارًا التالية، يمينًا السابقة، مع نقاط */
 let galX=null,galY=null;
+let galImg=null,galDrag=false;
 document.addEventListener('touchstart',e=>{
  const g=e.target.closest('[data-gallery]');
- galX=g?e.touches[0].clientX:null;galY=g?e.touches[0].clientY:null;
+ if(!g||state.route.name!=='product'||e.touches.length!==1){galX=null;galImg=null;galDrag=false;return}
+ galX=e.touches[0].clientX;galY=e.touches[0].clientY;galImg=g.querySelector('img.main');galDrag=false;
+ if(galImg)galImg.style.transition='none';
  state.userMoved=true},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(galX===null||!galImg||state.route.name!=='product'||e.touches.length!==1)return;
+ const dx=e.touches[0].clientX-galX,dy=e.touches[0].clientY-galY;
+ if(!galDrag){if(Math.abs(dx)<8)return;if(Math.abs(dy)>Math.abs(dx)*0.9){galImg.style.transition='';galX=null;galImg=null;return}galDrag=true}
+ const p=state.byId.get(state.prod.id);const n=p?prodImages(p).length:1;
+ if(n<2)return;
+ galImg.style.transform=`translate3d(${dx*0.85}px,0,0)`;
+ galImg.style.opacity=String(Math.max(0.55,1-Math.abs(dx)/420))},{passive:true});
 document.addEventListener('touchend',e=>{
  if(galX===null||state.route.name!=='product')return;
  const dx=e.changedTouches[0].clientX-galX,dy=e.changedTouches[0].clientY-galY;
- galX=null;
- if(Math.abs(dx)<48||Math.abs(dy)>Math.abs(dx)*0.7)return;
+ const im=galImg;galX=null;galImg=null;galDrag=false;
+ if(im){im.style.transition='transform .22s cubic-bezier(.22,1,.36,1),opacity .22s';im.style.transform='';im.style.opacity=''}
+ if(Math.abs(dx)<40||Math.abs(dy)>Math.abs(dx)*0.8)return;
  state.suppressClickUntil=Date.now()+400;
  const p=state.byId.get(state.prod.id);if(!p)return;
  const n=prodImages(p).length;if(n<2)return;
@@ -4787,8 +5016,28 @@ if(isApp()&&state.route.name==='home'&&!location.hash.replace(/^#\/?/,'')){
  armHomeBarrier();history.pushState({td:state.navDepth},'',location.href)}
 render();loadData();
 /* مستخدم عائد: استعادة الجلسة والمزامنة بالخلفية، بلا إزعاج ولا انتظار */
+/* سعر الصرف قد يتأخر عن أول رسم (شبكة بطيئة أو نسخة مخبأة بلا إعدادات).
+   نعيد المحاولة بهدوء، وعند وصوله نصحّح الأسعار في مكانها بلا إعادة تحميل. */
+let _rateTries=0;
+function ensureRate(){
+ if(rateGlobal()>0||_rateTries>=6)return;
+ const d=[4000,8000,15000,30000,60000,120000][_rateTries++]||60000;
+ setTimeout(async()=>{
+  try{const raw=await fetchStoreConfig(12000);
+   if(raw){const c=transformConfig(raw);const y=window.scrollY;
+    state.config=c;state.configFresh=true;if(c.design)applyDesign(c.design);applyFont();
+    render();window.scrollTo(0,y);
+    if(rateGlobal()>0){_rateTries=0;return}}}
+  catch(e){}
+  ensureRate();
+ },d);
+}
 if(state.user?.uid||sessionStorage.getItem('td_google_redirect'))
  setTimeout(()=>loadFirebase().catch(()=>{}),1200);setTimeout(()=>syncNotifs(false),2500);startPolling();setTimeout(()=>{try{window.TrendABAndroid&&window.TrendABAndroid.appReady&&window.TrendABAndroid.appReady()}catch(e){}},900);
+/* v953 (العيبان 1 و2): المعرّف كان يُنشأ فقط عند فتح الدردشة أو الطلب، فلا يصل
+   للتطبيق أبداً ولا يُحفظ رمز إشعاره. إنشاؤه عند الإقلاع يصلح المسار كاملاً. */
+try{clientId()}catch(e){}
+setTimeout(ensureRate,3000);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))
  window.addEventListener('load',async()=>{try{
   const reg=await navigator.serviceWorker.register('/sw.js?v='+VER,{scope:'/'});
@@ -4803,6 +5052,6 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))
 /* اهتزاز خفيف عند لمس أزرار القلب/الإضافة/الشراء فقط؛ تجهيز صورة المنتج
    عند نية اللمس موجود مرة واحدة في intentWarm مع احترام توفير البيانات */
 document.addEventListener('pointerdown',e=>{
- const fav=e.target.closest?.('[data-act="fav"],[data-act="add"],[data-act="buy-now"]');
+ const fav=e.target.closest?.('[data-act="fav"],[data-act="buy-now"]');
  if(fav)tdHaptic(7);
 },{passive:true,capture:true});
