@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v939 — Service Worker
+/* TrendAB v943 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='939';
+const TD_VER='943';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v1'; /* ثابت: الصور لا تموت مع كل نسخة */
 const IMG_LIMIT=260;
@@ -58,7 +58,7 @@ self.addEventListener('fetch',e=>{
    const isAppPage=url.pathname==='/app'||url.pathname==='/app/'||url.pathname==='/app.html';
    const isStandalone=isPolicy||isAppPage;
    const knownSpa=url.pathname==='/'||url.pathname==='/index.html'||
-    /^\/(p|c)\/[^/]+\/?$/.test(url.pathname);
+    /^\/(p|c)\/[^/]+\/?$/.test(url.pathname)||/^\/search\/?$/.test(url.pathname);
    if(!isStandalone&&!knownSpa){
     try{return await fetch(req)}catch(err){
      const c404=await cache.match('./404.html');return c404||offlinePage()}}

@@ -107,12 +107,44 @@
     "destination": "/index.html"
    },
    {
+    "source": "/c/accessories",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/accessories/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/sale",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/sale/",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/electronics",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/c/electronics/",
+    "destination": "/index.html"
+   },
+   {
     "source": "/app",
     "destination": "/app.html"
    },
    {
     "source": "/app/",
     "destination": "/app.html"
+   },
+   {
+    "source": "/search",
+    "destination": "/index.html"
+   },
+   {
+    "source": "/search/",
+    "destination": "/index.html"
    }
   ],
   "headers": [
@@ -127,6 +159,24 @@
    },
    {
     "source": "/index.html",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache, max-age=0, must-revalidate"
+     }
+    ]
+   },
+   {
+    "source": "/search",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache, max-age=0, must-revalidate"
+     }
+    ]
+   },
+   {
+    "source": "/search/",
     "headers": [
      {
       "key": "Cache-Control",
