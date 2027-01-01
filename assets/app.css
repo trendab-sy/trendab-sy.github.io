@@ -2259,9 +2259,13 @@ html.td-inner #app{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overf
  padding-inline:1px;overflow:visible}
 @media(max-width:380px){.circle .lb,.circle .lb.lb-long{font-size:9px}}
 
-/* v997: إرساء الاقتراحات وخانة الكتابة معاً فوق الشريط السفلي بلا تداخل (بلا تغيير تصميم) */
+/* v998: إرساء الاقتراحات وخانة الكتابة معاً فوق الشريط السفلي بلا تداخل (بلا تغيير تصميم) */
 .ai-dock{position:sticky;bottom:calc(var(--bottom-h) + 8px + env(safe-area-inset-bottom));z-index:20;background:var(--bg);padding:6px 0 4px;margin-top:8px}
 .ai-dock .quick-prompts{position:relative;z-index:1;margin:0 0 6px;padding:2px 0 4px}
 .ai-dock .composer{position:static;margin-top:0;bottom:auto}
 html.kb-open .ai-dock{bottom:calc(var(--kb,0px) + 6px)}
 @media(min-width:900px){.ai-dock{bottom:10px}}
+
+/* v998: خلفية زوم مصمتة داكنة ونص إرشاد واضح */
+.lightbox{background:#0b0f12!important}
+.lb-hint{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}

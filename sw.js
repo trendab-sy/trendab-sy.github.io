@@ -1,8 +1,8 @@
 'use strict';
-/* TrendAB v997 — Service Worker
+/* TrendAB v998 — Service Worker
    هيكل نسخة ذري، كاش صور ثابت عبر النسخ (لا إعادة تنزيل عند كل تحديث)،
    اختياريات بعد استقرار أول شاشة، لا خلط نسخ ولا محتوى خاطئ تحت رابط. */
-const TD_VER='997';
+const TD_VER='998';
 const SHELL='trendab-shell-v'+TD_VER;
 const IMAGES='trendab-images-v'+TD_VER; /* اسم مربوط بالنسخة، والترحيل تحت ينقل صور النسخة السابقة بدل إعادة تنزيلها */
 const IMG_LIMIT=260;
@@ -34,7 +34,7 @@ self.addEventListener('activate',e=>{
      if(!(await imgCache.match(req))){
       const res=await old.match(req);if(res)await imgCache.put(req,res)}}}
    catch(err){}}
-  /* v997: ما يبقى إلا هيكل النسخة الحالية وكاش صورها — لا كاشات قديمة تعيش */
+  /* v998: ما يبقى إلا هيكل النسخة الحالية وكاش صورها — لا كاشات قديمة تعيش */
   await Promise.all(keys.filter(k=>k.startsWith('trendab-')&&k!==SHELL&&
    k!==IMAGES).map(k=>caches.delete(k)));
   await self.clients.claim()})())});

@@ -1,6 +1,6 @@
 'use strict';
 /* TrendAB v946 — إصلاح عيوب النسخة السابقة فقط بلا أي تغيير تصميم: السعر القديم مشطوب بكل صيغه، لا خانة تقييم فارغة تحت البطاقات، الأزرار العائمة والأسهم والقلب ترجع كالموقع الحيّ، حذف طبقة !important المتراكمة من app.css، ارتفاع البطاقة كما في الموقع، مهلة Firebase تغطي السكربت المحمّل سابقًا، والمصغرات المباشرة متسلسلة بلا انفجار طلبات. */
-const VER='997';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
+const VER='998';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
 /* الرجوع بيدنا وحدنا: منع استعادة المتصفح التلقائية التي كانت تنزّل الصفحة ثم تخرج */
 try{if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
 /* هوية المتجر ونصوصه: كل اسم أو نص يراه الزبون يُقرأ من storeConfig/siteIdentity.
@@ -1671,7 +1671,7 @@ function favHtml(){const list=state.products.filter(p=>state.wish.has(p.id));
  ${esc(ident('emptyFavHint'))}<br><br><button class="btn" data-act="home">${esc(ident('btnBrowse'))}</button></div>`}`,'fav')}
 
 /* ---------- صفحة المنتج المستقلة ---------- */
-/* v997: كل صور المنتج والألوان داخل المعرض والعدّاد من أول لحظة (بلا تكرار)،
+/* v998: كل صور المنتج والألوان داخل المعرض والعدّاد من أول لحظة (بلا تكرار)،
    حتى يقلّب الزبون بين كل الألوان بالسحب بلا ما يختار لونًا من تحت. */
 function prodImages(p){const list=[];
  const ciMap=p.colorImages||{};
@@ -1861,7 +1861,7 @@ function checkoutHtml(){
   <div data-coupon-msg>${state.couponApplied?`<p style="color:var(--brand);font-weight:800;font-size:12.5px">طُبّق الكوبون: خصم ${pctHtml(state.couponApplied.percent)}</p>`:''}</div>
   <div class="total-row"><span>الإجمالي المطلوب</span><span>${moneyHtml(t.total)}</span></div>
   ${t.discount?`<p class="disc-line">قبل الخصم: <span class="old-price"><span class="num">${fmt(t.sub)}</span></span> ل.س · وفّرت <b class="num">${fmt(t.discount)}</b> ل.س</p>`:''}
-  <div class="info-box" style="margin:13px 0">الأسعار بالليرة السورية (ل.س) فقط · الشحن الداخلي غير مجاني — يبدأ عادةً من ${shipRange()} ل.س للطرود الصغيرة عند الاستلام من المكتب (ويزيد بحسب الوزن والحجم أو التوصيل لباب البيت والمحافظة)، ونثبّته معك بدقة قبل تأكيد الطلب.</div>
+  <div class="info-box" style="margin:13px 0">الأسعار بالليرة السورية (ل.س) فقط · التوصيل المحلي خلال 3 إلى 5 أيام عمل بعد التأكيد · الشحن الداخلي غير مجاني — يبدأ عادةً من ${shipRange()} ل.س للطرود الصغيرة عند الاستلام من المكتب (ويزيد بحسب الوزن والحجم أو التوصيل لباب البيت والمحافظة)، ونثبّته معك بدقة قبل تأكيد الطلب.</div>
   ${t.mixed?`<div class="info-box" style="margin-bottom:13px">طلبك فيه منتجات محلية وعالمية معًا؛ شام كاش متاح عندما تكون كل الأصناف المحددة عالمية. يمكنك تثبيت الطلب والتنسيق المباشر، أو فصل العالمي بطلب مستقل للدفع الفوري.</div>`:''}
   <div class="field"><label>الاسم الكامل</label>
    <input name="name" required autocomplete="name" placeholder="الاسم الكامل" value="${esc(d.name||state.profile.name||'')}"></div>
@@ -1869,7 +1869,7 @@ function checkoutHtml(){
    <div class="phone-row">${phoneCountryHtml(d.countryCode||(d.intl?'+90':'+963'))}
    <input name="phone" inputmode="tel" autocomplete="tel-national" dir="ltr" style="text-align:left" placeholder="الرقم بدون الرمز" value="${esc(d.phone||state.profile.phone||'')}"></div></div>
   <div class="field"><label>المحافظة</label>
-   <select name="gov">${GOVS.map(g=>`<option ${((d.gov||state.gov)===g)?'selected':''}>${g}</option>`).join('')}</select></div>
+   <select name="gov">${GOVS.map(g=>`<option ${((state.gov||d.gov)===g)?'selected':''}>${g}</option>`).join('')}</select></div>
   <div class="field"><label>العنوان والتفاصيل</label>
    <input name="address" required placeholder="المحافظة، الحي، أقرب نقطة علام" value="${esc(d.address||state.profile.address||'')}"></div>
   <div class="field"><label>ملاحظات إضافية (اختياري)</label>
@@ -3655,7 +3655,7 @@ function render(){
  if(r.name==='home')html=homeHtml();
  else if(r.name==='cat')html=catHtml(r.key,r.sub||'');
  else if(r.name==='cats')html=allCatsHtml();
- else if(r.name==='search'){state.query=r.q;html=searchHtmlPage()}
+ else if(r.name==='search'){if(r.q!==state.query){state.searchFilters={...SEARCH_FILTER_DEFAULT};state.more.search=0}state.query=r.q;html=searchHtmlPage()}
  else if(r.name==='fav')html=favHtml();
  else if(r.name==='cart')html=cartHtml();
  else if(r.name==='checkout')html=checkoutHtml();
@@ -4080,7 +4080,7 @@ async function placeOrder(form){
   return fail('الملاحظات طويلة جدًا؛ اختصرها وحاول مجددًا.');
  let fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()));
  tsTried=true;
- if(tsConfigured()&&!state.tsToken&&!state.tsFailed&&fillMs<9000){
+ if(tsConfigured()&&!state.tsToken&&!state.tsFailed&&fillMs<6500){
   mountTurnstile();
   const waitBtn=form.querySelector('[type=submit]');
   if(waitBtn){waitBtn.disabled=true;waitBtn.textContent='جارٍ إكمال التحقق الأمني…'}
@@ -4090,7 +4090,7 @@ async function placeOrder(form){
   if(waitBtn){waitBtn.disabled=false;
    waitBtn.innerHTML=`${I.shield} تأكيد الطلب • ${moneyHtml(cartTotals().total)}`}
   fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()))}
- /* v997: لما الويدجت يفشل كان الإرسال يمشي فورًا بالمسار الاحتياطي ولو fillMs<6000،
+ /* v998: لما الويدجت يفشل كان الإرسال يمشي فورًا بالمسار الاحتياطي ولو fillMs<6000،
     والووركر يرفضه form_too_fast فيظهر للزبون «تعذّر إرسال الطلب». ننتظر لحد ٦٥٠٠ms
     قبل الإرسال بالمسار الاحتياطي، وكذلك لو ما في مفتاح Turnstile مضبوط أصلًا. */
  if(!state.tsToken&&(!tsConfigured()||state.tsFailed)&&fillMs<6500){
@@ -4100,7 +4100,7 @@ async function placeOrder(form){
   if(waitBtn){waitBtn.disabled=false;
    waitBtn.innerHTML=`${I.shield} تأكيد الطلب • ${moneyHtml(cartTotals().total)}`}
   fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()))}
- const tsFallback=!state.tsToken&&(!tsConfigured()||state.tsFailed||fillMs>=9000);
+ const tsFallback=!state.tsToken&&(!tsConfigured()||state.tsFailed||fillMs>=6500);
   if(tsFallback)tsMsg('تحققنا بطريقة بديلة آمنة — طلبك بيمشي عادي.');
  if(receiptFile&&receiptFile.type&&!receiptFile.type.startsWith('image/'))
   return fail(extra?'صورة إشعار التحويل يجب أن تكون ملف صورة.':'صورة إشعار شام كاش يجب أن تكون ملف صورة.');
@@ -4123,8 +4123,8 @@ async function placeOrder(form){
    /* عقد الووركر: customer اسم نصي (كائن كان يصل الإدارة «[object Object]»)،
       والتفاصيل الكاملة في customerDetails لمن يقرأها */
    customer:d.name.trim(),
-   customerDetails:{name:d.name.trim(),phone,gov:d.gov||state.gov,address:d.address.trim()},
-   name:d.name.trim(),phone,gov:d.gov||state.gov,address:d.address.trim(),notes:d.notes.trim(),
+   customerDetails:{name:d.name.trim(),phone,gov:state.gov||d.gov,address:d.address.trim()},
+   name:d.name.trim(),phone,gov:state.gov||d.gov,address:d.address.trim(),notes:d.notes.trim(),
    items,subtotalSyp:t.sub,discountSyp:t.discount,totalSyp:t.total,totalUsd:(rateGlobal()>0?+(t.total/rateGlobal()).toFixed(2):0),
    coupon:state.couponApplied?{code:state.couponApplied.code,percent:state.couponApplied.percent}:null,
    couponCode:state.couponApplied?state.couponApplied.code:'',
