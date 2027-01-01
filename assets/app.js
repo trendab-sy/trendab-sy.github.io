@@ -1,6 +1,6 @@
 'use strict';
 /* TrendAB v946 — إصلاح عيوب النسخة السابقة فقط بلا أي تغيير تصميم: السعر القديم مشطوب بكل صيغه، لا خانة تقييم فارغة تحت البطاقات، الأزرار العائمة والأسهم والقلب ترجع كالموقع الحيّ، حذف طبقة !important المتراكمة من app.css، ارتفاع البطاقة كما في الموقع، مهلة Firebase تغطي السكربت المحمّل سابقًا، والمصغرات المباشرة متسلسلة بلا انفجار طلبات. */
-const VER='980';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
+const VER='993';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
 /* الرجوع بيدنا وحدنا: منع استعادة المتصفح التلقائية التي كانت تنزّل الصفحة ثم تخرج */
 try{if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
 /* هوية المتجر ونصوصه: كل اسم أو نص يراه الزبون يُقرأ من storeConfig/siteIdentity.
@@ -52,7 +52,7 @@ function ident(k,flat){
 const identYear=()=>{const y=new Date().getFullYear();
  const mode=ident('copyrightMode'),start=+ident('copyrightStartYear')||y;
  if(mode==='custom')return ident('copyrightText');
- if(mode==='range'&&start<y)return start+'–'+y;
+ if(start<y)return start+'–'+y;
  return String(start||y)};
 /* نصوص السياسات: تُقرأ من إعدادات المتجر إن وُجدت، وإلا فالنص الحالي حرفيًا. */
 const LEGAL_DEFAULT=Object.freeze({version:'2026-12-30-v914',termsUrl:'https://trendab.web.app/terms.html',privacyUrl:'https://trendab.web.app/privacy.html',returnPolicy:'لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.',assistantPrivacy:'توجد داخل المتجر دردشة مع مساعد ذكي «تريند» مخصص فقط لمساعدتك في منتجات TrendAB وسياساته وبحدود المتجر، ولا تُحفظ بياناتك من هذه الدردشة ولا تُباع ولا تُستخدم للإعلانات.',invoiceFooter:"لا يوجد إرجاع أو استبدال لتغيير الرغبة بعد تثبيت الطلب، ولا يوجد إرجاع أو استبدال أو كفالة للمنتجات العالمية وطلبات الاستيراد بعد تثبيت الشراء. إن وصلت قطعة محلية خاطئة كليًا أو متضررة عن المتفق عليه، تواصل معنا خلال 24 ساعة من الاستلام مع صورة واضحة لمعالجة الخطأ.\nالشروط والأحكام: https://trendab.web.app/terms.html\nسياسة الخصوصية: https://trendab.web.app/privacy.html"});
@@ -494,7 +494,29 @@ function observeImgs(root=document){
   if(imgSeen.has(im))return;imgSeen.add(im);
   if(im.dataset.prio)queueImg(im);
   /* المؤجلة (شرائح بانر) تخضع للتقاطع الفعلي، لا مؤقّت يطلبها خارج الشاشة */
-  else imgIO.observe(im)})}
+  else imgIO.observe(im)});
+ /* v981: شبكة أمان — إذا ما وصل تقاطع المراقب (متصفح بطيء أو تمرير سريع) تُحمَّل صور ما يقرب من الشاشة بعد ٣ ثوانٍ */
+ setTimeout(()=>{try{$$('img[data-src]').forEach(im=>{if(im.getAttribute('src'))return;
+   if(imgDist(im)<innerHeight*2){const u=im.getAttribute('data-src');if(u){im.setAttribute('src',u);im.removeAttribute('data-src');
+     const rdy=()=>{if(im.naturalWidth)im.classList.add('ld')};
+     if(im.complete&&im.naturalWidth)rdy();else im.addEventListener('load',rdy,{once:true})}}})}catch(e){}},3000);
+ /* v983: صورة وصلت قبل ما يترصّد لها المراقب تضل opacity:0 — بطاقات رمادية وأشرطة بانر فاضية. كنسة تُعلّم الواصل جاهزاً */
+ const sweepLoaded=()=>{try{$$('img[src]').forEach(im=>{if(!im.classList.contains('ld')&&im.complete&&im.naturalWidth)im.classList.add('ld')})}catch(e){}};
+ setTimeout(sweepLoaded,900);setTimeout(sweepLoaded,2500);setTimeout(sweepLoaded,6000)}
+ /* v983: زر واتساب العائم ما يغطي دوائر الفئات — يُخفى بعد ما يوقف التمرير إذا تلامس فعلاً */
+ let floGuardT=0;
+ /* v984: الأزرار العائمة ما تختفي أبداً — بتنزاح لأقرب فراغ فوق الدائرة المتلامسة */
+ const floGuard=()=>{try{const fl=document.querySelector('[data-floaters],.floaters');if(!fl||!fl.style)return;
+   fl.style.transform='';const fr=fl.getBoundingClientRect();if(!fr.width)return;
+   let lift=0;
+   document.querySelectorAll('.circle').forEach(c=>{const r=c.getBoundingClientRect();
+     const hit=!(r.right<fr.left||r.left>fr.right||(r.bottom-lift)<fr.top||(r.top-lift)>fr.bottom);
+     if(hit){const need=(fr.bottom-lift)-r.top;if(need>0&&need<120)lift=Math.max(lift,need+6)}});
+   fl.style.transform=lift?'translateY('+(-lift)+'px)':''}catch(e){}};
+ const floGuardSoon=()=>{clearTimeout(floGuardT);floGuardT=setTimeout(floGuard,250)};
+ window.addEventListener('scroll',floGuardSoon,{passive:true});
+ window.addEventListener('resize',floGuardSoon,{passive:true});
+ setTimeout(floGuard,1500);
 const markReady=im=>{im.classList.add('ld');delete im.dataset.failed;
  im.removeAttribute('title');
  try{im.closest('.img-failed')?.classList.remove('img-failed')}catch(e){}
@@ -2344,7 +2366,7 @@ function aiHtml(){saveAiSession();
  ${state.aiBusy?'<div class="msg-row"><div class="bubble them typing" role="status" aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span> تريند يفكّر ويدوّر لك بالمتجر…</div></div>':''}</div>
  <p class="err" data-ai-err hidden style="margin:8px 2px 0"></p>
  <div class="quick-prompts">${[ident('qqPrompt1'),ident('qqPrompt2'),ident('qqPrompt3'),ident('qqPrompt4')].map(q=>`<button data-act="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
- <form class="composer" data-form="ai" novalidate><input name="q" required placeholder="اسأل مساعد تريند أَب…" autocomplete="off" value="${esc(state.aiDraft||'')}"><button class="btn" type="submit" ${state.aiBusy?'disabled':''}>إرسال</button></form>`,'home')}
+ <form class="composer" data-form="ai" novalidate><input name="q" required placeholder="اسأل مساعد تريند أَب…" autocomplete="off" value="${esc(state.aiDraft||'')}"><button class="btn" type="submit" ${state.aiBusy?'disabled':''}>إرسال</button></form>`,'ai')}
 let lastAiQ='',lastAiAt=0;
 function aiLocalReply(q,kind){const offline=kind==='offline',nq=normSearch(q);
  const small=aiSmallTalk(q);
@@ -2409,7 +2431,7 @@ async function askAi(q){q=String(q||'').trim();if(!q||state.aiBusy)return;state.
  const lastIds=[...new Set(history.flatMap(m=>m.productIds||[]))].slice(-12);
  try{const d=await fetchJson(aiBase(),{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({message:q,history,catalog:aiCatalog(q+' '+state.aiMsgs.filter(m=>m.role==='user').slice(-4).map(m=>m.text).join(' '),lastIds),storeBrain:aiStoreBrain(),brand:'TrendAB',
-   currency:'SYP',deliveryText:'المحلي من 3 إلى 5 أيام عمل للمحافظات الـ14، والعالمي بالطلب ومدة أطول بلا مدة ثابتة',govEta:{},memory:{lastProductIds:lastIds,earlierUserContext:earlier,catalogVersion:state.version||'',partial:!!state.partial}})},18000);
+   currency:'SYP',deliveryText:'المحلي من 3 إلى 5 أيام عمل للمحافظات الـ14، والعالمي بالطلب ومدة أطول بلا مدة ثابتة',govEta:{},memory:{lastProductIds:lastIds,earlierUserContext:earlier,catalogVersion:state.version||'',partial:!!state.partial}})},9000);
   let reply=aiCleanReply(d.reply||''),ids=Array.isArray(d.productIds)?d.productIds:[];
   if(reply.startsWith('{')){try{const j=JSON.parse(reply);reply=j.reply||reply;ids=j.productIds||ids}catch(e){}}
   if(!reply)throw new Error('empty');
@@ -3223,7 +3245,7 @@ const CAT_ICON={
  watches:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.6M9.5 3.5h5l-.7 3H10.2ZM9.5 20.5h5l-.7-3H10.2Z"/></svg>'};
 const drawerLinks=()=>mainCats().map(c=>[c.key,c.label]);
 function drawerHtml(){const u=state.user;const dark=document.documentElement.dataset.theme==='dark';
- return`<div class="scrim" data-act="close-overlay"></div><aside class="drawer" role="dialog" aria-label="القائمة">
+ return`<div class="scrim" data-act="close-overlay"></div><aside class="drawer" role="dialog" aria-label="القائمة"><div class="drawer-inner">
  <div class="drawer-head"><span class="drawer-logo"><img src="/icon-192.png" alt=""></span><span class="drawer-brand"><span class="brand-ar" dir="rtl">${(()=>{const n=ident('brandNameAr')||'تريند أَب';const i=n.lastIndexOf(' ');return i>0?esc(n.slice(0,i))+' <span class="ab">'+esc(n.slice(i+1))+'</span>':esc(n)})()}</span><small>${esc(ident('brandSub','brandSub'))}</small></span>
   <button class="icon-btn round x" data-act="close-overlay" aria-label="إغلاق">${I.x}</button></div>
  <div class="drawer-account">${u?`<div class="hello">${esc(u.name||u.email||'حسابي')}</div>
@@ -3255,7 +3277,7 @@ function drawerHtml(){const u=state.user;const dark=document.documentElement.dat
   <button class="row" data-act="drawer-about">${esc(ident('drawerAboutLabel'))} <span>${I.chevL}</span></button>
   <button class="row" data-act="theme" aria-pressed="${dark}"><span>تبديل المظهر <small data-theme-label>${dark?'الداكن مفعّل':'الفاتح مفعّل'}</small></span><span class="switch ${dark?'on':''}" data-theme-switch><i></i></span></button>
   ${appVersion()?`<div class="drawer-ver">إصدار التطبيق <span class="num">${esc(appVersion())}</span></div>`:''}
- </div></aside>`}
+ </div></div></aside>`}
 let pendingConfirm=null;
 const confirmHtml=()=>{const c=pendingConfirm||{};return`<div class="scrim" data-act="confirm-no"></div>
  <section class="confirm-sheet" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
@@ -3598,10 +3620,33 @@ function restoreScroll(rk){
  place();requestAnimationFrame(place);setTimeout(place,140);
  setTimeout(()=>{if(gen===restoreGen)state.restoringScroll=false},300)}
 const routeKey=r=>r.name+(r.key?':'+r.key:'')+(r.sub?':'+r.sub:'')+(r.id?':'+r.id:'')+(r.ids?':'+r.ids:'');
+/* v985: تمرير الصفحة داخل #app — المستند كان يقصّ التمرير على الموبايل عند ١٨٣٥px رغم أن المحتوى ٥١٨٧ */
+function adoptInnerScroll(){try{
+ const host=document.getElementById('app');if(!host)return;
+ document.documentElement.classList.add('td-inner');
+ document.documentElement.style.overflow='hidden';
+ document.body.style.overflow='hidden';
+ document.body.style.height='100vh';
+ /* 100vh أولًا ثم 100dvh: أي محرك WebView قديم ما بيدعم dvh بيتجاهل السطر التاني فيبقى 100vh */
+ host.style.height='100vh';
+ host.style.height='100dvh';
+ host.style.minHeight='0';
+ host.style.overflowY='auto';host.style.overflowX='hidden';
+ host.style.webkitOverflowScrolling='touch';host.style.overscrollBehavior='contain';
+ Object.defineProperty(window,'scrollY',{configurable:true,get:()=>host.scrollTop});
+ Object.defineProperty(window,'pageYOffset',{configurable:true,get:()=>host.scrollTop});
+ window.scrollTo=function(a,b){const y=(a&&typeof a==='object')?(+a.top||0):(+b||0);host.scrollTop=y};
+ window.scroll=window.scrollTo;
+ window.scrollBy=function(a,b){const y=(a&&typeof a==='object')?(+a.top||0):(+b||0);host.scrollTop+=y};
+ host.addEventListener('scroll',()=>{try{window.dispatchEvent(new Event('scroll'))}catch(e){}},{passive:true});
+}catch(e){}}
+adoptInnerScroll();
 function render(){
  /* كاش معاينات السحب لا يُفرَّغ مع كل رسم (كان يبني الجار داخل touchmove)؛
     يُفرَّغ عند تغيّر بيانات فعلي في mergeCatalog/المفضلة فقط */
  const r=state.route=parseRoute();const app=$('#app');
+ /* v985: إعادة الرسم على نفس المسار ما تحرّك الصفحة — نحفظ الموضع الحي قبل استبدال المحتوى */
+ try{const _rkNow=routeKey(r);if(state.lastRouteKey===_rkNow){const _eNow=scrollEntry(_rkNow);_eNow.y=Math.round(scrollY);_eNow.anchor=null;state.scrollPos.set(_rkNow,_eNow)}}catch(e){}
  if(r.name!=='track')state.justOrdered=null; /* نجاح الطلب مرة واحدة، لا يعود فوق طلباتي */
  const _se=scrollEntry(routeKey(r));if(_se.more)state.more={..._se.more,...state.more};
  if(state.lastRouteKey&&state.lastRouteKey!==routeKey(r)){
@@ -3757,7 +3802,7 @@ function bindBanner(){const track=$('[data-banner]');if(!track)return;
  if(n<2){track.style.justifyContent='center';return}
  const SIDE=.90,mqM=matchMedia('(max-width:899px)'),mqH=matchMedia('(hover:hover)');
  const M={cw:0,step:1,c:[],rtl:false};
- let raf=null,settleT=null,autoT=null,wheelT=null,cur=1,paused=false,ro=null;
+ let raf=null,settleT=null,autoT=null,wheelT=null,cur=1,paused=false,ro=null,autoRAF=0;
  /* المقاسات تُقاس مرة واحدة هنا فقط (تحميل/ريزايز/تغيّر ارتفاع الصور) وبإحداثيات
     نسبية لا تعتمد على اتجاه الصفحة: لا offsetLeft ولا scrollLeft داخل حلقة الرسم */
  const measure=()=>{const cs=getComputedStyle(track),tr=track.getBoundingClientRect();
@@ -3772,10 +3817,16 @@ function bindBanner(){const track=$('[data-banner]');if(!track)return;
  const dist=k=>Math.abs(M.c[k]+M.dir*(track.scrollLeft-M.sl0));
  const targetOf=k=>M.sl0-M.dir*M.c[k];
  const nearest=()=>{let b=0,bd=1e18;for(let k=0;k<slides.length;k++){const d=dist(k);if(d<bd){bd=d;b=k}}return b};
+ 
+ /* v991 — تصغير موحّد على الشريحة كلها: scale(0.88) عند الطرف و1.000 عند المركز، محسوب من بعد الشريحة عن المركز.
+   بلا perspective وبلا translateZ وبلا rotateY وبلا brightness، وبلا أي تغيير بالعرض أو الارتفاع أو object-fit. */
+ const SCALE=.88;
  const paint=()=>{
   for(let k=0;k<slides.length;k++){const d=dist(k),t=M.step>0?Math.min(1,d/M.step):0;
-   const sc=1-(1-SIDE)*t,v=sc>.9995?'none':'scale('+sc.toFixed(4)+')',s=slides[k];
-   if(s.__sc!==v){s.__sc=v;s.style.transform=v}}};
+   const v=t<.0015?'none':'scale('+(1-(1-SCALE)*t).toFixed(4)+')';
+   const s=slides[k];
+   if(s.__sc!==v){s.__sc=v;s.style.transform=v}
+   if(s.__fl){s.__fl='';s.style.filter=''}}};
  const setActive=k=>{const i=+slides[k].dataset.i||0;
   $$('[data-dots] i').forEach((d,ix)=>d.classList.toggle('on',ix===i));
   slides.forEach(s=>{if(s.hasAttribute('aria-hidden'))s.classList.remove('active');
@@ -3785,9 +3836,22 @@ function bindBanner(){const track=$('[data-banner]');if(!track)return;
   const to=targetOf(i);
   try{track.scrollTo({left:to,behavior:smooth&&!reducedMotion()?'smooth':'auto'})}catch(e){track.scrollLeft=to}};
  const goTo=k=>scrollTo(k,true),snapTo=k=>scrollTo(k,false);
+ /* v991: التقليب التلقائي بزمن ثابت 350ms (متل digishi) بدل smooth الافتراضي اللي بيتغير بالمسافة */
+ const animTo=(k,ms)=>{const i=Math.max(0,Math.min(slides.length-1,k));if(!slides[i])return;
+  const to=targetOf(i),from=track.scrollLeft;
+  if(reducedMotion()){track.scrollLeft=to;return}
+  /* snap لازم يتوقف أثناء الحركة اليدوية وإلا المتصفح يقفز للشريحة فورًا */
+  track.style.scrollSnapType='none';
+  const t0=performance.now();
+  cancelAnimationFrame(autoRAF);
+  const step=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);
+   track.scrollLeft=from+(to-from)*e;
+   if(p<1)autoRAF=requestAnimationFrame(step);
+   else track.style.scrollSnapType=''};
+  autoRAF=requestAnimationFrame(step)};
  const kick=()=>{clearTimeout(autoT);if(paused||document.hidden||!track.isConnected||reducedMotion())return;
-  autoT=setTimeout(()=>{if(!track.isConnected||paused||document.hidden)return;goTo(nearest()+1)},4500)};
- const pause=()=>{paused=true;clearTimeout(autoT)};
+  autoT=setTimeout(()=>{if(!track.isConnected||paused||document.hidden)return;animTo(nearest()+1,350)},10000)};
+ const pause=()=>{paused=true;clearTimeout(autoT);cancelAnimationFrame(autoRAF);track.style.scrollSnapType=''};
  const resume=()=>{paused=false;kick()};
  /* نهاية الحركة: النسختان الطرفيتان تقفزان إلى أصلهما بلا أي فرق مرئي (نفس البكسلات) */
  const onSettle=()=>{const b=nearest();
@@ -3830,7 +3894,7 @@ function bindBanner(){const track=$('[data-banner]');if(!track)return;
  track.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   e.preventDefault();goTo(nearest()+(e.key==='ArrowLeft'?1:-1))});
  document.addEventListener('visibilitychange',()=>{if(!track.isConnected){clearTimeout(autoT);clearTimeout(settleT);return}
-  if(document.hidden){clearTimeout(autoT);cancelAnimationFrame(raf);raf=null}else kick()});
+  if(document.hidden){clearTimeout(autoT);cancelAnimationFrame(raf);raf=null;cancelAnimationFrame(autoRAF);track.style.scrollSnapType=''}else kick()});
  kick()}
 /* ---------- سلة: إضافة ودمج ---------- */
 function addToCart(p,color,size,qty){
@@ -3920,7 +3984,8 @@ function saveDraftFromForm(form){if(!form)return;const fd=new FormData(form);con
 const tsConfigured=()=>{const k=String(cfg().turnstileSiteKey||'').trim();
  return/^[A-Za-z0-9_-]{10,}$/.test(k)&&!k.includes('placeholder')};
 let tsErrors=0,tsScriptPromise=null,tsWatchdog=null;
-function tsMsg(text){const slot=$('[data-ts]');if(!slot)return;
+let tsTried=false;
+function tsMsg(text){if(!tsTried)return;const slot=$('[data-ts]');if(!slot)return;
  let m=slot.parentElement.querySelector('[data-ts-msg]');
  if(!text){m?.remove();return}
  if(!m){m=document.createElement('p');m.dataset.tsMsg='1';
@@ -3939,7 +4004,7 @@ function loadTurnstileScript(){
   sc.async=true;sc.defer=true;
   sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   /* مهلة صريحة: سكربت محجوب/عالق لا يعلّق تأكيد الطلب للأبد */
-  const timer=setTimeout(()=>{sc.remove();tsScriptPromise=null;rej(new Error('ts-timeout'))},8000);
+  const timer=setTimeout(()=>{sc.remove();tsScriptPromise=null;rej(new Error('ts-timeout'))},12000);
   sc.onload=()=>{clearTimeout(timer);res()};
   sc.onerror=()=>{clearTimeout(timer);sc.remove();tsScriptPromise=null;rej(new Error('ts-load'))};
   document.head.appendChild(sc)});
@@ -4016,6 +4081,7 @@ async function placeOrder(form){
  if(d.notes.trim().length>600)
   return fail('الملاحظات طويلة جدًا؛ اختصرها وحاول مجددًا.');
  let fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()));
+ tsTried=true;
  if(tsConfigured()&&!state.tsToken&&!state.tsFailed&&fillMs<9000){
   mountTurnstile();
   const waitBtn=form.querySelector('[type=submit]');
@@ -4027,6 +4093,7 @@ async function placeOrder(form){
    waitBtn.innerHTML=`${I.shield} تأكيد الطلب • ${moneyHtml(cartTotals().total)}`}
   fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()))}
  const tsFallback=tsConfigured()&&!state.tsToken&&(state.tsFailed||fillMs>=9000);
+  if(tsFallback)tsMsg('تحققنا بطريقة بديلة آمنة — طلبك بيمشي عادي.');
  if(receiptFile&&receiptFile.type&&!receiptFile.type.startsWith('image/'))
   return fail(extra?'صورة إشعار التحويل يجب أن تكون ملف صورة.':'صورة إشعار شام كاش يجب أن تكون ملف صورة.');
  if(receiptFile&&receiptFile.size>3*1024*1024)
@@ -5026,7 +5093,7 @@ window.addEventListener('scroll',()=>{if(state.restoringScroll)return;
  clearTimeout(scrollStopTimer);scrollStopTimer=setTimeout(()=>{pageScrolling=false;syncFloaters()},220);
  if(scrollTick)return;scrollTick=true;
  requestAnimationFrame(()=>{scrollTick=false;const y=scrollY;if(y>10)state.userMoved=true;
-  const _rk=routeKey(state.route),_e=scrollEntry(_rk);_e.y=y;state.scrollPos.set(_rk,_e);
+  const _rk=routeKey(state.route),_e=scrollEntry(_rk);_e.y=y;_e.anchor=null;state.scrollPos.set(_rk,_e);
   syncFloaters()})},{passive:true});
 addEventListener('resize',()=>syncFloaters(),{passive:true});
 let lastNavAt=0,lastNavHash=null;
