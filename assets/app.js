@@ -1,6 +1,6 @@
 'use strict';
 /* TrendAB v946 — إصلاح عيوب النسخة السابقة فقط بلا أي تغيير تصميم: السعر القديم مشطوب بكل صيغه، لا خانة تقييم فارغة تحت البطاقات، الأزرار العائمة والأسهم والقلب ترجع كالموقع الحيّ، حذف طبقة !important المتراكمة من app.css، ارتفاع البطاقة كما في الموقع، مهلة Firebase تغطي السكربت المحمّل سابقًا، والمصغرات المباشرة متسلسلة بلا انفجار طلبات. */
-const VER='993';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
+const VER='997';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
 /* الرجوع بيدنا وحدنا: منع استعادة المتصفح التلقائية التي كانت تنزّل الصفحة ثم تخرج */
 try{if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
 /* هوية المتجر ونصوصه: كل اسم أو نص يراه الزبون يُقرأ من storeConfig/siteIdentity.
@@ -1671,16 +1671,12 @@ function favHtml(){const list=state.products.filter(p=>state.wish.has(p.id));
  ${esc(ident('emptyFavHint'))}<br><br><button class="btn" data-act="home">${esc(ident('btnBrowse'))}</button></div>`}`,'fav')}
 
 /* ---------- صفحة المنتج المستقلة ---------- */
-/* المعرض = صورة اللون المختار + الصور العامة فقط؛ صور الألوان الأخرى
-   لا تدخل شرائح ولا عدّادًا. الصورة الرئيسية تبقى دائمًا ولو طابقت لونًا. */
+/* v997: كل صور المنتج والألوان داخل المعرض والعدّاد من أول لحظة (بلا تكرار)،
+   حتى يقلّب الزبون بين كل الألوان بالسحب بلا ما يختار لونًا من تحت. */
 function prodImages(p){const list=[];
  const ciMap=p.colorImages||{};
- const ci=state.prod.color?ciMap[state.prod.color]:'';
- const otherColorImgs=new Set(Object.entries(ciMap)
-  .filter(([c])=>c!==state.prod.color).map(([,v])=>v).filter(Boolean));
- if(ci)list.push(ci);
- for(const im of[p.image,...(p.images||[])])
-  if(im&&!list.includes(im)&&(im===p.image||!otherColorImgs.has(im)))list.push(im);
+ for(const im of[p.image,...(p.images||[]),...Object.values(ciMap)])
+  if(im&&!list.includes(im))list.push(im);
  return list.length?list:['']}
 /* v906: أولويات الثقة — عدّاد فقط لموعد حقيقي من الإدارة،
    وجدول مقاسات/خامة فقط من بيانات حقيقية بلا اختراع قياسات. */
@@ -2365,8 +2361,10 @@ function aiHtml(){saveAiSession();
   <button data-act="go" data-hash="#/global">طلب عالمي وتواصي</button></div>`:''}</div></div>`).join('')}
  ${state.aiBusy?'<div class="msg-row"><div class="bubble them typing" role="status" aria-live="polite"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span> تريند يفكّر ويدوّر لك بالمتجر…</div></div>':''}</div>
  <p class="err" data-ai-err hidden style="margin:8px 2px 0"></p>
+ <div class="ai-dock">
  <div class="quick-prompts">${[ident('qqPrompt1'),ident('qqPrompt2'),ident('qqPrompt3'),ident('qqPrompt4')].map(q=>`<button data-act="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
- <form class="composer" data-form="ai" novalidate><input name="q" required placeholder="اسأل مساعد تريند أَب…" autocomplete="off" value="${esc(state.aiDraft||'')}"><button class="btn" type="submit" ${state.aiBusy?'disabled':''}>إرسال</button></form>`,'ai')}
+ <form class="composer" data-form="ai" novalidate><input name="q" required placeholder="اسأل مساعد تريند أَب…" autocomplete="off" value="${esc(state.aiDraft||'')}"><button class="btn" type="submit" ${state.aiBusy?'disabled':''}>إرسال</button></form>
+ </div>`,'ai')}
 let lastAiQ='',lastAiAt=0;
 function aiLocalReply(q,kind){const offline=kind==='offline',nq=normSearch(q);
  const small=aiSmallTalk(q);
@@ -2406,7 +2404,7 @@ function aiLocalReply(q,kind){const offline=kind==='offline',nq=normSearch(q);
    products:rated.map(x=>x.p)});return}
   queueReviewSummaries(state.products.slice(0,60).map(p=>p.id));
   return policy('التقييم عندنا من شراء مؤكد فقط ويظهر بصفحة المنتج بعد مراجعته. إذا ما شفت نجوم على منتج، معناها لسا ما في تقييم منشور إله، وما رح اخترع لك رقم.');}
- const hits=aiLocalProducts(q);
+ const _prevUser=state.aiMsgs.filter(m=>m.role==='user').slice(-3,-1).map(m=>m.text).join(' ');const hits=aiLocalProducts(q+(_prevUser?' '+_prevUser:''));
  state.aiMsgs.push({role:'bot',local:true,text:hits.length
   ?'وجدت لك هذه الخيارات من نسخة المتجر المحفوظة على جهازك:'
   :(offline?'لم أجد مطابقة واضحة في النسخة المحفوظة على جهازك. عند رجوع الإنترنت اسألني من جديد وسأبحث لك بالمساعد الكامل.'
@@ -2431,7 +2429,7 @@ async function askAi(q){q=String(q||'').trim();if(!q||state.aiBusy)return;state.
  const lastIds=[...new Set(history.flatMap(m=>m.productIds||[]))].slice(-12);
  try{const d=await fetchJson(aiBase(),{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({message:q,history,catalog:aiCatalog(q+' '+state.aiMsgs.filter(m=>m.role==='user').slice(-4).map(m=>m.text).join(' '),lastIds),storeBrain:aiStoreBrain(),brand:'TrendAB',
-   currency:'SYP',deliveryText:'المحلي من 3 إلى 5 أيام عمل للمحافظات الـ14، والعالمي بالطلب ومدة أطول بلا مدة ثابتة',govEta:{},memory:{lastProductIds:lastIds,earlierUserContext:earlier,catalogVersion:state.version||'',partial:!!state.partial}})},9000);
+   currency:'SYP',deliveryText:'المحلي من 3 إلى 5 أيام عمل للمحافظات الـ14، والعالمي بالطلب ومدة أطول بلا مدة ثابتة',govEta:{},memory:{lastProductIds:lastIds,earlierUserContext:earlier,catalogVersion:state.version||'',partial:!!state.partial}})},15000);
   let reply=aiCleanReply(d.reply||''),ids=Array.isArray(d.productIds)?d.productIds:[];
   if(reply.startsWith('{')){try{const j=JSON.parse(reply);reply=j.reply||reply;ids=j.productIds||ids}catch(e){}}
   if(!reply)throw new Error('empty');
@@ -4092,7 +4090,17 @@ async function placeOrder(form){
   if(waitBtn){waitBtn.disabled=false;
    waitBtn.innerHTML=`${I.shield} تأكيد الطلب • ${moneyHtml(cartTotals().total)}`}
   fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()))}
- const tsFallback=tsConfigured()&&!state.tsToken&&(state.tsFailed||fillMs>=9000);
+ /* v997: لما الويدجت يفشل كان الإرسال يمشي فورًا بالمسار الاحتياطي ولو fillMs<6000،
+    والووركر يرفضه form_too_fast فيظهر للزبون «تعذّر إرسال الطلب». ننتظر لحد ٦٥٠٠ms
+    قبل الإرسال بالمسار الاحتياطي، وكذلك لو ما في مفتاح Turnstile مضبوط أصلًا. */
+ if(!state.tsToken&&(!tsConfigured()||state.tsFailed)&&fillMs<6500){
+  const waitBtn=form.querySelector('[type=submit]');
+  if(waitBtn){waitBtn.disabled=true;waitBtn.textContent='جارٍ تأكيد الطلب…'}
+  await new Promise(r=>setTimeout(r,6500-fillMs));
+  if(waitBtn){waitBtn.disabled=false;
+   waitBtn.innerHTML=`${I.shield} تأكيد الطلب • ${moneyHtml(cartTotals().total)}`}
+  fillMs=Math.max(0,Date.now()-(state.checkoutAt||Date.now()))}
+ const tsFallback=!state.tsToken&&(!tsConfigured()||state.tsFailed||fillMs>=9000);
   if(tsFallback)tsMsg('تحققنا بطريقة بديلة آمنة — طلبك بيمشي عادي.');
  if(receiptFile&&receiptFile.type&&!receiptFile.type.startsWith('image/'))
   return fail(extra?'صورة إشعار التحويل يجب أن تكون ملف صورة.':'صورة إشعار شام كاش يجب أن تكون ملف صورة.');
@@ -4812,10 +4820,14 @@ render();loadData();setTimeout(()=>syncNotifs(false),2500);startPolling();return
  if(act==='size'&&p){state.prod.size=el.dataset.v;
   $$('.size-btn').forEach(b=>{const on=b.dataset.v===state.prod.size;
    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-opt="size"].need,[data-opt-row="size"].need').forEach(e=>e.classList.remove('need'));updateHint(p);return}
- if(act==='color'&&p){state.prod.color=el.dataset.v;state.prod.img=0;
+ if(act==='color'&&p){state.prod.color=el.dataset.v;
+  const _ci=(p.colorImages||{})[state.prod.color];
+  const _imgs=prodImages(p);
+  const _ix=_ci?_imgs.indexOf(_ci):-1;
+  state.prod.img=_ix>=0?_ix:0;
   $$('.color-opt').forEach(b=>{const on=b.dataset.v===state.prod.color;
    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-opt="color"].need,[data-opt-row="color"].need').forEach(e=>e.classList.remove('need'));
-  updateGallery(p,1,true);updateHint(p);return}
+  updateGallery(p,1,false);updateHint(p);return}
  if(act==='qty'){state.prod.qty=Math.min(20,Math.max(1,state.prod.qty+(+el.dataset.d)));
   const qb=$('.prod-body .qty b');if(qb){qb.textContent=state.prod.qty;
    if(!reducedMotion()&&qb.animate)qb.animate([{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:240})}

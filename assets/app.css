@@ -258,7 +258,7 @@ transform:translateX(105%);transition:transform .32s cubic-bezier(.22,1,.36,1);d
 .dlink .arr{margin-inline-start:auto;color:var(--brand);font-size:11px}
 .dsub{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 46px 9px}
 .dsub button{font-size:12px;color:var(--muted);font-weight:600;padding:2px 0}
-.drawer-dark-btn{display:flex;align-items:center;gap:6px;white-space:nowrap;margin:12px 14px;background:var(--glass-lines),linear-gradient(135deg,var(--drawer-start),var(--brand-deep));color:var(--on-brand);border-radius:14px;padding:12px;font-weight:800;font-size:clamp(10px,3.1vw,13px);text-align:start}
+.drawer-dark-btn{display:flex;align-items:center;gap:6px;white-space:nowrap;box-sizing:border-box;max-width:calc(100% - 28px);overflow:hidden;margin:12px 14px;background:var(--glass-lines),linear-gradient(135deg,var(--drawer-start),var(--brand-deep));color:var(--on-brand);border-radius:14px;padding:11px 10px;font-weight:800;font-size:clamp(10px,2.85vw,11.5px);text-align:start}
 .drawer-dark-btn .chev{margin-inline-start:auto;flex:none}
 .drawer-foot{margin-top:auto;border-top:1px solid var(--border);padding:12px 16px calc(20px + env(safe-area-inset-bottom));background:transparent}
 .drawer-foot .row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;font-size:13.5px;font-weight:700;width:100%;text-align:start}
@@ -2219,7 +2219,7 @@ html[data-theme=dark] .color-dots i{border-color:rgba(255,255,255,.6);box-shadow
 .gallery.contain-gallery{aspect-ratio:4/5;height:auto;max-height:none;overflow:hidden;background:transparent}
 .gallery .gal-track{position:relative;inset:auto;height:100%}
 .gallery .gal-slide{height:100%;align-items:stretch}
-.gallery .gal-slide img.main{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.gallery .gal-slide img.main{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
 
 /* v980: (١) سلة فاضية مضغوطة بلا فراغ ميت، (٢) تسمية الدوائر الطويلة بسطر واحد */
 .empty.cart-empty{padding:18px 16px;margin-top:0}
@@ -2258,3 +2258,10 @@ html.td-inner #app{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overf
  height:26px;min-height:26px;max-height:26px;display:flex;align-items:flex-start;justify-content:center;
  padding-inline:1px;overflow:visible}
 @media(max-width:380px){.circle .lb,.circle .lb.lb-long{font-size:9px}}
+
+/* v997: إرساء الاقتراحات وخانة الكتابة معاً فوق الشريط السفلي بلا تداخل (بلا تغيير تصميم) */
+.ai-dock{position:sticky;bottom:calc(var(--bottom-h) + 8px + env(safe-area-inset-bottom));z-index:20;background:var(--bg);padding:6px 0 4px;margin-top:8px}
+.ai-dock .quick-prompts{position:relative;z-index:1;margin:0 0 6px;padding:2px 0 4px}
+.ai-dock .composer{position:static;margin-top:0;bottom:auto}
+html.kb-open .ai-dock{bottom:calc(var(--kb,0px) + 6px)}
+@media(min-width:900px){.ai-dock{bottom:10px}}
