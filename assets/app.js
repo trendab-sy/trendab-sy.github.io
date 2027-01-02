@@ -1,6 +1,6 @@
 'use strict';
 /* TrendAB v946 — إصلاح عيوب النسخة السابقة فقط بلا أي تغيير تصميم: السعر القديم مشطوب بكل صيغه، لا خانة تقييم فارغة تحت البطاقات، الأزرار العائمة والأسهم والقلب ترجع كالموقع الحيّ، حذف طبقة !important المتراكمة من app.css، ارتفاع البطاقة كما في الموقع، مهلة Firebase تغطي السكربت المحمّل سابقًا، والمصغرات المباشرة متسلسلة بلا انفجار طلبات. */
-const VER='998';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
+const VER='999';const tdHaptic=(ms=8)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(ms)}catch(e){}};try{localStorage.removeItem('td_compare_v1');localStorage.removeItem('td_seen_v1')}catch(e){}
 /* الرجوع بيدنا وحدنا: منع استعادة المتصفح التلقائية التي كانت تنزّل الصفحة ثم تخرج */
 try{if('scrollRestoration'in history)history.scrollRestoration='manual'}catch(e){}
 /* هوية المتجر ونصوصه: كل اسم أو نص يراه الزبون يُقرأ من storeConfig/siteIdentity.
@@ -2540,7 +2540,7 @@ async function syncChat(force,background){if((state.route.name!=='chat'&&!backgr
  finally{chatSyncBusy=false;chatUnchanged=chatChanged?0:chatUnchanged+1;
   /* بلا تغيير: 20ث ثم 30ث كحد أقصى — المحادثة كاملة بصورها
      لا تُنزَّل كل 10 ثوانٍ للأبد؛ أي تغيير يعيد الإيقاع السريع فورًا */
-  chatNextSync=Date.now()+(chatUnchanged>=3?30000:chatUnchanged>=1?20000:10000)}}
+  chatNextSync=Date.now()+(chatUnchanged>=3?15000:chatUnchanged>=1?12000:8000)}}
 async function chatImageDataUrl(file){
  /* تصغير أولًا مهما كان حجم الأصل المعقول، لا رفض قبل المحاولة */
  if(file.size>15*1024*1024)throw new Error('big');
@@ -5528,3 +5528,30 @@ document.addEventListener('pointerdown',e=>{
  const fav=e.target.closest?.('[data-act="fav"],[data-act="buy-now"]');
  if(fav)tdHaptic(7);
 },{passive:true,capture:true});
+
+/* ===== تحديث فوري عند رجوع الصفحة للواجهة (بلا أي تعديل على تطبيق أندرويد) =====
+   التطبيق WebView: لما يرجع من الخلفية أو ينفتح من إشعار، الصفحة بتسحب الجديد فورًا
+   بدل ما تنتظر دورة الاستطلاع. */
+(function () {
+  function tdRefreshAll() {
+    try { if (typeof syncChat === 'function') syncChat(true); } catch (e) {}
+    try {
+      if (typeof state !== 'undefined' && state.user && typeof pullAccountSync === 'function') {
+        pullAccountSync(state.user, true);
+      }
+    } catch (e) {}
+    try { if (typeof syncOrders === 'function') syncOrders(); } catch (e) {}
+    try { if (typeof syncNotifs === 'function') syncNotifs(false); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tdRefreshAll(); });
+  window.addEventListener('focus', tdRefreshAll);
+  window.addEventListener('td-push', tdRefreshAll);
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        if (ev && ev.data && ev.data.type === 'td_store_push') tdRefreshAll();
+      });
+    }
+  } catch (e) {}
+  window.tdRefreshAll = tdRefreshAll;
+})();
